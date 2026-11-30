@@ -5,10 +5,10 @@ import Animated, { FadeIn, FadeInDown, ReduceMotion, ZoomIn } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Plan } from '@/entities/purchase';
-import { PRIMARY, fonts, meterColors, palette } from '@/shared/config';
+import { CLASSIC_PRIMARY as PRIMARY, classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
-import { Button } from '@/shared/ui/button';
+import { Button3D } from '@/shared/ui/button-3d';
 import { FluentIcon } from '@/shared/ui/fluent-icon';
 
 /**
@@ -59,12 +59,14 @@ export function ExitGift({
               {t('story.gift.blurb')}
             </Text>
             <View style={styles.cta}>
-              <Button
+              <Button3D
                 label={t('story.gift.open')}
                 onPress={() => {
                   void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                   setOpen(true);
                 }}
+                size="xl"
+                docked
               />
             </View>
           </Animated.View>
@@ -81,7 +83,7 @@ export function ExitGift({
               {busy ? (
                 <ActivityIndicator color={PRIMARY} style={styles.busy} />
               ) : (
-                <Button label={t('story.gift.buy', values)} onPress={onBuy} />
+                <Button3D label={t('story.gift.buy', values)} onPress={onBuy} size="xl" docked />
               )}
             </View>
             <Text style={[styles.terms, { color: meter.caption }]} maxFontSizeMultiplier={1.4}>
@@ -106,7 +108,7 @@ const styles = StyleSheet.create({
   price: { ...fonts.heavy(32, -0.9), lineHeight: 37, textAlign: 'center' },
   line: { ...fonts.medium(17, -0.2), lineHeight: 23, textAlign: 'center' },
   cta: { alignSelf: 'stretch', marginTop: 10 },
-  busy: { height: 56 },
+  busy: { height: 58 },
   terms: { ...fonts.medium(12), lineHeight: 16, textAlign: 'center' },
   quiet: { alignSelf: 'center', paddingVertical: 10 },
   quietText: fonts.semibold(15),

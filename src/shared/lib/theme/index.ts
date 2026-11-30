@@ -3,6 +3,7 @@ export {
   setThemePreference,
   useThemePreference,
   useColorScheme,
+  useHoldDark,
   THEME_PREFERENCES,
   type ThemePreference,
 } from './theme-store';

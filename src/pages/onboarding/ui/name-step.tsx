@@ -1,27 +1,37 @@
 import { useEffect, useRef, type ComponentRef } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput } from 'react-native';
 
-import { accents, fonts, meterColors, palette } from '@/shared/config';
+import { classicAccents as accents, classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
 import { useColorScheme } from '@/shared/lib/theme';
+import { waveRig } from '@/shared/ui/mascot';
+
+import { SpeakingQuestion } from './speaking-question';
 
 export type NameStepProps = {
-  /** The question, as the step's heading. */
+  /** The question, said by Walkito from his speech bubble. */
   question: string;
   value: string;
   placeholder: string;
   onChange: (next: string) => void;
   /** Advances the flow from the keyboard's return key. */
   onSubmit: () => void;
+  /** The flow is covered (a sheet over it): he holds still. */
+  paused?: boolean;
 };
 
+const MASCOT = 132;
+
 /**
- * The name question: the question, and the answer typed right under it. The
- * step draws its own heading so the field sits close under it.
+ * The name question, asked by Walkito himself: he stands in the middle and
+ * waves, the question comes out of his speech bubble, and the answer is
+ * typed right under it. The first thing the flow asks, so it reads as being
+ * greeted rather than as a form; the step draws its own heading for that, and
+ * the corner coach stays away from it.
  *
  * The field is chromeless, as before: the placeholder is the label, and what
  * the user types lands exactly where the prompt was.
  */
-export function NameStep({ question, value, placeholder, onChange, onSubmit }: NameStepProps) {
+export function NameStep({ question, value, placeholder, onChange, onSubmit, paused = false }: NameStepProps) {
   const scheme = useColorScheme();
   const colors = palette[scheme];
   const meter = meterColors[scheme];
@@ -37,10 +47,7 @@ export function NameStep({ question, value, placeholder, onChange, onSubmit }: N
   }, []);
 
   return (
-    <View>
-      <Text accessibilityRole="header" style={[styles.question, { color: colors.foreground }]}>
-        {question}
-      </Text>
+    <SpeakingQuestion question={question} rig={waveRig} state="wave" size={MASCOT} paused={paused}>
       <TextInput
         ref={input}
         value={value}
@@ -55,17 +62,14 @@ export function NameStep({ question, value, placeholder, onChange, onSubmit }: N
         textContentType="givenName"
         returnKeyType="next"
         maxLength={24}
+        textAlign="center"
         style={[styles.input, { color: colors.foreground }]}
       />
-    </View>
+    </SpeakingQuestion>
   );
 }
 
 const styles = StyleSheet.create({
-  question: {
-    ...fonts.bold(30, -0.8),
-    lineHeight: 36,
-  },
   input: {
     ...fonts.bold(36, -0.8),
     lineHeight: 44,

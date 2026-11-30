@@ -19,7 +19,7 @@ import {
   toggleZone,
   type LegZone,
 } from '@/entities/leg-zone';
-import { PRIMARY, fonts, meterColors, palette } from '@/shared/config';
+import { CLASSIC_PRIMARY as PRIMARY, classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
 import { useT, type Key } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
 

@@ -51,6 +51,10 @@ Take colors from `@/shared/config` — `palette` for surfaces, `meterColors` for
 
 Colour never judges a value. `meterColors` has no "bad" entry, so nothing can render red; values are always `ink`, `positive` marks only an improving delta. `accents` say *which* metric a bar belongs to, not how good it is — a bar keeps its accent at 3% and at 99%.
 
+# Classic onboarding and paywall
+
+The onboarding (`pages/onboarding`) and the paywall (`pages/offer`) are drawn in the 1.0.x look on purpose: dark, SF Pro Rounded, the violet `#8B5CF6`, raised 3D buttons and cards, the mascot coach. Their files take `classicFonts`, `classicPalette`, `CLASSIC_PRIMARY`, `classicMeterColors` and `classicAccents` from `@/shared/config` (aliased to the old names in the import), and the raised pieces from `shared/ui/raised`, `button-3d`, `card-3d`, `option-card-3d`, `glow` and `confetti`. Both pages call `useHoldDark()` (`@/shared/lib/theme`), which holds the appearance dark on iOS while they are up, as 1.0.x was dark only. Don't restyle them to the tokens; the rest of the app keeps the redesign. The paywall's logic is v2's (`lineup.ts`, `plans.ts`, `variant.ts`): only its look is classic.
+
 # Appearance
 
 **Import `useColorScheme` from `@/shared/lib/theme`, never from `react-native`.**

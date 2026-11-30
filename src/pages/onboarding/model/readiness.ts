@@ -1,4 +1,4 @@
-import type { AccentName } from '@/shared/config';
+import type { ClassicAccentName as AccentName } from '@/shared/config';
 
 
 export type Answers = Record<string, unknown>;

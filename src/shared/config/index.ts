@@ -41,3 +41,23 @@ export {
   type BodyPart,
 } from './tokens';
 export { colors, parts, bitepal, bodyColors, colorFor, derive, themed } from './dynamic-colors';
+export {
+  DEPTH,
+  RAISED_BORDER,
+  filled,
+  raised,
+  type DepthSize,
+  type FilledFace,
+  type RaisedColors,
+} from './raised';
+export {
+  PRIMARY as CLASSIC_PRIMARY,
+  palette as classicPalette,
+  primaryButton as classicPrimaryButton,
+  meterColors as classicMeterColors,
+  accents as classicAccents,
+  type MeterColors as ClassicMeterColors,
+  type Accent as ClassicAccent,
+  type AccentName as ClassicAccentName,
+} from './classic-theme';
+export { classicFonts, classicFaces } from './classic-fonts';

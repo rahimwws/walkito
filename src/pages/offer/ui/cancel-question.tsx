@@ -12,7 +12,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { fonts, meterColors, palette } from '@/shared/config';
+import { classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
 import { useT, type Key } from '@/shared/lib/i18n';
 import { useSheetHandlers, useSheetRoute } from '@/shared/lib/sheet-route';
 import { kv } from '@/shared/lib/storage';

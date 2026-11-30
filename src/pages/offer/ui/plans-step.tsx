@@ -4,25 +4,24 @@ import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { PaywallPeriod, Plan } from '@/entities/purchase';
-import { fonts } from '@/shared/config';
+import { classicAccents as accents, classicFonts as fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
-import { Button } from '@/shared/ui/button';
+import { Raised, RaisedScheme } from '@/shared/ui/raised';
 import { ReplayMask } from '@/shared/ui/replay-mask';
 import { LegalLinks } from '@/shared/ui/subscription-terms';
 
-import { describeCta, describePlan, type ChargeStop } from '../model/plans';
+import { describeCta, describePlan, freeDaysOf, splitHighlight, type ChargeStop } from '../model/plans';
 import { ChargeRail } from './charge-rail';
 import { PlanCard } from './plan-card';
-import { PlanTile } from './plan-tile';
 import { PlansTable } from './plans-table';
 import { PlansThemeContext, plansThemeFor } from './plans-theme';
 
-const GUTTER = 20;
+const GUTTER = 22;
 
 export type PlansStepRow = {
   kind: PaywallPeriod;
@@ -47,7 +46,7 @@ export type PlansHead = {
 
 export type PlansStepProps = {
   head: PlansHead;
-  /** Every plan, in the lineup's order. The first two stand side by side. */
+  /** Every plan, in the lineup's order: the first is chosen on open. */
   rows: readonly PlansStepRow[];
   selected: PaywallPeriod;
   onSelect: (kind: PaywallPeriod) => void;
@@ -76,16 +75,12 @@ export type PlansStepProps = {
 };
 
 /**
- * The paywall, on one page that opens on the plans.
- *
- * Her goal at the top, in the words she picked in the onboarding, with where
- * it hurts under it; then the two plans side by side at equal weight (the
- * lineup decides which is first and chosen); the chosen plan's first charges
- * on a rail with real dates; then what is included. No credential or
- * reviewer claim: none is backed yet. The button stays docked
- * at the foot on a solid ground, with the line that says what the store's
- * sheet shows next over it, and "Not now", the renewal terms, Restore, Terms
- * and Privacy under it. Nothing in the scroll can pass under those words.
+ * The paywall in the classic (1.0.x) look over the v2 lineup: her goal as the
+ * title with her answers as chips, "7 days free. Then you decide." while the
+ * chosen plan starts free, every plan stacked as a raised card with the chosen
+ * one's charges and their dates inside it, and the violet raised button with
+ * the line that says what Apple's sheet shows next over it. The dock stands on
+ * a solid ground, so that line can never sit over a card.
  */
 export function PlansStep({
   head,
@@ -114,170 +109,189 @@ export function PlansStep({
   const chosen = rows.find((row) => row.kind === selected) ?? lead;
   const cta = describeCta(chosen.kind, chosen.plan, t, Platform.OS === 'android');
   const monthly = rows.find((row) => row.kind === 'monthly')?.plan ?? null;
-  const copyOf = (row: PlansStepRow) => {
-    const copy = describePlan(row.kind, row.plan, t, monthly);
-    return row.kind === lead.kind && leadBadge != null ? { ...copy, badge: leadBadge } : copy;
-  };
-  const pair = rows.slice(0, 2);
-  const rest = rows.slice(2);
+  const freeDays = freeDaysOf(chosen.kind, chosen.plan);
+  const headline = freeDays != null ? splitHighlight(t('offer.plans.headlineTrial', { count: freeDays })) : null;
 
-  const [dockHeight, setDockHeight] = useState(220);
+  const [dockHeight, setDockHeight] = useState(200);
 
   // Where each card sits in the scroll, so a plan pointed back to by "What
   // stopped you?" can be brought into view rather than left below the fold.
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const plansTop = useRef(0);
   const cardTops = useRef<Partial<Record<PaywallPeriod, number>>>({});
   useEffect(() => {
     if (reveal == null) return;
     const y = cardTops.current[reveal.kind];
     if (y == null) return;
-    scroll.current?.scrollTo({ y: Math.max(0, y - 120), animated: true });
+    scroll.current?.scrollTo({ y: Math.max(0, plansTop.current + y - 120), animated: true });
   }, [reveal]);
 
   return (
     <PlansThemeContext.Provider value={theme}>
-      <View style={styles.full}>
+      <View style={[styles.full, { backgroundColor: SHEET.surface }]}>
         <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-        <ScrollView
-          ref={scroll}
-          style={styles.full}
-          contentContainerStyle={[styles.content, { paddingTop: insets.top + 8, paddingBottom: dockHeight + 16 }]}
-          showsVerticalScrollIndicator={false}>
-          {onSkip != null && (
-            <View style={styles.topRow}>
+        <RaisedScheme scheme={theme.scheme}>
+          <ScrollView
+            ref={scroll}
+            style={styles.full}
+            contentContainerStyle={[styles.content, { paddingTop: insets.top + 12, paddingBottom: dockHeight + 16 }]}
+            showsVerticalScrollIndicator={false}>
+            {onSkip != null && (
+              <View style={styles.topRow}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('common.close')}
+                  hitSlop={12}
+                  onPress={() => {
+                    void Haptics.selectionAsync();
+                    onSkip();
+                  }}
+                  style={({ pressed }) => [styles.close, { backgroundColor: SHEET.card }, pressed && { opacity: 0.6 }]}>
+                  <HugeiconsIcon icon={Cancel01Icon} size={16} color={SHEET.label} strokeWidth={2.4} />
+                </Pressable>
+              </View>
+            )}
+
+            <View style={styles.head}>
+              {head.eyebrow != null && (
+                <Text style={[styles.eyebrow, { color: PLUS.lit }]} maxFontSizeMultiplier={1.3}>
+                  {head.eyebrow}
+                </Text>
+              )}
+              <Text
+                accessibilityRole="header"
+                numberOfLines={2}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+                style={[styles.title, { color: SHEET.ink }]}
+                maxFontSizeMultiplier={1.25}>
+                {head.title}
+              </Text>
+              {head.chips.length > 0 && (
+                <ReplayMask style={styles.chips}>
+                  {head.chips.map((chip) => (
+                    <View key={chip} style={[styles.chip, { backgroundColor: SHEET.card, borderColor: accents[theme.scheme].orange.fill }]}>
+                      <Text style={[styles.chipText, { color: SHEET.ink }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+                        {chip}
+                      </Text>
+                    </View>
+                  ))}
+                </ReplayMask>
+              )}
+              {headline != null && (
+                <Text style={[styles.headline, { color: SHEET.ink }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={1.25}>
+                  {headline.map((run, i) =>
+                    run.lit ? (
+                      <Text key={i} style={{ color: PLUS.lit }}>
+                        {run.text}
+                      </Text>
+                    ) : (
+                      run.text
+                    ),
+                  )}
+                </Text>
+              )}
+            </View>
+
+            <View
+              accessibilityRole="radiogroup"
+              style={styles.plans}
+              onLayout={(event) => {
+                plansTop.current = event.nativeEvent.layout.y;
+              }}>
+              {rows.map((row) => {
+                const copy = describePlan(row.kind, row.plan, t, monthly);
+                return (
+                  <View
+                    key={row.kind}
+                    onLayout={(event) => {
+                      cardTops.current[row.kind] = event.nativeEvent.layout.y;
+                    }}>
+                    <PlanCard
+                      copy={copy}
+                      badge={row.kind === lead.kind && leadBadge != null ? leadBadge : copy.badge}
+                      small={row.kind === 'lifetime'}
+                      selected={selected === row.kind}
+                      radio={rows.length > 1}
+                      disabled={row.missing}
+                      onPress={() => onSelect(row.kind)}>
+                      {/* The chosen plan's first charges, day by day, in its own card. */}
+                      {row.kind === chosen.kind && stops != null && <ChargeRail stops={stops} />}
+                    </PlanCard>
+                  </View>
+                );
+              })}
+            </View>
+
+            <PlansTable />
+
+            {onRedeemCode != null && (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={t('common.close')}
-                hitSlop={12}
+                onPress={onRedeemCode}
+                hitSlop={8}
+                style={({ pressed }) => [styles.quiet, pressed && { opacity: 0.6 }]}>
+                <Text style={[styles.quietText, { color: SHEET.label }]}>{t('offer.haveCode')}</Text>
+              </Pressable>
+            )}
+          </ScrollView>
+
+          <View
+            onLayout={(event) => setDockHeight(Math.round(event.nativeEvent.layout.height))}
+            style={[styles.dock, { backgroundColor: SHEET.surface, paddingBottom: Math.max(insets.bottom, 12) + 2 }]}>
+            {notice != null && <Text style={[styles.notice, { color: SHEET.label }]}>{notice}</Text>}
+            {notice == null && confirm != null && (
+              <Text style={[styles.confirm, { color: SHEET.ink }]} maxFontSizeMultiplier={1.3}>
+                {confirm}
+              </Text>
+            )}
+            <Raised
+              face={PLUS.accent}
+              lip={PLUS.accentLip}
+              depth={5}
+              radius={30}
+              haptic="medium"
+              pressDelay={0}
+              busy={busy}
+              onPress={onBuy}
+              accessibilityRole="button"
+              accessibilityLabel={cta.label}
+              style={styles.pillOuter}
+              contentStyle={styles.pillFace}>
+              {busy ? (
+                <ActivityIndicator color={PLUS.onAccent} />
+              ) : (
+                <Text style={[styles.pillLabel, { color: PLUS.onAccent }]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3}>
+                  {cta.label}
+                </Text>
+              )}
+            </Raised>
+            {onSkip != null && (
+              <Pressable
+                accessibilityRole="button"
                 onPress={() => {
                   void Haptics.selectionAsync();
                   onSkip();
                 }}
-                style={({ pressed }) => [styles.close, { backgroundColor: SHEET.card }, pressed && { opacity: 0.6 }]}>
-                <HugeiconsIcon icon={Cancel01Icon} size={16} color={SHEET.label} strokeWidth={2.4} />
+                disabled={busy}
+                hitSlop={8}
+                style={({ pressed }) => [styles.notNow, pressed && { opacity: 0.6 }]}>
+                <Text style={[styles.notNowText, { color: SHEET.ink }]} maxFontSizeMultiplier={1.3}>
+                  {t('offer.plans.skip')}
+                </Text>
               </Pressable>
-            </View>
-          )}
-
-          <View style={styles.head}>
-            {head.eyebrow != null && (
-              <Text style={[styles.eyebrow, { color: PLUS.lit }]} maxFontSizeMultiplier={1.3}>
-                {head.eyebrow}
-              </Text>
             )}
-            <Text
-              accessibilityRole="header"
-              numberOfLines={2}
-              adjustsFontSizeToFit
-              minimumFontScale={0.75}
-              style={[styles.title, { color: SHEET.ink }]}
-              maxFontSizeMultiplier={1.25}>
-              {head.title}
-            </Text>
-            {head.chips.length > 0 && (
-              <ReplayMask style={styles.chips}>
-                {head.chips.map((chip) => (
-                  <View key={chip} style={[styles.chip, { backgroundColor: SHEET.card }]}>
-                    <Text style={[styles.chipText, { color: SHEET.ink }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
-                      {chip}
-                    </Text>
-                  </View>
-                ))}
-              </ReplayMask>
-            )}
-          </View>
-
-          <View accessibilityRole="radiogroup" style={styles.plans}>
-            <View style={styles.pair}>
-              {pair.map((row) => (
-                <View
-                  key={row.kind}
-                  style={styles.pairCell}
-                  onLayout={(event) => {
-                    cardTops.current[row.kind] = event.nativeEvent.layout.y;
-                  }}>
-                  <PlanTile
-                    copy={copyOf(row)}
-                    selected={selected === row.kind}
-                    disabled={row.missing}
-                    onPress={() => onSelect(row.kind)}
-                  />
-                </View>
-              ))}
-            </View>
-            {rest.map((row) => (
-              <View
-                key={row.kind}
-                onLayout={(event) => {
-                  cardTops.current[row.kind] = event.nativeEvent.layout.y;
-                }}>
-                <PlanCard
-                  copy={copyOf(row)}
-                  small
-                  selected={selected === row.kind}
-                  radio
-                  disabled={row.missing}
-                  onPress={() => onSelect(row.kind)}
-                />
+            {cta.terms != null && (
+              <View style={styles.terms}>
+                <HugeiconsIcon icon={SecurityCheckIcon} size={14} color={SHEET.caption} strokeWidth={2} />
+                <Text style={[styles.termsText, { color: SHEET.label }]} maxFontSizeMultiplier={1.3}>
+                  {cta.terms}
+                </Text>
               </View>
-            ))}
+            )}
+            <LegalLinks onRestore={onRestore} disabled={busy} scheme={theme.scheme} />
           </View>
-
-          {stops != null && <ChargeRail stops={stops} />}
-
-          <PlansTable />
-
-          {onRedeemCode != null && (
-            <Pressable
-              accessibilityRole="button"
-              onPress={onRedeemCode}
-              hitSlop={8}
-              style={({ pressed }) => [styles.quiet, pressed && { opacity: 0.6 }]}>
-              <Text style={[styles.quietText, { color: SHEET.label }]}>{t('offer.haveCode')}</Text>
-            </Pressable>
-          )}
-        </ScrollView>
-
-        {/* Docked on a solid ground with a hairline over it: the line that
-            says what the sheet shows next can never sit over a card. */}
-        <View
-          onLayout={(event) => setDockHeight(Math.round(event.nativeEvent.layout.height))}
-          style={[
-            styles.dock,
-            { backgroundColor: SHEET.surface, borderTopColor: SHEET.edge, paddingBottom: Math.max(insets.bottom, 12) + 2 },
-          ]}>
-          {notice != null && <Text style={[styles.notice, { color: SHEET.label }]}>{notice}</Text>}
-          {notice == null && confirm != null && (
-            <Text style={[styles.confirm, { color: SHEET.ink }]} maxFontSizeMultiplier={1.3}>
-              {confirm}
-            </Text>
-          )}
-          <Button label={cta.label} onPress={onBuy} loading={busy} />
-          {onSkip != null && (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                void Haptics.selectionAsync();
-                onSkip();
-              }}
-              disabled={busy}
-              hitSlop={8}
-              style={({ pressed }) => [styles.notNow, pressed && { opacity: 0.6 }]}>
-              <Text style={[styles.notNowText, { color: SHEET.ink }]} maxFontSizeMultiplier={1.3}>
-                {t('offer.plans.skip')}
-              </Text>
-            </Pressable>
-          )}
-          {cta.terms != null && (
-            <View style={styles.terms}>
-              <HugeiconsIcon icon={SecurityCheckIcon} size={14} color={SHEET.caption} strokeWidth={2} />
-              <Text style={[styles.termsText, { color: SHEET.label }]} maxFontSizeMultiplier={1.3}>
-                {cta.terms}
-              </Text>
-            </View>
-          )}
-          <LegalLinks onRestore={onRestore} disabled={busy} scheme={theme.scheme} />
-        </View>
+        </RaisedScheme>
 
         {children}
       </View>
@@ -290,15 +304,14 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1, paddingHorizontal: GUTTER, gap: 14 },
   topRow: { flexDirection: 'row', justifyContent: 'flex-end', minHeight: 32 },
   close: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  head: { gap: 6 },
-  eyebrow: fonts.bold(15, -0.1),
-  title: { ...fonts.heavy(30, -0.8), lineHeight: 34 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
-  chip: { height: 30, paddingHorizontal: 11, borderRadius: 15, borderCurve: 'continuous', justifyContent: 'center' },
+  head: { gap: 12, alignItems: 'center' },
+  eyebrow: { ...fonts.heavy(15, -0.1), textAlign: 'center' },
+  title: { ...fonts.heavy(30, -0.9), lineHeight: 34, textAlign: 'center' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
+  chip: { height: 32, paddingHorizontal: 12, borderRadius: 16, borderWidth: 1.5, borderCurve: 'continuous', justifyContent: 'center' },
   chipText: fonts.semibold(14),
-  plans: { gap: 10 },
-  pair: { flexDirection: 'row', gap: 10, alignItems: 'stretch' },
-  pairCell: { flex: 1 },
+  headline: { ...fonts.heavy(24, -0.6), lineHeight: 28, textAlign: 'center', marginTop: 2 },
+  plans: { gap: 12 },
   quiet: { alignSelf: 'center', paddingVertical: 4 },
   quietText: fonts.semibold(15),
   dock: {
@@ -306,16 +319,18 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    paddingTop: 12,
+    paddingTop: 14,
     paddingHorizontal: GUTTER,
     gap: 8,
     alignItems: 'center',
   },
   notice: { ...fonts.medium(13), lineHeight: 17, textAlign: 'center' },
-  confirm: { ...fonts.semibold(14, -0.1), lineHeight: 19, textAlign: 'center', paddingHorizontal: 4 },
-  notNow: { alignSelf: 'center', paddingVertical: 6, paddingHorizontal: 16 },
-  notNowText: fonts.bold(16),
+  confirm: { ...fonts.bold(15, -0.2), lineHeight: 20, textAlign: 'center', paddingHorizontal: 8 },
+  pillOuter: { alignSelf: 'stretch' },
+  pillFace: { height: 58, paddingHorizontal: 28, alignItems: 'center', justifyContent: 'center' },
+  pillLabel: fonts.heavy(19, -0.2),
+  notNow: { alignSelf: 'center', paddingVertical: 4, paddingHorizontal: 16 },
+  notNowText: fonts.semibold(16),
   terms: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 8 },
   termsText: { flexShrink: 1, ...fonts.medium(12), lineHeight: 16, textAlign: 'center' },
 });

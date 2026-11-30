@@ -15,7 +15,7 @@ import { Platform } from 'react-native';
 
 import { MAX_ZONES } from '@/entities/leg-zone';
 
-import type { AccentName } from '@/shared/config';
+import type { ClassicAccentName as AccentName } from '@/shared/config';
 import type { Translate } from '@/shared/lib/i18n';
 import type { FluentName } from '@/shared/ui/fluent-icon';
 
@@ -110,8 +110,8 @@ export type OnboardingStep = StepBase &
         /** Selecting more than one. `max` caps it. */
         multi?: boolean;
         max?: number;
-        /** What leads each answer in place of its emoji: nothing but the
-         * label (`peek`), the pair of feet (`side`), or, for an
+        /** What leads each answer in place of its emoji: Walkito peeking up
+         * over the card (`peek`), the pair of feet (`side`), or, for an
          * observation about the foot, how full a circle is (`verdict`).
          * `kit` lays the answers out as a grid of coloured tiles instead. */
         art?: 'peek' | 'side' | 'verdict' | 'kit';
@@ -126,7 +126,7 @@ export type OnboardingStep = StepBase &
          * funnel's "Foot pain changes your whole day."). */
         banner?: Phrase;
       }
-    /** A full-screen answer to the question before it: a heading, a
+    /** A full-screen answer to the question before it: mascot, a heading, a
      * line, tap anywhere. `of` names the question it reacts to. */
     | { kind: 'reaction'; of: 'role' | 'duration' | 'tried' }
     /** The first steps this morning, 0–10, the daily check-in's own question. */

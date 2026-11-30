@@ -3,7 +3,7 @@ import { HugeiconsIcon } from '@hugeicons/react-native';
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { exerciseById } from '@/entities/program';
-import { PRIMARY, clipShape, fonts, meterColors, palette } from '@/shared/config';
+import { CLASSIC_PRIMARY as PRIMARY, clipShape, classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
 import { ExercisePreview } from '@/widgets/session-player';
@@ -17,6 +17,13 @@ export type MovePreviewStepProps = {
   /** The move for where it hurts (`painMove`). Never sent anywhere: it is
    * chosen from the pain map, so it describes a body. */
   exerciseId: string;
+  /** Room the coach takes in the top-right corner, beside the heading. */
+  speakerInset?: number;
+  /** How tall he is there: the heading is at least that, so the clip starts
+   * under his feet. */
+  speakerSize?: number;
+  /** The clip opened full screen, or closed: the coach stops under it. */
+  onViewerChange?: (open: boolean) => void;
 };
 
 /**
@@ -33,7 +40,7 @@ export type MovePreviewStepProps = {
  * nothing of the foot is cropped and its still stands there until the film
  * arrives.
  */
-export function MovePreviewStep({ exerciseId }: MovePreviewStepProps) {
+export function MovePreviewStep({ exerciseId, speakerInset = 0, speakerSize = 0, onViewerChange }: MovePreviewStepProps) {
   const scheme = useColorScheme();
   const colors = palette[scheme];
   const meter = meterColors[scheme];
@@ -45,7 +52,7 @@ export function MovePreviewStep({ exerciseId }: MovePreviewStepProps) {
 
   return (
     <ScrollView style={styles.fill} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-      <View style={styles.head}>
+      <View style={[styles.head, { paddingRight: speakerInset, minHeight: speakerSize }]}>
         <Text style={[styles.eyebrow, { color: PRIMARY }]}>{t('onboarding.move.eyebrow')}</Text>
         <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>
           {t(exercise.titleKey)}
@@ -59,6 +66,7 @@ export function MovePreviewStep({ exerciseId }: MovePreviewStepProps) {
           fit="cover"
           expandPlacement="top-right"
           expandable
+          onViewerChange={onViewerChange}
         />
       </View>
       <Text style={[styles.body, { color: colors.foreground }]}>{t(exercise.rationaleKey)}</Text>

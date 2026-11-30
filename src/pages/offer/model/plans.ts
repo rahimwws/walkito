@@ -252,7 +252,7 @@ function firstChargeOf(kind: PaywallPeriod, plan: Plan): number {
 }
 
 /** The free days of a plan's trial, when it is counted in days or weeks. */
-function freeDaysOf(kind: PaywallPeriod, plan: Plan | null): number | null {
+export function freeDaysOf(kind: PaywallPeriod, plan: Plan | null): number | null {
   const offer = offerOn(kind, plan);
   if (offer?.kind !== 'free-trial') return null;
   if (offer.period.unit === 'day') return offer.period.count;

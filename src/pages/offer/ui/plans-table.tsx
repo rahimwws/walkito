@@ -2,7 +2,7 @@ import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { fonts } from '@/shared/config';
+import { classicFonts as fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 
 import { usePlansTheme } from './plans-theme';

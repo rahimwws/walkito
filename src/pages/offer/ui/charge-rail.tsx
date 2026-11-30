@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { fonts } from '@/shared/config';
+import { classicFonts as fonts } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
 
 import type { ChargeStop } from '../model/plans';

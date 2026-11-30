@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 
-import { PRIMARY, meterColors, palette, themes } from '@/shared/config';
+import { CLASSIC_PRIMARY as PRIMARY, filled, classicMeterColors as meterColors, classicPalette as palette, raised } from '@/shared/config';
 import { mix, shade } from '@/shared/lib/color';
 
 /**
@@ -9,26 +9,28 @@ import { mix, shade } from '@/shared/lib/color';
  * The step is drawn in the app's own appearance, as the onboarding before it
  * is: the navigation theme paints the screen, and the pieces here take the
  * page's surface and card from `palette`. It used to be a picture of the
- * product rather than a screen of the app (a light violet sky over a white
- * sheet, the same in the dark appearance), and the jump
+ * product rather than a screen of the app (a light violet sky with the mascot
+ * in it over a white sheet, the same in the dark appearance), and the jump
  * from two dark pages to a bright sky read as somebody else's pop-up.
  *
  * Everything that marks the choice (the chosen plan, the checks, the button)
- * is derived from `HUE`, the brand violet. The buy button is the app's own
- * primary button and takes none of these.
+ * is derived from `HUE`, the way the kit derives its own violet, so with
+ * `PRIMARY` these are the kit's `filled.*.primary` values.
  */
 const HUE: string = PRIMARY;
 
 type Plus = {
-  /** The chosen plan's border, the checks. */
+  /** The chosen plan's border, the checks, the button. */
   accent: string;
+  /** The ledge under anything filled with `accent`. */
+  accentLip: string;
   /** Words and ticks on `accent`. */
   onAccent: string;
   /** The highlighted word of the headline, on the surface. */
   lit: string;
   /** The chosen plan's fill. */
   wash: string;
-  /** A tint for a radio not chosen, and the trial's track. */
+  /** The chosen plan's lip, and a tint for a radio not chosen. */
   washEdge: string;
 };
 
@@ -41,7 +43,7 @@ type Sheet = {
   label: string;
   /** The quietest lines: "per month", "Not now". */
   caption: string;
-  /** A plan that is not chosen: its border. */
+  /** A plan that is not chosen: its border and its lip. */
   edge: string;
 };
 
@@ -51,7 +53,8 @@ const LIGHT: PlansTheme = {
   scheme: 'light',
   PLUS: {
     accent: shade(HUE, 0.1),
-    onAccent: themes.light.colors.onTone,
+    accentLip: shade(shade(HUE, 0.1), 0.2),
+    onAccent: filled.light.primary.label,
     lit: shade(HUE, 0.1),
     wash: mix('#FFFFFF', HUE, 0.1),
     washEdge: mix('#FFFFFF', HUE, 0.45),
@@ -62,17 +65,19 @@ const LIGHT: PlansTheme = {
     ink: palette.light.foreground,
     label: meterColors.light.label,
     caption: meterColors.light.caption,
-    edge: themes.light.colors.separator,
+    edge: raised.light.edge,
   },
 };
 
-/** The app's dark page: its own surface and card, the violet, and a lighter
- * violet for the lit word, which the violet is too dim for on near-black. */
+/** The app's dark page: its own surface and card, the kit's dark violet, and
+ * a lighter violet for the lit word, which the filled one is too dim for on
+ * near-black. */
 const DARK: PlansTheme = {
   scheme: 'dark',
   PLUS: {
-    accent: HUE,
-    onAccent: themes.dark.colors.onTone,
+    accent: filled.dark.primary.face,
+    accentLip: filled.dark.primary.lip,
+    onAccent: filled.dark.primary.label,
     lit: mix(HUE, '#FFFFFF', 0.3),
     wash: mix(palette.dark.card, HUE, 0.16),
     washEdge: mix(palette.dark.card, HUE, 0.5),
@@ -83,7 +88,7 @@ const DARK: PlansTheme = {
     ink: palette.dark.foreground,
     label: meterColors.dark.label,
     caption: meterColors.dark.caption,
-    edge: mix(palette.dark.card, '#FFFFFF', 0.12),
+    edge: raised.dark.edge,
   },
 };
 

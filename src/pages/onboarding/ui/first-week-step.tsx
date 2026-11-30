@@ -22,16 +22,18 @@ export type FirstWeekStepProps = {
   answers: Answers;
   /** The page's button squash: it dips once when the last card is reached. */
   squash: SharedValue<number>;
+  /** The full-screen clip opened or closed, for anything the page pauses. */
+  onViewerChange?: (open: boolean) => void;
 };
 
 /**
  * The first week, before anybody pays: the moves in it, playing, one tall
- * card each, with why each is in the plan.
+ * card each, with the coach pointing at them and saying why.
  *
  * The product shown rather than described. This wrapper only turns answers
  * into cards; the deck is `WeekDeck`.
  */
-export function FirstWeekStep({ answers, squash }: FirstWeekStepProps) {
+export function FirstWeekStep({ answers, squash, onViewerChange }: FirstWeekStepProps) {
   const t = useT();
 
   const settings = planSettingsFrom(answers, null);
@@ -77,6 +79,7 @@ export function FirstWeekStep({ answers, squash }: FirstWeekStepProps) {
       minutes={settings.defaultMinutes ?? DEFAULT_SETTINGS.defaultMinutes}
       mirrored={mirroredFor(sideOf(answers))}
       squash={squash}
+      onViewerChange={onViewerChange}
     />
   );
 }

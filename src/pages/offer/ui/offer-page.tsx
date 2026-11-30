@@ -38,6 +38,7 @@ import { register, track, type PaywallPlacement, type PlanShown } from '@/shared
 import { logAppsFlyerEvent } from '@/shared/lib/appsflyer';
 import { useLanguage, useT, type Key } from '@/shared/lib/i18n';
 import { usePaywall } from '@/shared/lib/paywall';
+import { useHoldDark } from '@/shared/lib/theme';
 import { recordAppEvent } from '@/shared/lib/supabase';
 
 import { afterDayOneTitle } from '../model/after-day-one';
@@ -95,6 +96,7 @@ export function OfferPage() {
   // And once more for somebody who passed on it and then tapped a Day 1
   // reminder: that tap opens the two minutes, not the plans, whether it
   // launched the app (read before this mounts) or found it running.
+  useHoldDark();
   const [tasting, setTasting] = useState(() => !paywallSkipped() && (firstSession() == null || firstSessionAgain()));
   const again = useFirstSessionAgain();
   useEffect(() => {
@@ -138,9 +140,9 @@ export function PaywallWall({ onClose, afterDayOne = false }: { onClose: () => v
  * purchase (Android: whatever its offerings still hold, the weekly
  * subscription among them).
  *
- * One page, opening on the plans (`plans-step.tsx`): her goal over two plans
- * side by side at equal weight, then the chosen plan's first charges with
- * their dates. Which plan is first and chosen, and which shelf each card
+ * One page, opening on the plans (`plans-step.tsx`): her goal over the plans,
+ * stacked in the classic look, with the chosen plan's first charges and
+ * their dates inside its card. Which plan is first and chosen, and which shelf each card
  * comes from, is the lineup (`lineup.ts`), switched remotely by the PostHog
  * flag `paywall_default_plan` (`monthly_trial` unless it says otherwise).
  * Every price is the store's, and each card's largest figure is the amount
@@ -153,6 +155,7 @@ export function PaywallWall({ onClose, afterDayOne = false }: { onClose: () => v
  * to Home's free first session, never into the app.
  */
 function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolean; onClose?: () => void; afterDayOne?: boolean }) {
+  useHoldDark();
   const router = useRouter();
   const t = useT();
   const language = useLanguage();

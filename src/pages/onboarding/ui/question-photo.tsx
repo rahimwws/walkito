@@ -1,7 +1,7 @@
 import { Image, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 
-import { fonts, meterColors } from '@/shared/config';
+import { classicFonts as fonts, classicMeterColors as meterColors } from '@/shared/config';
 import { useColorScheme } from '@/shared/lib/theme';
 
 /**

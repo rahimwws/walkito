@@ -11,12 +11,12 @@ import Svg, { Path } from 'react-native-svg';
 
 import { exerciseById } from '@/entities/program';
 import { GoalChips } from '@/entities/profile';
-import { PRIMARY, accents, clipShape, colors as tokens, fonts, meterColors, palette } from '@/shared/config';
+import { CLASSIC_PRIMARY as PRIMARY, classicAccents as accents, clipShape, classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
 import { useT, type Key } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
-import { Button } from '@/shared/ui/button';
+import { Button3D } from '@/shared/ui/button-3d';
 import { FluentIcon } from '@/shared/ui/fluent-icon';
-import { OptionCard } from '@/shared/ui/option-card';
+import { OptionCard3D } from '@/shared/ui/option-card-3d';
 import { TimePicker } from '@/shared/ui/time-picker';
 import { CLIP_BACKDROP, ExercisePreview, SessionView, posterFor, thumbFor, type PlaylistStep } from '@/widgets/session-player';
 import type { ProgramDay } from '@/entities/program';
@@ -25,7 +25,7 @@ import { FELT, type Felt, type PeekTiles } from '../model/story';
 
 /**
  * The onboarding's story screens, from the web funnel's v4/v5, drawn with the
- * app's own pieces: its fonts, its cards, its answers and buttons, its
+ * app's own pieces: its fonts, its cards, its 3D answers and buttons, its
  * clips and stills. Each is a body for the onboarding page, which keeps the
  * header, the progress and the shared button around it.
  */
@@ -45,7 +45,7 @@ export function LifeBanner({ text }: { text: string }) {
 
 // ── The three cards ──────────────────────────────────────────────────────────
 
-/** Real feet on every card: the three stills the web funnel shows. */
+/** Real feet on every card, no mascot: the three stills the web funnel shows. */
 const CARD_POSTER = { fault: 'short_foot_seated', path: 'big_toe_lift', research: 'heel_raise_double' } as const;
 const JOURNALS: readonly Key[] = ['story.research.bjsm', 'story.research.jospt', 'story.research.ajsm', 'story.research.msse'];
 const CARDS = ['fault', 'path', 'research'] as const;
@@ -101,20 +101,20 @@ export function CompareStep() {
   const colors = palette[scheme];
   const meter = meterColors[scheme];
   const t = useT();
-  const column = (heading: string, items: readonly Key[], ours: boolean) => (
+  const column = (heading: string, items: readonly Key[], raised: boolean) => (
     <View
       style={[
         styles.versus,
         { backgroundColor: colors.card },
-        ours ? { borderColor: PRIMARY, borderWidth: 2 } : { opacity: 0.85 },
+        raised ? { borderColor: PRIMARY, borderWidth: 2, transform: [{ translateY: -10 }] } : { opacity: 0.85 },
       ]}>
-      <Text style={[styles.versusHead, { color: ours ? PRIMARY : meter.label }]} maxFontSizeMultiplier={1.3}>
+      <Text style={[styles.versusHead, { color: raised ? PRIMARY : meter.label }]} maxFontSizeMultiplier={1.3}>
         {heading}
       </Text>
       {items.map((key) => (
         <View key={key} style={styles.versusRow}>
-          <HugeiconsIcon icon={ours ? Tick02Icon : Cancel01Icon} size={18} color={ours ? PRIMARY : meter.caption} strokeWidth={2.2} />
-          <Text style={[styles.versusText, { color: ours ? colors.foreground : meter.label }]} maxFontSizeMultiplier={1.3}>
+          <HugeiconsIcon icon={raised ? Tick02Icon : Cancel01Icon} size={18} color={raised ? PRIMARY : meter.caption} strokeWidth={2.2} />
+          <Text style={[styles.versusText, { color: raised ? colors.foreground : meter.label }]} maxFontSizeMultiplier={1.3}>
             {t(key)}
           </Text>
         </View>
@@ -278,15 +278,15 @@ export function FirstMoveStep({
         </Text>
       </ScrollView>
       <View style={styles.moveFoot}>
-        <Button
+        <Button3D
           label={t('story.move.start')}
           onPress={() => {
             completed.current = false;
             onStart();
             setPlaying(true);
           }}
-          size="lg"
-          fullWidth
+          size="xl"
+          docked
         />
         <Pressable accessibilityRole="button" onPress={onSkip} hitSlop={8} style={({ pressed }) => [styles.quiet, pressed && { opacity: 0.6 }]}>
           <Text style={[styles.quietText, { color: meter.label }]}>{t('story.move.skip')}</Text>
@@ -353,7 +353,7 @@ export function FeltStep({ exerciseId, value, onPick }: { exerciseId: string; va
       <Text style={[styles.lead, { color: meter.label }]}>{t('story.felt.blurb')}</Text>
       <View accessibilityRole="radiogroup" style={styles.answers}>
         {FELT.map((felt) => (
-          <OptionCard key={felt} label={t(FELT_LABEL[felt])} selected={value === felt} mode="single" onPress={() => onPick(felt)} />
+          <OptionCard3D key={felt} label={t(FELT_LABEL[felt])} selected={value === felt} mode="single" onPress={() => onPick(felt)} />
         ))}
       </View>
     </ScrollView>
@@ -666,7 +666,7 @@ const styles = StyleSheet.create({
   review: { borderRadius: 22, borderCurve: 'continuous', padding: 18, gap: 12 },
   reviewWho: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   avatar: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { ...fonts.heavy(16), color: tokens.onAccent },
+  avatarText: { ...fonts.heavy(16), color: '#FFFFFF' },
   reviewer: { ...fonts.bold(17, -0.2), flex: 1 },
   stars: { flexDirection: 'row', gap: 2 },
   quote: { ...fonts.medium(16), lineHeight: 23 },
@@ -680,7 +680,7 @@ const styles = StyleSheet.create({
   clip: { alignSelf: 'center', borderRadius: 24, borderCurve: 'continuous', overflow: 'hidden' },
   cue: { borderRadius: 18, borderCurve: 'continuous', padding: 14 },
   cueText: { ...fonts.semibold(16, -0.1), lineHeight: 22 },
-  moveFoot: { gap: 10, paddingTop: 10 },
+  moveFoot: { gap: 10, paddingTop: 10, marginHorizontal: -8 },
 
   feltContent: { gap: 12, paddingBottom: 12 },
   feltTop: { height: 170, borderRadius: 26, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center', marginBottom: 8, overflow: 'hidden' },
@@ -688,7 +688,7 @@ const styles = StyleSheet.create({
   answers: { gap: 10, marginTop: 8 },
 
   praise: { flex: 1, borderRadius: 32, borderCurve: 'continuous', padding: 28, justifyContent: 'center', gap: 14, marginBottom: 8 },
-  praiseTitle: { ...fonts.heavy(36, -1), lineHeight: 42, color: tokens.onAccent },
+  praiseTitle: { ...fonts.heavy(36, -1), lineHeight: 42, color: '#FFFFFF' },
   praiseRow: { gap: 16 },
   praiseTick: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
 
@@ -714,7 +714,7 @@ const styles = StyleSheet.create({
   tileLocked: { backgroundColor: 'rgba(0,0,0,0.4)' },
   tileRow: { flexDirection: 'row', gap: 12 },
   tileTag: { position: 'absolute', top: 12, left: 12, backgroundColor: PRIMARY, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
-  tileTagText: { ...fonts.bold(13), color: tokens.onAccent },
+  tileTagText: { ...fonts.bold(13), color: '#FFFFFF' },
   tileFoot: { padding: 14, gap: 8 },
   tileTitle: { ...fonts.heavy(19, -0.3), lineHeight: 23, color: '#FFFFFF' },
   tileLabel: { padding: 12 },

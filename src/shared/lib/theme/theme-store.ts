@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { Appearance, DevSettings, useColorScheme as useSystemColorScheme } from 'react-native';
 
 import {
@@ -74,7 +74,7 @@ export function setThemePreference(next: ThemePreference): void {
   if (next === preference) return;
   preference = next;
   kv.set(THEME_PREFERENCE_KEY, next);
-  applyNative(next);
+  if (holds === 0) applyNative(next);
   listeners.forEach((listener) => listener());
   restartForScheme(next);
 }
@@ -84,6 +84,41 @@ function subscribe(listener: () => void): () => void {
   return () => {
     listeners.delete(listener);
   };
+}
+
+/**
+ * Screens drawn in the classic dark look (the onboarding and the paywall, as
+ * 1.0.x drew them, when the app was dark only) hold the appearance dark while
+ * they are up, natives included, and hand it back to the stored choice when
+ * the last of them goes. Counted, and released a moment late, so one such
+ * screen replacing another never flashes the app's own appearance between
+ * them. iOS only: Android resolves its colours at boot and would restart.
+ */
+let holds = 0;
+const RELEASE_MS = 400;
+
+function holdDark(): () => void {
+  if (!followsLive) return () => {};
+  holds += 1;
+  if (holds === 1) {
+    applyNative('dark');
+    listeners.forEach((listener) => listener());
+  }
+  return () => {
+    setTimeout(() => {
+      holds -= 1;
+      if (holds > 0) return;
+      applyNative(preference);
+      listeners.forEach((listener) => listener());
+    }, RELEASE_MS);
+  };
+}
+
+const getHeld = () => holds > 0;
+
+/** Holds the appearance dark while the calling screen is mounted. */
+export function useHoldDark(): void {
+  useEffect(() => holdDark(), []);
 }
 
 /** The stored choice, 'system' included. To render, use `useColorScheme()`
@@ -119,8 +154,10 @@ export function useColorScheme(): 'light' | 'dark' {
   // the rules of hooks the first time the platform answer differed.
   const current = useThemePreference();
   const system = useSystemColorScheme();
+  const held = useSyncExternalStore(subscribe, getHeld, getHeld);
 
   if (!followsLive) return bootScheme;
+  if (held) return 'dark';
   if (current !== 'system') return current;
   return system === 'dark' ? 'dark' : 'light';
 }
