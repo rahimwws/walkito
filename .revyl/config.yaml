@@ -1,0 +1,31 @@
+project:
+    id: 79141d28-e0c4-4ca8-a452-d240c4de1430
+session:
+    idle_timeout_seconds: 1800
+build:
+    framework: expo
+    profiles:
+        preview:
+            ios:
+                app_id: b700c1a7-cd57-4ef5-84ab-58d4469cdc01
+                env:
+                    APP_VARIANT: preview
+                secrets:
+                    - EXPO_PUBLIC_SUPABASE_URL
+                    - EXPO_PUBLIC_SUPABASE_ANON_KEY
+                setup_commands:
+                    - curl -fsSL https://bun.sh/install | bash -s "bun-v1.2.22"
+                    - PATH="$HOME/.bun/bin:$PATH" bun install --frozen-lockfile
+                    - if [ ! -d ios ]; then npx expo prebuild --platform ios --no-install; fi
+                build_commands:
+                    - cd ios && if [ ! -d Pods ]; then pod install; fi && WS=$(ls -d *.xcworkspace | head -n 1) && xcodebuild -workspace "$WS" -scheme "${WS%.xcworkspace}" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 -derivedDataPath build
+                output_path: ios/build/Build/Products/Release-iphonesimulator/*.app
+pr_review:
+    enabled: true
+    build:
+        kind: revyl
+        profile: preview
+    proof_of_changes:
+        enabled: true
+        harness:
+            kind: revyl
