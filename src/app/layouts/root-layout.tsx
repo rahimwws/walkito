@@ -57,7 +57,7 @@ import {
 import { configureObserve, markInteractive } from '@/shared/lib/observe';
 // Imported for its module-scope side effect as much as anything: reading the
 // stored preference applies the saved appearance before the first render.
-import '@/shared/lib/theme';
+import { useColorScheme } from '@/shared/lib/theme';
 import { IntroRevealProvider, SplashReveal } from '@/shared/ui/splash';
 
 import { FORM_SHEET, sheetRouteOptions } from './form-sheet';
@@ -100,6 +100,14 @@ const ObserveRoot: ComponentType<{ children: ReactNode }> = (() => {
     return ({ children }: { children: ReactNode }) => <>{children}</>;
   }
 })();
+
+/** The status bar in the scheme the app renders in, which a held dark
+ * (the classic onboarding and paywall) can differ from the system's: 'auto'
+ * reads the system and would draw dark text on their dark pages. */
+function SchemeStatusBar() {
+  const scheme = useColorScheme();
+  return <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />;
+}
 
 export function RootLayout() {
   return (
@@ -477,7 +485,7 @@ function RootLayoutInner() {
                   />
                 </Stack.Protected>
               </Stack>
-              <StatusBar style="auto" />
+              <SchemeStatusBar />
               {/* An over-the-air update or a new App Store build, offered in a
                   sheet, and the "up to date" note after the restart. Mounted
                   with the fonts, so neither draws in a fallback face. Updates
