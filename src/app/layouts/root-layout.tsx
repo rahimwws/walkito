@@ -222,6 +222,17 @@ function RootLayoutInner() {
     if (tryingOut && tourState === 'done') offerAfterDayOne();
   }, [tryingOut, tourState]);
   const tabsReachable = onboarded && ((entitled && !setupPending) || (lapsed && browsing) || tryingOut);
+  // Where a guarded route sends you. Without it expo-router falls back to the
+  // shortest unguarded route name, which opened a fresh install on /profile.
+  const door = !onboarded
+    ? '/onboarding'
+    : tabsReachable
+      ? '/'
+      : entitled
+        ? '/setup'
+        : lapsed
+          ? '/expired'
+          : '/offer';
   useOneLinks(tabsReachable);
   usePendingLink(tabsReachable);
   // The first-step routine's morning: the notification's tap, or the first
@@ -296,7 +307,7 @@ function RootLayoutInner() {
                     thrown back into the flow with the tabs unreachable. The
                     comment above described the intended behaviour the whole
                     time, which is why it read as correct. */}
-                <Stack.Protected guard={!onboarded}>
+                <Stack.Protected redirectTo={door} guard={!onboarded}>
                   <Stack.Screen
                     name="onboarding"
                     options={{ headerShown: false, animation: 'fade', gestureEnabled: false }}
@@ -323,7 +334,7 @@ function RootLayoutInner() {
                     (`pages/offer` draws them in place of the plans), so
                     somebody who skipped it is still here, and still without
                     the tabs. */}
-                <Stack.Protected guard={onboarded && !entitled && !lapsed && !skipped}>
+                <Stack.Protected redirectTo={door} guard={onboarded && !entitled && !lapsed && !skipped}>
                   <Stack.Screen
                     name="offer"
                     options={{
@@ -341,7 +352,7 @@ function RootLayoutInner() {
                     paywall — see the note on `lapsed` above. Guarded on
                     `!browsing` so answering it with "Not now" is answering it
                     once, rather than meeting it again every cold launch. */}
-                <Stack.Protected guard={onboarded && !entitled && lapsed && !browsing}>
+                <Stack.Protected redirectTo={door} guard={onboarded && !entitled && lapsed && !browsing}>
                   <Stack.Screen
                     name="expired"
                     options={{
@@ -358,7 +369,7 @@ function RootLayoutInner() {
                     to start anything while `sessionsLocked()` holds. */}
                 {/* Straight after the first purchase, once: the same one-way door
                     as the paywall, so there is nothing behind it to swipe to. */}
-                <Stack.Protected guard={onboarded && entitled && setupPending}>
+                <Stack.Protected redirectTo={door} guard={onboarded && entitled && setupPending}>
                   <Stack.Screen
                     name="setup"
                     options={{
@@ -373,7 +384,7 @@ function RootLayoutInner() {
                 {/* The tabs: paid and past setup, or browsing after access
                     ended (above). `tabsReachable`, so the links wait for the
                     same thing. */}
-                <Stack.Protected guard={tabsReachable}>
+                <Stack.Protected redirectTo={door} guard={tabsReachable}>
                   <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                   {/* A routine from the Quick tab or Home's row: a pushed
                       page over the tabs, under the same guard, so it goes
@@ -404,13 +415,15 @@ function RootLayoutInner() {
                     dismiss back out of; this is somewhere you go, and it holds
                     the exits Apple expects to be findable rather than
                     dismissed past. */}
-                <Stack.Screen
-                  name="profile"
-                  options={{
-                    headerShown: false,
-                    presentation: 'card',
-                  }}
-                />
+                <Stack.Protected redirectTo={door} guard={tabsReachable}>
+                  <Stack.Screen
+                    name="profile"
+                    options={{
+                      headerShown: false,
+                      presentation: 'card',
+                    }}
+                  />
+                </Stack.Protected>
 
                 {/* Native form sheet sized to its content, so the list rises
                     only as far as it needs and the app stays visible behind
@@ -444,7 +457,7 @@ function RootLayoutInner() {
                 {/* Today's two sheets: "Why today looks like this" and the
                     first-step wake time. Guarded with the tabs so neither can
                     become the launch fallback (see `sheet-route.tsx`). */}
-                <Stack.Protected guard={tabsReachable}>
+                <Stack.Protected redirectTo={door} guard={tabsReachable}>
                   <Stack.Screen name="why" options={FORM_SHEET} />
                   <Stack.Screen name="first-step-time" options={FORM_SHEET} />
                 </Stack.Protected>
@@ -457,7 +470,7 @@ function RootLayoutInner() {
                 <Stack.Screen name="sheet/[name]" options={sheetRouteOptions} />
                 {/* "You're in" after a purchase or a restore: a one-way door
                     over the tabs, raised by `useYoureInPresenter`. */}
-                <Stack.Protected guard={tabsReachable}>
+                <Stack.Protected redirectTo={door} guard={tabsReachable}>
                   <Stack.Screen
                     name="youre-in"
                     options={{ headerShown: false, presentation: 'fullScreenModal', gestureEnabled: false, animation: 'fade' }}
