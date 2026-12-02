@@ -24,6 +24,7 @@ describe('v3 palette', () => {
   test.each([
     ['the page', p.page],
     ['the surface', p.surface],
+    ['the soft violet', p.violetSoft],
   ])('muted ink reads 4.5:1 on %s, the only surfaces it is used on', (_name, surface) => {
     expect(contrast(p.inkMuted, surface)).toBeGreaterThanOrEqual(4.5);
   });
@@ -53,12 +54,14 @@ describe('v3 palette', () => {
 
 describe('v3 type', () => {
   test('nothing a person has to read is under 17', () => {
-    const { small, ...read } = v3Type;
+    const { small, fine, ...read } = v3Type;
     for (const [name, style] of Object.entries(read)) {
       expect(style.fontSize, name).toBeGreaterThanOrEqual(17);
     }
-    // Chrome only, and never smaller than the app's smallest chrome.
+    // Chrome and the renewal terms only, and never smaller than the app's
+    // smallest chrome.
     expect(small.fontSize).toBeGreaterThanOrEqual(13);
+    expect(fine.fontSize).toBeGreaterThanOrEqual(13);
   });
 
   test('the bottom action area cannot outgrow the content: buttons scale least', () => {

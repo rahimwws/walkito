@@ -15,7 +15,7 @@ import { usePlansTheme } from './plans-theme';
  * reads as a free-vs-paid comparison with the free column missing, and the
  * paywall is the only way into the app, so there is no other tier to compare.
  */
-const ROWS = ['offer.plans.rowSessions', 'offer.plans.rowPlan', 'offer.plans.rowTests', 'offer.plans.rowMorning'] as const;
+export const PLAN_ROWS = ['offer.plans.rowSessions', 'offer.plans.rowPlan', 'offer.plans.rowTests', 'offer.plans.rowMorning'] as const;
 
 const MARK = 22;
 
@@ -27,7 +27,7 @@ export function PlansTable() {
       <Text style={[styles.heading, { color: SHEET.ink }]} accessibilityRole="header" maxFontSizeMultiplier={1.4}>
         {t('offer.plans.tableTitle')}
       </Text>
-      {ROWS.map((label) => (
+      {PLAN_ROWS.map((label) => (
         <View key={label} accessible style={styles.row}>
           <View style={[styles.mark, { backgroundColor: PLUS.accent }]}>
             <HugeiconsIcon icon={Tick02Icon} size={14} color={PLUS.onAccent} strokeWidth={3} />

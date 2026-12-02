@@ -37,13 +37,15 @@ import { freeTrialOf, remindBeforeTrialEnds, TRIAL_REMINDER_DAYS } from '@/featu
 import { register, track, type PaywallPlacement, type PlanShown } from '@/shared/lib/analytics';
 import { logAppsFlyerEvent } from '@/shared/lib/appsflyer';
 import { useLanguage, useT, type Key } from '@/shared/lib/i18n';
+import { useOnboardingArm } from '@/shared/lib/onboarding-arm';
 import { usePaywall } from '@/shared/lib/paywall';
-import { useHoldDark } from '@/shared/lib/theme';
+import { useHoldAppearance } from '@/shared/lib/theme';
 import { recordAppEvent } from '@/shared/lib/supabase';
 
 import { afterDayOneTitle } from '../model/after-day-one';
 import { giftOpens, giftPlan } from '../model/gift';
 import { giftSeen, markGiftSeen } from '../model/gift-store';
+import { headKeyV3 } from '../model/head-v3';
 import { firstChoice, lineupFor, plansOf, shownKinds, type Shelves } from '../model/lineup';
 import { nextDay } from '../model/next-day';
 import { chargeTimeline, hasIntroMonth, sheetLine, splitHighlight } from '../model/plans';
@@ -52,6 +54,7 @@ import { CancelQuestion, takeCancelQuestion, type CancelReason } from './cancel-
 import { ExitGift } from './exit-gift';
 import { FirstSession } from './first-session';
 import { PlansStep, type PlansStepRow } from './plans-step';
+import { PlansStepV3 } from './v3/plans-step-v3';
 
 /** The goal they picked, in the words onboarding offered it in. */
 const GOAL_WORDS: Readonly<Record<string, Key>> = {
@@ -96,12 +99,16 @@ export function OfferPage() {
   // And once more for somebody who passed on it and then tapped a Day 1
   // reminder: that tap opens the two minutes, not the plans, whether it
   // launched the app (read before this mounts) or found it running.
-  useHoldDark();
-  const [tasting, setTasting] = useState(() => !paywallSkipped() && (firstSession() == null || firstSessionAgain()));
+  //
+  // Never in the v3 arm: v3 has no move inside the onboarding and opens on
+  // the plans, in its own light look (`PlansStepV3`).
+  const v3 = useOnboardingArm() === 'v3';
+  useHoldAppearance(v3 ? 'light' : 'dark');
+  const [tasting, setTasting] = useState(() => !v3 && !paywallSkipped() && (firstSession() == null || firstSessionAgain()));
   const again = useFirstSessionAgain();
   useEffect(() => {
-    if (again && !paywallSkipped()) setTasting(true);
-  }, [again]);
+    if (again && !v3 && !paywallSkipped()) setTasting(true);
+  }, [again, v3]);
   return (
     <View style={styles.full}>
       {tasting && !comeback ? (
@@ -155,7 +162,11 @@ export function PaywallWall({ onClose, afterDayOne = false }: { onClose: () => v
  * to Home's free first session, never into the app.
  */
 function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolean; onClose?: () => void; afterDayOne?: boolean }) {
-  useHoldDark();
+  /** Somebody in the v3 onboarding arm sees the same plans in the v3 look
+   * (`PlansStepV3`), light whatever the phone is set to. Every rule below is
+   * one and the same for both. */
+  const v3 = useOnboardingArm() === 'v3';
+  useHoldAppearance(v3 ? 'light' : 'dark');
   const router = useRouter();
   const t = useT();
   const language = useLanguage();
@@ -250,9 +261,11 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
         : named
           ? t('offer.head.eyebrowNamed', { name: profileName })
           : t('offer.head.eyebrow');
+    // v3 asks no goal: its title is from where she said it hurts.
+    const title = v3 ? t(headKeyV3(intake == null ? null : painAreasOf(intake.pain)[0])) : (why ?? headline('offer.plans.headline'));
     return {
       eyebrow,
-      title: boosted ? headline('offer.plans.headlineComeback') : (why ?? headline('offer.plans.headline')),
+      title: boosted ? headline('offer.plans.headlineComeback') : title,
       chips: boosted ? [] : chips,
     };
   });
@@ -762,8 +775,9 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
     missing: loaded && plans[kind] == null && !devPreview,
   }));
 
+  const Plans = v3 ? PlansStepV3 : PlansStep;
   return (
-    <PlansStep
+    <Plans
       head={head}
       rows={rows}
       selected={tier}
@@ -791,7 +805,7 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
       {gift != null && (
         <ExitGift plan={gift} visible={giftShown} busy={giftBusy} onBuy={() => void buyGift()} onDecline={declineGift} />
       )}
-    </PlansStep>
+    </Plans>
   );
 }
 

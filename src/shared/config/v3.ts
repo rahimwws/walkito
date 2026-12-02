@@ -24,8 +24,8 @@ export const v3Palette = {
   surface: '#FFFFFF',
   /** Text, and anything drawn as strongly as text. */
   ink: '#1F1B2E',
-  /** Secondary text. On the page and the white surface only: on a pastel or
-   * the soft violet it falls under 4.5:1, so text there is `ink`. */
+  /** Secondary text. On the page, the white surface and the soft violet
+   * only: on a pastel it falls under 4.5:1, so text there is `ink`. */
   inkMuted: '#6B6680',
   /** The brand violet: the primary button, the chosen answer, progress. */
   violet: '#6D28D9',
@@ -84,8 +84,13 @@ export const v3Type = {
   label: { ...v3Fonts.semibold(17), lineHeight: 22 },
   caption: { ...v3Fonts.regular(17), lineHeight: 22 },
   button: v3Fonts.bold(19, -0.1),
+  /** The amount billed on a plan: the largest figure on its card. */
+  price: { ...v3Fonts.heavy(24, -0.4), lineHeight: 30 },
   /** Chrome only (a badge, a step count): never a sentence. */
   small: v3Fonts.semibold(14),
+  /** The renewal terms under a purchase button, and nothing else: small
+   * print, as the app's own terms are. */
+  fine: { ...v3Fonts.medium(14), lineHeight: 19 },
 } as const;
 
 export const v3MaxScale = {
