@@ -1,7 +1,7 @@
 import ArrowLeft02Icon from '@hugeicons/core-free-icons/ArrowLeft02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -50,17 +50,36 @@ export type V3ScreenProps = {
   style?: StyleProp<ViewStyle>;
 };
 
+const TintContext = createContext<((tint: V3Pastel | undefined) => void) | null>(null);
+
+/**
+ * A step names its own tint from inside: the engine keeps one `V3Screen` up
+ * and does not know each step's pastel. The tint follows the step on
+ * screen (it is set as the step mounts and dropped as it leaves), and fades
+ * in over the last as the `tint` prop does. A `tint` prop wins.
+ */
+export function useV3ScreenTint(tint: V3Pastel | undefined): void {
+  const set = useContext(TintContext);
+  useEffect(() => {
+    set?.(tint);
+    return () => set?.(undefined);
+  }, [set, tint]);
+}
+
 export function V3Screen({ header, children, background = v3Palette.page, tint, style }: V3ScreenProps) {
   const insets = useSafeAreaInsets();
+  const [stepTint, setStepTint] = useState<V3Pastel | undefined>(undefined);
   return (
     <KeyboardAvoidingView
       behavior="padding"
       keyboardVerticalOffset={0}
       style={[styles.screen, { backgroundColor: background, paddingTop: insets.top }, style]}>
       <StatusBar style="dark" />
-      <Tints tint={tint} page={background} />
+      <Tints tint={tint ?? stepTint} page={background} />
       {header}
-      <View style={styles.fill}>{children}</View>
+      <TintContext.Provider value={setStepTint}>
+        <View style={styles.fill}>{children}</View>
+      </TintContext.Provider>
     </KeyboardAvoidingView>
   );
 }
