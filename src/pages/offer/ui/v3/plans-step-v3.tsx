@@ -130,7 +130,7 @@ export function PlansStepV3({
                   </Text>
                 </View>
               )}
-              <LegalLinks onRestore={onRestore} disabled={busy} scheme="light" />
+              <LegalLinks onRestore={onRestore} disabled={busy} scheme="light" maxFontSizeMultiplier={v3MaxScale.button} />
             </>
           }>
           <View style={styles.head}>
