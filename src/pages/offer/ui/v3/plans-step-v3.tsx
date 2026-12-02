@@ -9,7 +9,6 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 import { v3MaxScale, v3Palette, v3Pastels, v3Radius, v3Size, v3Space, v3Type } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { ReplayMask } from '@/shared/ui/replay-mask';
-import { LegalLinks } from '@/shared/ui/subscription-terms';
 import { V3Button } from '@/shared/ui/v3/button';
 import { V3Body, V3Header, V3Screen } from '@/shared/ui/v3/screen';
 
@@ -17,6 +16,7 @@ import { describeCta, describePlan, freeDaysOf, splitHighlight, type CtaCopy } f
 import type { PlansStepProps, PlansStepRow } from '../plans-step';
 import { PLAN_ROWS } from '../plans-table';
 import { ChargeRailV3 } from './charge-rail-v3';
+import { LegalLinksV3 } from './legal-links-v3';
 import { PlanCardV3 } from './plan-card-v3';
 
 const TICK = 22;
@@ -130,7 +130,7 @@ export function PlansStepV3({
                   </Text>
                 </View>
               )}
-              <LegalLinks onRestore={onRestore} disabled={busy} scheme="light" maxFontSizeMultiplier={v3MaxScale.button} />
+              <LegalLinksV3 onRestore={onRestore} disabled={busy} />
             </>
           }>
           <View style={styles.head}>
@@ -255,5 +255,5 @@ const styles = StyleSheet.create({
   notice: { ...v3Type.caption, color: v3Palette.inkMuted, textAlign: 'center' },
   confirm: { ...v3Type.label, color: v3Palette.ink, textAlign: 'center' },
   terms: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: v3Space.sm },
-  termsText: { ...v3Type.fine, color: v3Palette.inkMuted, flexShrink: 1, textAlign: 'center' },
+  termsText: { ...v3Type.caption, color: v3Palette.inkMuted, flexShrink: 1, textAlign: 'center' },
 });

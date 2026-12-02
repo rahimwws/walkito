@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
     backgroundColor: v3Palette.violet,
     marginBottom: 2,
   },
-  badgeText: { ...v3Type.small, color: v3Palette.onViolet },
+  badgeText: { ...v3Type.label, color: v3Palette.onViolet },
   mark: {
     width: v3Size.check,
     height: v3Size.check,

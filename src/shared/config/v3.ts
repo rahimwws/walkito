@@ -67,7 +67,9 @@ export const v3Fonts = classicFonts;
 export const v3Faces = classicFaces;
 
 /**
- * The type scale. Nothing a person has to read is under 17.
+ * The type scale. Nothing a person has to read is under 17: a badge, the
+ * price terms and the renewal wording included. The one exception is
+ * `legal`, the three links under a purchase button.
  *
  * `maxScale` caps Dynamic Type per role (`maxFontSizeMultiplier`): answers
  * and body text grow to twice their size and the screen scrolls; a title
@@ -86,11 +88,9 @@ export const v3Type = {
   button: v3Fonts.bold(19, -0.1),
   /** The amount billed on a plan: the largest figure on its card. */
   price: { ...v3Fonts.heavy(24, -0.4), lineHeight: 30 },
-  /** Chrome only (a badge, a step count): never a sentence. */
-  small: v3Fonts.semibold(14),
-  /** The renewal terms under a purchase button, and nothing else: small
-   * print, as the app's own terms are. */
-  fine: { ...v3Fonts.medium(14), lineHeight: 19 },
+  /** Terms of use, Privacy policy and Restore purchases, and nothing else:
+   * 15, never smaller, and never grown past `v3MaxScale.button`. */
+  legal: { ...v3Fonts.medium(15), lineHeight: 20 },
 } as const;
 
 export const v3MaxScale = {

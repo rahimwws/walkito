@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
     borderRadius: v3Radius.pill,
     backgroundColor: v3Palette.violet,
   },
-  badgeText: { ...v3Type.small, color: v3Palette.onViolet },
+  badgeText: { ...v3Type.label, color: v3Palette.onViolet },
   row: { flexDirection: 'row', alignItems: 'center', gap: v3Space.md },
   mark: {
     width: v3Size.check,

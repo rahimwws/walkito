@@ -53,15 +53,12 @@ describe('v3 palette', () => {
 });
 
 describe('v3 type', () => {
-  test('nothing a person has to read is under 17', () => {
-    const { small, fine, ...read } = v3Type;
+  test('nothing a person has to read is under 17, the legal links alone are 15', () => {
+    const { legal, ...read } = v3Type;
     for (const [name, style] of Object.entries(read)) {
       expect(style.fontSize, name).toBeGreaterThanOrEqual(17);
     }
-    // Chrome and the renewal terms only, and never smaller than the app's
-    // smallest chrome.
-    expect(small.fontSize).toBeGreaterThanOrEqual(13);
-    expect(fine.fontSize).toBeGreaterThanOrEqual(13);
+    expect(legal.fontSize).toBeGreaterThanOrEqual(15);
   });
 
   test('the bottom action area cannot outgrow the content: buttons scale least', () => {
