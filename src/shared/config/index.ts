@@ -69,9 +69,13 @@ export {
   v3Motion,
   v3Palette,
   v3Pastels,
+  v3PastelsDeep,
   v3Radius,
+  v3Shadow,
   v3Size,
   v3Space,
+  v3Tint,
   v3Type,
+  v3Vivid,
   type V3Pastel,
 } from './v3';
