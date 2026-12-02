@@ -51,7 +51,8 @@ export type V3Step = {
   chapter: V3Chapter;
   /** Stepped over, in both directions, when true for these answers. */
   skipWhen?: (answers: V3Answers) => boolean;
-  /** Drawn with no header over it: no back button, no progress. */
+  /** Drawn with no header over it: no back button, no progress bar, and so
+   * not one of the screens the bar measures (`progressOf`). */
   bare?: boolean;
   /** May be passed without an answer. */
   optional?: boolean;

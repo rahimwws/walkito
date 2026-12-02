@@ -77,13 +77,25 @@ describe('progress', () => {
     expect(progressOf(V3_STEPS, at('planDays'), fine)).toMatchObject({ at: 4, of: 11 });
   });
 
-  test('it only ever grows on the way forward', () => {
+  test('the bar is full on the last screen that draws it, not only on a bare ending', () => {
+    for (const answers of [sore, fine]) {
+      const barred = V3_STEPS.map((step, i) => ({ step, i })).filter(({ step }) => step.bare !== true);
+      const first = progressOf(V3_STEPS, barred[0].i, answers);
+      expect(first.value).toBeGreaterThan(0);
+      const last = progressOf(V3_STEPS, barred[barred.length - 1].i, answers);
+      expect(last.value).toBe(1);
+      expect(last.chapters.every((chapter) => chapter === 1)).toBe(true);
+    }
+  });
+
+  test('it never goes back on the way forward, and grows with every screen that draws it', () => {
     for (const answers of [sore, fine]) {
       let index: number | null = 0;
       let before = -1;
       while (index != null) {
         const now = progressOf(V3_STEPS, index, answers).value;
-        expect(now).toBeGreaterThan(before);
+        if (V3_STEPS[index].bare === true) expect(now).toBeGreaterThanOrEqual(Math.max(before, 0));
+        else expect(now).toBeGreaterThan(before);
         before = now;
         index = stepAfter(V3_STEPS, index, true, answers);
       }

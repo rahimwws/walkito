@@ -29,22 +29,25 @@ export function stepAfter(steps: readonly V3Step[], from: number, forward: boole
 }
 
 export type V3Progress = {
-  /** 0 on the first screen, 1 on the last: one continuous bar. */
+  /** The bar, 0 to 1: how many of the screens that draw it are reached, the
+   * one she is on included. Full on the last of them. */
   value: number;
-  /** The same, a segment per chapter that has a screen for this person. */
+  /** The same, a segment per chapter that has such a screen for this person. */
   chapters: number[];
-  /** This screen's place among the ones this person will see, from 1. */
+  /** This screen's place among all the ones this person will see, from 1. */
   at: number;
   of: number;
 };
 
 /**
- * How far along `index` is, counting only the steps this person will see, so
- * the last screen is always 100%: a bar counted over the whole table stops
- * short for everybody the table skips something for.
+ * How far along `index` is, counting only the steps this person will see: a
+ * bar counted over the whole table stops short for everybody the table skips
+ * something for.
  *
- * A chapter's segment counts the screen she is on as reached; the bar counts
- * it as the distance covered. Both are full on the last screen.
+ * The bar is drawn in the header, and a `bare` screen has none, so the bar
+ * and the chapters measure the screens that draw them. The last of those is
+ * 100%, whatever follows it without a header (the plan being built, the
+ * ending): a bar that counted them would never be seen full.
  */
 export function progressOf(steps: readonly V3Step[], index: number, answers: V3Answers): V3Progress {
   const shown = steps.map((step, i) => ({ step, i })).filter(({ step, i }) => i === index || applies(step, answers));
@@ -52,13 +55,14 @@ export function progressOf(steps: readonly V3Step[], index: number, answers: V3A
     shown.findIndex(({ i }) => i === index),
     0,
   );
+  const barred = shown.filter(({ step }) => step.bare !== true);
+  const reached = (list: typeof barred) => list.filter(({ i }) => i <= index).length;
   const chapters = V3_CHAPTERS.flatMap((chapter) => {
-    const inChapter = shown.map(({ step }, at) => ({ step, at })).filter(({ step }) => step.chapter === chapter);
-    if (inChapter.length === 0) return [];
-    return [inChapter.filter(({ at }) => at <= place).length / inChapter.length];
+    const inChapter = barred.filter(({ step }) => step.chapter === chapter);
+    return inChapter.length === 0 ? [] : [reached(inChapter) / inChapter.length];
   });
   return {
-    value: shown.length > 1 ? place / (shown.length - 1) : 1,
+    value: barred.length > 0 ? reached(barred) / barred.length : 1,
     chapters,
     at: place + 1,
     of: shown.length,
