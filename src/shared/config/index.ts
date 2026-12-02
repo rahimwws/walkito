@@ -74,6 +74,7 @@ export {
   v3Shadow,
   v3Size,
   v3Space,
+  v3Stamp,
   v3Tint,
   v3Type,
   v3Vivid,
