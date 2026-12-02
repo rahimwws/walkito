@@ -61,8 +61,9 @@ export type V3MascotStageProps = V3MascotPose & {
   surface?: string;
   /** What it says. No bubble without it. */
   line?: string;
-  /** Where the bubble is: to its right, under it, or over it. */
-  bubble?: 'beside' | 'below' | 'above';
+  /** Where the bubble is: to its right, to its left (`before`, the asking
+   * screens: the mascot stands at the right edge), under it, or over it. */
+  bubble?: 'beside' | 'before' | 'below' | 'above';
   /** The line types itself in as the screen arrives. */
   typed?: boolean;
   /** Stops its idle loop: something covers it, or its screen is not in front. */
@@ -207,7 +208,10 @@ export function V3MascotStage({
   const behind = disc != null ? v3PastelsDeep[disc] : surface;
 
   return (
-    <View style={[bubble === 'beside' ? styles.beside : styles.stacked, style]}>
+    <View style={[bubble === 'beside' || bubble === 'before' ? styles.beside : styles.stacked, style]}>
+      {said != null && bubble === 'before' && (
+        <V3Bubble text={said} id={reply?.line != null ? 'reply' : 'line'} tail="right" typed={typed && reply == null} style={styles.beforeBubble} />
+      )}
       {said != null && bubble === 'above' && <V3Bubble text={said} id={reply?.line != null ? 'reply' : 'line'} tail="bottom" typed={typed && reply == null} />}
       <View style={[{ width: size, height: size }, styles.figure]}>
         {disc != null && <View style={[styles.disc, { borderRadius: size / 2, backgroundColor: behind }]} />}
@@ -230,7 +234,7 @@ export function V3MascotStage({
           />
         </Animated.View>
       </View>
-      {said != null && bubble !== 'above' && (
+      {said != null && bubble !== 'above' && bubble !== 'before' && (
         <V3Bubble
           text={said}
           id={reply?.line != null ? 'reply' : 'line'}
@@ -246,6 +250,8 @@ export function V3MascotStage({
 const styles = StyleSheet.create({
   beside: { flexDirection: 'row', alignItems: 'center', gap: v3Space.md },
   besideBubble: { flex: 1 },
+  /** Room under it for the sheet that rises behind the mascot's feet. */
+  beforeBubble: { flex: 1, marginBottom: v3Space.xl },
   stacked: { alignItems: 'center', gap: v3Space.md },
   figure: { alignItems: 'center', justifyContent: 'center' },
   disc: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },

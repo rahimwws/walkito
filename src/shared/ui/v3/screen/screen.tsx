@@ -1,7 +1,7 @@
 import ArrowLeft02Icon from '@hugeicons/core-free-icons/ArrowLeft02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -50,17 +50,37 @@ export type V3ScreenProps = {
   style?: StyleProp<ViewStyle>;
 };
 
+const TintAsk = createContext<((tint: V3Pastel | undefined) => void) | null>(null);
+
+/**
+ * Asks the screen it stands in for a tint, for as long as the step that calls
+ * it is shown: a flow keeps one `V3Screen` up, and each step says what it
+ * wants behind it (nothing, if it does not call this). Where a step unmounts
+ * and the next mounts in one commit, the last to ask wins, so the tint
+ * changes hands without going through the page colour.
+ */
+export function useV3ScreenTint(tint: V3Pastel | undefined): void {
+  const ask = useContext(TintAsk);
+  useEffect(() => {
+    ask?.(tint);
+    return () => ask?.(undefined);
+  }, [ask, tint]);
+}
+
 export function V3Screen({ header, children, background = v3Palette.page, tint, style }: V3ScreenProps) {
   const insets = useSafeAreaInsets();
+  const [asked, setAsked] = useState<V3Pastel | undefined>(undefined);
   return (
     <KeyboardAvoidingView
       behavior="padding"
       keyboardVerticalOffset={0}
       style={[styles.screen, { backgroundColor: background, paddingTop: insets.top }, style]}>
       <StatusBar style="dark" />
-      <Tints tint={tint} page={background} />
+      <Tints tint={tint ?? asked} page={background} />
       {header}
-      <View style={styles.fill}>{children}</View>
+      <TintAsk.Provider value={setAsked}>
+        <View style={styles.fill}>{children}</View>
+      </TintAsk.Provider>
     </KeyboardAvoidingView>
   );
 }
