@@ -64,8 +64,9 @@ const TintContext = createContext<((tint: TintAsk | undefined) => void) | null>(
  * screen (it is set as the step mounts and dropped as it leaves), and fades
  * in over the last as the `tint` prop does. A `tint` prop wins.
  */
-export function useV3ScreenTint(tint: V3Pastel | undefined, full = false): void {
+export function useV3ScreenTint(tint: V3Pastel | undefined, fullOrOptions: boolean | { full?: boolean } = false): void {
   const set = useContext(TintContext);
+  const full = typeof fullOrOptions === 'boolean' ? fullOrOptions : fullOrOptions.full === true;
   useEffect(() => {
     set?.(tint == null ? undefined : { pastel: tint, full });
     return () => set?.(undefined);
@@ -221,6 +222,8 @@ export type V3BodyProps = {
   contentStyle?: StyleProp<ViewStyle>;
   /** The fade over the bottom of the scroll view. Off on a screen that is one tint to the bottom (its colour is not the page's). */
   fade?: boolean;
+  /** The colour the fade leads into, when the screen under it is not the page colour (a tint kept to the bottom). A six-digit hex. */
+  fadeTo?: string;
 };
 
 /**
@@ -245,6 +248,7 @@ export function V3Body({
   scrollRef,
   contentStyle,
   fade = true,
+  fadeTo,
 }: V3BodyProps) {
   const insets = useSafeAreaInsets();
   const motion = useV3StepMotion();
@@ -284,7 +288,12 @@ export function V3Body({
             {children}
           </View>
         )}
-        {scroll && fade && <View pointerEvents="none" style={styles.fade} />}
+        {scroll && fade && (
+          <View
+            pointerEvents="none"
+            style={[styles.fade, fadeTo != null && { experimental_backgroundImage: `linear-gradient(to bottom, ${fadeTo}00 0%, ${fadeTo} 100%)` }]}
+          />
+        )}
       </Animated.View>
       {footer != null && <View style={[styles.footer, { paddingBottom: bottom }]}>{footer}</View>}
     </View>
