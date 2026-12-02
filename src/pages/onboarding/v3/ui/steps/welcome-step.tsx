@@ -43,7 +43,7 @@ const PROPS: readonly Prop[] = [
   { kind: 'star', size: 26, color: v3Vivid[3], style: { left: '10%', top: 78 } },
   { kind: 'star', size: 18, color: v3Vivid[0], style: { right: '12%', top: 40 } },
   { kind: 'dot', size: 16, color: v3Vivid[2], style: { right: '8%', top: 260 } },
-  { kind: 'squiggle', size: 34, color: v3Vivid[1], style: { left: '8%', top: 280 } },
+  { kind: 'squiggle', size: 46, color: v3Vivid[1], style: { left: '8%', top: 280 } },
   { kind: 'dot', size: 10, color: v3Vivid[4], style: { left: '19%', top: 158 } },
   { kind: 'star', size: 14, color: v3Vivid[4], style: { right: '22%', top: 190 } },
 ];
