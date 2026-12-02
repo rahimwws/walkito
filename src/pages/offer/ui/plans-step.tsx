@@ -42,6 +42,10 @@ export type PlansHead = {
   /** Where it hurts, this morning's first steps, how long: her own answers,
    * kept out of any recording (`ReplayMask`). */
   chips: readonly string[];
+  /** The v3 page's: where the paywall opened, which it dresses by (the classic step ignores it). */
+  placement?: 'onboarding' | 'after_day1' | 'locked' | 'comeback';
+  /** The v3 page's: the line under its headline (the classic step ignores it). */
+  sub?: string | null;
 };
 
 export type PlansStepProps = {
@@ -70,6 +74,8 @@ export type PlansStepProps = {
    * (`skipPaywall`). Left out over Home (`PaywallWall`), where there is no
    * way past: then neither is drawn. */
   onSkip?: () => void;
+  /** What the store has told the page; the v3 step draws each state (the classic step ignores it). */
+  storeState?: 'loading' | 'ready' | 'unreachable' | 'empty';
   /** Laid over everything: "What stopped you?", the exit gift. */
   children?: ReactNode;
 };

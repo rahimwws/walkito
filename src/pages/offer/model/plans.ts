@@ -71,7 +71,7 @@ export function periodText(period: StorePeriod, t: Translate): string {
  * `checkTrialOrIntroductoryPriceEligibility`), so nothing here offers what
  * Apple's sheet would not give.
  */
-function offerOn(kind: PaywallPeriod, plan: Plan | null) {
+export function offerOn(kind: PaywallPeriod, plan: Plan | null) {
   const intro = plan?.intro ?? null;
   if (plan == null || intro == null) return null;
   const onePeriod =

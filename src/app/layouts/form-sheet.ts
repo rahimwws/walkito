@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 
 import { colors } from '@/shared/config';
+import { onboardingArm } from '@/shared/lib/onboarding-arm';
 
 /**
  * A native form sheet (spec §4): half height first, drag up for the whole
@@ -23,6 +24,8 @@ const FITTED_SHEETS: readonly string[] = ['widget-nudge', 'plan-month'];
 
 export function sheetRouteOptions({ route }: { route: { params?: object } }) {
   const name = (route.params as { name?: string } | undefined)?.name;
-  if (Platform.OS !== 'ios' || name == null || !FITTED_SHEETS.includes(name)) return FORM_SHEET;
+  // The v3 paywall's "What stopped you?" is seven rows: it rises to its own height.
+  const fitted = name != null && (FITTED_SHEETS.includes(name) || (name === 'cancel-question' && onboardingArm() === 'v3'));
+  if (Platform.OS !== 'ios' || !fitted) return FORM_SHEET;
   return { ...FORM_SHEET, sheetAllowedDetents: 'fitToContents' as const };
 }

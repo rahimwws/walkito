@@ -1,43 +1,43 @@
-import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
-import SecurityCheckIcon from '@hugeicons/core-free-icons/SecurityCheckIcon';
-import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
-import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
-import { useEffect, useRef, type ComponentRef } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import Animated, { Easing, FadeIn, FadeInDown, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { v3MaxScale, v3Palette, v3Pastels, v3Radius, v3Size, v3Space, v3Type } from '@/shared/config';
+import type { PaywallPeriod } from '@/entities/purchase';
+import { TRIAL_REMINDER_DAYS } from '@/features/home-offer';
 import { useT } from '@/shared/lib/i18n';
-import { ReplayMask } from '@/shared/ui/replay-mask';
-import { V3Button } from '@/shared/ui/v3/button';
-import { V3Body, V3Header, V3Screen } from '@/shared/ui/v3/screen';
+import { giftRig, noInternetRig, premiumRig, thinkingRig, thumbsUpRig } from '@/shared/ui/mascot';
 
-import { describeCta, describePlan, freeDaysOf, splitHighlight, type CtaCopy } from '../../model/plans';
-import type { PlansStepProps, PlansStepRow } from '../plans-step';
-import { PLAN_ROWS } from '../plans-table';
+import { cardV3 } from '../../model/card-v3';
+import { chargeTimeline, freeDaysOf, offerOn } from '../../model/plans';
+import { railHeightV3, railStopsV3 } from '../../model/rail-v3';
+import { STORE_PATIENCE_MS } from '../../model/store-state';
+import type { PlansStepProps } from '../plans-step';
+import { BelowFoldV3 } from './below-fold-v3';
 import { ChargeRailV3 } from './charge-rail-v3';
 import { LegalLinksV3 } from './legal-links-v3';
+import { PW_LARGE_TEXT, pw, pwFade, pwScale, pwSize, pwType } from './look-v3';
+import { PaywallButtonV3 } from './paywall-button-v3';
+import { PaywallHeadV3 } from './paywall-head-v3';
 import { PlanCardV3 } from './plan-card-v3';
 
-const TICK = 22;
-
 /**
- * The paywall in the v3 look, for somebody in the v3 onboarding arm: the
- * classic plans step's rows (`PlansStepProps`, unchanged) on the light page.
- * `Paywall` in `offer-page.tsx` keeps every rule: the lineup, the store's
- * prices, buying, restoring, "Not now", "What stopped you?".
+ * The paywall in the v3 look (spec E), for somebody in the v3 onboarding arm.
+ * `Paywall` in `offer-page.tsx` keeps every rule and hands this the same rows
+ * the classic step gets: the lineup, the store's prices, buying, restoring,
+ * "Not now", "What stopped you?". This is only the view.
  *
- * Everything App Review reads is here and in the classic keys' own words
- * (`offer.*`): every plan with the amount billed as its largest figure, the
- * chosen plan's charges with their dates, the line that says what the
- * store's sheet shows next over the button, and under it "Not now", the
- * renewal terms, Terms, Privacy and Restore. The actions stand under the
- * scrolling plans, never over them (`V3Body`'s `footer`).
+ * Everything that decides the purchase is above the fold at 390 x 844: the
+ * offer, the three dated stops, all three plans with the amount billed, the
+ * line that says what the store's sheet is about to show, the button, Restore,
+ * Terms, Privacy and "Not now". The head, the rail, the plans and what follows
+ * scroll; "Not now" and the bottom bar do not, and the bar's height is
+ * measured so nothing can be left under it.
  *
- * With no plan to show at all it still draws: the head, the button (which
- * asks the store again) and the way past.
- *
- * PROVISIONAL placeholder: the design spec fixes the final layout.
+ * It draws with no rows at all (an empty store answer), and every state the
+ * store can be in has its own look (`storeState`).
  */
 export function PlansStepV3({
   head,
@@ -54,29 +54,100 @@ export function PlansStepV3({
   onRestore,
   onRedeemCode,
   onSkip,
+  storeState = 'ready',
   children,
 }: PlansStepProps) {
   const t = useT();
+  const insets = useSafeAreaInsets();
+  const { height, fontScale } = useWindowDimensions();
+  const reduceMotion = useReducedMotion();
+  const android = Platform.OS === 'android';
+  const compact = height < pwSize.smallHeight;
+  const large = fontScale > PW_LARGE_TEXT;
+  const margin = compact ? 16 : 24;
 
-  const lead: PlansStepRow | undefined = rows[0];
-  const chosen = rows.find((row) => row.kind === selected) ?? lead;
-  const cta: CtaCopy =
-    chosen == null ? { label: t('offer.continue'), terms: null } : describeCta(chosen.kind, chosen.plan, t, Platform.OS === 'android');
+  // After six seconds without an answer the page looks as if it could not be reached.
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    if (storeState !== 'loading') {
+      setLate(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => setLate(true), STORE_PATIENCE_MS);
+    return () => clearTimeout(timer);
+  }, [storeState]);
+  const state = storeState === 'loading' && late ? 'unreachable' : storeState;
+  const stateless = state === 'unreachable' || state === 'empty';
+
+  const chosen = rows.find((row) => row.kind === selected) ?? rows[0];
   const monthly = rows.find((row) => row.kind === 'monthly')?.plan ?? null;
-  const freeDays = chosen == null ? null : freeDaysOf(chosen.kind, chosen.plan);
-  const headline = freeDays != null ? splitHighlight(t('offer.plans.headlineTrial', { count: freeDays })) : null;
+  const free = chosen != null && chosen.plan != null && offerOn(chosen.kind, chosen.plan)?.kind === 'free-trial';
+  const trialDays = chosen == null ? null : freeDaysOf(chosen.kind, chosen.plan);
+  const now = Date.now();
 
-  // Where each card sits in the scroll, so a plan pointed back to by "What
-  // stopped you?" can be brought into view rather than left below the fold.
+  // The rail: the chosen plan's dates, in a card as tall as the longest rail any plan on the page has.
+  const railOf = (kind: PaywallPeriod, plan: (typeof rows)[number]['plan']) =>
+    railStopsV3(kind, plan, kind === chosen?.kind ? stops : chargeTimeline(kind, plan, now, TRIAL_REMINDER_DAYS, t), now, t);
+  const railStops = state === 'ready' && chosen != null ? railOf(chosen.kind, chosen.plan) : [];
+  const railLength = state === 'ready' ? Math.max(1, ...rows.map((row) => railOf(row.kind, row.plan).length)) : 3;
+  const growRail = useRef(true);
+  useEffect(() => {
+    if (state === 'ready') growRail.current = false;
+  }, [state]);
+
+  const title =
+    state === 'unreachable'
+      ? t(android ? 'offer3.state.unreachableTitleAndroid' : 'offer3.state.unreachableTitle')
+      : state === 'empty'
+        ? t('offer3.state.noPlansTitle')
+        : head.placement === 'onboarding' || head.placement == null
+          ? trialDays != null
+            ? t('offer3.title.trial', { count: trialDays })
+            : t('offer3.title.plain')
+          : head.title;
+  const sub = state === 'unreachable' ? t('offer3.state.unreachableBody') : state === 'empty' ? t('offer3.state.noPlansBody') : compact ? null : (head.sub ?? null);
+  const rig = state === 'unreachable' ? noInternetRig : state === 'empty' ? thinkingRig : head.placement === 'locked' ? premiumRig : head.placement === 'after_day1' ? thumbsUpRig : giftRig;
+  const reachesLeft = rig === thumbsUpRig || rig === premiumRig;
+
+  // Where each card sits in the scroll: "What stopped you?" can point back to a plan, and a longer language can push the chosen one under the bar.
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const plansTop = useRef(0);
-  const cardTops = useRef<Partial<Record<PlansStepRow['kind'], number>>>({});
+  const cards = useRef<Partial<Record<PaywallPeriod, { y: number; h: number }>>>({});
+  const [barHeight, setBarHeight] = useState<number | null>(null);
+  const [laid, setLaid] = useState(0);
   useEffect(() => {
     if (reveal == null) return;
-    const y = cardTops.current[reveal.kind];
-    if (y == null) return;
-    scroll.current?.scrollTo({ y: Math.max(0, plansTop.current + y - v3Space.xl), animated: true });
+    const card = cards.current[reveal.kind];
+    if (card == null) return;
+    scroll.current?.scrollTo({ y: Math.max(0, plansTop.current + card.y - 24), animated: true });
   }, [reveal]);
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current || state !== 'ready' || barHeight == null || chosen == null) return;
+    const card = cards.current[chosen.kind];
+    if (card == null) return;
+    opened.current = true;
+    const hidden = plansTop.current + card.y + card.h - (height - barHeight);
+    if (hidden > -8) scroll.current?.scrollTo({ y: hidden + 16, animated: false });
+  }, [state, barHeight, chosen, height, laid]);
+
+  useEffect(() => {
+    if (notice != null) AccessibilityInfo.announceForAccessibility(notice);
+  }, [notice]);
+
+  const rise = (index: number) =>
+    reduceMotion ? FadeIn.duration(150) : FadeInDown.duration(320).delay(60 * index).easing(Easing.bezier(0.2, 0.8, 0.2, 1)).withInitialValues({ opacity: 0, transform: [{ translateY: 16 }] });
+
+  const label = busy
+    ? t('offer3.cta.busy')
+    : stateless
+      ? t('offer3.state.retry')
+      : chosen?.kind === 'lifetime'
+        ? t('offer3.cta.once')
+        : free
+          ? t('offer3.cta.trial')
+          : t('offer3.cta.plan');
+  const line = notice ?? (stateless || state === 'loading' ? null : confirm);
 
   const skip =
     onSkip == null
@@ -86,136 +157,109 @@ export function PlansStepV3({
           onSkip();
         };
 
+  const headTop = insets.top + (compact ? 22 : 19);
+  const bandOverhang = compact ? 40 : 18;
+  const headMinHeight = insets.top + (compact ? 130 : 185) - (compact ? 0 : 0);
+  const barBottom = Math.max(insets.bottom - 8, compact ? 4 : 12);
+
   return (
     <View style={styles.full}>
-      <V3Screen
-        header={
-          skip == null ? undefined : (
-            <V3Header
-              backLabel={t('common.back')}
-              trailing={
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('common.close')}
-                  onPress={skip}
-                  style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
-                  <HugeiconsIcon icon={Cancel01Icon} size={22} color={v3Palette.ink} strokeWidth={2} />
-                </Pressable>
-              }
-            />
-          )
-        }>
-        <V3Body
-          scrollRef={scroll}
-          footer={
-            <>
-              {notice != null ? (
-                <Text style={styles.notice} maxFontSizeMultiplier={v3MaxScale.button}>
-                  {notice}
-                </Text>
-              ) : (
-                confirm != null && (
-                  <Text style={styles.confirm} maxFontSizeMultiplier={v3MaxScale.button}>
-                    {confirm}
-                  </Text>
-                )
-              )}
-              <V3Button label={cta.label} onPress={onBuy} loading={busy} />
-              {skip != null && <V3Button variant="ghost" size="small" haptic="none" label={t('offer.plans.skip')} onPress={skip} disabled={busy} />}
-              {cta.terms != null && (
-                <View style={styles.terms}>
-                  <HugeiconsIcon icon={SecurityCheckIcon} size={16} color={v3Palette.inkMuted} strokeWidth={2} />
-                  <Text style={styles.termsText} maxFontSizeMultiplier={v3MaxScale.button}>
-                    {cta.terms}
-                  </Text>
-                </View>
-              )}
-              <LegalLinksV3 onRestore={onRestore} disabled={busy} />
-            </>
-          }>
-          <View style={styles.head}>
-            {head.eyebrow != null && (
-              <Text style={styles.eyebrow} maxFontSizeMultiplier={v3MaxScale.chrome}>
-                {head.eyebrow}
-              </Text>
-            )}
-            <Text accessibilityRole="header" style={styles.title} maxFontSizeMultiplier={v3MaxScale.title}>
-              {head.title}
-            </Text>
-            {head.chips.length > 0 && (
-              <ReplayMask style={styles.chips}>
-                {head.chips.map((chip) => (
-                  <View key={chip} style={styles.chip}>
-                    <Text style={styles.chipText} numberOfLines={1} maxFontSizeMultiplier={v3MaxScale.chrome}>
-                      {chip}
-                    </Text>
-                  </View>
-                ))}
-              </ReplayMask>
-            )}
-            {headline != null && (
-              <Text style={styles.headline} maxFontSizeMultiplier={v3MaxScale.title}>
-                {headline.map((run, i) =>
-                  run.lit ? (
-                    <Text key={i} style={styles.lit}>
-                      {run.text}
-                    </Text>
-                  ) : (
-                    run.text
-                  ),
-                )}
-              </Text>
-            )}
-          </View>
+      <StatusBar style="dark" />
+      <ScrollView
+        ref={scroll}
+        style={styles.full}
+        contentContainerStyle={{ paddingBottom: (barHeight ?? 211) + 16 }}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled">
+        <PaywallHeadV3
+          eyebrow={head.eyebrow}
+          headline={title}
+          sub={sub}
+          rig={rig}
+          mascotRight={reachesLeft ? 14 : compact ? 10 : 20}
+          top={headTop}
+          overhang={bandOverhang}
+          minHeight={headMinHeight}
+          margin={margin}
+          showMascot={!large}
+          reduceMotion={reduceMotion}
+        />
+
+        <View style={[styles.body, { paddingHorizontal: margin }]}>
+          {!stateless && (
+            <Animated.View entering={rise(0)}>
+              <ChargeRailV3 stops={railStops} height={railHeightV3(railLength)} grow={growRail.current} />
+            </Animated.View>
+          )}
 
           <View
             accessibilityRole="radiogroup"
-            style={styles.plans}
+            style={[styles.plans, stateless && styles.plansAlone]}
             onLayout={(event) => {
               plansTop.current = event.nativeEvent.layout.y;
             }}>
-            {rows.map((row) => {
-              const copy = describePlan(row.kind, row.plan, t, monthly);
-              return (
-                <View
-                  key={row.kind}
-                  onLayout={(event) => {
-                    cardTops.current[row.kind] = event.nativeEvent.layout.y;
-                  }}>
-                  <PlanCardV3
-                    copy={copy}
-                    badge={row.kind === lead?.kind && leadBadge != null ? leadBadge : copy.badge}
-                    selected={selected === row.kind}
-                    radio={rows.length > 1}
-                    disabled={row.missing}
-                    onPress={() => onSelect(row.kind)}>
-                    {/* The chosen plan's first charges, day by day, in its own card. */}
-                    {row.kind === chosen?.kind && stops != null && <ChargeRailV3 stops={stops} />}
-                  </PlanCardV3>
-                </View>
-              );
-            })}
-          </View>
-
-          <View style={styles.includes}>
-            <Text accessibilityRole="header" style={styles.includesTitle} maxFontSizeMultiplier={v3MaxScale.title}>
-              {t('offer.plans.tableTitle')}
-            </Text>
-            {PLAN_ROWS.map((label) => (
-              <View key={label} accessible style={styles.include}>
-                <View style={styles.tick}>
-                  <HugeiconsIcon icon={Tick02Icon} size={14} color={v3Palette.onViolet} strokeWidth={3} />
-                </View>
-                <Text style={styles.includeText} maxFontSizeMultiplier={v3MaxScale.body}>
-                  {t(label)}
-                </Text>
-              </View>
+            {rows.map((row, i) => (
+              <Animated.View
+                key={row.kind}
+                entering={rise(i + 1)}
+                onLayout={(event) => {
+                  cards.current[row.kind] = { y: event.nativeEvent.layout.y, h: event.nativeEvent.layout.height };
+                  setLaid((n) => n + 1);
+                }}>
+                <PlanCardV3
+                  card={cardV3(row.kind, state === 'ready' && !row.missing ? row.plan : null, monthly, t)}
+                  badge={i === 0 ? leadBadge : null}
+                  selected={selected === row.kind}
+                  state={state === 'empty' || row.missing ? 'missing' : state !== 'ready' || row.plan == null ? 'loading' : 'ready'}
+                  stacked={large}
+                  onPress={() => onSelect(row.kind)}
+                />
+              </Animated.View>
             ))}
           </View>
 
-          {onRedeemCode != null && <V3Button variant="ghost" size="small" label={t('offer.haveCode')} onPress={onRedeemCode} />}
-        </V3Body>
-      </V3Screen>
+          {!stateless && <BelowFoldV3 plans={rows} onRedeemCode={onRedeemCode} />}
+        </View>
+      </ScrollView>
+
+      {skip != null && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('offer3.notNow')}
+          accessibilityState={{ disabled: busy }}
+          disabled={busy}
+          hitSlop={4}
+          onPress={skip}
+          style={[styles.notNow, { top: insets.top + (compact ? 4 : 9), right: margin }, busy && styles.notNowBusy]}>
+          <Text style={styles.notNowText} maxFontSizeMultiplier={pwScale.bar}>
+            {t('offer3.notNow')}
+          </Text>
+        </Pressable>
+      )}
+
+      <View
+        onLayout={(event) => setBarHeight(event.nativeEvent.layout.height)}
+        style={[styles.bar, { paddingHorizontal: margin, paddingBottom: barBottom }]}>
+        <View pointerEvents="none" style={styles.fade} />
+        {state === 'loading' && notice == null ? (
+          <View style={styles.line}>
+            <ActivityIndicator size={16} color={pw.inkSoft} />
+            <Text style={[styles.lineText, styles.lineSoft]} maxFontSizeMultiplier={pwScale.bar}>
+              {t('offer3.state.loading')}
+            </Text>
+          </View>
+        ) : (
+          line != null && (
+            <View style={styles.line}>
+              <Text accessibilityLiveRegion="polite" style={styles.lineText} maxFontSizeMultiplier={pwScale.bar}>
+                {line}
+              </Text>
+            </View>
+          )
+        )}
+        <PaywallButtonV3 label={label} busy={busy} disabled={state === 'loading'} retry={stateless} onPress={onBuy} />
+        <LegalLinksV3 onRestore={onRestore} disabled={busy} />
+      </View>
 
       {children}
     </View>
@@ -223,37 +267,24 @@ export function PlansStepV3({
 }
 
 const styles = StyleSheet.create({
-  full: { flex: 1 },
-  close: { width: v3Size.target, height: v3Size.target, alignItems: 'center', justifyContent: 'center' },
-  pressed: { opacity: 0.5 },
-  head: { gap: v3Space.sm },
-  eyebrow: { ...v3Type.label, color: v3Palette.violet },
-  title: { ...v3Type.title, color: v3Palette.ink },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: v3Space.sm },
-  chip: {
-    paddingHorizontal: v3Space.md,
-    paddingVertical: v3Space.xs,
-    borderRadius: v3Radius.pill,
-    backgroundColor: v3Pastels.peach,
-  },
-  chipText: { ...v3Type.label, color: v3Palette.ink },
-  headline: { ...v3Type.heading, color: v3Palette.ink, marginTop: v3Space.xs },
-  lit: { color: v3Palette.violet },
-  plans: { gap: v3Space.md },
-  includes: { gap: v3Space.md, marginTop: v3Space.md },
-  includesTitle: { ...v3Type.heading, color: v3Palette.ink },
-  include: { flexDirection: 'row', alignItems: 'center', gap: v3Space.md },
-  tick: {
-    width: TICK,
-    height: TICK,
-    borderRadius: TICK / 2,
+  full: { flex: 1, backgroundColor: pw.page },
+  body: { gap: 10 },
+  plans: { gap: 8 },
+  plansAlone: { marginTop: 14 },
+  notNow: {
+    position: 'absolute',
+    height: pwSize.pill,
+    paddingHorizontal: 16,
+    borderRadius: pwSize.pill / 2,
+    backgroundColor: pw.glass,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: v3Palette.violet,
   },
-  includeText: { ...v3Type.body, color: v3Palette.ink, flex: 1 },
-  notice: { ...v3Type.caption, color: v3Palette.inkMuted, textAlign: 'center' },
-  confirm: { ...v3Type.label, color: v3Palette.ink, textAlign: 'center' },
-  terms: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: v3Space.sm },
-  termsText: { ...v3Type.caption, color: v3Palette.inkMuted, flexShrink: 1, textAlign: 'center' },
+  notNowBusy: { opacity: 0.5 },
+  notNowText: { ...pwType.pill, color: pw.ink },
+  bar: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 14, backgroundColor: pw.page },
+  fade: { position: 'absolute', left: 0, right: 0, top: -12, height: 12, experimental_backgroundImage: pwFade },
+  line: { minHeight: 69, flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', gap: 8, marginBottom: 10 },
+  lineText: { ...pwType.fine, color: pw.ink, textAlign: 'center', flexShrink: 1 },
+  lineSoft: { color: pw.inkSoft },
 });

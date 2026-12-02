@@ -17,7 +17,11 @@ import { useT, type Key } from '@/shared/lib/i18n';
 import { useSheetHandlers, useSheetRoute } from '@/shared/lib/sheet-route';
 import { kv } from '@/shared/lib/storage';
 import { useColorScheme } from '@/shared/lib/theme';
+import { useOnboardingArm } from '@/shared/lib/onboarding-arm';
 import { SheetScreen } from '@/shared/ui/sheet';
+
+import { QuestionV3, cancelSheetV3 } from './v3/cancel-question-v3';
+import { pw } from './v3/look-v3';
 
 /**
  * The answers, by their analytics values (never renamed: each is a series in
@@ -112,14 +116,21 @@ function CancelQuestionRoute({ visible, onAnswer }: Omit<Props, 'inModal'>) {
 export function CancelQuestionScreen() {
   const handlers = useSheetHandlers<Handlers>(ROUTE);
   const navigation = useNavigation();
+  const v3 = useOnboardingArm() === 'v3';
+  const answer = (reason: CancelReason) => {
+    handlers()?.answer(reason);
+    navigation.goBack();
+  };
+  if (v3) {
+    return (
+      <ScrollView style={[styles.v3Root, { backgroundColor: pw.page }]} contentContainerStyle={styles.v3Body}>
+        <QuestionV3 reasons={REASONS} onAnswer={answer} />
+      </ScrollView>
+    );
+  }
   return (
     <SheetScreen>
-      <Question
-        onAnswer={(reason) => {
-          handlers()?.answer(reason);
-          navigation.goBack();
-        }}
-      />
+      <Question onAnswer={answer} />
     </SheetScreen>
   );
 }
@@ -169,6 +180,7 @@ const RISE = 44;
 function CancelQuestionModal({ visible, onAnswer }: Omit<Props, 'inModal'>) {
   const scheme = useColorScheme();
   const colors = palette[scheme];
+  const v3 = useOnboardingArm() === 'v3';
   const insets = useSafeAreaInsets();
   const t = useT();
 
@@ -208,7 +220,7 @@ function CancelQuestionModal({ visible, onAnswer }: Omit<Props, 'inModal'>) {
   return (
     <Modal transparent animationType="none" visible statusBarTranslucent onRequestClose={() => onAnswer(null)}>
       <View style={StyleSheet.absoluteFill}>
-        <Animated.View style={[StyleSheet.absoluteFill, styles.scrim, backdrop]} pointerEvents="none" />
+        <Animated.View style={[StyleSheet.absoluteFill, styles.scrim, v3 && { backgroundColor: cancelSheetV3.scrim }, backdrop]} pointerEvents="none" />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('common.close')}
@@ -216,14 +228,21 @@ function CancelQuestionModal({ visible, onAnswer }: Omit<Props, 'inModal'>) {
           onPress={() => onAnswer(null)}
         />
         <Animated.View
-          style={[styles.dock, { paddingBottom: Math.max(insets.bottom, 16) }, dock]}
+          style={[styles.dock, v3 ? styles.dockV3 : { paddingBottom: Math.max(insets.bottom, 16) }, dock]}
           pointerEvents="box-none">
           <ScrollView
-            style={[styles.card, { backgroundColor: colors.card }]}
-            contentContainerStyle={styles.cardBody}
+            style={[styles.card, v3 ? styles.cardV3 : { backgroundColor: colors.card }]}
+            contentContainerStyle={v3 ? [styles.v3Body, { paddingBottom: Math.max(insets.bottom, 16) + 16 }] : styles.cardBody}
             bounces={false}
             showsVerticalScrollIndicator={false}>
-            <Question onAnswer={onAnswer} />
+            {v3 ? (
+              <>
+                <View style={styles.grabber} />
+                <QuestionV3 reasons={REASONS} onAnswer={onAnswer} />
+              </>
+            ) : (
+              <Question onAnswer={onAnswer} />
+            )}
           </ScrollView>
         </Animated.View>
       </View>
@@ -236,6 +255,16 @@ const styles = StyleSheet.create({
   dock: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'flex-end', paddingHorizontal: 10 },
   card: { borderRadius: 36, borderCurve: 'continuous', flexGrow: 0, maxHeight: '85%' },
   cardBody: { padding: 16 },
+  dockV3: { paddingHorizontal: 0 },
+  v3Root: { flex: 1 },
+  v3Body: { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 32 },
+  cardV3: {
+    backgroundColor: cancelSheetV3.backgroundColor,
+    borderTopLeftRadius: cancelSheetV3.borderTopLeftRadius,
+    borderTopRightRadius: cancelSheetV3.borderTopRightRadius,
+    borderRadius: 0,
+  },
+  grabber: { width: 40, height: 5, borderRadius: 3, backgroundColor: cancelSheetV3.grabber, alignSelf: 'center', marginBottom: 14 },
   question: { gap: 8 },
   rows: { gap: 8 },
   head: { alignItems: 'center', gap: 4, paddingTop: 10, paddingBottom: 12, paddingHorizontal: 8 },
