@@ -7,6 +7,10 @@ import { LEG_BOX, LEG_PATH } from './landmarks';
 /** The floor shadow under the foot, in `LEG_BOX`. */
 const FLOOR = { cx: 204, cy: 194, rx: 112, ry: 7 } as const;
 const OUTLINE = 5;
+/** Where the box starts in the path's own coordinates: the landmarks are given from here. */
+const ORIGIN = { x: 22, y: -8 } as const;
+/** The toenails, two short strokes on the toes. */
+const NAILS = 'M258 160c5 2 8 6 8 11M271 165c4 2 6 6 6 10';
 
 export type V3LegProps = {
   /** The drawing's width; its height follows. `LEG_BOX.width` is the size the landmarks are given in. */
@@ -26,10 +30,11 @@ export function V3Leg({ width = LEG_BOX.width, mirrored = false }: V3LegProps) {
     <Svg
       width={width}
       height={height}
-      viewBox={`0 0 ${LEG_BOX.width} ${LEG_BOX.height}`}
+      viewBox={`${ORIGIN.x} ${ORIGIN.y} ${LEG_BOX.width} ${LEG_BOX.height}`}
       style={mirrored ? { transform: [{ scaleX: -1 }] } : undefined}>
       <Ellipse {...FLOOR} fill={v3Palette.ink} fillOpacity={0.08} />
       <Path d={LEG_PATH} fill={v3Palette.surface} stroke={v3Palette.ink} strokeWidth={OUTLINE} strokeLinejoin="round" strokeLinecap="round" />
+      <Path d={NAILS} fill="none" stroke={v3Palette.ink} strokeWidth={3.5} strokeLinecap="round" />
     </Svg>
   );
 }
