@@ -26,12 +26,19 @@ export function useV3StepMotion(): Motion | null {
 }
 
 export type V3StepTransitionProps = {
-  /** The step on screen. A change of key is a change of step. */
+  /** The step asked for. A change of key is a change of step. */
   stepKey: string;
   /** Which way the flow moved to get here: 1 forward, -1 back. */
   direction: 1 | -1;
+  /** Called with a step's key as it takes the screen: at the swap, not when
+   * it was asked for. What stands outside the body (a header) changes then. */
+  onShown?: (stepKey: string) => void;
   children: ReactNode;
 };
+
+/** Past the exit's own length, the swap happens even if the animation's
+ * completion never arrives: a step must never be left off the screen. */
+const SWAP_GRACE_MS = 250;
 
 /**
  * One step leaving and the next arriving: out first, then the swap, then in,
@@ -45,7 +52,7 @@ export type V3StepTransitionProps = {
  *
  * Under Reduce Motion nothing slides: the bodies cross-fade.
  */
-export function V3StepTransition({ stepKey, direction, children }: V3StepTransitionProps) {
+export function V3StepTransition({ stepKey, direction, onShown, children }: V3StepTransitionProps) {
   const reduceMotion = useReducedMotion();
   const [shown, setShown] = useState(stepKey);
   /** The step on screen as last rendered: what stays up while it leaves. */
@@ -53,6 +60,8 @@ export function V3StepTransition({ stepKey, direction, children }: V3StepTransit
   if (stepKey === shown) last.current = children;
   const wanted = useRef(stepKey);
   wanted.current = stepKey;
+  const report = useRef(onShown);
+  report.current = onShown;
 
   const settled = useSharedValue(1);
   const side = useSharedValue(1);
@@ -60,39 +69,52 @@ export function V3StepTransition({ stepKey, direction, children }: V3StepTransit
 
   const swap = useCallback(() => setShown(wanted.current), []);
 
+  const arrive = useCallback(
+    (from: number) => {
+      side.value = from;
+      settled.value = withTiming(1, {
+        duration: reduceMotion ? v3Motion.timing.stepFade : v3Motion.timing.stepEnter,
+        easing: Easing.bezier(...v3Motion.easing.settle),
+        reduceMotion: ReduceMotion.Never,
+      });
+    },
+    [reduceMotion, settled, side],
+  );
+
+  const mounted = useRef(false);
+
   // A new step asked for: the one on screen leaves, towards where it came from.
   useEffect(() => {
-    if (stepKey === shown) return;
+    if (stepKey === shown) {
+      // Asked back to the step still on screen (forward, then back, inside
+      // the exit): it stays, and comes back from where it had got to.
+      if (mounted.current) arrive(side.value);
+      return undefined;
+    }
+    const duration = reduceMotion ? v3Motion.timing.stepFade : v3Motion.timing.stepExit;
     side.value = -direction;
     settled.value = withTiming(
       0,
-      {
-        duration: reduceMotion ? v3Motion.timing.stepFade : v3Motion.timing.stepExit,
-        easing: Easing.bezier(...v3Motion.easing.exit),
-        reduceMotion: ReduceMotion.Never,
-      },
+      { duration, easing: Easing.bezier(...v3Motion.easing.exit), reduceMotion: ReduceMotion.Never },
       (finished) => {
         'worklet';
         if (finished) scheduleOnRN(swap);
       },
     );
+    const timer = setTimeout(swap, duration + SWAP_GRACE_MS);
+    return () => clearTimeout(timer);
     // `shown` follows the swap; the step asked for is the trigger.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stepKey]);
 
   // Swapped: the new one arrives from the side the flow is heading to.
-  const mounted = useRef(false);
   useEffect(() => {
     if (!mounted.current) {
       mounted.current = true;
       return;
     }
-    side.value = direction;
-    settled.value = withTiming(1, {
-      duration: reduceMotion ? v3Motion.timing.stepFade : v3Motion.timing.stepEnter,
-      easing: Easing.bezier(...v3Motion.easing.settle),
-      reduceMotion: ReduceMotion.Never,
-    });
+    report.current?.(shown);
+    arrive(direction);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shown]);
 

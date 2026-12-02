@@ -1,7 +1,7 @@
 import ArrowLeft02Icon from '@hugeicons/core-free-icons/ArrowLeft02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { StatusBar } from 'expo-status-bar';
-import type { ReactNode } from 'react';
+import type { ComponentRef, ReactNode, Ref } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Animated from 'react-native-reanimated';
@@ -99,6 +99,8 @@ export type V3BodyProps = {
   keyboard?: boolean;
   /** Kept out of session recordings: a question about the body. */
   masked?: boolean;
+  /** The scroll view, for a screen that brings something into view itself. */
+  scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
   contentStyle?: StyleProp<ViewStyle>;
 };
 
@@ -114,7 +116,17 @@ export type V3BodyProps = {
  * Inside a `V3StepTransition` the body, and only the body, moves with the
  * step.
  */
-export function V3Body({ title, subtitle, children, footer, scroll = true, keyboard = false, masked = false, contentStyle }: V3BodyProps) {
+export function V3Body({
+  title,
+  subtitle,
+  children,
+  footer,
+  scroll = true,
+  keyboard = false,
+  masked = false,
+  scrollRef,
+  contentStyle,
+}: V3BodyProps) {
   const insets = useSafeAreaInsets();
   const motion = useV3StepMotion();
   const bottom = Math.max(insets.bottom, v3Space.lg);
@@ -139,6 +151,7 @@ export function V3Body({ title, subtitle, children, footer, scroll = true, keybo
       <Animated.View style={[styles.fill, motion]} {...(masked ? REPLAY_MASK : { collapsable: false })}>
         {scroll ? (
           <ScrollView
+            ref={scrollRef}
             style={styles.fill}
             contentContainerStyle={[styles.content, { paddingBottom: v3Size.fade + (footer == null ? bottom : 0) }, contentStyle]}
             keyboardShouldPersistTaps="handled"
