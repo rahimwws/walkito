@@ -27,6 +27,9 @@
         "buildArtifactPaths": [
           "ios/build/sourcemaps/main.jsbundle.map"
         ]
+      },
+      "env": {
+        "EXPO_PUBLIC_ONBOARDING_V3": "1"
       }
     }
   },
