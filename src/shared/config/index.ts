@@ -61,3 +61,17 @@ export {
   type AccentName as ClassicAccentName,
 } from './classic-theme';
 export { classicFonts, classicFaces } from './classic-fonts';
+export {
+  V3_PASTEL_ORDER,
+  v3Faces,
+  v3Fonts,
+  v3MaxScale,
+  v3Motion,
+  v3Palette,
+  v3Pastels,
+  v3Radius,
+  v3Size,
+  v3Space,
+  v3Type,
+  type V3Pastel,
+} from './v3';
