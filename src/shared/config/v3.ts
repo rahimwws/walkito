@@ -159,7 +159,7 @@ export const v3Motion = {
     stepExit: 130,
     stepEnter: 240,
     stepSlide: 28,
-    /** The same change under Reduce Motion: a plain cross-fade. */
+    /** The same change under Reduce Motion: a plain fade, out and then in. */
     stepFade: 120,
     progress: 420,
     fade: 200,

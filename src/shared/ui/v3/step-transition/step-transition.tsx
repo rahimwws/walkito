@@ -50,7 +50,8 @@ const SWAP_GRACE_MS = 250;
  * one frame, and a button that both steps have holds still. Until the swap
  * the old step is drawn as it last was, the answer just given included.
  *
- * Under Reduce Motion nothing slides: the bodies cross-fade.
+ * Under Reduce Motion nothing slides: the old body fades out where it
+ * stands and the new one fades in.
  */
 export function V3StepTransition({ stepKey, direction, onShown, children }: V3StepTransitionProps) {
   const reduceMotion = useReducedMotion();
