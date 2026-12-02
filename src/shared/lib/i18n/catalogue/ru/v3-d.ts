@@ -1,9 +1,43 @@
-// TODO-TRANSLATE: English until the translator pass; see ../en/v3-d.ts. The plural entries carry this language's own forms, in English for now.
-import { V3_D_EN } from '../en/v3-d';
+/**
+ * Onboarding v3, group D, Russian. Addressed as «вы», like the rest of the ru catalogue.
+ * Whole sentences; `[слово]` is the one violet span.
+ */
 
 export const V3_D_RU = {
-  ...V3_D_EN,
-  'v3.reveal.statWeeks': { one: '[{count}] week', few: '[{count}] weeks', many: '[{count}] weeks' },
-  'v3.reveal.statMinutes': { one: '[{count}] minute a day', few: '[{count}] minutes a day', many: '[{count}] minutes a day' },
-  'v3.reveal.statDays': { one: '[{count}] day a week', few: '[{count}] days a week', many: '[{count}] days a week' },
-};
+  'v3.chrome.back': 'Назад',
+  'v3.chrome.progress': 'Часть {part} из {total}',
+  'v3.chrome.next': 'Далее',
+  'v3.stamp.count': 'Штамп {count} из {total}',
+  'v3.stamp.a11y': 'Новый штамп на вашем плане',
+  'v3.card.title': 'Ваш план',
+  'v3.card.titleNamed': 'Ваш план, {name}',
+  'v3.card.where': 'Где болит',
+  'v3.card.noPain': 'Сейчас боли нет',
+  'v3.card.firstSteps': 'Первые шаги',
+  'v3.card.firstStepsValue': '{score} из 10',
+  'v3.card.start': 'Первая неделя',
+  'v3.card.startStandard': 'Обычный старт',
+  'v3.card.startGentle': 'Бережный старт',
+  'v3.card.startSeated': 'Старт сидя',
+  'v3.card.toward': 'Наша цель',
+  'v3.card.rhythm': 'Ритм',
+  'v3.card.rhythmValue': '{days} · {minutes}',
+  'v3.card.morning': 'Перед первым шагом',
+  'v3.card.morningValue': 'Каждый день в {time}',
+  'v3.building.title': 'Собираем ваш план…',
+  'v3.building.done': 'Ваш план готов.',
+  'v3.building.cta': 'Посмотреть план',
+  'v3.building.a11ySkip': 'Дважды коснитесь, чтобы пропустить анимацию',
+  'v3.reveal.eyebrow': 'Ваш план готов',
+  'v3.reveal.statWeeks': { one: '[{count}] неделя', few: '[{count}] недели', many: '[{count}] недель' },
+  'v3.reveal.statMinutes': { one: '[{count}] минута в день', few: '[{count}] минуты в день', many: '[{count}] минут в день' },
+  'v3.reveal.statDays': { one: '[{count}] день в неделю', few: '[{count}] дня в неделю', many: '[{count}] дней в неделю' },
+  'v3.reveal.aheadTitle': 'Что дальше',
+  'v3.reveal.today': 'Сегодня',
+  'v3.reveal.todayText': 'День 1 бесплатный: ваше первое полное занятие.',
+  'v3.reveal.tomorrow': 'Завтра, {time}',
+  'v3.reveal.tomorrowText': 'Ваша зарядка перед первым шагом: 2 минуты, не вставая с постели.',
+  'v3.reveal.recheckText': 'Три коротких теста, чтобы увидеть, что изменилось.',
+  'v3.reveal.cardTitle': 'Собран по вашим ответам',
+  'v3.reveal.cta': 'Начать мой план',
+} as const;

@@ -1,9 +1,41 @@
-// TODO-TRANSLATE: English until the translator pass; see ../en/v3-d.ts. The plural entries carry this language's own forms, in English for now.
-import { V3_D_EN } from '../en/v3-d';
+/** Onboarding v3, group D, German. Keys and placeholders match `../en/v3-d.ts`; `du`, as everywhere in the app. */
+import type { SourceEntry } from '../entry';
 
 export const V3_D_DE = {
-  ...V3_D_EN,
-  'v3.reveal.statWeeks': { one: '[{count}] week', other: '[{count}] weeks' },
-  'v3.reveal.statMinutes': { one: '[{count}] minute a day', other: '[{count}] minutes a day' },
-  'v3.reveal.statDays': { one: '[{count}] day a week', other: '[{count}] days a week' },
-};
+  'v3.chrome.back': 'Zurück',
+  'v3.chrome.progress': 'Teil {part} von {total}',
+  'v3.chrome.next': 'Weiter',
+  'v3.stamp.count': 'Stempel {count} von {total}',
+  'v3.stamp.a11y': 'Neuer Stempel auf deinem Plan',
+  'v3.card.title': 'Dein Plan',
+  'v3.card.titleNamed': 'Plan von {name}',
+  'v3.card.where': 'Wo es wehtut',
+  'v3.card.noPain': 'Gerade kein Schmerz',
+  'v3.card.firstSteps': 'Erste Schritte',
+  'v3.card.firstStepsValue': '{score} von 10',
+  'v3.card.start': 'Woche eins',
+  'v3.card.startStandard': 'Normaler Start',
+  'v3.card.startGentle': 'Sanfter Start',
+  'v3.card.startSeated': 'Start im Sitzen',
+  'v3.card.toward': 'Ziel',
+  'v3.card.rhythm': 'Rhythmus',
+  'v3.card.rhythmValue': '{days} · {minutes}',
+  'v3.card.morning': 'Vor deinem ersten Schritt',
+  'v3.card.morningValue': 'Jeden Tag um {time}',
+  'v3.building.title': 'Dein Plan wird zusammengestellt …',
+  'v3.building.done': 'Dein Plan ist fertig.',
+  'v3.building.cta': 'Meinen Plan ansehen',
+  'v3.building.a11ySkip': 'Doppeltippen, um die Animation zu überspringen',
+  'v3.reveal.eyebrow': 'Dein Plan ist fertig',
+  'v3.reveal.statWeeks': { one: '[{count}] Woche', other: '[{count}] Wochen' },
+  'v3.reveal.statMinutes': { one: '[{count}] Minute pro Tag', other: '[{count}] Minuten pro Tag' },
+  'v3.reveal.statDays': { one: '[{count}] Tag pro Woche', other: '[{count}] Tage pro Woche' },
+  'v3.reveal.aheadTitle': 'Was als Nächstes passiert',
+  'v3.reveal.today': 'Heute',
+  'v3.reveal.todayText': 'Tag 1 ist gratis: deine erste komplette Einheit.',
+  'v3.reveal.tomorrow': 'Morgen, {time}',
+  'v3.reveal.tomorrowText': 'Deine Routine für die ersten Schritte: 2 Minuten, noch im Bett.',
+  'v3.reveal.recheckText': 'Drei kurze Tests zeigen, was sich verändert hat.',
+  'v3.reveal.cardTitle': 'Aus deinen Antworten gemacht',
+  'v3.reveal.cta': 'Meinen Plan starten',
+} as const satisfies Record<string, SourceEntry>;
