@@ -1,8 +1,9 @@
 import * as Haptics from 'expo-haptics';
 import { StyleSheet, View } from 'react-native';
 
-import { V3_PASTEL_ORDER, v3Space } from '@/shared/config';
+import { V3_PASTEL_ORDER, v3Motion, v3Space } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
+import { advancesByItself, pickResult, showsContinue, useV3AutoAdvance } from '@/shared/ui/v3/auto-advance';
 import { V3Button } from '@/shared/ui/v3/button';
 import { V3OptionCard, toggleOption } from '@/shared/ui/v3/option-card';
 import { V3Body } from '@/shared/ui/v3/screen';
@@ -16,6 +17,11 @@ import type { V3StepProps } from '../step-props';
  * Any choice question: one of several, or any number. What it asks is
  * `V3_QUESTIONS[step.key]`; the answer is the list of values chosen.
  *
+ * One of several moves on by itself `pickAdvance` after the tap, so the
+ * chosen state is seen first; a tap on the answer already chosen goes on at
+ * once. Any number of answers keep their Continue button, and so does a
+ * screen reader's (`@/shared/ui/v3/auto-advance`).
+ *
  * PROVISIONAL: a plain list. A question that needs its own picture or layout
  * gets its own kind and its own file.
  */
@@ -26,8 +32,14 @@ export function ChoiceStep({ step, answers, answer, setAnswer, next, canContinue
   const name = typeof answers.name === 'string' ? answers.name : '';
   const selected = listOf(answer);
   const multi = question.multi === true;
+  const advance = useV3AutoAdvance();
+  const rules = { multi, screenReader: advance.screenReader };
 
   const pick = (value: string) => {
+    if (advancesByItself(rules) && pickResult(selected, value) === 'skip') {
+      advance.skip();
+      return;
+    }
     const chosen = toggleOption(selected, value, { multi, max: question.max, exclusive: question.exclusive });
     // One more than the question takes: said with a buzz, not with silence.
     if (chosen == null) {
@@ -35,6 +47,7 @@ export function ChoiceStep({ step, answers, answer, setAnswer, next, canContinue
       return;
     }
     setAnswer(chosen);
+    if (advancesByItself(rules)) advance.schedule(() => next(), v3Motion.timing.pickAdvance);
   };
 
   return (
@@ -42,7 +55,11 @@ export function ChoiceStep({ step, answers, answer, setAnswer, next, canContinue
       title={withName(question.title(t), name)}
       subtitle={question.subtitle?.(t)}
       masked={question.masked}
-      footer={<V3Button label={t('onboarding.cta.continue')} onPress={() => next()} disabled={!canContinue} loading={busy} />}>
+      footer={
+        showsContinue(rules) ? (
+          <V3Button label={t('onboarding.cta.continue')} onPress={() => next()} disabled={!canContinue} loading={busy} />
+        ) : undefined
+      }>
       <View accessibilityRole={multi ? undefined : 'radiogroup'} style={styles.options}>
         {question.options.map((option, i) => (
           <V3OptionCard
