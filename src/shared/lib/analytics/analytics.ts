@@ -269,6 +269,40 @@ export function featureFlag(key: string): string | boolean | null {
   }
 }
 
+/**
+ * Calls `ready` once, when this person's feature flags are known: at once if
+ * they already are (kept from an earlier launch), otherwise as they load.
+ * `ready(false)` when no flag can ever come (no analytics key), so nobody
+ * waits for one. Nothing happens until the app has been in front, like every
+ * other call here. Reads no flag, so it records no exposure. Returns a way to
+ * stop listening.
+ */
+export function onFlagsReady(ready: (available: boolean) => void): () => void {
+  let live = true;
+  let off: (() => void) | null = null;
+  const done = (available: boolean) => {
+    if (!live) return;
+    live = false;
+    off?.();
+    ready(available);
+  };
+  whenSeen(() => {
+    if (!live) return;
+    const ph = posthog();
+    if (ph == null) return done(false);
+    try {
+      if (ph.getFeatureFlags() != null) return done(true);
+      off = ph.onFeatureFlags(() => done(true));
+    } catch {
+      done(false);
+    }
+  });
+  return () => {
+    live = false;
+    off?.();
+  };
+}
+
 /** The underlying client, for `PostHogProvider`. Null without a key, and
  * until the app has been in front (see `seen`). */
 export function analyticsClient(): PostHog | null {

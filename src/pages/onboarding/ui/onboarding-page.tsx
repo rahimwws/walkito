@@ -1179,7 +1179,7 @@ export function OnboardingPage() {
   /** One event per screen shown, keyed by the step's stable `key`. */
   useEffect(() => {
     if (index === 0) {
-      track("onboarding_started");
+      track("onboarding_started", { flow: "classic" });
       // Ask the store early, so the paywall's free week is known the moment
       // it arrives instead of after a wait on an empty first step.
       if (purchases.configured) void fetchShelf(OFFERINGS.trial).catch(() => undefined);

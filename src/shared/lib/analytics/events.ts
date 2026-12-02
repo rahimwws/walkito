@@ -97,8 +97,10 @@ export type CancelOffer =
 
 export type AnalyticsEvents = {
   // ── Onboarding ───────────────────────────────────────────────────────────
-  /** The first screen of the flow appeared. The top of every funnel. */
-  onboarding_started: Record<string, never>;
+  /** The first screen of the flow appeared. The top of every funnel. `flow`
+   * is the arm (`@/shared/lib/onboarding-arm`): the classic flow or v3. Every
+   * event also carries it as the super property `onboarding_flow`. */
+  onboarding_started: { flow: OnboardingFlow };
   /** The flow opened on the question it was left on, with the answers kept:
    * a return after the process was dropped, not a second start. */
   onboarding_resumed: { step: string; index: number };
@@ -576,6 +578,10 @@ export type AppUpdateKind = 'ota' | 'store';
 
 /** One card as the paywall showed it. */
 export type PaywallPlacement = 'onboarding' | 'after_day1' | 'locked';
+
+/** Which onboarding somebody was given: an analytics identifier, as the step
+ * keys are. The same values as `OnboardingArm`. */
+export type OnboardingFlow = 'classic' | 'v3';
 
 export type PlanShown = {
   plan: PlanTier;
