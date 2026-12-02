@@ -2,7 +2,13 @@ import { describe, expect, test } from 'bun:test';
 
 import { parseDevLink } from './dev-link';
 
+import { V3_STEP_KEYS } from './steps';
+
 describe('the v3 development link', () => {
+  test('every step key of the table is a step the link can name', () => {
+    for (const key of V3_STEP_KEYS) expect(parseDevLink(`walkito.dev://?onboardingStep=${key}`).step).toBe(key);
+  });
+
   test('a step alone', () => {
     expect(parseDevLink('walkito.dev://?onboardingStep=morningPain')).toEqual({ step: 'morningPain', answers: null });
   });

@@ -38,6 +38,8 @@ export const v3Palette = {
   /** The line round a card that is not chosen, and the progress track. */
   line: '#EFE6DA',
   track: '#F1E8DD',
+  /** The empty radio, checkbox and stamp slot, drawn 2 pt. Not for reading. */
+  markRing: '#D2D1DB',
   /** A disabled button's fill and its label. */
   disabled: '#E9E4EE',
   onDisabled: '#645F79',
@@ -192,6 +194,9 @@ export const v3Size = {
   stackDrop: 11,
   /** The picture well at the top of a statement card. */
   statementPicture: 168,
+  /** A stamp slot on the plan card, and the drawing in it. */
+  stamp: 34,
+  stampIcon: 20,
   confettiPieces: 40,
   /** A piece of confetti, before its own share of chance. */
   confettiPiece: 8,
