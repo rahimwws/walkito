@@ -218,6 +218,8 @@ const STREAK_PREVIEW_PARAM = /[?&]streakPreview=(\d{1,4}|off)\b/;
 const FREEZES_PARAM = /[?&]freezes=(\d{1,2}|off)\b/;
 const LONGEST_PARAM = /[?&]longestStreak=(\d{1,4}|off)\b/;
 const WEEK_GOAL_PARAM = /[?&]weekGoal=(?:(\d{1,2})\/(\d{1,2})(?:\/(\d{1,3}))?|(off)\b)/;
+/** `walkito.dev://?v3Gallery` opens the v3 kit gallery: every piece of the kit, in its states, on one page. */
+const V3_GALLERY_PARAM = /[?&]v3Gallery\b/;
 /** Settings is pushed once the router has acted on the link itself, which
  * sends it to Home: pushed sooner, Home would land on top of it. */
 const CANCEL_PUSH_MS = 400;
@@ -383,6 +385,7 @@ export function useDevLinks(): void {
         if (onFeetWeek != null) devSetOnFeetWeekState(onFeetWeek[1] as 'connect' | 'waiting' | 'off');
         const pass = PASS_PARAM.exec(url);
         if (pass != null) devPreviewPass(pass[1] as 'ending' | 'ended' | 'off');
+        if (V3_GALLERY_PARAM.test(url)) setTimeout(() => router.push('/v3-gallery'), CANCEL_PUSH_MS);
         previewStreak(url);
         previewLimitedOffer(url);
         previewCancel(url);
