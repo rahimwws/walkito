@@ -425,7 +425,8 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
   const [giftBusy, setGiftBusy] = useState(false);
   const giftFor = useRef<PaywallPeriod>(lineup.chosen);
   useEffect(() => {
-    if (!lineup.gift || giftSeen() || !purchases.configured) return undefined;
+    // Never in the v3 arm: not asked for, so there is nothing to open.
+    if (v3 || !lineup.gift || giftSeen() || !purchases.configured) return undefined;
     let live = true;
     purchases
       .offering(OFFERINGS.offer)
@@ -436,7 +437,7 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
     return () => {
       live = false;
     };
-  }, [lineup.gift]);
+  }, [lineup.gift, v3]);
   const giftEvent = gift == null ? null : { offering: OFFERINGS.offer, product: gift.product.id };
   const afterGift = () => {
     setGiftShown(false);
@@ -667,7 +668,7 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
     // Backed out of the store's own sheet: the exit gift once, where the
     // lineup has one; then, once, "What stopped you?".
     if (result.status === 'cancelled') {
-      if (giftOpens({ cancelled: true, seen: giftSeen(), plan: gift, comeback: boosted }) && giftEvent != null) {
+      if (giftOpens({ cancelled: true, seen: giftSeen(), plan: gift, comeback: boosted, v3 }) && giftEvent != null) {
         markGiftSeen();
         giftFor.current = tier;
         setGiftShown(true);
@@ -811,7 +812,7 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
       }
       onSkip={wall ? onClose : skip}>
       <CancelQuestion visible={asking != null} onAnswer={answered} inModal={wall} />
-      {gift != null && (
+      {gift != null && !v3 && (
         <ExitGift plan={gift} visible={giftShown} busy={giftBusy} onBuy={() => void buyGift()} onDecline={declineGift} />
       )}
     </Plans>

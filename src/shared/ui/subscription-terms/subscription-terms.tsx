@@ -82,20 +82,16 @@ function openLegal(url: string) {
  * be scrolled to is one a returning subscriber does not find.
  *
  * `scheme` pins the colours for a surface that does not follow the app's
- * appearance (the plans step's sheet is white in both). `maxFontSizeMultiplier`
- * caps how far the line grows with the text size, for a caller that keeps it
- * in an action area which must not outgrow the screen (the v3 paywall).
+ * appearance (the plans step's sheet is white in both).
  */
 export function LegalLinks({
   onRestore,
   disabled = false,
   scheme,
-  maxFontSizeMultiplier,
 }: {
   onRestore: () => void;
   disabled?: boolean;
   scheme?: 'light' | 'dark';
-  maxFontSizeMultiplier?: number;
 }) {
   const t = useT();
   const app = useColorScheme();
@@ -106,29 +102,22 @@ export function LegalLinks({
       <Text
         accessibilityRole="link"
         onPress={() => openLegal(LEGAL.terms)}
-        maxFontSizeMultiplier={maxFontSizeMultiplier}
         style={[styles.link, { color: meter.label }]}>
         {t('offer.linkTerms')}
       </Text>
-      <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.link, { color: meter.unit }]}>
-        {'  ·  '}
-      </Text>
+      <Text style={[styles.link, { color: meter.unit }]}>{'  ·  '}</Text>
       <Text
         accessibilityRole="link"
         onPress={() => openLegal(LEGAL.privacy)}
-        maxFontSizeMultiplier={maxFontSizeMultiplier}
         style={[styles.link, { color: meter.label }]}>
         {t('offer.linkPrivacy')}
       </Text>
-      <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.link, { color: meter.unit }]}>
-        {'  ·  '}
-      </Text>
+      <Text style={[styles.link, { color: meter.unit }]}>{'  ·  '}</Text>
       <Text
         accessibilityRole="button"
         accessibilityState={{ disabled }}
         disabled={disabled}
         onPress={onRestore}
-        maxFontSizeMultiplier={maxFontSizeMultiplier}
         style={[styles.link, { color: meter.label }]}>
         {t('offer.restore')}
       </Text>

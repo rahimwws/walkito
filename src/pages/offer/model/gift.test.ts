@@ -61,4 +61,8 @@ describe('giftOpens', () => {
     expect(giftOpens({ cancelled: true, seen: false, plan: null, comeback: false })).toBe(false);
     expect(giftOpens({ cancelled: true, seen: false, plan: gift, comeback: true })).toBe(false);
   });
+  test('never in the v3 arm, with everything else in its favour', () => {
+    expect(giftOpens({ cancelled: true, seen: false, plan: gift, comeback: false, v3: true })).toBe(false);
+    expect(giftOpens({ cancelled: true, seen: false, plan: gift, comeback: false, v3: false })).toBe(true);
+  });
 });

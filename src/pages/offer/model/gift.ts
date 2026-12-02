@@ -31,8 +31,9 @@ export function giftPlan(offering: Offering | null): Plan | null {
  * (`userCancelled`), never after "Not now" (nothing new or cheaper follows
  * it, guideline 5.6); only once on this phone; only with the plan loaded and
  * the intro eligible; never on the comeback view, which sells that price
- * already.
+ * already; and never in the v3 arm, whatever the lineup: v3 has no exit
+ * discount.
  */
-export function giftOpens(input: { cancelled: boolean; seen: boolean; plan: Plan | null; comeback: boolean }): boolean {
-  return input.cancelled && !input.seen && !input.comeback && input.plan != null;
+export function giftOpens(input: { cancelled: boolean; seen: boolean; plan: Plan | null; comeback: boolean; v3?: boolean }): boolean {
+  return input.v3 !== true && input.cancelled && !input.seen && !input.comeback && input.plan != null;
 }
