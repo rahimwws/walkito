@@ -26,6 +26,8 @@ import { INSIGHTS_RU } from './insights';
 import { TRUST_RU } from './trust';
 import { FOOT_CHECK_RU } from './foot-check';
 import { STORY_RU } from './story';
+import { V3_RU } from './v3';
+import { OFFER3_RU } from './offer3';
 
 /**
  * Assembled from its domain files, then checked against English as a whole.
@@ -62,4 +64,6 @@ export const ru: CatalogueFor<'ru'> = {
   ...TRUST_RU,
   ...FOOT_CHECK_RU,
   ...STORY_RU,
+  ...V3_RU,
+  ...OFFER3_RU,
 };

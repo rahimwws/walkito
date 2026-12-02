@@ -24,6 +24,8 @@ import { INSIGHTS_EN } from './insights';
 import { TRUST_EN } from './trust';
 import { FOOT_CHECK_EN } from './foot-check';
 import { STORY_EN } from './story';
+import { V3_EN } from './v3';
+import { OFFER3_EN } from './offer3';
 
 /**
  * English, assembled from its domain files.
@@ -64,4 +66,6 @@ export const en = {
   ...TRUST_EN,
   ...FOOT_CHECK_EN,
   ...STORY_EN,
+  ...V3_EN,
+  ...OFFER3_EN,
 };

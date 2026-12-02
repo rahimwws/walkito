@@ -26,6 +26,8 @@ import { INSIGHTS_DE } from './insights';
 import { TRUST_DE } from './trust';
 import { FOOT_CHECK_DE } from './foot-check';
 import { STORY_DE } from './story';
+import { V3_DE } from './v3';
+import { OFFER3_DE } from './offer3';
 
 /**
  * Assembled from its domain files, then checked against English as a whole.
@@ -62,4 +64,6 @@ export const de: CatalogueFor<'de'> = {
   ...TRUST_DE,
   ...FOOT_CHECK_DE,
   ...STORY_DE,
+  ...V3_DE,
+  ...OFFER3_DE,
 };

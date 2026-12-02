@@ -26,6 +26,8 @@ import { INSIGHTS_FR } from './insights';
 import { TRUST_FR } from './trust';
 import { FOOT_CHECK_FR } from './foot-check';
 import { STORY_FR } from './story';
+import { V3_FR } from './v3';
+import { OFFER3_FR } from './offer3';
 
 /**
  * Assembled from its domain files, then checked against English as a whole.
@@ -62,4 +64,6 @@ export const fr: CatalogueFor<'fr'> = {
   ...TRUST_FR,
   ...FOOT_CHECK_FR,
   ...STORY_FR,
+  ...V3_FR,
+  ...OFFER3_FR,
 };

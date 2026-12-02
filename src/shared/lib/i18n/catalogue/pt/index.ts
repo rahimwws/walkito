@@ -26,6 +26,8 @@ import { INSIGHTS_PT } from './insights';
 import { TRUST_PT } from './trust';
 import { FOOT_CHECK_PT } from './foot-check';
 import { STORY_PT } from './story';
+import { V3_PT } from './v3';
+import { OFFER3_PT } from './offer3';
 
 /**
  * Assembled from its domain files, then checked against English as a whole.
@@ -62,4 +64,6 @@ export const pt: CatalogueFor<'pt'> = {
   ...TRUST_PT,
   ...FOOT_CHECK_PT,
   ...STORY_PT,
+  ...V3_PT,
+  ...OFFER3_PT,
 };
