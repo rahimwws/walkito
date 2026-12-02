@@ -624,14 +624,19 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
     setNotice(null);
     setBusy(true);
     if (plan == null) {
-      if (purchases.configured && !loaded) {
+      // Not answered yet, or answered with nothing to sell at all.
+      if (purchases.configured && (!loaded || kinds.length === 0)) {
         // Ask again now: a fresh answer fills the cards in, and buying waits
         // for a second tap, so nobody is charged a price they never saw.
         try {
-          stock(await fetchShelves());
-          setBusy(false);
-          Haptics.selectionAsync();
-          return;
+          const next = await fetchShelves();
+          stock(next);
+          // Still without this plan after a second answer: said below.
+          if (!loaded || plansOf(next, lineup)[tier] != null) {
+            setBusy(false);
+            Haptics.selectionAsync();
+            return;
+          }
         } catch {
           setUnreachable(true);
         }
@@ -769,7 +774,11 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
     track('paywall_cancel_reminded', { plan: target });
   };
 
-  const rows: PlansStepRow[] = kinds.map((kind) => ({
+  // The store answered and has none of the lineup's plans: the cards stay,
+  // greyed, with the button that asks again, rather than a page with nothing
+  // on it (which the plans step could not draw at all).
+  const cards = kinds.length > 0 ? kinds : lineup.order.filter((kind) => kind !== 'weekly');
+  const rows: PlansStepRow[] = cards.map((kind) => ({
     kind,
     plan: plans[kind],
     missing: loaded && plans[kind] == null && !devPreview,
