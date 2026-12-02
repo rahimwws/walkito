@@ -15,14 +15,16 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
-import { planSessionDone, retestResults, todayKey } from '@/entities/program';
+import { retestResults, sessions } from '@/entities/program';
 import { useReviewMode } from '@/entities/purchase';
 import {
   homeTourForced,
   homeTourState,
   finishHomeTour,
+  dropDayOneAsk,
   setHomeTourStage,
   setHomeTourStep,
+  useDayOneAsked,
   useHomeTourStage,
   useHomeTourState,
   useHomeTourStep,
@@ -36,8 +38,7 @@ import {
   scrollSpotlightTop,
   type SpotlightRect,
 } from '@/shared/lib/spotlight';
-import { useColorScheme } from '@/shared/lib/theme';
-import { useDockHeight } from '@/shared/ui/action-dock';
+import { useTabBarClearance } from '@/shared/lib/tab-bar';
 
 import type { DayOneRun } from '../model/day-one';
 
@@ -101,14 +102,16 @@ export type HomeTourProps = {
  * the paywall's "Not now".
  *
  * Two halves, one after the other (`HomeTourStage`). First the "Day 1" card
- * over the blurred Home: two easy minutes, started from its one button and
- * played in Home's own sheet, so the first thing done in the app is a win
- * rather than a measurement. Its session finished, the tour: three stops, the
- * last of which ends it. For somebody who skipped the paywall the offer
- * follows (`OfferWall` in the root layout); a buyer is left on Home.
+ * over the dimmed Home: two easy minutes, started from its button and played
+ * in Home's own sheet, so the first thing done in the app is a win rather
+ * than a measurement. Its session finished, or passed on with "Later", the
+ * tour: three stops, the last of which ends it. Either way Home is theirs
+ * after it; somebody who skipped the paywall looks around with every session
+ * but Day 1 locked (`lookingAround`).
  *
- * A session closed before its end brings the card back. Neither half has a
- * close: the card's button and the tour's taps are the way through.
+ * A session closed before its end brings the card back. The card comes back
+ * too, after the tour, when Day 1 is asked for again (`askForDayOne`: the
+ * plan's session or a task tapped while it is still ahead, or a reminder).
  */
 export function HomeTour({ visible, sessionOpen, onStartDayOne }: HomeTourProps) {
   const state = useHomeTourState();
@@ -129,20 +132,29 @@ export function HomeTour({ visible, sessionOpen, onStartDayOne }: HomeTourProps)
     if (!armed || reviewMode) return;
     // Somebody with history (an account signed into on a new phone, its plan
     // restored) skips the first session: it would push their due test off
-    // today and file two minutes over their real day.
-    const returning = !homeTourForced() && (retestResults().length > 0 || planSessionDone(todayKey()));
+    // today and file two minutes over their real day. So does somebody who
+    // did it before the paywall, today or on a day before they bought.
+    const returning = !homeTourForced() && (retestResults().length > 0 || sessions().length > 0);
     if (stage == null || (stage === 'day1' && returning)) setHomeTourStage(returning ? 'tour' : 'day1');
   }, [armed, stage, reviewMode]);
 
   const gone = useGoneAfter(sessionOpen, SHEET_GONE_MS);
   const clear = visible && armed && gone;
+  const asked = useDayOneAsked() && !armed;
+
+  const later = () => {
+    track('day1_session_later', { from: asked ? 'asked' : 'first_run' });
+    if (asked) dropDayOneAsk();
+    else setHomeTourStage('tour');
+  };
 
   return (
     <>
       <DayOneCard
-        visible={clear && stage === 'day1'}
+        visible={(clear && stage === 'day1') || (visible && gone && asked)}
         sessionOpen={sessionOpen}
         onStart={onStartDayOne}
+        onLater={later}
       />
       <TourStops visible={clear && stage === 'tour'} />
     </>
@@ -169,7 +181,7 @@ function useGoneAfter(open: boolean, ms: number): boolean {
 /**
  * The tour after the day-one session.
  *
- * Home is blurred and dimmed except for one place at a time, lit and ringed,
+ * Home is dimmed except for one place at a time, lit and ringed,
  * with a handwritten line and an arrow pointing at it: what Home says about
  * their feet, "It hurts", and the start button. The light travels from one
  * place to the next. Every stop goes on with a tap anywhere or on its pill;
@@ -178,10 +190,9 @@ function useGoneAfter(open: boolean, ms: number): boolean {
  */
 function TourStops({ visible: shown }: { visible: boolean }) {
   const t = useT();
-  const scheme = useColorScheme();
   const insets = useSafeAreaInsets();
   const { width: W, height: H } = useWindowDimensions();
-  const dockHeight = useDockHeight();
+  const dockHeight = useTabBarClearance();
 
   const step = Math.min(useHomeTourStep(), LAST);
 
@@ -233,7 +244,7 @@ function TourStops({ visible: shown }: { visible: boolean }) {
         await wait(60);
       }
       let rect: SpotlightRect | null = await measureSpotlight(stop.anchor);
-      if (rect != null && stop.anchor !== 'dock.start') {
+      if (rect != null) {
         const over = rect.y + rect.height + stop.padY - (H - dockHeight - FOOT_CLEARANCE);
         if (over > 0 && scrollSpotlightBy(over)) {
           await wait(420);
@@ -349,20 +360,20 @@ function TourStops({ visible: shown }: { visible: boolean }) {
 
   if (!mounted) return null;
 
-  const shade = <Shade scheme={scheme} />;
+  const shade = <Shade />;
   const label = step < LAST ? t('home.tour.next') : t('common.done');
 
   return (
     <Modal transparent animationType="none" visible statusBarTranslucent onRequestClose={() => undefined}>
       <Animated.View style={[StyleSheet.absoluteFill, fade]}>
         {/* Four panes around the lit place, so the place itself is the real
-            Home, untouched: a blur cannot have a hole cut in it. */}
+            Home, untouched. */}
         <Animated.View style={[styles.pane, { top: 0, left: 0, right: 0 }, top]}>{shade}</Animated.View>
         <Animated.View style={[styles.pane, { left: 0, right: 0, bottom: 0 }, bottom]}>{shade}</Animated.View>
         <Animated.View style={[styles.pane, { left: 0 }, left]}>{shade}</Animated.View>
         <Animated.View style={[styles.pane, { right: 0 }, right]}>{shade}</Animated.View>
         <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
-          <AnimatedPath animatedProps={corners} fill={shadeDim(scheme)} />
+          <AnimatedPath animatedProps={corners} fill={shadeDim()} />
         </Svg>
 
         <Pressable accessibilityRole="button" accessibilityLabel={label} style={StyleSheet.absoluteFill} onPress={onTap} />
@@ -473,5 +484,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  nextLabel: { ...fonts.bold(16, -0.2), color: '#111113' },
+  nextLabel: { ...fonts.bold(17, -0.2), color: '#111113' },
 });

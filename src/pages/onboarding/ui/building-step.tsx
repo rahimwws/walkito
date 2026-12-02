@@ -18,7 +18,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { accents, fonts, meterColors, palette, type AccentName } from '@/shared/config';
+import { classicAccents as accents, classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette, type ClassicAccentName as AccentName } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { settle } from '@/shared/lib/motion';
 import { useColorScheme } from '@/shared/lib/theme';
@@ -33,7 +33,6 @@ import {
 } from '@/shared/ui/mascot';
 import { BUTTON_3D_XL_HEIGHT, Button3D } from '@/shared/ui/button-3d';
 import { REPLAY_MASK } from '@/shared/ui/replay-mask';
-import { ReviewerByline } from '@/shared/ui/reviewer';
 
 /**
  * The 3D art beside each line: the same holographic chrome as the welcome
@@ -88,6 +87,9 @@ export type BuildingRow = {
   title: string;
   /** A second, quieter line: the rest of that answer. */
   caption?: string;
+  /** What the title says once its tick lands, where the working title
+   * ("Choosing your first week…") would read as still loading. */
+  doneTitle?: string;
 };
 
 export type BuildingStepProps = {
@@ -227,10 +229,6 @@ export function BuildingStep({ rows, onDone, insets, readyLine, celebrate }: Bui
               />
             ))}
           </View>
-          {/* Who checked the moves being picked: the trust line before the plan is theirs. */}
-          <Animated.View entering={FadeIn.delay(600).duration(360).reduceMotion(ReduceMotion.System)}>
-            <ReviewerByline />
-          </Animated.View>
         </ScrollView>
 
         {/* The button's room is kept from the start, so its arrival does not
@@ -323,10 +321,10 @@ function BuildingCard({
       </View>
       <View style={styles.copy}>
         <Text style={[styles.title, { color: colors.foreground }, !lit && styles.dim]} numberOfLines={2}>
-          {row.title}
+          {state === 'done' && row.doneTitle != null ? row.doneTitle : row.title}
         </Text>
         {row.caption != null && (
-          <Text style={[styles.caption, { color: meter.caption }, !lit && styles.dim]} numberOfLines={1}>
+          <Text style={[styles.caption, { color: meter.caption }, !lit && styles.dim]} numberOfLines={2}>
             {row.caption}
           </Text>
         )}

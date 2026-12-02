@@ -1,4 +1,4 @@
-export { SessionView, type PlaylistStep, type SessionViewProps } from './ui/session-view';
+export { SessionView, type PlaylistStep, type SessionOutcome, type SessionViewProps } from './ui/session-view';
 /** The end-of-session sheet on demand, in development builds only: the dev
  * menu's "Preview session done", or `walkito.dev://?previewDone` (and
  * `?previewDone=stopped`). The app layer mounts it behind `__DEV__`. */
@@ -47,6 +47,28 @@ export { mirroredFor } from './model/mirror';
 /** A still of each move cut from its clip: the rows of today's moves show it
  * before anything has downloaded. */
 export { illustrationFor, posterFor, thumbFor } from './config/exercise-posters';
+/** The "Can't do this" reasons as plain rows: the exercise sheet offers the
+ * same choices, in the same order, as the player. */
+export { ReasonRows as CantDoReasons, StepList, stepsOf } from './ui/player/sheets';
+/** BitePal's pieces, shared with the session detail and the exercise sheet on
+ * the plan: the black button, the round icon button, a move drawn on the disc
+ * of the part it works, the white card with its grey label, big number, thin
+ * bar and ring. */
+export {
+  Bar,
+  BigNumber,
+  CardLabel,
+  Capsule,
+  MoveCircle,
+  Ring,
+  RoundButton,
+  TITLE_SCALE,
+  bodyPartOf,
+  cardStyle,
+  moveColor,
+  pastel,
+  soft,
+} from './ui/player/kit';
 /** The test day, whole: intro, the three tests, results.
  *
  * One flow for both hosts — Home presents it in a page sheet, Plan in its

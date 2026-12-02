@@ -15,14 +15,20 @@ import { WIDGET_EN } from './widget';
 import { UPDATE_EN } from './update';
 import { DONE_EN } from './done';
 import { STREAKS_EN } from './streaks';
-import { STICKERS_EN } from './stickers';
 import { RECAP_EN } from './recap';
 import { HOME_OFFER_EN } from './home-offer';
 import { CANCEL_EN } from './cancel';
 import { PASS_EN } from './pass';
 import { COMMUNITY_EN } from './community';
 import { INSIGHTS_EN } from './insights';
-import { REVIEWER_EN } from './reviewer';
+import { TRUST_EN } from './trust';
+import { FOOT_CHECK_EN } from './foot-check';
+import { STORY_EN } from './story';
+import { V3_A_EN } from './v3-a';
+import { V3_B_EN } from './v3-b';
+import { V3_C_EN } from './v3-c';
+import { V3_D_EN } from './v3-d';
+import { OFFER3_EN } from './offer3';
 
 /**
  * English, assembled from its domain files.
@@ -54,12 +60,18 @@ export const en = {
   ...UPDATE_EN,
   ...DONE_EN,
   ...STREAKS_EN,
-  ...STICKERS_EN,
   ...RECAP_EN,
   ...HOME_OFFER_EN,
   ...CANCEL_EN,
   ...PASS_EN,
   ...COMMUNITY_EN,
   ...INSIGHTS_EN,
-  ...REVIEWER_EN,
+  ...TRUST_EN,
+  ...FOOT_CHECK_EN,
+  ...STORY_EN,
+  ...V3_A_EN,
+  ...V3_B_EN,
+  ...V3_C_EN,
+  ...V3_D_EN,
+  ...OFFER3_EN,
 };

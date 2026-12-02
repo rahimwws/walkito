@@ -31,36 +31,60 @@ import { LanguageBadge } from "@/features/language-switch";
 import { SignInSheet } from "@/features/sign-in";
 import { fonts, meterColors, palette } from "@/shared/config";
 import {
-  featureFlag,
   setPersonOnce,
   track,
   type AcquisitionSource,
 } from "@/shared/lib/analytics";
 import { logAppsFlyerEvent } from "@/shared/lib/appsflyer";
-import { requestTracking } from "@/shared/lib/tracking";
-import { useT, type Key, type Translate } from "@/shared/lib/i18n";
-import { useColorScheme } from "@/shared/lib/theme";
+import { requestTracking, trackingStatus } from "@/shared/lib/tracking";
+import { useLanguage, useT, type Key, type Translate } from "@/shared/lib/i18n";
+import { useColorScheme, useHoldDark } from "@/shared/lib/theme";
 import { QUESTION_LINE_MS, TypedText } from "@/shared/ui/typed-text";
+import {
+  saveSelfCheck,
+  setFootCheckMeasured,
+  useCanMeasure,
+} from "@/entities/foot-check";
 import { setBilateral } from "@/entities/health";
 import { whereKey } from "@/entities/leg-zone";
 import { armOffer } from "@/entities/offer";
-import { collectAdIdentifiers, recordAcquisitionSource } from "@/entities/purchase";
+import {
+  OFFERINGS,
+  collectAdIdentifiers,
+  fetchShelf,
+  purchases,
+  recordAcquisitionSource,
+} from "@/entities/purchase";
 import {
   saveIntake,
   setProfileEmail,
   setProfileName,
 } from "@/entities/profile";
-import { wakeMinutes } from "@/entities/notifications";
+import { scheduleFirstStep, wakeLabel, wakeMinutes, withholdOfferPushes } from "@/entities/notifications";
 import {
+  GOAL_LABEL,
+  LIFE,
+  PLAN_WEEKS,
+  kindFrom,
+  leadGoal,
+  lifeFor,
+  saveStory,
+  suggestedGoals,
+} from "@/entities/profile";
+import { FIRST_STEPS } from "@/entities/protocols";
+import { dayOneRun, finishDayOne, type DayOneRun } from "@/features/home-tour";
+import {
+  DEFAULT_SETTINGS,
   EQUIPMENT,
   PLAN_META,
   exerciseById,
   logPain,
+  planSettings,
   seedPlanSettings,
   startProgram,
   todayDayNumber,
 } from "@/entities/program";
-import { armSetup, completeOnboarding } from "@/entities/session";
+import { armSetup, completeOnboarding, markFirstSession } from "@/entities/session";
 import { BUTTON_3D_XL_HEIGHT, Button3D } from "@/shared/ui/button-3d";
 import { preloadMascotSounds, type MascotShot } from "@/shared/ui/mascot";
 import { REPLAY_MASK } from "@/shared/ui/replay-mask";
@@ -89,17 +113,18 @@ import {
   type MiniTestAnswers,
 } from "../model/intake";
 import {
-  MINI_TEST_FLAG,
   MORNING_PAIN_SEED,
+  archFinding,
   areaReaction,
-  balanceAllowed,
   durationOf,
   durationReaction,
   equipmentReaction,
   goalValuesFor,
   habitOf,
   habitReaction,
-  miniTestEligible,
+  heelAsked,
+  heelFinding,
+  heelOf,
   morningPainOf,
   reminderFor,
   roleOf,
@@ -117,11 +142,17 @@ import {
 import { loadQuestionForRole, withName } from "../model/personalise";
 import { PLANS, recommendedIndex } from "../model/plans";
 import { primaryPain } from "../model/reflection";
+import { webLeadSeated } from "../model/web-lead";
+import { firstWeekDeck, painMove } from "../model/first-week-deck";
+import { feltAnswer, moved, peekTiles, planLineKind, routineIsHero, wakeOf } from "../model/story";
 import { outlookMonths } from "../model/outlook";
 import { painAreasFor, zonesIn } from "../model/pain-areas";
+import { decideNotifyPlacement } from "../model/notify-placement";
+import { clearProgress, loadProgress, saveProgress } from "../model/progress";
 import {
   RECOMMENDED,
   STEPS,
+  onboardingSteps,
   STEP_COUNT,
   hurts,
   stepAfter,
@@ -148,7 +179,12 @@ import { IntroStep } from "./intro-step";
 import { KitAdds } from "./kit-tile";
 import { PassportCard, type PassportStamp } from "./foot-passport";
 import { MidwayStep } from "./midway-step";
-import { TestBalance, TestIntro, TestToe } from "./mini-test";
+import {
+  TestHeel,
+  TestResult,
+  TestToe,
+} from "./mini-test";
+import { MovePreviewStep } from "./move-preview-step";
 import { MorningPainStep } from "./morning-pain-step";
 import { NameStep } from "./name-step";
 import { NotifyStep } from "./notify-step";
@@ -160,6 +196,20 @@ import { QuestionNote, QuestionPhoto } from "./question-photo";
 import { ReactionStep } from "./reaction-step";
 import { StepProgress } from "./step-progress";
 import { WhyStep, whySectionLandsMs } from "./why-step";
+import {
+  CompareStep,
+  FeltAnswerStep,
+  FeltStep,
+  FirstMoveStep,
+  LifeBanner,
+  PlanPeekStep,
+  PraiseStep,
+  ReviewsStep,
+  RoutineStep,
+  SignStep,
+  StoryCard,
+  WakeStep,
+} from "./story-steps";
 
 const SIDE_PAD = 24;
 /** The call to action reaches 16pt from the screen's edges, wider than the
@@ -206,10 +256,15 @@ const CHECKPOINTS: readonly number[] = [1, 2, 3]
  * in a replay. `collapsable` stays false on every step so toggling the mask
  * never changes whether the view exists natively.
  */
+/** From this step on, the notification ask's place is decided: the last
+ * question before it that every order shares. */
+const DECIDE_PLACEMENT_AT = STEPS.findIndex((step) => step.key === "source");
+
 const UNRECORDED_STEPS: ReadonlySet<string> = new Set([
   "toe",
   "bunion",
   "pain",
+  "pain-move",
   "side",
   "duration",
   "duration-reaction",
@@ -219,10 +274,18 @@ const UNRECORDED_STEPS: ReadonlySet<string> = new Set([
   "tried-reaction",
   "midway",
   "why",
+  "test-ankle",
+  "test-heel",
   "test-toe",
   "test-balance",
+  "test-result",
   "first-week",
   "outlook",
+  "life",
+  "goals",
+  "felt",
+  "felt-answer",
+  "plan-peek",
 ]);
 
 /**
@@ -327,6 +390,7 @@ const SPEAKING_MASCOT = 96;
  */
 
 export function OnboardingPage() {
+  useHoldDark();
   const insets = useSafeAreaInsets();
   const scheme = useColorScheme();
   const colors = palette[scheme];
@@ -336,8 +400,23 @@ export function OnboardingPage() {
   const reduceMotion = useReducedMotion();
   const { height: windowHeight } = useWindowDimensions();
 
-  const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<Answers>(seedAnswers);
+  /** Where a return to the flow lands: the question it was left on, with the
+   * answers given so far (`model/progress`). Read once, as the screen mounts.
+   * A step that no longer applies (retired since, as the contract was) hands
+   * over to the next one that does. */
+  const [resumed] = useState(() => {
+    const saved = loadProgress();
+    // A return past the point the notification ask's place is decided: decided
+    // now, before the saved step is looked up in the order it decides.
+    if (saved != null && STEPS.findIndex((candidate) => candidate.key === saved.step) >= DECIDE_PLACEMENT_AT) decideNotifyPlacement();
+    const at = saved == null ? -1 : onboardingSteps().findIndex((candidate) => candidate.key === saved.step);
+    if (saved == null || at <= 0) return null;
+    const given = { ...seedAnswers(), ...saved.answers };
+    const index = onboardingSteps()[at].skipWhen?.(given) === true ? (stepAfter(at, true, given) ?? stepAfter(at, false, given)) : at;
+    return index != null && index > 0 ? { ...saved, index } : null;
+  });
+  const [index, setIndex] = useState(resumed?.index ?? 0);
+  const [answers, setAnswers] = useState<Answers>(() => ({ ...seedAnswers(), ...resumed?.answers }));
   /** The answers as last written, ahead of the render that shows them: two
    * taps in one frame, or a tap and then Next, each build on the one before,
    * and the coach compares an answer with the one it replaced. */
@@ -345,47 +424,74 @@ export function OnboardingPage() {
   answersRef.current = answers;
   /** The daily reminder, minutes past midnight. Follows the habit they pick
    * until they change it by hand. */
-  const [reminder, setReminder] = useState(() => wakeMinutes() + 15);
-  const reminderTouched = useRef(false);
+  const [reminder, setReminder] = useState(() => resumed?.reminder ?? wakeMinutes() + 15);
+  const reminderTouched = useRef(resumed?.reminder != null);
   const [notify, setNotify] = useState<boolean | null>(null);
   /** The welcome screen introduces itself before it asks for anything. */
   const [introReady, setIntroReady] = useState(false);
   const ctaSquash = useSharedValue(0);
   /** "Already have an account?" */
   const [signIn, setSignIn] = useState(false);
-  /** The one-leg check, in seconds, per side. */
-  const [balance, setBalance] = useState<{
-    left: number | null;
-    right: number | null;
-  }>({ left: null, right: null });
+  /** Whether a web buyer's ad promised a seated start, asked for as soon as
+   * she signs in, so it is usually back before the plan is made. */
+  const webSeated = useRef<Promise<boolean> | null>(null);
+  /** Whether this phone can measure the ankle bend: the result says where. */
+  const canMeasure = useCanMeasure();
   /** The habit's time wheel, and a clip open full screen: both cover the
    * coach in the corner, who stops breathing under them. */
   const [habitPicking, setHabitPicking] = useState(false);
+  /** Whether the promise has ink on it. Signing invites, it does not gate. */
+  const [inked, setInked] = useState(false);
   const [clipViewerOpen, setClipViewerOpen] = useState(false);
 
-  /** Whether the contract has been signed, and how far its stamp has come down. */
-  const [signed, setSigned] = useState(false);
+  /** How far the contract's stamp has come down. */
   const [, setDrawing] = useState(false);
   const [sealing, setSealing] = useState(false);
   const stamp = useSharedValue(0);
 
-  const step = STEPS[index];
+  const step = onboardingSteps()[index];
   useResumeActivity(t, index);
+  // Where the notification ask goes (`notify-placement.ts`), decided once the
+  // flow reaches the question both orders share last.
+  useEffect(() => {
+    if (index >= DECIDE_PLACEMENT_AT) decideNotifyPlacement();
+  }, [index]);
+  const language = useLanguage();
+  /** The first move: Day 1's first move, a minute of it, fixed as the
+   * screen first opens so the clip shown is the move played. */
+  const [firstRun] = useState<DayOneRun>(() => {
+    const run = dayOneRun();
+    return { ...run, minutes: 1, steps: [{ ...run.steps[0], seconds: 60 }] };
+  });
 
   /**
-   * App Tracking Transparency, asked once: after the last screen of the plan,
-   * on the way to the paywall (`askTracking` in `onNext`). The system sheet
+   * App Tracking Transparency, asked once: as the welcome screen is left, the
+   * first tap of a first launch (`askTracking` in `onNext`). The system sheet
    * alone, with nothing of ours in front of it and nothing offered for the
    * answer. AppsFlyer does not start until it is answered
-   * (`@/shared/lib/tracking`), so the install and every event before it carry
+   * (`@/shared/lib/tracking`), so the install and every event after it carry
    * the IDFA when it was allowed. Allowed, RevenueCat gets the IDFA too.
+   *
+   * It used to be asked after the last screen, on the way to the paywall. Two
+   * things were wrong with that. AppsFlyer never started for anyone who left
+   * the questions early, so on the first day of paid installs it reported 19
+   * of some 40: the ad network was told about half of what it had bought. And
+   * "track your activity across other companies' apps" was the last thing
+   * read before a price, by people deciding whether to trust the app.
+   *
+   * Called again at the end, where it only opens AppsFlyer's gate for an
+   * install that got past the welcome on a version that did not ask there.
    */
-  const askTracking = () =>
-    requestTracking().then((status) => {
-      if (status === "unavailable") return;
-      track("att_answered", { granted: status === "granted" });
-      if (status === "granted") collectAdIdentifiers();
-    });
+  const askTracking = async () => {
+    const asking = (await trackingStatus()) === "undetermined";
+    const status = await requestTracking();
+    if (!asking || (status !== "granted" && status !== "denied")) return;
+    track("att_answered", { granted: status === "granted" });
+    if (status === "granted") collectAdIdentifiers();
+  };
+  /** Set from the welcome's tap until the question is answered, so a second
+   * tap under the system sheet does not move the flow twice. */
+  const leavingWelcome = useRef(false);
   const answer = answers[step.key];
 
   const name = typeof answers.name === "string" ? answers.name : "";
@@ -397,10 +503,29 @@ export function OnboardingPage() {
   const side = list(answers.side)[0] ?? null;
   const score = morningPainOf(answers) ?? MORNING_PAIN_SEED;
   const load = loadQuestionForRole(role);
-  const isLast = index === STEP_COUNT - 1;
+  const isLast = stepAfter(index, true, answers) == null;
   const runner = list(answers.runner)[0] ?? null;
   // Decided from what they said about themselves, not offered.
   const plan = PLANS[recommendedIndex(runner)];
+
+  // ── The story (the web funnel's v4/v5) ───────────────────────────────────
+  const kind = kindFrom(list(answers.role)[0] ?? null, list(answers.day)[0] ?? null);
+  const goals = list(answers.goals);
+  const goalWords = t(GOAL_LABEL[leadGoal(goals)]);
+  const planName = t(`story.plan.${kind}`);
+  const wake = wakeOf(answers);
+  const sessionMinutes = sessionMinutesOf(answers) ?? DEFAULT_SETTINGS.defaultMinutes;
+  const peekLine = (() => {
+    const values = { count: PLAN_WEEKS, minutes: sessionMinutes };
+    switch (planLineKind(kind, planSettingsFrom(answers, null).seatedStart === true)) {
+      case "runner":
+        return t("story.peek.lineRunner", values);
+      case "seated":
+        return t("story.peek.lineSeated", values);
+      default:
+        return t("story.peek.line", values);
+    }
+  })();
 
   /** A phrase from the step table, resolved and addressed to this user. */
   const say = (phrase: Phrase) => withName(phrase(t), name);
@@ -416,7 +541,7 @@ export function OnboardingPage() {
       recommended: option.recommended,
     }));
 
-  const goalValues = goalValuesFor(role, painless);
+  const goalValues = goalValuesFor(role);
   const goalOptions: ResolvedOption[] = goalValues.map((value) => ({
     value,
     label: t(goalLabel(value, role === "feet" || role === "both")),
@@ -427,6 +552,23 @@ export function OnboardingPage() {
   const optionsFor = (current: OnboardingStep): ResolvedOption[] => {
     if (current.kind !== "choice") return [];
     if (current.key === "goal") return goalOptions;
+    if (current.key === "life")
+      return [
+        ...lifeFor(kind).map((option) => ({
+          value: option.value,
+          label: t(`story.life.${option.value}` as Key),
+          emoji: option.emoji,
+          accent: option.accent,
+        })),
+        { value: "none", label: t("story.life.none"), emoji: "check" as const, accent: "teal" as const },
+      ];
+    if (current.key === "goals")
+      return LIFE.map((option) => ({
+        value: option.goal,
+        label: t(GOAL_LABEL[option.goal]),
+        emoji: option.emoji,
+        accent: option.accent,
+      }));
     if (current.key === "load") return resolve(load.options);
     return resolve(current.options);
   };
@@ -450,12 +592,12 @@ export function OnboardingPage() {
   // A step stepped over has no answer and leaves no stamp; going back takes
   // the later stamps off until they are answered again.
   const passed = (key: string) => {
-    const at = STEPS.findIndex((candidate) => candidate.key === key);
+    const at = onboardingSteps().findIndex((candidate) => candidate.key === key);
     return at >= 0 && at < index;
   };
   const choiceLabel = (key: string): string | null => {
     const value = list(answers[key])[0];
-    const choice = STEPS.find((candidate) => candidate.key === key);
+    const choice = onboardingSteps().find((candidate) => candidate.key === key);
     if (value == null || choice == null || !("options" in choice)) return null;
     const option = choice.options.find((candidate) => candidate.value === value);
     return option == null ? null : say(option.label);
@@ -468,7 +610,7 @@ export function OnboardingPage() {
           key,
           label,
           value,
-          order: STEPS.findIndex((candidate) => candidate.key === key),
+          order: onboardingSteps().findIndex((candidate) => candidate.key === key),
         });
     };
     const roleValue = list(answers.role)[0];
@@ -556,25 +698,30 @@ export function OnboardingPage() {
     else if (where != null)
       rows.push({
         art: "foot",
-        title: where,
+        // Her own answer, said as one: a bare "Right shin" under a foot read
+        // as the app getting it wrong.
+        title: t("onboarding.building.whereTitle", { where }),
         caption: t("onboarding.building.mornings", { score }),
       });
-    if (!painless)
-      rows.push({
-        art: "shield",
-        title: safetyPlan(answers).seated
-          ? t("onboarding.building.seated")
-          : t("onboarding.building.safety"),
-      });
+    // Her goal and her plan, the web funnel's "Analyzing your answers".
+    rows.push({ art: "shield", title: t("story.analyzing.goal", { goal: goalWords }) });
     const days = choiceLabel("planDays");
     const minutes = choiceLabel("planMinutes");
-    if (days != null && minutes != null)
-      rows.push({
-        art: "calendar",
-        title: t("onboarding.passport.planValue", { days, minutes }),
-        ...(kitLine != null ? { caption: kitLine } : {}),
-      });
-    rows.push({ art: "clipboard", title: t("onboarding.building.choosing") });
+    rows.push({
+      art: "calendar",
+      title: t("story.analyzing.plan", { plan: planName }),
+      caption:
+        !painless && safetyPlan(answers).seated
+          ? t("onboarding.building.seated")
+          : days != null && minutes != null
+            ? t("onboarding.passport.planValue", { days, minutes })
+            : peekLine,
+    });
+    rows.push({
+      art: "clipboard",
+      title: t("onboarding.building.choosing"),
+      doneTitle: t("onboarding.building.chosen"),
+    });
     return rows;
   })();
 
@@ -709,7 +856,7 @@ export function OnboardingPage() {
   /** A step arriving: where the coach stands on it and how, and his move
    * once the question is up. A hero step plays its own. */
   const arrive = (next: number, nextAnswers: Answers) => {
-    const key = STEPS[next].key;
+    const key = onboardingSteps()[next].key;
     const moment = coachEnter(key, nextAnswers);
     const placed = {
       moment: { where: moment.where, pose: moment.pose, mirrored: moment.mirrored },
@@ -724,7 +871,7 @@ export function OnboardingPage() {
     setClipViewerOpen(false);
     // Made before halfway, so the run's first cheer is not the sound that
     // waits for its file. Kept once made, so asking again costs nothing.
-    if (STEPS[next].act >= 2) preloadMascotSounds(["cheer", "boing"]);
+    if (onboardingSteps()[next].act >= 2) preloadMascotSounds(["cheer", "boing"]);
     if (
       (moment.where === "speaker" || speakingNow.current) &&
       moment.enter != null
@@ -733,6 +880,26 @@ export function OnboardingPage() {
   };
   const arriveRef = useRef(arrive);
   arriveRef.current = arrive;
+
+  // A return to the flow: the coach takes his place on the question it lands
+  // on, as he would have on arriving from the one before.
+  useEffect(() => {
+    if (resumed == null) return;
+    track("onboarding_resumed", { step: onboardingSteps()[resumed.index].key, index: resumed.index });
+    arriveRef.current(resumed.index, answersRef.current);
+    // Once, as the screen mounts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Kept as it is answered, so leaving is never starting over.
+  useEffect(() => {
+    if (index === 0) return;
+    saveProgress({
+      step: step.key,
+      answers,
+      reminder: reminderTouched.current ? reminder : null,
+    });
+  }, [index, step.key, answers, reminder]);
 
   /** The name as typed, once typing has paused: said back then, rather than
    * retyped on every keystroke. */
@@ -748,6 +915,32 @@ export function OnboardingPage() {
     return () => clearTimeout(timer);
   }, [name, step.kind]);
 
+  /**
+   * What a reaction screen used to say, carried to the question after it:
+   * the three are skipped now (`steps.ts`), and their two sentences are the
+   * coach's line here instead. Found by walking back over the steps this run
+   * stepped over, so it lands on whichever question really came next.
+   */
+  const carried = (() => {
+    for (let i = index - 1; i >= 0; i -= 1) {
+      const before = onboardingSteps()[i];
+      if (before.kind === "reaction") {
+        const found =
+          before.of === "role"
+            ? roleReaction(role)
+            : before.of === "duration"
+              ? durationReaction(durationOf(answers))
+              : triedReaction(triedKey(answers));
+        // Two whole sentences, each complete in every language.
+        return found != null
+          ? { id: found.key, text: `${t(found.title)} ${t(found.body)}` }
+          : null;
+      }
+      if (before.skipWhen?.(answers) !== true) return null;
+    }
+    return null;
+  })();
+
   /** The line under the question, for the questions that get one. */
   const inline = (() => {
     if (step.kind === "pain-map" && list(answer).length > 0) {
@@ -762,7 +955,7 @@ export function OnboardingPage() {
       const found = equipmentReaction(answers);
       return found != null ? { id: found.key, text: t(found.text) } : null;
     }
-    return null;
+    return carried;
   })();
   /** In the coach's bubble: the answer said back, or else his own line (a
    * beat as a part of the flow begins, "try it now"). */
@@ -787,10 +980,24 @@ export function OnboardingPage() {
       ? {
           arch:
             (list(answers["test-toe"])[0] as MiniTestAnswers["arch"]) ?? null,
-          balanceLeft: balance.left,
-          balanceRight: balance.right,
+          balanceLeft: null,
+          balanceRight: null,
         }
       : null;
+
+  /** The Foot Check here: the heel, unless a fall, a calf or a pop leaves it
+   * out, then the toe. */
+  const checkTotal = heelAsked(answers) ? 2 : 1;
+  const heel = heelOf(answers);
+  const heelSaw = heelFinding(heel);
+  const toeArch = archFinding(miniTestAnswers?.arch ?? null);
+  /** What the result leads with: the heel when it was answered, else the toe. */
+  const lead =
+    heelSaw != null
+      ? { said: t(heelSaw.said), plan: t(heelSaw.plan) }
+      : toeArch != null
+        ? { said: t(toeArch.saw), plan: t(toeArch.plan) }
+        : null;
 
   /** Screens that own their whole canvas, with no header over them. */
   const bare =
@@ -802,7 +1009,8 @@ export function OnboardingPage() {
     step.kind === "notify" ||
     step.kind === "building" ||
     step.kind === "welcome" ||
-    step.kind === "reaction";
+    step.kind === "reaction" ||
+    step.kind === "first-move";
   /** Screens that set their own heading rather than the shared question block. */
   const ownHeading =
     step.kind === "name" ||
@@ -813,6 +1021,17 @@ export function OnboardingPage() {
     step.kind === "midway" ||
     step.kind === "why" ||
     step.kind === "first-week" ||
+    step.kind === "move-preview" ||
+    step.kind === "story-card" ||
+    step.kind === "compare" ||
+    step.kind === "reviews" ||
+    step.kind === "first-move" ||
+    step.kind === "felt" ||
+    step.kind === "felt-answer" ||
+    step.kind === "praise" ||
+    step.kind === "routine" ||
+    step.kind === "sign" ||
+    step.kind === "plan-peek" ||
     step.kind.startsWith("test-");
 
   const canAdvance = (() => {
@@ -827,12 +1046,15 @@ export function OnboardingPage() {
         return list(answer).length > 0;
       case "habit":
         return habitOf(answers) != null;
+      case "test-heel":
       case "test-toe":
+      case "felt":
         return list(answer).length > 0;
-      case "test-balance":
-        return balance.left != null && balance.right != null;
+      // Signing is an invitation, not a gate: on the first day of paid
+      // installs five of the 25 people who reached the pad never got past
+      // it, some after opening the app eight times.
       case "contract":
-        return signed && !sealing;
+        return !sealing;
       default:
         return true;
     }
@@ -878,7 +1100,7 @@ export function OnboardingPage() {
    */
   const [returnTo, setReturnTo] = useState<number | null>(null);
   const editFromPassport = (key: string) => {
-    const at = STEPS.findIndex((candidate) => candidate.key === key);
+    const at = onboardingSteps().findIndex((candidate) => candidate.key === key);
     if (at < 0) return;
     setReturnTo(index);
     go(at, false);
@@ -893,7 +1115,7 @@ export function OnboardingPage() {
    */
   const go = useCallback(
     (next: number, forward: boolean, nextAnswers?: Answers) => {
-      if (STEPS[next].kind !== "name") Keyboard.dismiss();
+      if (onboardingSteps()[next].kind !== "name") Keyboard.dismiss();
       // The coach changes as the question leaves, so his squash and swap
       // land inside the exit, beside the body rather than in it.
       arriveRef.current(next, nextAnswers ?? answersRef.current);
@@ -918,18 +1140,32 @@ export function OnboardingPage() {
   // Development: `walkito.dev://?onboardingStep=<key>` jumps to that step, so
   // a screen can be reached on the simulator without tapping through, and
   // `globalThis.__onboarding` does the same from the JS console (with no
-  // "Open in" prompt), plus setting an answer.
+  // "Open in" prompt), plus setting an answer. The link takes answers too.
   useEffect(() => {
     if (!__DEV__) return undefined;
     const jump = (key: string) => {
-      const at = STEPS.findIndex((candidate) => candidate.key === key);
+      const at = onboardingSteps().findIndex((candidate) => candidate.key === key);
       if (at >= 0) go(at, true);
     };
     (globalThis as { __onboarding?: unknown }).__onboarding = {
       go: jump,
       answer: (key: string, value: Answer) => setAnswers((prev) => ({ ...prev, [key]: value })),
     };
-    const onUrl = (url: string | null) => {
+    const onUrl = (url: string | null | undefined) => {
+      // `&answers=miniTest:=test,test-heel:left` gives answers before the
+      // jump (a choice by its value, a bare string after `=`): the screens
+      // that depend on earlier ones, without tapping through them.
+      const given = url?.match(/[?&]answers=([\w:,=-]+)/)?.[1];
+      if (given != null)
+        setAnswers((prev) => ({
+          ...prev,
+          ...Object.fromEntries(
+            given.split(",").map((pair) => {
+              const [name, value = ""] = pair.split(":");
+              return [name, value.startsWith("=") ? value.slice(1) : [value]];
+            }),
+          ),
+        }));
       const key = url?.match(/[?&]onboardingStep=([\w-]+)/)?.[1];
       if (key != null) jump(key);
     };
@@ -942,13 +1178,26 @@ export function OnboardingPage() {
 
   /** One event per screen shown, keyed by the step's stable `key`. */
   useEffect(() => {
-    if (index === 0) track("onboarding_started");
+    if (index === 0) {
+      track("onboarding_started", { flow: "classic" });
+      // Ask the store early, so the paywall's free week is known the moment
+      // it arrives instead of after a wait on an empty first step.
+      if (purchases.configured) void fetchShelf(OFFERINGS.trial).catch(() => undefined);
+    }
     track("onboarding_step_viewed", { step: step.key, index, act: step.act });
     // A whole-screen reaction, counted only when its id says nothing about a
     // body: how long it has hurt and what was tried never leave the device.
     const fullId = reaction != null ? reactionAnalyticsId(reaction.key) : null;
     if (step.kind === "reaction" && fullId != null)
       track("onboarding_reaction_viewed", { reaction: fullId, full: true });
+    if (step.kind === "routine")
+      track("first_step_routine_shown", { hero: routineIsHero(answersRef.current) });
+    // Her goals arrive picked: the mirror of how her feet get in her way.
+    if (step.key === "goals" && answersRef.current.goals == null) {
+      const next = { ...answersRef.current, goals: suggestedGoals(list(answersRef.current.life)) };
+      answersRef.current = next;
+      setAnswers(next);
+    }
     setSeen((prev) => (prev.has(step.key) ? prev : new Set(prev).add(step.key)));
     // `step` follows `index`; listing it would only repeat the same trigger.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1046,10 +1295,20 @@ export function OnboardingPage() {
     const intake = intakeFrom(answers, miniTestAnswers);
     saveIntake(intake);
     startProgram(startingPlan(intake, answers));
-    seedPlanSettings(planSettingsFrom(answers, reminder, miniTestAnswers));
+    const settings = seedPlanSettings(planSettingsFrom(answers, reminder, miniTestAnswers));
+    // A web buyer from a seated ad (see `web-lead.ts`). Not waited on: the
+    // read can be slow or fail, and the plan is rebuilt when it answers.
+    if (settings.seatedStart !== true)
+      void (webSeated.current ?? webLeadSeated()).then((seated) => {
+        if (seated && planSettings().seatedStart !== true) seedPlanSettings({ seatedStart: true });
+      });
     setBilateral(intake.side === "both");
     if (!painless && intake.morningPain != null)
       logPain(todayDayNumber(), intake.morningPain, painZones);
+    // The Foot Check: the heel answer on file for Progress, and how much of
+    // the five the paywall's first screen can say is done.
+    if (heel != null) saveSelfCheck(heel);
+    setFootCheckMeasured((heel != null ? 1 : 0) + (miniTestAnswers != null ? 1 : 0));
   };
 
   /** Set by the last Continue, which holds a moment for the coach's cheer. */
@@ -1060,18 +1319,44 @@ export function OnboardingPage() {
   const finish = () => {
     Keyboard.dismiss();
     commit();
+    // The notification ask names reminders and progress, not offers.
+    withholdOfferPushes();
     armOffer({ weeks: String(plan.weeks), name });
     armSetup();
     track("onboarding_completed", { skipped: false, plan_weeks: plan.weeks });
     // Meta's backup goal (CompleteTutorial, mapped in AppsFlyer): that the
     // onboarding was finished, nothing about the answers.
     logAppsFlyerEvent("af_tutorial_completion", {});
+    // The story for the paywall (her plan's kind, her goals), on the phone.
+    const done = moved(answers);
+    saveStory({ kind, goals: list(answers.goals), moved: done });
+    // The first move was Day 1: filed now that the plan exists, so the
+    // paywall's own first session is not offered again.
+    if (done) {
+      finishDayOne(firstRun);
+      markFirstSession("done");
+    }
+    // Tomorrow at her wake time, before her first step: a plan reminder.
+    void scheduleFirstStep(wake);
     readyResumeActivity(t);
+    clearProgress();
     completeOnboarding();
   };
 
   const onNext = () => {
     if (!canAdvance) return;
+
+    // The tracking question, on the way out of the welcome: the flow moves on
+    // once it is answered, whatever the answer.
+    if (step.kind === "welcome") {
+      if (leavingWelcome.current) return;
+      leavingWelcome.current = true;
+      void askTracking().finally(() => {
+        leavingWelcome.current = false;
+        move(true);
+      });
+      return;
+    }
 
     // The stamp is the acknowledgement, so it plays before the screen leaves.
     if (step.kind === "contract") {
@@ -1097,27 +1382,23 @@ export function OnboardingPage() {
       );
       return;
     }
-    // The 30-second check's experiment is decided here, as the flow reaches
-    // it, and only for somebody it is for: reading the flag records the
-    // exposure, and an ineligible person must not count in either arm.
-    if (
-      step.key === "equipment" &&
-      answers.miniTest == null &&
-      miniTestEligible(answers, painless)
-    ) {
-      const variant =
-        featureFlag(MINI_TEST_FLAG) === "test" ? "test" : "control";
-      track("mini_test_assigned", { variant });
-      move(true, { miniTest: variant });
+    // The Foot Check, for everybody. It was an experiment behind a flag;
+    // the event keeps its name and its one arm, so the count of people
+    // offered the check carries on, and `flow` tells this one from the
+    // sensor's, which an update over the air cannot (same app version).
+    if (step.key === "equipment" && answers.miniTest == null) {
+      track("mini_test_assigned", { variant: "test", flow: "self_check" });
+      move(true, { miniTest: "test" });
       return;
     }
-    // The check's last screen: the toe, or one leg after it. There is no
-    // result screen; the plan it changes is what comes next.
-    if (
-      step.kind === "test-balance" ||
-      (step.kind === "test-toe" && !balanceAllowed(answers, painless))
-    ) {
-      track("mini_test_completed", { balance: balance.left != null });
+    // That she answered, never which heel or what the arch did. The toe is
+    // the check's last screen; what it showed is the next.
+    if (step.kind === "wake") track("wake_time_set");
+    if (step.kind === "sign" && inked) track("commitment_signed");
+    if (step.kind === "test-heel") track("foot_check_answered", { check: "ankle" });
+    if (step.kind === "test-toe") {
+      track("foot_check_answered", { check: "toe" });
+      track("mini_test_completed", { balance: false, flow: "self_check" });
     }
     move(true);
   };
@@ -1147,13 +1428,29 @@ export function OnboardingPage() {
         return t("onboarding.intro.ctaStart");
       case "why":
         return t("onboarding.why.cta");
-      case "test-intro":
-        return t("onboarding.test.start");
+      case "contract":
+        return t("onboarding.contract.cta");
       case "midway":
       case "first-week":
       case "outlook":
-      case "contract":
+      case "move-preview":
+      case "test-result":
         return t("onboarding.cta.continue");
+      case "story-card":
+        return t("story.next");
+      case "compare":
+        return t("story.compare.cta");
+      case "felt":
+      case "felt-answer":
+      case "praise":
+      case "routine":
+        return t("story.continue");
+      case "sign":
+        return t("story.sign.cta");
+      case "plan-peek":
+        return t("story.peek.cta");
+      case "choice":
+        return step.key === "goals" ? t("story.goals.cta") : t("onboarding.cta.next");
       default:
         return t("onboarding.cta.next");
     }
@@ -1230,6 +1527,9 @@ export function OnboardingPage() {
                     speakerHere && { paddingRight: inset, minHeight: speakerSize }
                   }
                 >
+                  {step.kind === "choice" && step.banner != null && (
+                    <LifeBanner text={say(step.banner)} />
+                  )}
                   {/* Typed in, so the app reads as speaking each question. Keyed
                       on the step so it retypes on every arrival. */}
                   <TypedText
@@ -1248,7 +1548,7 @@ export function OnboardingPage() {
                   key={step.key}
                   id={bubble.id}
                   text={bubble.text}
-                  tail="top-right"
+                  tail={speakerHere ? "top-right" : "none"}
                   delay={bubble.id.startsWith("coach_") ? COACH_LINE_DELAY_MS : 0}
                   style={styles.reaction}
                 />
@@ -1400,19 +1700,30 @@ export function OnboardingPage() {
                 />
               )}
 
-              {step.kind === "test-intro" && (
-                <TestIntro
-                  withBalance={balanceAllowed(answers, painless)}
+              {step.kind === "test-heel" && (
+                <TestHeel
+                  index={1}
+                  total={checkTotal}
+                  options={(["left", "right", "both", "unsure"] as const).map((value) => ({
+                    value,
+                    label: t(`footCheck.heel.${value}`),
+                  }))}
+                  answer={list(answer)[0] ?? null}
+                  onAnswer={(next) => setAnswer([next])}
                   onSkip={() => {
                     Haptics.selectionAsync();
-                    move(true, { miniTest: "skipped" });
+                    track("foot_check_skipped", { at: "ankle" });
+                    move(true, { "test-heel": [] });
                   }}
+                  speakerInset={inset}
+                  speakerSize={speakerHere ? speakerSize : 0}
                 />
               )}
 
               {step.kind === "test-toe" && (
                 <TestToe
-                  total={balanceAllowed(answers, painless) ? 2 : 1}
+                  index={checkTotal}
+                  total={checkTotal}
                   options={[
                     { value: "yes", label: t("onboarding.test.toeYes") },
                     { value: "no", label: t("onboarding.test.toeNo") },
@@ -1421,24 +1732,26 @@ export function OnboardingPage() {
                   answer={list(answer)[0] ?? null}
                   onAnswer={(next) => setAnswer([next])}
                   speakerInset={inset}
+                  speakerSize={speakerHere ? speakerSize : 0}
                   onViewerChange={setClipViewerOpen}
                 />
               )}
 
-              {step.kind === "test-balance" && (
-                <TestBalance
-                  total={2}
-                  left={balance.left}
-                  right={balance.right}
-                  onResult={(which, seconds) =>
-                    setBalance((prev) => ({ ...prev, [which]: seconds }))
-                  }
-                  onStart={() =>
-                    applyCoach(
-                      coachAnswer(step.key, answersRef.current, answersRef.current),
-                    )
-                  }
+              {step.kind === "test-result" && (
+                <TestResult
+                  said={lead?.said ?? null}
+                  plan={lead?.plan ?? null}
+                  ankle={heelSaw != null ? t(heelSaw.row) : null}
+                  toe={toeArch != null ? t(toeArch.saw) : null}
+                  canMeasure={canMeasure === true && heelAsked(answers)}
+                />
+              )}
+
+              {step.kind === "move-preview" && (
+                <MovePreviewStep
+                  exerciseId={painMove(area)}
                   speakerInset={inset}
+                  speakerSize={speakerHere ? speakerSize : 0}
                   onViewerChange={setClipViewerOpen}
                 />
               )}
@@ -1455,13 +1768,87 @@ export function OnboardingPage() {
                 <View style={styles.scroll}>
                   <ContractStep
                     name={name}
-                    onSignedChange={setSigned}
                     onDrawingChange={setDrawing}
                     stamp={stamp}
                     sealing={sealing}
                     onSealed={() => move(true)}
                   />
                 </View>
+              )}
+
+              {step.kind === "story-card" && (
+                <StoryCard card={step.card} runner={kind === "runner"} />
+              )}
+
+              {step.kind === "compare" && <CompareStep />}
+
+              {step.kind === "reviews" && <ReviewsStep />}
+
+              {step.kind === "wake" && (
+                <WakeStep
+                  minutes={wake}
+                  onChange={(next) => setAnswer(String(next))}
+                />
+              )}
+
+              {step.kind === "first-move" && (
+                <FirstMoveStep
+                  run={{ day: firstRun.day, step: firstRun.steps[0] }}
+                  onStart={() => track("first_move_started")}
+                  onDone={(stoppedEarly) => {
+                    track("first_move_completed", { stopped_early: stoppedEarly });
+                    move(true, { firstMove: ["done"] });
+                  }}
+                  onSkip={() => {
+                    Haptics.selectionAsync();
+                    track("first_move_skipped");
+                    move(true, { firstMove: ["skipped"] });
+                  }}
+                />
+              )}
+
+              {step.kind === "felt" && (
+                <FeltStep
+                  exerciseId={firstRun.steps[0].exerciseId}
+                  value={list(answer)[0] ?? null}
+                  onPick={(felt) => setAnswer([felt])}
+                />
+              )}
+
+              {step.kind === "felt-answer" && (
+                <FeltAnswerStep
+                  exerciseId={firstRun.steps[0].exerciseId}
+                  waking={feltAnswer(list(answers.felt)[0] ?? null) === "waking"}
+                  goal={goalWords}
+                />
+              )}
+
+              {step.kind === "praise" && <PraiseStep name={name} />}
+
+              {step.kind === "routine" && (
+                <RoutineStep
+                  time={wakeLabel(wake, language)}
+                  moves={FIRST_STEPS.steps.map((s) => s.exerciseId)}
+                  hero={routineIsHero(answers)}
+                />
+              )}
+
+              {step.kind === "sign" && (
+                <SignStep minutes={sessionMinutes} onInk={setInked} />
+              )}
+
+              {step.kind === "plan-peek" && (
+                <PlanPeekStep
+                  name={name}
+                  planName={planName}
+                  line={peekLine}
+                  goals={goals}
+                  tiles={peekTiles(
+                    firstWeekDeck(area, planSettingsFrom(answers, null).toeWork === true).map((m) => m.id),
+                  )}
+                  minutes={sessionMinutes}
+                  weeks={PLAN_WEEKS}
+                />
               )}
             </>
           )}
@@ -1547,6 +1934,7 @@ export function OnboardingPage() {
         onClose={() => setSignIn(false)}
         onSignedIn={({ email }) => {
           setSignIn(false);
+          webSeated.current = webLeadSeated();
           if (email != null) {
             setProfileEmail(email, "onboarding");
             track("sign_in_completed", {

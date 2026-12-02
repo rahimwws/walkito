@@ -82,37 +82,28 @@ export {
   useBrowsingLapsed,
   useSessionsLocked,
 } from './model/lapse';
+export { devPreviewHomeOffer, devPreviewPaywall, paywallSkipped, skipPaywall, usePaywallSkipped } from './model/skip';
 export {
-  COMEBACK_MINUTES,
-  comebackEndsAt,
-  devPreviewComeback,
-  devPreviewHomeOffer,
-  devPreviewOfferEnded,
-  devPreviewPaywall,
-  expectReturn,
-  markTrialMissed,
-  markTrialOfferShown,
-  offerStage,
-  offeringForStage,
-  paywallSkipped,
-  skipPaywall,
-  subscribeOfferStage,
-  useComebackEndsAt,
-  useOfferStage,
-  usePaywallSkipped,
-  type OfferStage,
-} from './model/skip';
-export {
-  devSetTrialAudience,
-  isMetaInstall,
-  markPaywallSoldTrial,
-  paywallSoldTrial,
-  useTrialOnFirstPaywall,
-} from './model/trial-audience';
+  askForPlans,
+  closePlans,
+  lookingAround,
+  plansAsked,
+  plansAskedFrom,
+  useLookingAround,
+  usePlansAsked,
+  type PlansAskedFrom,
+} from './model/look';
+export { devSetTrialAudience, isMetaInstall, useTrialOnFirstPaywall } from './model/trial-audience';
+export { trialDay } from './model/trial-start';
 export {
   isSamplePlan,
   samplePricesOn,
   sampleRetention,
+  setSampleCurrency,
+  setSampleLineup,
+  setSampleMonthlyTrial,
   setSamplePrices,
+  setSampleSheetCloses,
   type SampleRetention,
 } from './model/samples';
+export { markWelcomeOwed, takeWelcomeOwed, useWelcomeOwed } from './model/welcome';

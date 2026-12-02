@@ -46,22 +46,16 @@ export const PAGES_DE = {
   'pages.program.kindMobility': 'Beweglichkeit',
   'pages.program.kindBalance': 'Balance',
   'pages.program.kindRecovery': 'Erholung',
-  'pages.program.retest': 'Test',
 
   'pages.program.testCount': { one: '{count} Test', other: '{count} Tests' },
   'pages.program.minuteCount': { one: '{count} Minute', other: '{count} Minuten' },
 
-  'pages.program.dayCardA11y': 'Tag {day}, {kind}, {minutes}',
   'pages.program.moveWithDose': '{title} · {dose}',
   'pages.program.zoneCalf': 'Wade',
   'pages.program.zoneArch': 'Gewölbe',
   'pages.program.zoneBalance': 'Balance',
   'pages.program.zoneSymmetry': 'Symmetrie',
 
-  'pages.program.statSession': 'Einheit',
-  'pages.program.statTests': 'Tests',
-  'pages.program.statExercises': 'Übungen',
-  'pages.program.getStarted': 'Los geht’s',
 
   'pages.program.blockSeam': 'Block {index} · {name}',
   'pages.program.blockAllDone': { one: '{count} Tag geschafft', other: '{count} Tage geschafft' },
@@ -70,9 +64,9 @@ export const PAGES_DE = {
   'pages.program.blockAbout1':
     'Den Fuß beruhigen. Dehnungen und sanfte Bewegung - noch keine Last.',
   'pages.program.blockAbout2':
-    'Das Krafttraining beginnt. Fersenheben mit Handtuch hilft am meisten gegen den Schmerz; der kurze Fuß im Sitzen kräftigt das Gewölbe. Viele spüren um Tag 20 eine erste echte Erleichterung.',
+    'Das Krafttraining beginnt. Fersenheben mit Handtuch hilft am meisten gegen den Schmerz; der kurze Fuß im Sitzen kräftigt das Gewölbe.',
   'pages.program.blockAbout3':
-    'Die Last steigt: Fersenheben 4 × 10 mit Rucksack, und der kurze Fuß kommt vom Stuhl - das Gewölbe arbeitet jetzt unter deinem Körpergewicht. Erste Veränderungen am Gewölbe zeigen sich oft ab Woche sechs.',
+    'Die Last steigt: Fersenheben 4 × 10 mit Rucksack, und der kurze Fuß kommt vom Stuhl - das Gewölbe arbeitet jetzt unter deinem Körpergewicht.',
   'pages.program.blockAbout4':
     'Fersenheben erreicht 5 × 8, das Schwerste im Programm. Der kurze Fuß wechselt auf ein Bein, und das Band kommt dazu - erst jetzt, wenn die kleinen Muskeln im Fuß halten können.',
   'pages.program.blockAbout5':
@@ -95,8 +89,8 @@ export const PAGES_DE = {
   // Each phrase continues «…deine Füße».
   'pages.welcome.phrase1': 'die jeden Morgen wehtun',
   'pages.welcome.phrase2': 'nach 3 Paar Einlagen',
-  'pages.welcome.phrase3': 'damit dich dein nächster langer Lauf keine Woche kostet',
-  'pages.welcome.phrase4': 'damit du wieder laufen kannst',
+  'pages.welcome.phrase3': 'die nach einem langen Tag wehtun',
+  'pages.welcome.phrase4': 'damit Gehen wieder leichtfällt',
   'pages.welcome.cta': 'Los geht’s',
 
   // ── Expired ──────────────────────────────────────────────────────────────
@@ -154,13 +148,15 @@ export const PAGES_DE = {
   'pages.week.dayCardA11y': '{day}, {kind}, {minutes}',
   // ── The plan screen ──────────────────────────────────────────────────────
   'pages.plan.title': 'Dein Plan',
+  'pages.plan.monthA11y': 'Monatskalender',
+  'pages.plan.month.prev': 'Vorheriger Monat',
+  'pages.plan.month.next': 'Nächster Monat',
   'pages.plan.goalEyebrow': 'Dein Ziel',
   'pages.plan.short.pain_free_mornings': 'Morgen',
   'pages.plan.short.arch_hold': 'Gewölbe',
   'pages.plan.short.calf_raises': 'Waden',
   'pages.plan.short.balance': 'Balance',
   'pages.plan.short.symmetry': 'beide Füße',
-  'pages.plan.todayEyebrow': 'Heute',
   'pages.plan.todayTitle': '{kind} · {goal}',
   'pages.plan.easyDay': 'Leichter Tag · im Sitzen',
   'pages.plan.start': 'Starten',
@@ -223,39 +219,22 @@ export const PAGES_DE = {
   'pages.plan.nextWeekHow': 'Jeden Sonntagabend wird eine neue Woche geplant, danach, wie diese lief - deine Check-ins, deine Tests und wie anstrengend sich die Einheiten angefühlt haben.',
   'pages.plan.nextWeekSummary': '{sessions} · Fokus: {goal}',
   'pages.plan.sessionCount': { one: '{count} Einheit', other: '{count} Einheiten' },
-  'pages.plan.restDay': 'Ruhe',
 
   // ── Übungen für heute und Belohnungen ───────────────────────────────────
   'pages.plan.movesTitle': 'Übungen für heute',
   'pages.plan.movesProgress': '{done} / {total}',
   'pages.plan.movesDoneA11y': 'Erledigt: {done} von {total}',
   'pages.plan.moveDoneA11y': '{name}, erledigt',
-  'pages.plan.rewardTitle': 'Belohnungen',
-  'pages.plan.rewardStreakStart': 'Schließ heute ab, um deine Serie zu starten.',
-  'pages.plan.rewardStreak': {
-    one: 'Schließ heute ab und du bist bei {count} Tag in Folge.',
-    other: 'Schließ heute ab und du bist bei {count} Tagen in Folge.',
-  },
-  'pages.plan.rewardSticker': 'Nächster Sticker: {name}.',
-  'pages.plan.rewardStickerLast': 'Schließ heute ab und hol dir einen Sticker: {name}.',
-  'pages.plan.rewardStickerCount': '{have} / {need}',
-  'pages.plan.rewardStickerCountA11y': '{have} von {need}',
 
   // ── Ein fertiger Tag: was er gebracht hat, und morgen ───────────────────
-  'pages.plan.earnedMinutes': 'Minuten',
-  'pages.plan.earnedMoves': 'Übungen',
-  'pages.plan.earnedTests': 'Tests',
-  'pages.plan.earnedStreak': 'Tage in Folge',
   'pages.plan.earnedMinutesA11y': { one: '{count} Minute heute', other: '{count} Minuten heute' },
   'pages.plan.earnedMovesA11y': { one: '{count} Übung heute geschafft', other: '{count} Übungen heute geschafft' },
   'pages.plan.earnedTestsA11y': { one: '{count} Test heute gemacht', other: '{count} Tests heute gemacht' },
-  'pages.plan.earnedStickerLast': 'Noch eine Einheit bis zum Sticker: {name}.',
   'pages.plan.tomorrowEyebrow': 'Morgen',
   'pages.plan.opensIn': 'Verfügbar in {time}',
   'pages.plan.doneToday': 'Fertig für heute',
 
   // ── Die Wochen zum Ziel: diese und die nächste auf einer Linie, die Testtage dazwischen
-  'pages.plan.path.now': 'Jetzt',
   'pages.plan.path.done': 'Erledigt',
   'pages.plan.path.testToday': 'Testtag · heute',
   'pages.plan.path.testTomorrow': 'Testtag · morgen',

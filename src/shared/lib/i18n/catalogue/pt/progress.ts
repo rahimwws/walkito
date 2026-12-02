@@ -40,8 +40,6 @@ export const PROGRESS_PT = {
   'progress.retestToday': 'Reavaliação hoje',
   'progress.todayMinutes': 'Hoje · {minutes} min',
   'progress.retest': 'Reavaliação',
-  'progress.blockDivider': 'Bloco {block} · {name}',
-  'progress.weekDivider': 'Semana {week}',
 
   // ── Pain legend ──────────────────────────────────────────────────────────
   'progress.painEasy': 'Leve',
@@ -68,9 +66,6 @@ export const PROGRESS_PT = {
   'progress.goalReached': 'Alcançado',
   'progress.streakCaption': 'Dias difíceis e dias de 2 minutos contam todos.',
   // ── The redesigned screen ────────────────────────────────────────────────
-  'progress.avgWeek': 'Média dos últimos 7 dias',
-  'progress.avgMonth': 'Média do último mês',
-  'progress.avgQuarter': 'Média dos últimos 3 meses',
   'progress.painOutOf': '/10',
   'progress.deltaWeek': '{delta} em relação à semana anterior',
   'progress.deltaMonth': '{delta} em relação ao mês anterior',
@@ -109,6 +104,21 @@ export const PROGRESS_PT = {
   'progress.heatDone': 'Você treinou',
   'progress.heatRest': 'Descanso',
   'progress.heatA11y': '{done} de {total} dias nas últimas 4 semanas',
+
+  // Progresso em cartões do BitePal.
+  'progress.sessionsA11y': { one: '{count} sessão até agora', other: '{count} sessões até agora' },
+  'progress.unit.sessions': { one: 'sessão', other: 'sessões' },
+  'progress.unit.checkins': { one: 'check-in', other: 'check-ins' },
+  'progress.month.hint': 'Abre o mês',
+  'progress.month.longest': 'Maior sequência: {days}',
+  'progress.month.sheetTitle': { one: 'dia feito este mês', other: 'dias feitos este mês' },
+  'progress.month.prev': 'Mês anterior',
+  'progress.month.next': 'Próximo mês',
+  'progress.month.gridA11y': { one: '{month}: {count} dia feito', other: '{month}: {count} dias feitos' },
+  'progress.rangeHint': 'Muda o período',
+  'progress.nextTestLabel': 'Próxima checagem dos pés',
+  'progress.goalLine': 'Meta: {value} {unit}',
+  'progress.onFeet.stepsToday': 'Passos hoje',
 };
 
 /**

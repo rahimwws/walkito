@@ -1,5 +1,7 @@
 export { NavThemeProvider } from './nav-theme-provider';
 export { useOfferNotifications } from './offer-notifications';
+export { useDayOneReminder } from './day-one-reminder';
+export { useFirstStep } from './first-step';
 export { usePendingOfferPresenter } from './pending-offer';
 export { useQuickActions } from './quick-actions';
 export { useHealthPipeline } from './health-pipeline';
@@ -8,6 +10,7 @@ export { useLiveActivityCleanup } from './live-activities';
 export { useClipPrefetch } from './clip-prefetch';
 export { useReferralSync } from './referral-sync';
 export { useNotificationScheduler } from './notification-scheduler';
+export { useNotificationOpens } from './notification-opens';
 export { useProgramClock } from './program-clock';
 export { useScreenTracking } from './screen-tracking';
 export { usePlanGoals } from './plan-goals';

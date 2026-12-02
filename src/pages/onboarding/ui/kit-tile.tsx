@@ -15,7 +15,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { accents, fonts, meterColors, palette } from '@/shared/config';
+import { classicAccents as accents, classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
 import { mix } from '@/shared/lib/color';
 import { useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';

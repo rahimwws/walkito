@@ -23,7 +23,7 @@ export const JOURNEY_ES = {
   'onboarding.role.blurb': 'Para que el plan encaje en tu día, no en el de otra persona.',
   'onboarding.role.running': 'Correr',
   'onboarding.role.feet': 'Trabajo de pie todo el día',
-  'onboarding.role.both': 'Las dos cosas',
+  'onboarding.role.both': 'Correr y trabajar de pie',
   'onboarding.role.walking': 'Caminar a diario',
   'onboarding.runner.titleRunning': '¿Cómo corres, {name}?',
 
@@ -39,7 +39,7 @@ export const JOURNEY_ES = {
   // ── Where it hurts ───────────────────────────────────────────────────────
   'onboarding.react.areaHeel': 'Lo más común aquí.',
   'onboarding.react.areaFoot': 'Ahí empieza el plan.',
-  'onboarding.react.areaAchilles': 'Responde bien a la carga lenta.',
+  'onboarding.react.areaAchilles': 'El plan le da carga poco a poco.',
   'onboarding.react.areaCalf': 'Tira de todo lo de abajo.',
   'onboarding.react.areaShin': 'La carga subió más rápido de lo que tus piernas se adaptaron.',
   'onboarding.react.areaNone': 'Buen momento para fortalecer.',
@@ -75,7 +75,7 @@ export const JOURNEY_ES = {
   'onboarding.react.yearTitle': 'Es mucho tiempo.',
   'onboarding.react.yearBody': 'Normalmente es porque la carga nunca cambió. Vamos a cambiarla.',
   'onboarding.react.longerTitle': 'Más de un año. Es real.',
-  'onboarding.react.longerBody': 'Necesita otra carga, no más descanso.',
+  'onboarding.react.longerBody': 'El plan empieza con suavidad y avanza despacio.',
 
   // ── Morning pain ─────────────────────────────────────────────────────────
   'onboarding.morning.title': '¿Dolor en los primeros pasos hoy?',
@@ -129,7 +129,7 @@ export const JOURNEY_ES = {
 
   // ── Goal ─────────────────────────────────────────────────────────────────
   'onboarding.goal.titleShort': '¿Qué es lo más importante?',
-  'onboarding.goal.mornings': 'Mañanas más fáciles',
+  'onboarding.goal.mornings': 'Mañanas sin dolor al primer paso',
   'onboarding.goal.backToRunning': 'Volver a correr',
   'onboarding.goal.shift': 'Aguantar el turno con menos molestias',
 
@@ -143,8 +143,7 @@ export const JOURNEY_ES = {
   'onboarding.reflection.feetDaily': '{band} de pie al día',
 
   // ── Halfway ──────────────────────────────────────────────────────────────
-  'onboarding.midway.nothing': 'Ahora no te duele nada',
-
+  'onboarding.midway.nothing': 'Para prevenir el dolor',
   // ── Why it still hurts ───────────────────────────────────────────────────
   'onboarding.why.title': 'Por qué sigue doliendo, {name}',
   'onboarding.why.patternHead': 'El patrón',
@@ -189,42 +188,42 @@ export const JOURNEY_ES = {
   'onboarding.react.equipmentSome': 'Lo tendremos en cuenta.',
 
   // ── The 30-second check ──────────────────────────────────────────────────
-  'onboarding.test.introTitle': 'Comprobación rápida: ponte de pie',
-  'onboarding.test.introBody': 'Dos pruebas, 30 segundos.',
-  'onboarding.test.introBalance': 'Sobre una pierna',
-  'onboarding.test.start': 'Empezar',
+  // The move shown after the pain map, and what the 30-second check showed.
+  'onboarding.move.eyebrow': 'Uno de los movimientos de tu plan',
+  'onboarding.result.archYes': 'Aparece un arco cuando levantas el dedo gordo.',
+  'onboarding.result.archYesPlan': 'Sostener mejor el arco es uno de los objetivos de tu plan.',
+  'onboarding.result.archNo': 'Tu arco se queda igual cuando levantas el dedo gordo.',
+  'onboarding.result.archNoPlan': 'Tu plan pone sus objetivos en lo que el entrenamiento puede cambiar.',
+  'onboarding.result.archUnsure': 'El arco era difícil de ver. Es habitual.',
+  'onboarding.result.archUnsurePlan': 'Tu plan mantiene sus objetivos de siempre. Tu primer test lo mira otra vez.',
   'onboarding.test.notNow': 'Saltar',
-  'onboarding.test.meta': 'Comprobación {n} de {total}',
-  'onboarding.test.toeStep1': 'De pie, con los pies planos y relajados.',
+  'onboarding.test.toeStep1': 'Sin levantarte, con los dos pies planos en el suelo.',
   'onboarding.test.toeStep2': 'Levanta solo el dedo gordo. Los demás, abajo.',
   'onboarding.test.toeQuestion': '¿Aparece un arco bajo el pie?',
   'onboarding.test.toeYes': 'Sí, aparece un arco',
   'onboarding.test.toeNo': 'No',
   'onboarding.test.toeUnsure': 'No lo sé',
-  'onboarding.test.balanceBody': 'Levanta un pie. Toca Parar al apoyarlo.',
-  'onboarding.test.startLeft': 'Empezar con la izquierda',
-  'onboarding.test.startRight': 'Empezar con la derecha',
-  'onboarding.test.stop': 'Parar',
   'onboarding.test.left': 'Izquierda',
   'onboarding.test.right': 'Derecha',
-  'onboarding.test.seconds': '{count} s',
 
   // ── Building ─────────────────────────────────────────────────────────────
   'onboarding.building.heading': 'Creando tu plan',
   'onboarding.building.where': '{where} · mañanas {score}/10',
   // Under the place, on the building screen's first card.
-  'onboarding.building.mornings': 'Primeros pasos {score}/10',
+  'onboarding.building.mornings': 'Dolor en los primeros pasos: {score} de 10',
+  'onboarding.building.whereTitle': 'Dónde duele: {where}',
   'onboarding.building.safety': 'Comprobación de seguridad superada',
   'onboarding.building.seated': 'La primera semana, ejercicios sentados',
   'onboarding.building.kitAll': 'Todo lo que necesitas en casa',
   'onboarding.building.kitWithout': 'Sin: {items}',
   'onboarding.building.kitNone': 'Sin material',
   'onboarding.building.choosing': 'Eligiendo tu primera semana…',
+  'onboarding.building.chosen': 'Tu primera semana está elegida',
   'onboarding.building.ctaWeek': 'Ver mi primera semana',
 
   // ── The coach ────────────────────────────────────────────────────────────
   'onboarding.coach.toeTry': 'Pruébalo ahora: levanta solo el dedo gordo.',
-  'onboarding.coach.beatFeet': 'Ahora, tus pies.',
+  'onboarding.coach.beatFeet': 'Toca el punto o elige un nombre.',
   'onboarding.coach.beatGoal': 'Ahora, lo que quieres conseguir.',
   'onboarding.coach.midway': 'Ya vas por la mitad, {name}.',
   'onboarding.coach.planReady': 'Tu plan está listo, {name}.',
@@ -275,9 +274,6 @@ export const JOURNEY_ES = {
   'setup.widget.nudgeBody': 'Sin prisa. Son tres toques, y es la forma más fácil de volver cada mañana. ¿Te lo enseño otra vez?',
   'setup.widget.nudgeAgain': 'Enséñamelo otra vez',
   'setup.widget.nudgeLater': 'Quizá luego',
-  'setup.widget.addedTitle': 'Ya está en tu pantalla de inicio',
-  'setup.widget.addedBlurb': 'Nos vemos allí mañana por la mañana.',
-  'setup.widget.addedCta': 'Continuar',
   'setup.next': 'Siguiente',
   'setup.done': 'Listo',
   'setup.finish': 'Terminar',

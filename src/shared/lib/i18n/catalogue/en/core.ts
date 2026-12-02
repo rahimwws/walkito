@@ -46,10 +46,13 @@ export const CORE_EN = {
 
   // ── Settings ─────────────────────────────────────────────────────────────
   'settings.title': 'Settings',
+  'settings.appearance.title': 'Appearance',
+  'settings.appearance.system': 'System',
+  'settings.appearance.light': 'Light',
+  'settings.appearance.dark': 'Dark',
+  'settings.appearance.restart': 'Walkito restarts to change it.',
   'settings.terms': 'Terms of Use',
-  'settings.termsHint': 'The subscription agreement',
   'settings.privacy': 'Privacy Policy',
-  'settings.privacyHint': 'What we store, and where',
   'settings.unpublished': 'Not published yet',
   'settings.email.section': 'Email',
   /** The address the emails go to, often an Apple relay address. */
@@ -63,8 +66,8 @@ export const CORE_EN = {
   'settings.email.unsubscribeAll': 'Unsubscribe from all',
   'settings.email.unsubscribed': 'You will not get any emails. Turn a switch back on to start again.',
   'settings.write': 'Write to Rahim',
-  'settings.writeHint': 'A person reads every message',
   'settings.writeSubject': 'Walkito',
+  'splash.wordmark': 'Walkito',
   /** Written under the user's message, so a reply can find the build and the plan. */
   'settings.writeBody': '\n\n\n-\nWalkito {version} · {platform}\nID {id}',
   // ── Your plan: what onboarding asked, changeable ─────────────────────────
@@ -90,12 +93,9 @@ export const CORE_EN = {
   'settings.whereItHurtsNone': 'Nothing marked',
   'settings.sound.title': 'Session sounds',
   'settings.sound.tempo': 'Session sounds',
-  'settings.sound.tempoHint': 'Each exercise explained out loud as it starts, and a beat for slow reps.',
   'settings.sound.voice': 'Voice counting',
-  'settings.sound.voiceHint': 'Says “up, 2, 3, hold, down” instead of tones.',
   'settings.notifications.title': 'Notifications',
   'settings.notifications.offers': 'Offers and discounts',
-  'settings.notifications.offersHint': 'Now and then, a lower price on Walkito Plus.',
   'settings.equipment': 'What I have at home',
   'settings.equipment.step': 'A step',
   'settings.equipment.band': 'Resistance band',
@@ -116,9 +116,6 @@ export const CORE_EN = {
   // puts the count first and the noun last, Russian puts "подряд" (in a row)
   // after both, and Spanish needs "de" between them.
   'streak.title': { one: '{count}-day streak', other: '{count}-day streak' },
-  /** The milestone moment: 3, 7, 10, 30 and 100 days. Ten is the big one. */
-  'streak.milestoneBlurb': 'Every one of those days counted.',
-  'streak.milestoneBigBlurb': 'Ten days. This is where a habit starts to hold.',
   'streak.rule':
     'A day counts when you check in, train or finish a Library routine. On a rest day, a check-in is enough.',
   'streak.total': { one: '{count} day so far.', other: '{count} days so far.' },
@@ -201,7 +198,9 @@ export const CORE_EN = {
   'quick.deleteSubtitle': 'Deleting? Tell us what broke.',
 
   // ── Tab bar ──────────────────────────────────────────────────────────────
-  'tabs.home': 'Home',
+  'tabs.today': 'Today',
+  'tabs.plan': 'Plan',
+  'tabs.exercises': 'Exercises',
   'tabs.progress': 'Progress',
 
 

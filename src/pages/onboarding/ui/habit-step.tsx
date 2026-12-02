@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, LinearTransition, ReduceMotion } from 'react-native-reanimated';
 
-import { PRIMARY, fonts, meterColors, palette } from '@/shared/config';
+import { CLASSIC_PRIMARY as PRIMARY, classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
 import { TimePicker } from '@/shared/ui/time-picker';

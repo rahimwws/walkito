@@ -9,7 +9,7 @@ import Animated, {
   useSharedValue,
 } from 'react-native-reanimated';
 
-import { PRIMARY, fonts, meterColors, palette } from '@/shared/config';
+import { CLASSIC_PRIMARY as PRIMARY, classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
 import { settle } from '@/shared/lib/motion';

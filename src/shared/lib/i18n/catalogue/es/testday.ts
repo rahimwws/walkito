@@ -11,10 +11,6 @@ export const TESTDAY_ES = {
   // ── Intro ─────────────────────────────────────────────────────────────────
   'testday.intro.eyebrow': 'Día de pruebas',
   'testday.intro.title': 'Tres pruebas cortas',
-  'testday.intro.body': {
-    one: 'Alrededor de {count} minuto.',
-    other: 'Unos {count} minutos.',
-  },
   'testday.intro.nowSeconds': 'Ahora {now} s · meta {goal} s',
   'testday.intro.nowRaises': {
     one: 'Ahora {now} · meta {count} elevación',
@@ -25,9 +21,8 @@ export const TESTDAY_ES = {
     one: 'Primera medición · meta {count} elevación',
     other: 'Primera medición · meta {count} elevaciones',
   },
-  'testday.intro.need': 'Necesitas',
   'testday.intro.needBarefoot': 'Los pies descalzos',
-  'testday.intro.needWall': 'Una pared para apoyarte',
+  'testday.intro.needWall': 'Una pared o una encimera para sujetarte',
   'testday.intro.needPhone': 'El teléfono donde puedas verlo',
   'testday.intro.checkin': '¿Cómo está el pie ahora mismo?',
   'testday.intro.checkinHint': 'Cuenta como tu registro de hoy.',
@@ -41,7 +36,6 @@ export const TESTDAY_ES = {
   'testday.intro.tomorrow': 'Hacerlas mañana',
 
   // ── The three tests ───────────────────────────────────────────────────────
-  'testday.test.eyebrow': 'Prueba {current} de {total}',
   'testday.test.calf.name': 'Elevaciones de talón',
   'testday.test.arch.name': 'Arco sostenido',
   'testday.test.balance.name': 'Equilibrio',
@@ -69,8 +63,9 @@ export const TESTDAY_ES = {
   'testday.arch.step3': 'Para cuando el arco baje.',
   'testday.arch.stopHint': 'Pulsa en cuanto el arco baje',
 
-  'testday.balance.step1': 'Sobre una pierna, manos en la cadera.',
-  'testday.balance.step2': 'Cierra los ojos al empezar.',
+  'testday.balance.step1': 'Ponte junto a una encimera, con una mano cerca.',
+  'testday.balance.step2': 'Levanta un pie. Cierra los ojos al empezar.',
+  'testday.balance.step2Open': 'Levanta un pie. Mantén los ojos abiertos.',
   'testday.balance.step3': 'Para cuando el otro pie toque el suelo.',
   'testday.balance.stopHint': 'Pulsa cuando el otro pie toque el suelo',
 
@@ -102,7 +97,6 @@ export const TESTDAY_ES = {
   'testday.confirm.finish': 'Ver resultados',
 
   // ── Results ───────────────────────────────────────────────────────────────
-  'testday.results.firstBlurb': 'La próxima prueba mostrará cuánto has avanzado.',
   'testday.results.name.arch_hold': 'Arco sostenido',
   'testday.results.name.calf_raises': 'Elevaciones de talón',
   'testday.results.name.balance': 'Equilibrio',
@@ -144,7 +138,6 @@ export const TESTDAY_ES = {
   'testday.results.same': 'Igual que la última vez',
   'testday.results.first': 'Primera medición',
   'testday.results.nextTest': 'Próxima prueba: {date}',
-  'testday.results.planUpdated': 'Tu plan para las próximas dos semanas está actualizado.',
   'testday.results.done': 'Listo',
 
   'testday.results.verdictFirst': 'Tres números para superar',
@@ -154,10 +147,6 @@ export const TESTDAY_ES = {
   'testday.results.verdictUp.balance': 'Aguantaste más tiempo en equilibrio',
   'testday.results.verdictUpTwo': 'Dos de tres subieron',
   'testday.results.verdictUpAll': 'Las tres subieron',
-  // The line over the headline, and the headline when a goal was reached.
-  'testday.results.heroEyebrowUp': 'Nuevo récord',
-  'testday.results.heroEyebrowFirst': 'Tu punto de partida',
-  'testday.results.heroEyebrowSteady': 'Pruebas hechas',
   'testday.results.verdictGoal.calf_raises': 'Alcanzaste tu meta de elevaciones',
   'testday.results.verdictGoal.arch_hold': 'Alcanzaste tu meta de arco',
   'testday.results.verdictGoal.balance': 'Alcanzaste tu meta de equilibrio',

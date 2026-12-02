@@ -19,6 +19,25 @@
  * closed. Never sum `purchase_completed` into a revenue figure.
  */
 
+/** Which notification a tap was on, by the `kind` it carries. `other` for a
+ * kind this build does not know. */
+export type NotificationOpenType =
+  | 'trial-ending'
+  | 'next-day'
+  | 'day-one'
+  | 'first-step'
+  | 'plan-notification'
+  | 'steps-check'
+  | 'on-feet-check'
+  | 'offer-winback'
+  | 'program-expiry'
+  | 'referral-redeemed'
+  | 'other';
+
+/** The after-session check-in's four answers: "Easy", "About right", "Hard",
+ * "It hurt". */
+export type SessionFeel = 'easy' | 'right' | 'hard' | 'hurt';
+
 /** Where somebody says they heard about the app. Asked once, in onboarding. */
 export type AcquisitionSource =
   | 'tiktok'
@@ -42,6 +61,14 @@ export type PlanTier = 'annual' | 'monthly' | 'weekly' | 'lifetime' | 'pass';
  * offers" sheet), or the answer to "It doesn't fit my budget" in the cancel
  * flow, at the retention price. Also the Superwall placement each registers. */
 export type PassPlacement = 'limited_offer' | 'cancel_budget';
+
+/**
+ * The person property `notifications_permission`: whether this phone lets
+ * Walkito notify, as the system says it now. `undetermined` is never asked
+ * (or asked and closed without an answer, which iOS keeps as never asked).
+ * Set by `entities/notifications` and nowhere else.
+ */
+export type NotificationsPermission = 'granted' | 'denied' | 'undetermined';
 
 /** Why somebody is leaving, as the cancel flow's five answers put it. The
  * answer's id, never anything they wrote: there is no free text. */
@@ -70,10 +97,19 @@ export type CancelOffer =
 
 export type AnalyticsEvents = {
   // ── Onboarding ───────────────────────────────────────────────────────────
-  /** The first screen of the flow appeared. The top of every funnel. */
-  onboarding_started: Record<string, never>;
+  /** The first screen of the flow appeared. The top of every funnel. `flow`
+   * is the arm (`@/shared/lib/onboarding-arm`): the classic flow or v3. Every
+   * event also carries it as the super property `onboarding_flow`. */
+  onboarding_started: { flow: OnboardingFlow };
+  /** The flow opened on the question it was left on, with the answers kept:
+   * a return after the process was dropped, not a second start. */
+  onboarding_resumed: { step: string; index: number };
   /** A step appeared. `step` is its stable key from `STEPS`, never its title. */
-  onboarding_step_viewed: { step: string; index: number; act: number };
+  onboarding_step_viewed: { step: string; index: number; act: number; kind?: string; of?: number };
+  /** v3: she took her shoe off for the two checks, or said she could not right now. Not health data. */
+  onboarding_hands_on: { accepted: boolean };
+  /** v3: how the first move ended: finished, ended early, or skipped, with the holds she did. */
+  onboarding_first_move: { outcome: 'done' | 'ended_early' | 'skipped'; holds: number };
   /** Only for the few answers that segment a funnel without describing a body. */
   onboarding_answered: { step: 'source' | 'goal' | 'sport' | 'runner' | 'role'; answer: string };
   /** A reaction to an answer appeared — a full screen or a line said back.
@@ -86,10 +122,19 @@ export type AnalyticsEvents = {
     reaction: 'name' | `role_${string}` | `habit_${string}` | `equipment_${string}`;
     full: boolean;
   };
-  /** The 30-second check: whether this person is in it, then that they did it.
-   * Never the result — an arch or a balance time is a body measurement. */
-  mini_test_assigned: { variant: 'test' | 'control' };
-  mini_test_completed: { balance: boolean };
+  /** The Foot Check: that this person is in it, then that they did it.
+   * Never the result — an arch, a heel or a balance time is about a body.
+   * `flow` is the check they got: `self_check`, the two seated questions.
+   * Events without it are 1.0.13's sensor flow; an update over the air keeps
+   * the app version, so only this tells the two apart. `balance` is false
+   * from `self_check` on: one leg moved to the first test, on day 2. */
+  mini_test_assigned: { variant: 'test' | 'control'; flow: 'self_check' };
+  mini_test_completed: { balance: boolean; flow: 'self_check' };
+  /** One of the Foot Check's questions was answered: which check, never
+   * the answer (which heel, whether an arch appeared). */
+  foot_check_answered: { check: 'ankle' | 'toe' };
+  /** "Skip it" on the heel question: on to the toe with nothing answered. */
+  foot_check_skipped: { at: 'ankle' };
   /** The first week's deck: a card came to the front, by a swipe or by itself
    * (`auto`). Its place in the deck, never the move: the deck is always three
    * cards, so a place says nothing, while which moves fill it follows the
@@ -123,20 +168,92 @@ export type AnalyticsEvents = {
   onboarding_completed: { skipped: boolean; plan_weeks?: number };
 
   // ── Paywall ──────────────────────────────────────────────────────────────
-  paywall_viewed: { offering: string; boosted: boolean };
-  /** A step of the first paywall: the two screens before it, then the plans. */
-  paywall_step_viewed: { step: 1 | 2 | 3 };
-  paywall_plan_selected: { plan: PlanTier };
+  /** `after_session`: the view that carries on from the first session done
+   * before it ("Day 1 done"), rather than the one that opens cold. */
+  paywall_viewed: {
+    offering: string;
+    boosted: boolean;
+    after_session: boolean;
+    wall: boolean;
+    /** The plan chosen as the page opened, and the lineup that chose it
+     * (`paywall_default_plan`: `monthly_trial`, `yearly`, `first_year_2999`,
+     * or `comeback`). */
+    default_plan?: PlanTier;
+    variant?: string;
+    /** Where it opened: `onboarding` (the end of the onboarding),
+     * `after_day1` (once, over Home after Day 1), or `locked` (a tap on
+     * something locked, over Home). */
+    placement?: PaywallPlacement;
+  };
+  /** A step of the first paywall: the screen before it, then the plans.
+   * `story` is which it is: the free week, or how the plan starts. Step 2
+   * (the reminder, or how a day works) is no longer shown since the paywall
+   * became two pages; the plans stay step 3, so the series reads across. */
+  paywall_step_viewed: { step: 1 | 2 | 3; story: 'trial' | 'plan' };
+  /** The plans, once the store had answered. `trial` is whether the annual
+   * they showed started with a free trial for this customer, which the
+   * offering's name alone does not say. Once per view. */
+  paywall_plans_shown: {
+    offering: string;
+    trial: boolean;
+    default_plan?: PlanTier;
+    variant?: string;
+    /** RevenueCat's own offering identifier the plans came from (`v2`, or a
+     * by-name offering). */
+    rc_offering?: string;
+    /** Each card, first to last, with the store's own price string. */
+    plans_shown?: PlanShown[];
+    placement?: PaywallPlacement;
+    /** The default plan's currency, for a breakdown without unpacking. */
+    currency?: string;
+  };
+  /** A plan chosen. `default`: the one chosen as the page opened, logged
+   * once per view as the plans show, so the default is never missing from
+   * the series. */
+  paywall_plan_selected: { plan: PlanTier; default?: boolean; variant?: string };
+  /** The plans' main button, before the store is asked: a tap that dies in
+   * StoreKit still counts here, where `purchase_started` may not. */
+  paywall_cta_tapped: { offering: string; plan: PlanTier };
   /** "Have a code?" under the plans. */
   paywall_code_opened: Record<string, never>;
   paywall_dismissed: { offering: string };
   purchase_started: PurchaseProps;
   purchase_completed: PurchaseProps;
-  purchase_cancelled: PurchaseProps;
+  /** "You're in", shown once after a purchase or a restore on our paywalls. */
+  purchase_welcome_viewed: Record<string, never>;
+  /** Its "Start today's session". */
+  purchase_welcome_started: Record<string, never>;
+  /** The store's sheet was closed. `store_result` is `cancelled`. */
+  purchase_cancelled: PurchaseProps & { store_result: StoreResult };
   /** Waiting on Ask to Buy or a bank's confirmation. Not a failure; if it
-   * goes through, RevenueCat reports the purchase server-side. */
-  purchase_pending: PurchaseProps;
-  purchase_failed: PurchaseProps & { reason: string };
+   * goes through, RevenueCat reports the purchase server-side.
+   * `store_result` is `pending`. */
+  purchase_pending: PurchaseProps & { store_result: StoreResult };
+  /** `reason` is RevenueCat's error code, `readable` its name for it and
+   * `underlying` the store's own message under it. `store_result` sorts the
+   * code: `not_eligible` for an offer the store would not give this Apple
+   * ID, `not_allowed` for purchases switched off on the phone, `failed` for
+   * everything else. */
+  purchase_failed: PurchaseProps & { store_result: StoreResult; reason: string; readable?: string; underlying?: string };
+  /** A purchase that was started and never answered (the app closed under
+   * the store's sheet), said at the next launch. */
+  purchase_unresolved: PurchaseProps;
+  /** The answer to "What stopped you?", asked once after the store's sheet
+   * was closed without buying. `dismissed`: the question was closed
+   * unanswered. */
+  purchase_cancel_reason: {
+    reason: 'subscription' | 'price' | 'charge' | 'try' | 'password' | 'ask' | 'other' | 'dismissed';
+    plan: PlanTier;
+    offering: string;
+  };
+  /** After "It costs too much": the paywall chose and brought into view a
+   * cheaper way in it was already showing (the monthly's lower first month,
+   * or the lifetime). Nothing new was offered. */
+  paywall_cancel_reminded: { plan: PlanTier };
+  /** Both ankles were measured by the phone, in Progress (`onboarding` is
+   * 1.0.13's sensor flow). That it happened and where, never the degrees:
+   * they stay on the phone. */
+  ankle_measured: { place: 'onboarding' | 'progress' };
   restore_completed: { status: 'restored' | 'nothing-found' | 'failed' };
   /** "See all plans" on the paywall: the monthly and lifetime plans shown
    * under the annual one. */
@@ -230,6 +347,73 @@ export type AnalyticsEvents = {
    * are made of pain, sleep and steps. */
   readiness_info_opened: { part: 'pain' | 'sleep' | 'steps' | 'score' };
 
+  // ── The first session, before the paywall ────────────────────────────────
+  /** "Try the first 2 minutes now", the screen between the onboarding and
+   * the paywall, was shown. Once per arrival on it. */
+  first_session_offered: Record<string, never>;
+  /** Its button: the two-minute session opened. Finishing it is
+   * `day1_session_completed`, the same session as Home's "Day 1" card. */
+  first_session_started: Record<string, never>;
+  /** "Not now" on it: straight to the paywall, with no session done. */
+  first_session_declined: Record<string, never>;
+  /** "How did that feel?" after it, answered: the session player's own three
+   * answers (`session_feedback`), about the session and never about pain. */
+  first_session_felt: { feedback: 'easy' | 'ok' | 'hard' };
+
+  // ── The onboarding's story (the web funnel's v4/v5) ──────────────────────
+  // Each new screen is counted by `onboarding_step_viewed` with its key
+  // (`day`, `life`, `fault`, `path`, `research`, `compare`, `reviews`,
+  // `goals`, `wake`, `first-move`, `felt`, `felt-answer`, `praise`,
+  // `routine`, `sign`, `plan-peek`). These add what a view cannot say. Never
+  // the answers: not how her feet get in her way, not her goals, not how
+  // the move felt.
+  /** The one-minute first move started (Day 1's first move). */
+  first_move_started: Record<string, never>;
+  /** It ended: ran out, or "That's enough" (`stopped_early`). Filed as Day 1. */
+  first_move_completed: { stopped_early: boolean };
+  /** "Skip, show my plan" instead. */
+  first_move_skipped: Record<string, never>;
+  /** "Finish" under the signed promise. Nothing of the drawing is kept. */
+  commitment_signed: Record<string, never>;
+
+  // ── Before your first step ───────────────────────────────────────────────
+  /** "When do you usually get up?" answered. The hour is not sent. */
+  wake_time_set: Record<string, never>;
+  /** "Tomorrow at …, before your first step" was shown. `hero`: she said her
+   * first steps in the morning are what she dreads, so it led the screen. */
+  first_step_routine_shown: { hero: boolean };
+  /** The two-minute first-step session opened: from its morning notification,
+   * or on the first open that morning when notifications are off. */
+  first_step_session_started: { from: 'notification' | 'app_open' };
+  first_step_session_completed: Record<string, never>;
+
+  // ── The gift after a closed payment sheet ────────────────────────────────
+  /** Shown once, only after the store's sheet was closed without buying on
+   * the first paywall, only when the store has the offer's product and calls
+   * this customer eligible for its introductory price. */
+  exit_gift_shown: { offering: string; product: string };
+  /** "No, thanks" or the close: on to "What stopped you?". */
+  exit_gift_declined: { offering: string; product: string };
+  exit_gift_purchased: { offering: string; product: string };
+
+  // ── The Day 1 reminder ───────────────────────────────────────────────────
+  /** The Day 1 reminder was laid for the first time on this phone: somebody
+   * past the onboarding left without buying and without doing Day 1, with
+   * notifications allowed. Once per person; `reminders` is how many were
+   * laid (two, or fewer when some had already gone out). */
+  day_one_reminder_scheduled: { reminders: number };
+  /** One of the two was tapped, and the app opened on Day 1. */
+  day_one_reminder_opened: { reminder: 1 | 2 };
+
+  // ── Notification taps ────────────────────────────────────────────────────
+  /** Any notification the app laid (or the referral push) was tapped: once
+   * per tap, from a cold launch or a running app. `type` is the
+   * notification's own kind (`NotificationOpenType`); `reminder` says which
+   * Day 1 reminder, `plan` which of the plan's own nudges. `trial_day` is the
+   * day of a running free trial the tap fell on (1 is the trial's first),
+   * absent outside a trial. */
+  notification_opened: { type: NotificationOpenType; reminder?: 1 | 2; plan?: string; trial_day?: number };
+
   // ── Home tour ────────────────────────────────────────────────────────────
   /** "Start" on the "Day 1" card over Home, after the purchase or the skip:
    * the two-minute first session opened. Which moves it held is left out,
@@ -241,9 +425,20 @@ export type AnalyticsEvents = {
   /** The tour over Home after the day-one session: its stops, 0 the
    * overview, 1 "It hurts", 2 the start button. */
   home_tour_step_viewed: { step: number };
+  /** "Later" on the "Day 1" card: the tour goes on without the session, and
+   * Day 1 stays free to start from the plan or a task. `from`: the card of
+   * the first run, or the card raised again by a locked tap or a reminder. */
+  day1_session_later: { from: 'first_run' | 'asked' };
   /** The tour's last stop tapped, the end of the first-run flow: Home for a
-   * buyer, the offer over it for somebody who skipped the paywall. */
+   * buyer, and for somebody who skipped the paywall Home to look around,
+   * with every session but Day 1 locked. */
   home_tour_completed: Record<string, never>;
+  /** A locked tap by somebody looking around without buying raised the plans
+   * over Home: a plan session, a task off Home's list, the test, a routine,
+   * relief after a check-in, or the session player's own lock. */
+  /** The plans over Home. `after_day1`: the once-only offer after Day 1,
+   * raised by the app rather than a locked tap. */
+  locked_plans_opened: { from: 'session' | 'task' | 'test' | 'routine' | 'relief' | 'player' | 'first_step' | 'after_day1' };
 
   // ── Program ──────────────────────────────────────────────────────────────
   session_started: SessionProps;
@@ -265,11 +460,20 @@ export type AnalyticsEvents = {
   goal_reached: { goal: 'pain_free_mornings' | 'arch_hold' | 'calf_raises' | 'balance' | 'symmetry' };
   /** A Library routine finished. Counts for the streak, not for the plan. */
   library_routine_completed: { routine: string };
-  /** How a finished session felt — the answer that moves progression. */
-  session_feedback: { feedback: 'easy' | 'ok' | 'hard' };
+  /** How a finished session felt — the answer that moves progression.
+   * `feedback` is the plan's reading ("About right" and "Hard" are both `ok`,
+   * "It hurt" is `hard`); `feel` is the answer as given. "It hurt" carries no
+   * `feel` while `SEND_HURT_TO_ANALYTICS` (session-player `model/feel.ts`) is
+   * off: a pain answer is health data until Rahman says otherwise. */
+  session_feedback: { feedback: 'easy' | 'ok' | 'hard'; feel?: SessionFeel };
   /** "Can't do this" in the player. A missing-kit reason travels; "it hurts"
    * goes as `other`, because a pain answer is health data. */
   exercise_cant_do: { exercise: string; reason: 'no_step' | 'no_band' | 'no_towel' | 'no_pillow' | 'no_ball' | 'other' };
+  /** "Skip" in the player: on to the next move, for today only, the move
+   * kept in the plan. The exercise and the plan day the session is for
+   * (`ProgramDay.day`). Beside `exercise_cant_do`, it says whether Skip takes
+   * the place of "Can't do this". */
+  exercise_skipped: { exercise: string; day: number };
   /** A plan answer changed in Settings. Which field, not what it became. */
   /** A plan sync to Supabase failed. The table and the PostgREST/Postgres error code, or
    * `network` / `thrown`; never a row's contents. */
@@ -318,6 +522,14 @@ export type AnalyticsEvents = {
   /** App Tracking Transparency answered, once, in the onboarding. Only
    * whether it was allowed. */
   att_answered: { granted: boolean };
+  /** The system's notification prompt answered: from the onboarding's
+   * `notify` step, or from the trial reminder for somebody not yet asked.
+   * Only whether it was allowed, and only when the system really asked: a
+   * permission already given or already refused sends nothing. */
+  notifications_answered: { granted: boolean };
+  // The same answer is kept on the person as `notifications_permission`
+  // (`NotificationsPermission`), read again from the system at every return
+  // to the foreground, since it can be changed in iOS Settings at any time.
 
   // ── Instagram ────────────────────────────────────────────────────────────
   /** The "follow Walkito on Instagram" sheet came up: by itself on the third
@@ -348,17 +560,60 @@ export type AnalyticsEvents = {
   /** The launch after an accepted over-the-air restart is running a different
    * update than the one it left. The funnel's last step: accepted → applied. */
   app_update_applied: { kind: 'ota' };
+
+  // ── The check-in's history and time on the feet ──────────────────────────
+  // That a card was seen or tapped, nothing more: never an answer, a count of
+  // answers, hours on foot or steps.
+  /** "See your full history" under Home's answered check-in opened Progress. */
+  checkin_history_opened: Record<string, never>;
+  /** Home's card for the morning after a long day on the feet was seen. Once
+   * per day it is seen. */
+  on_feet_card_viewed: Record<string, never>;
+  /** Its button opened the relief routine. */
+  on_feet_card_opened: Record<string, never>;
+  /** It was closed with its cross. */
+  on_feet_card_dismissed: Record<string, never>;
+  /** "Connect Health" on Progress's "Your week on your feet", and how the
+   * system's request went, as the setup step names it. Never a reading. */
+  on_feet_connect_tapped: { outcome: 'unavailable' | 'declined' | 'empty' | 'ready' };
 };
 
 export type AppUpdateKind = 'ota' | 'store';
+
+/** One card as the paywall showed it. */
+export type PaywallPlacement = 'onboarding' | 'after_day1' | 'locked';
+
+/** Which onboarding somebody was given: an analytics identifier, as the step
+ * keys are. The same values as `OnboardingArm`. */
+export type OnboardingFlow = 'classic' | 'v3';
+
+export type PlanShown = {
+  plan: PlanTier;
+  product_id: string;
+  price: number;
+  /** The store's own string: "$9.99", "59,99 €", "₹999.00". */
+  price_string: string;
+  currency: string;
+  intro: 'free_trial' | 'pay_up_front' | 'pay_as_you_go' | 'none';
+};
 
 export type PurchaseProps = {
   plan: PlanTier;
   product_id: string;
   offering: string;
   price: number;
+  /** The store's own string for the price, as its sheet showed it. */
+  price_string?: string;
   currency: string;
+  /** The introductory offer the store gave this customer on the plan, by
+   * kind: whether a tap was for the free week, the lower first month or the
+   * plain price. Absent where the purchase was not made from a plan. */
+  intro?: 'free_trial' | 'pay_up_front' | 'pay_as_you_go' | 'none';
 };
+
+/** How a purchase ended at the store, as one property across the purchase
+ * events (cancelled, pending, failed, not eligible, not allowed). */
+export type StoreResult = 'cancelled' | 'pending' | 'failed' | 'not_eligible' | 'not_allowed';
 
 export type SessionProps = {
   day: number;

@@ -14,7 +14,7 @@ import {
 import { Asset } from 'expo-asset';
 import { StatusBar } from 'expo-status-bar';
 
-import { fonts } from '@/shared/config';
+import { classicFonts as fonts } from '@/shared/config';
 import { PRIMARY_BUTTON_HEIGHT, PrimaryButton } from '@/shared/ui/primary-button';
 import { settle } from '@/shared/lib/motion';
 import React from 'react';

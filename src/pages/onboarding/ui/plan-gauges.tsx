@@ -15,7 +15,7 @@ import Animated, {
 import Svg, { Circle, G } from 'react-native-svg';
 
 import { WEEK_SHAPES, type DaysPerWeek, type SessionMinutes } from '@/entities/program';
-import { accents, fonts, meterColors, palette, raised } from '@/shared/config';
+import { classicAccents as accents, classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette, raised } from '@/shared/config';
 import { mix } from '@/shared/lib/color';
 import { useLanguage, type Language } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';

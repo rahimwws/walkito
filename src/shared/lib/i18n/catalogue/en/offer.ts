@@ -37,12 +37,6 @@ export const OFFER_EN = {
   'offer.comebackBadge': 'Comeback price',
   /** The same badge, for the price an invite earned. */
   'offer.inviteBadge': 'Your invite price',
-  /** The standard sheet. The product's name, said once at the top. */
-  'offer.headline': 'Unlock Walkito Premium',
-  /** The invite and comeback price is on the annual plan only, so the headline
-   * names the year rather than promising a cheaper app. */
-  'offer.headlineInvite': 'Your invite price on a year of Walkito Premium',
-  'offer.headlineComeback': 'Your comeback price on a year of Walkito Premium',
   'offer.sub': 'Your plan, and everything around it.',
 
   // ── Paywall: the two plans ───────────────────────────────────────────────
@@ -118,16 +112,6 @@ export const OFFER_EN = {
   'offer.continue': 'Continue',
   'offer.processing': 'Processing…',
 
-  // ── Paywall: the celebration ─────────────────────────────────────────────
-  'offer.purchasedTitle': 'You’re in.',
-  /** The product's name, not a store identifier. Left as-is in every language
-   * — it is the brand with a tier after it. */
-  'offer.premium': 'Walkito Premium',
-  'offer.purchasedBlurb': 'Your plan is unlocked, and it starts adapting from your next session.',
-  'offer.restoredTitle': 'Welcome back.',
-  'offer.restoredBlurb': 'Your subscription is active again. Everything is where you left it.',
-  'offer.start': 'Start',
-
   // ── Paywall: the two steps before it, after onboarding ──────────────────
   // How the open-ended plan starts and how a day works, then the paywall. The
   // dates and counts are the person's own (`offer-intro.tsx`).
@@ -169,22 +153,18 @@ export const OFFER_EN = {
   'offer.chipRoutines': 'Flare-up and run routines',
   'offer.chipReminders': 'Reminders',
 
-  // ── Paywall: the plans (Walkito Plus) ───────────────────────────────────
+  // ── Paywall: the plans ───────────────────────────────────────────────────
   // The third step (`plans-step.tsx`), after BitePal's paywall. Every amount
   // is the store's own string: `{price}` the billed amount, `{perMonth}` the
   // store's own division of a year, `{intro}` an introductory offer's price,
   // `{period}` a free trial's length (`offer.plans.days` and the rest). Trial
   // wording is only ever shown on a plan the store says carries a free trial.
-  /** The product, left as-is in every language: the brand and its tier. */
-  'offer.plans.brand': 'Walkito',
-  'offer.plans.badge': 'Plus',
-  'offer.plans.name': 'Walkito Plus',
-  /** The headline. The word in square brackets is drawn in the Plus colour;
+  /** The headline. The word in square brackets is drawn in the accent colour;
    * the brackets go round whichever word carries the sentence. Said of the
    * training, never a figure or a multiple. */
   'offer.plans.headline': 'Your feet, [stronger] every day',
   /** A comeback view, only once the store’s prices make it cheaper. */
-  'offer.plans.headlineComeback': 'Walkito Plus, now for [less]',
+  'offer.plans.headlineComeback': 'Walkito, now for [less]',
   'offer.plans.mostPopular': 'Most popular',
   'offer.plans.yearly': 'Yearly',
   'offer.plans.monthly': 'Monthly',
@@ -208,45 +188,93 @@ export const OFFER_EN = {
   'offer.plans.months': { one: '{count} month', other: '{count} months' },
   'offer.plans.years': { one: '{count} year', other: '{count} years' },
   'offer.plans.showAll': 'Show all plans',
-  /** "What you get": what Walkito Plus includes. Only what the app does, and
-   * never a "free" column: there is no way into the app without Plus. */
+  /** "What you get": what Walkito includes. Only what the app does, and
+   * never a "free" column: there is no way into the app without buying. */
   'offer.plans.tableTitle': 'What you get',
   'offer.plans.rowPlan': 'A daily plan that adapts to you',
   'offer.plans.rowSessions': 'Every guided session, with video',
   'offer.plans.rowTests': 'A progress test every two weeks',
-  'offer.plans.rowStreaks': 'Streaks and stickers',
   'offer.plans.rowMorning': 'The morning stretch',
-  /** What a screen reader says for one row of the table. */
-  'offer.plans.rowA11y': '{feature}. Included with Plus.',
   /** The button, and the line under it: what is charged, when it renews,
    * where to cancel. The two sentences are separate keys, side by side. */
-  'offer.plans.ctaLifetime': 'Get Walkito Plus',
   'offer.plans.ctaTrial': 'Start my free trial',
+  /** The same button when the trial is exactly a week. */
+  'offer.plans.ctaTrialWeek': 'Start my free week',
+  /** Over the button, when the chosen plan starts with a free trial. Also
+   * the first promise on the free week's first step. */
+  'offer.plans.noPaymentToday': 'No payment due today',
+  /** The headline over an annual that starts with a free trial; `{count}`
+   * is its length in days. Brackets as in `offer.plans.headline`. */
+  'offer.plans.headlineTrial': { one: '{count} day [free].\nThen you decide.', other: '{count} days [free].\nThen you decide.' },
+  'offer.plans.headlineTrialNamed': { one: '{name}, {count} day [free].\nThen you decide.', other: '{name}, {count} days [free].\nThen you decide.' },
   'offer.plans.renewsYearly': 'Renews at {price} per year.',
   'offer.plans.renewsMonthly': 'Renews at {price} per month.',
   'offer.plans.renewsWeekly': 'Renews at {price} per week.',
   'offer.plans.renewsUpfront': '{intro} for the first year, then {price} per year.',
-  'offer.plans.renewsTrial': 'No payment now. {period} free, then {price} per year.',
+  'offer.plans.renewsTrial': '{period} free, then {price} per year.',
   'offer.plans.cancel': 'Cancel anytime in Settings.',
   'offer.plans.cancelAndroid': 'Cancel anytime in Google Play.',
   'offer.plans.oneTime': 'One payment, no subscription.',
+  'offer.plans.aboutPerMonth': 'About {perMonth} a month',
+  'offer.plans.introMonthNote': 'First month {intro}, then {price} a month',
+  'offer.plans.firstMonth': 'first month',
+  'offer.plans.renewsIntroMonth': '{intro} for the first month, then {price} per month.',
+  'offer.plans.payOnce': 'Pay once, no subscription',
+  'offer.plans.confirmApple': 'Next, Apple asks you to confirm. You pay {amount} today.',
+  'offer.plans.confirmGoogle': 'Next, Google Play asks you to confirm. You pay {amount} today.',
   /** At the very bottom, three seconds after "Show all plans". It leads to
    * the one-time trial offer, never into the app: say nothing that implies
-   * the app can be used without Plus. */
+   * the app can be used without buying. */
   'offer.plans.skip': 'Not now',
+  // Asked once, after Apple's sheet was closed without buying
+  // (`CancelQuestion`). The title is a fact, not a comfort: nothing was
+  // charged. The answers are reasons in the person's own voice.
+  'offer.cancel.title': 'No charge was made.',
+  'offer.cancel.question': 'What stopped you?',
+  'offer.cancel.subscription': 'I don’t want a subscription',
+  'offer.cancel.price': 'It costs too much',
+  'offer.cancel.charge': 'I wasn’t sure when I’d be charged',
+  'offer.cancel.try': 'I want to try it first',
+  'offer.cancel.password': 'I don’t know my Apple ID password',
+  'offer.cancel.passwordAndroid': 'I don’t know my Google account password',
+  'offer.cancel.ask': 'I want to ask someone first',
+  'offer.cancel.other': 'Something else',
+  // The first session before the paywall (`FirstSession`), "How did that
+  // feel?" after it, and the plans that carry on from it. Brackets in the
+  // `offer.next.line*` keys mark the lit words, as in `offer.plans.headline`.
+  'offer.first.title': { one: 'Try the first\n{count} minute now', other: 'Try the first\n{count} minutes now' },
+  'offer.first.titleNamed': { one: '{name}, try the first\n{count} minute now', other: '{name}, try the first\n{count} minutes now' },
+  'offer.first.body': 'Easy moves from Day 1 of your plan.',
+  'offer.first.start': 'Start Day 1',
+  'offer.first.eyebrow': 'Two moves on a chair',
+  'offer.felt.question': 'How did that feel?',
+  'offer.felt.easy': 'Easy',
+  'offer.felt.ok': 'Just right',
+  'offer.felt.hard': 'Hard',
+  'offer.felt.note': 'Your answer shapes the days that follow.',
+  'offer.next.title': 'Day 1 done.',
+  'offer.next.titleNamed': 'Day 1 done, {name}.',
+  'offer.next.lineTrial': 'Your [free week] starts with Day {day}.',
+  'offer.next.line': '[Day {day}] is ready when you are.',
+  'offer.next.today': 'Today · Day {day}',
+  'offer.next.tomorrow': 'Tomorrow · Day {day}',
+  'offer.next.later': 'Next · Day {day}',
 
   // ── Session player: the locked state ─────────────────────────────────────
-  // Only ever seen by somebody whose subscription ended and who answered the
-  // expiry screen with "Not now".
+  // The first three only ever seen by somebody whose subscription ended and
+  // who answered the expiry screen with "Not now"; the `Looking` three by
+  // somebody who skipped the paywall, for whom only Day 1 is open.
   'widgets.sessionLockedTitle': 'Your subscription has ended',
   'widgets.sessionLockedBody':
     'Everything you logged is still here to read. To run sessions again, pick up where you left off.',
   'widgets.sessionLockedCta': 'See your options',
+  'widgets.sessionLookingTitle': 'Day 1 is the free session',
+  'widgets.sessionLookingBody': 'Every other session opens once you choose a plan. Your plan and its exercises are yours to look at now.',
+  'widgets.sessionLookingCta': 'See plans',
 
   // ── Test day: the results ────────────────────────────────────────────────
   // The rest of the test day's copy is in `testday.ts`. These stay here because
   // the results screen took them over from the retest sheet it replaced.
-  'widgets.retestYourGoal': 'Your goal',
   /** The goal they picked in onboarding, said back on the result screen. */
   'widgets.retestGoal.painfree': 'You came here for mornings with less heel pain. These numbers show your foot on the way there.',
   'widgets.retestGoal.race': 'You’re working towards a race. A stronger calf and a steadier foot are what carry you to the start line.',
@@ -336,4 +364,62 @@ export const OFFER_EN = {
   'offer.trial.dayTitle': 'Day {day}',
   'offer.trial.remindText': 'We remind you the trial is ending',
   'offer.trial.chargeText': '{price} for the year, unless you cancel',
+  'offer.trial.todayShort': 'Nothing to pay',
+  'offer.trial.remindShort': 'We remind you',
+  'offer.trial.chargeShort': 'First payment',
+
+  // ── Paywall: the free week's two steps (`trial-intro.tsx`) ──────────────
+  // Shown before the plans to somebody the store gives a free trial. Only
+  // what the app does: the reminder is real, and nothing is charged today.
+  'offer.trial.eyebrow': 'Before you decide',
+  /** The newline is a chosen break, as in the name step's heading: each
+   * language divides its own two lines. */
+  'offer.trial.giftTitle': { one: 'Try Walkito\nfree for {count} day', other: 'Try Walkito\nfree for {count} days' },
+  'offer.trial.giftTitleNamed': { one: '{name}, try Walkito free for {count} day', other: '{name}, try Walkito free for {count} days' },
+  /** `{count}` is how many days before the end the reminder comes. */
+  'offer.trial.promiseRemind': { one: 'A reminder {count} day before it ends', other: 'A reminder {count} days before it ends' },
+  'offer.trial.promiseCancel': 'Cancel any time in Settings',
+  'offer.trial.promiseCancelAndroid': 'Cancel any time in Google Play',
+  'offer.trial.giftCta': 'Try it free',
+  'offer.trial.remindTitle': { one: 'We’ll remind you {count} day before your trial ends', other: 'We’ll remind you {count} days before your trial ends' },
+  /** Where a subscription is cancelled, in the system's own words for it. */
+  'offer.trial.cancelHow': 'To cancel, open Settings, tap your name, then Subscriptions.',
+  'offer.trial.cancelHowAndroid': 'To cancel, open Google Play, tap your profile, then Payments & subscriptions.',
+  /** "You're in": once, after a purchase or a restore, before today's session. */
+  'offer.welcome.title': 'You\'re in',
+  'offer.welcome.line': 'Your plan is ready. It starts with today\'s session, a few minutes at your own pace.',
+  'offer.welcome.cta': 'Start today\'s session',
+  // ── The plans, v2 (WALK-18): the head, the cards' pills, the timeline and
+  // the line over the button that says what the store's sheet shows next.
+  // `{store}` is "Apple" or "Google Play"; `{date}` a day and month written
+  // out for this language; `{period}` a trial's length (`offer.plans.days`).
+  'offer.head.eyebrow': 'Your plan is ready',
+  'offer.head.eyebrowNamed': '{name}, your plan is ready',
+  /** The offer over Home after Day 1, under "Day 1 done": the next day, at
+   * her reminder time when it is tomorrow. */
+  'offer.afterDay1.titleTomorrow': 'Keep the streak going: Day {day} is ready tomorrow at {time}',
+  'offer.afterDay1.title': 'Keep the streak going: Day {day} is ready when you are',
+  'offer.plans.freeDays': { one: '{count} day free', other: '{count} days free' },
+  'offer.plans.save': 'Save {percent}%',
+  'offer.plans.aboutPerMonthFirstYear': 'About {perMonth} a month in year one',
+  'offer.plans.trialNoteMonthly': '{period} free, then {price} a month',
+  'offer.plans.renewsTrialMonthly': '{period} free, then {price} per month.',
+  'offer.sheet.trialMonth': '{store} will ask you to confirm: {period} free, then {price} a month from {date}. Nothing to pay today.',
+  'offer.sheet.trialYear': '{store} will ask you to confirm: {period} free, then {price} a year from {date}. Nothing to pay today.',
+  'offer.sheet.introMonth': '{store} will ask you to confirm: {intro} today for the first month, then {price} a month from {date}.',
+  'offer.sheet.introYear': '{store} will ask you to confirm: {intro} today for the first year, then {price} a year from {date}.',
+  'offer.sheet.month': '{store} will ask you to confirm: {price} today, then every month until you cancel.',
+  'offer.sheet.year': '{store} will ask you to confirm: {price} today, then every year until you cancel.',
+  'offer.sheet.week': '{store} will ask you to confirm: {price} today, then every week until you cancel.',
+  'offer.sheet.once': '{store} will ask you to confirm: {price} today, one payment, nothing renews.',
+  'offer.sheet.storeApple': 'Apple',
+  'offer.sheet.storeGoogle': 'Google Play',
+  'offer.timeline.today': 'Today',
+  'offer.timeline.todayFree': 'Full access, nothing to pay',
+  'offer.timeline.todayIntroMonth': '{intro} for your first month',
+  'offer.timeline.todayIntroYear': '{intro} for your first year',
+  'offer.timeline.reminder': 'We remind you before you pay',
+  'offer.timeline.charge': 'First payment: {price}',
+  'offer.timeline.renewMonth': 'Then {price} a month',
+  'offer.timeline.renewYear': 'Then {price} a year',
 } as const satisfies Record<string, SourceEntry>;

@@ -1,4 +1,4 @@
-import { accents, filled, type AccentName, type FilledFace } from '@/shared/config';
+import { classicAccents as accents, filled, type ClassicAccentName as AccentName, type FilledFace } from '@/shared/config';
 import { filledFace } from '@/shared/lib/color';
 
 /**

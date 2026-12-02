@@ -3,25 +3,46 @@ import { useEffect } from 'react';
 import { Linking } from 'react-native';
 
 import { devPreviewCancel, devPreviewLimitedOffer } from '@/pages/settings';
-import { devOpenReadinessInfo, devSetLegState, devSetReadinessScore } from '@/pages/home';
+import { devSeedCheckins } from '@/pages/today';
+import { devSeedOnFeetWeek, devSetOnFeetWeekState } from '@/pages/progress';
 import { devPreviewPassSet } from '@/widgets/pass-checkout';
-import { devPreviewOnFeet, previewNotification } from '@/entities/notifications';
-import { currentDay, devClearCheckIn, devForgetMilestones, devSetStreak, devSetWeekGoal } from '@/entities/program';
+import { devFirstStep, devPreviewOnFeet, previewNotification } from '@/entities/notifications';
+import {
+  currentDay,
+  devClearCheckIn,
+  devForgetMilestones,
+  devSetStreak,
+  devSetWeekGoal,
+  programState,
+  startProgram,
+} from '@/entities/program';
+import { devSeedAnkle, devSeedSelfCheck, setFootCheckMeasured } from '@/entities/foot-check';
 import { lockBoost } from '@/entities/offer';
 import {
-  devPreviewComeback,
   devPreviewHomeOffer,
-  devPreviewOfferEnded,
   devPreviewPass,
   devPreviewPaywall,
   devSetReviewMode,
   devSetTrialAudience,
   grantDevAccess,
+  setSampleCurrency,
+  setSampleLineup,
+  setSampleMonthlyTrial,
   setSamplePrices,
+  setSampleSheetCloses,
 } from '@/entities/purchase';
+import { getIntake, saveIntake } from '@/entities/profile';
+import { devForgetCancelQuestion, devForgetGift, devSetFirstSession, devSetPaywallVariant } from '@/pages/offer';
 import { devResetFollowOffer } from '@/features/follow';
-import { devPreviewOfferWall } from '@/features/home-tour';
-import { armSetup, completeOnboarding, devRestartHomeTour, finishHomeTour, resetOnboarding } from '@/entities/session';
+import { devForgetAfterDayOne, devPreviewOfferWall } from '@/features/home-tour';
+import {
+  armSetup,
+  completeOnboarding,
+  devRestartHomeTour,
+  finishHomeTour,
+  finishSetup,
+  resetOnboarding,
+} from '@/entities/session';
 
 /** `walkito.dev://?resetOnboarding` puts onboarding back in front;
  * `?finishOnboarding` takes it away again, answers as they are. */
@@ -31,6 +52,8 @@ const FINISH_PARAM = /[?&]finishOnboarding\b/;
  * with the simulator's pretend purchase. The setup page answers
  * `?authPreview=<state>` from there. */
 const SETUP_PARAM = /[?&]previewSetup\b/;
+/** `?skipSetup` ends those screens as if the last were done: Home. */
+const SKIP_SETUP_PARAM = /[?&]skipSetup\b/;
 /** `walkito.dev://?previewPush=<kind>` sends that notification, picture and
  * all, four seconds later: any ladder kind (`session`, `plan`, `checkin`,
  * `streak`, `retest`, `flare`, `load`, `gait`, `block`, `winback`), or
@@ -41,24 +64,42 @@ const PERCENT_PARAM = /[?&]percent=(\d{1,2})\b/;
 /** `walkito.dev://?samplePrices` makes every offering answer with sample
  * prices (the products' US prices), so the paywall and the trial offer draw on
  * a simulator before the products exist; buying one grants the pretend
- * purchase. `?samplePrices=off` goes back to the store. */
+ * purchase. `?samplePrices=cancel` makes buying one answer as the store's
+ * sheet closed without buying ("What stopped you?", asked again after every
+ * `?previewPaywall`). `?samplePrices=off` goes back to the store. */
 const SAMPLE_PARAM = /[?&]samplePrices(?:=(\w+))?\b/;
+/** `?sampleMonthlyTrial`: the sample `trial` offering holds the monthly with
+ * a free week (`walkito_monthly_trial`), as it will once it exists;
+ * `=off` takes it away. */
+const SAMPLE_MONTHLY_TRIAL_PARAM = /[?&]sampleMonthlyTrial(?:=(\w+))?\b/;
+/** `?sampleCurrency=eur|inr|usd`: the sample prices in that storefront's
+ * currency, at App Store Connect's own figures. */
+const SAMPLE_CURRENCY_PARAM = /[?&]sampleCurrency=(\w+)\b/;
+/** `?paywallDefault=monthly_trial|yearly|first_year_2999`: the paywall's
+ * lineup, as the `paywall_default_plan` flag would set it; `=off` the flag. */
+const PAYWALL_DEFAULT_PARAM = /[?&]paywallDefault=(\w+)\b/;
+/** `?previewAfterDay1`: the offer after Day 1 can rise again (it rises once
+ * the tour is over, for somebody looking around with Day 1 done). */
+const AFTER_DAY1_PARAM = /[?&]previewAfterDay1\b/;
 /** `?previewPaywall`: the three-step paywall again (not skipped, the intro
  * unseen, the pretend purchase and the win-back price taken away). */
 const PAYWALL_PARAM = /[?&]previewPaywall\b/;
+/** `?firstStep=notify|due|ready`: the first-step routine's morning, now
+ * (`devFirstStep`). */
+const FIRST_STEP_PARAM = /[?&]firstStep=(notify|due|ready)\b/;
+/** `?firstSession=offer`: the first session before the paywall offered
+ * again, with the plan started over today, as it is for somebody who has just
+ * finished the onboarding; `=done` as if it had been done there (the paywall that carries on
+ * from it); `=declined` as if passed on. Read as the paywall opens, so send
+ * it before `?previewPaywall`. */
+const FIRST_SESSION_PARAM = /[?&]firstSession=(offer|done|declined)\b/;
 /** `?trialAudience=meta`: answer as somebody a Meta ad brought, so the first
  * paywall sells the free week; `=organic` as anybody else; `=off` the real
  * answer (AppsFlyer, or the onboarding's source question). */
 const TRIAL_AUDIENCE_PARAM = /[?&]trialAudience=(meta|organic|off)\b/;
-/** `?previewHomeOffer`: the paywall skipped, the offer screen showing the
- * one-time trial (the name is from when it stood over Home). */
+/** `?previewHomeOffer`: the paywall skipped, so the plans stand over Home
+ * once the tour is done (`?previewTour=done`). */
 const HOME_OFFER_PARAM = /[?&]previewHomeOffer\b/;
-/** `?previewComeback`: skipped, the trial missed, a fresh 15 minutes of the
- * comeback price on the offer screen. */
-const COMEBACK_PARAM = /[?&]previewComeback\b/;
-/** `?previewOfferEnded`: skipped, the comeback's minutes up, the standard
- * plans on the offer screen. */
-const OFFER_ENDED_PARAM = /[?&]previewOfferEnded\b/;
 /** `walkito.dev://?previewTour` arms the first run again from the "Day 1"
  * card; `?previewTour=tour` from the tour's first stop, past the session;
  * `?previewTour=done` ends it. */
@@ -69,8 +110,8 @@ const TOUR_PARAM = /[?&]previewTour(?:=(\w+))?/;
 const MILESTONE_PARAM = /[?&]previewMilestone\b/;
 /** `walkito.dev://?resetCheckIn` leaves today's check-in unanswered again. */
 const RESET_CHECKIN_PARAM = /[?&]resetCheckIn\b/;
-/** `walkito.dev://?previewOfferWall` raises the offer that follows the tour
- * over Home (`=off` to drop it); add `previewHomeOffer` for the trial stage. */
+/** `walkito.dev://?previewOfferWall` raises the plans that follow the tour
+ * over Home (`=off` to drop them). */
 const WALL_PARAM = /[?&]previewOfferWall(?:=(\w+))?/;
 /** `walkito.dev://?previewCancel` opens Settings with the cancel flow over it,
  * as a yearly subscriber with an improvement to show; `?previewCancel=monthly`
@@ -99,16 +140,74 @@ const FOLLOW_PARAM = /[?&]previewFollow\b/;
 /** `walkito.dev://?previewOnFeet` sends the four-hours-on-your-feet push in
  * five seconds; leave the app to see it arrive, tap it to open the routine. */
 const ON_FEET_PARAM = /[?&]previewOnFeet\b/;
-/** `walkito.dev://?readinessScore=NN` forces Home's readiness value for
- * screenshots, `=off` lets the real one through. `?legState=<id>` forces what
- * Walkito says about the legs (an id from `LEG_STATES`, e.g. `sore`,
- * `worked`, `fresh`), `=off` back to the real one. */
-const READINESS_SCORE_PARAM = /[?&]readinessScore=(\d{1,3}|off)\b/;
-const LEG_STATE_PARAM = /[?&]legState=([a-z]+)/;
-/** `walkito.dev://?readinessInfo=pain|sleep|steps|score` opens the small
- * sheet for that part of Home's readiness score, or for the score, for
- * screenshots. */
-const READINESS_INFO_PARAM = /[?&]readinessInfo=(pain|sleep|steps|score)\b/;
+/** `walkito.dev://?ankleHistory=<n>` writes n ankle measurements a fortnight
+ * apart for Progress's "Ankle bend" (`=0` none); `?footCheck=<n>` says the
+ * onboarding did n of the Foot Check's five, for the paywall's first screen
+ * (`=0` none). */
+const ANKLE_HISTORY_PARAM = /[?&]ankleHistory=(\d{1,2})\b/;
+const FOOT_CHECK_PARAM = /[?&]footCheck=(\d)\b/;
+/** `?footCheckHeel=left|right|both|unsure` is the heel answer Progress's
+ * "Ankle bend" opens on (`=off` none). */
+const FOOT_CHECK_HEEL_PARAM = /[?&]footCheckHeel=(left|right|both|unsure|off)\b/;
+/** `?footCheckToe=yes|no|unsure` is the big toe answer the paywall reads back
+ * (the saved answers' `miniTest.arch`); `=off` none. */
+const FOOT_CHECK_TOE_PARAM = /[?&]footCheckToe=(yes|no|unsure|off)\b/;
+/** `?sampleIntake`: onboarding answers as somebody with a sore right heel
+ * would give them (better mornings, 6/10 this morning, for months), so the
+ * paywall's head reads as hers on a simulator that never ran the onboarding. */
+const SAMPLE_INTAKE_PARAM = /[?&]sampleIntake\b/;
+
+/** Development only: the sample answers `?sampleIntake` writes. */
+function devSeedIntake(): void {
+  saveIntake({
+    pain: ['heel'],
+    side: 'right',
+    sport: null,
+    runner: null,
+    goal: 'mornings',
+    challenge: null,
+    load: null,
+    sessionsPerWeek: null,
+    sex: null,
+    age: null,
+    weightKg: null,
+    shoe: null,
+    watch: null,
+    role: 'walking',
+    painDuration: 'months',
+    morningPain: 6,
+    completedAt: Date.now(),
+  });
+}
+
+/** Development only: the big toe answer in the saved answers, as the
+ * onboarding writes it, or none. */
+function devSeedToe(arch: 'yes' | 'no' | 'unsure' | 'off'): void {
+  const intake = getIntake() ?? {
+    pain: [],
+    side: null,
+    sport: null,
+    runner: null,
+    goal: null,
+    challenge: null,
+    load: null,
+    sessionsPerWeek: null,
+    sex: null,
+    age: null,
+    weightKg: null,
+    shoe: null,
+    watch: null,
+    completedAt: Date.now(),
+  };
+  saveIntake({ ...intake, miniTest: arch === 'off' ? null : { arch, balanceLeft: null, balanceRight: null } });
+}
+/** `?seedCheckins` writes thirteen days of check-ins before today (nine
+ * answered), for Progress's counts. `?seedOnFeetWeek` fills "Your week on your feet" with sample
+ * Health days; `?onFeetWeek=connect|waiting` forces its empty states
+ * (`=off` the real data). */
+const SEED_CHECKINS_PARAM = /[?&]seedCheckins\b/;
+const SEED_ON_FEET_WEEK_PARAM = /[?&]seedOnFeetWeek\b/;
+const ON_FEET_WEEK_PARAM = /[?&]onFeetWeek=(connect|waiting|off)\b/;
 /** Streak and weekly goal screenshots, in memory only (`=off` for each):
  * `?streakPreview=<n>` a streak of n with this week's days up to today a mix
  * of check-in and full days; `?freezes=<n>` the banked freezes (the header
@@ -119,6 +218,8 @@ const STREAK_PREVIEW_PARAM = /[?&]streakPreview=(\d{1,4}|off)\b/;
 const FREEZES_PARAM = /[?&]freezes=(\d{1,2}|off)\b/;
 const LONGEST_PARAM = /[?&]longestStreak=(\d{1,4}|off)\b/;
 const WEEK_GOAL_PARAM = /[?&]weekGoal=(?:(\d{1,2})\/(\d{1,2})(?:\/(\d{1,3}))?|(off)\b)/;
+/** `walkito.dev://?v3Gallery` opens the v3 kit gallery: every piece of the kit, in its states, on one page. */
+const V3_GALLERY_PARAM = /[?&]v3Gallery\b/;
 /** Settings is pushed once the router has acted on the link itself, which
  * sends it to Home: pushed sooner, Home would land on top of it. */
 const CANCEL_PUSH_MS = 400;
@@ -214,7 +315,7 @@ function previewStreak(url: string): void {
 export function useDevLinks(): void {
   useEffect(() => {
     if (__DEV__) {
-      const onUrl = (url: string | null) => {
+      const onUrl = (url: string | null | undefined) => {
         if (url == null) return;
         if (RESET_PARAM.test(url)) resetOnboarding();
         if (FINISH_PARAM.test(url)) completeOnboarding();
@@ -222,17 +323,39 @@ export function useDevLinks(): void {
           grantDevAccess();
           armSetup();
         }
+        if (SKIP_SETUP_PARAM.test(url)) {
+          grantDevAccess();
+          finishSetup();
+        }
         const sample = SAMPLE_PARAM.exec(url);
-        if (sample != null) setSamplePrices(sample[1] !== 'off');
+        if (sample != null) {
+          setSamplePrices(sample[1] !== 'off');
+          setSampleSheetCloses(sample[1] === 'cancel' || sample[1] === 'nextcancel');
+          setSampleLineup(sample[1] === 'next' || sample[1] === 'nextcancel');
+        }
+        const monthlyTrial = SAMPLE_MONTHLY_TRIAL_PARAM.exec(url);
+        if (monthlyTrial != null) setSampleMonthlyTrial(monthlyTrial[1] !== 'off');
+        const currency = SAMPLE_CURRENCY_PARAM.exec(url);
+        if (currency != null) setSampleCurrency(currency[1]);
+        const lineup = PAYWALL_DEFAULT_PARAM.exec(url);
+        if (lineup != null) devSetPaywallVariant(lineup[1]);
+        if (AFTER_DAY1_PARAM.test(url)) devForgetAfterDayOne();
+        const first = FIRST_SESSION_PARAM.exec(url);
+        if (first != null) {
+          if (first[1] === 'offer') startProgram(programState());
+          devSetFirstSession(first[1] as 'offer' | 'done' | 'declined');
+        }
         const audience = TRIAL_AUDIENCE_PARAM.exec(url);
         if (audience != null) devSetTrialAudience(audience[1] as 'meta' | 'organic' | 'off');
         if (PAYWALL_PARAM.test(url)) {
           lockBoost();
           devPreviewPaywall();
+          devForgetCancelQuestion();
+          devForgetGift();
         }
+        const firstStep = FIRST_STEP_PARAM.exec(url);
+        if (firstStep != null) void devFirstStep(firstStep[1] as 'notify' | 'due' | 'ready');
         if (HOME_OFFER_PARAM.test(url)) devPreviewHomeOffer();
-        if (COMEBACK_PARAM.test(url)) devPreviewComeback();
-        if (OFFER_ENDED_PARAM.test(url)) devPreviewOfferEnded();
         if (RESET_CHECKIN_PARAM.test(url)) devClearCheckIn(currentDay());
         if (MILESTONE_PARAM.test(url)) devForgetMilestones();
         const wall = WALL_PARAM.exec(url);
@@ -247,14 +370,22 @@ export function useDevLinks(): void {
         if (PASS_SET_PARAM.test(url)) devPreviewPassSet();
         if (FOLLOW_PARAM.test(url)) devResetFollowOffer();
         if (ON_FEET_PARAM.test(url)) void devPreviewOnFeet();
+        const ankles = ANKLE_HISTORY_PARAM.exec(url);
+        if (ankles != null) devSeedAnkle(Number(ankles[1]));
+        const footCheck = FOOT_CHECK_PARAM.exec(url);
+        if (footCheck != null) setFootCheckMeasured(Number(footCheck[1]));
+        const footCheckHeel = FOOT_CHECK_HEEL_PARAM.exec(url);
+        if (footCheckHeel != null) devSeedSelfCheck(footCheckHeel[1] as 'left' | 'right' | 'both' | 'unsure' | 'off');
+        const footCheckToe = FOOT_CHECK_TOE_PARAM.exec(url);
+        if (footCheckToe != null) devSeedToe(footCheckToe[1] as 'yes' | 'no' | 'unsure' | 'off');
+        if (SAMPLE_INTAKE_PARAM.test(url)) devSeedIntake();
+        if (SEED_CHECKINS_PARAM.test(url)) devSeedCheckins();
+        if (SEED_ON_FEET_WEEK_PARAM.test(url)) devSeedOnFeetWeek();
+        const onFeetWeek = ON_FEET_WEEK_PARAM.exec(url);
+        if (onFeetWeek != null) devSetOnFeetWeekState(onFeetWeek[1] as 'connect' | 'waiting' | 'off');
         const pass = PASS_PARAM.exec(url);
         if (pass != null) devPreviewPass(pass[1] as 'ending' | 'ended' | 'off');
-        const forced = READINESS_SCORE_PARAM.exec(url);
-        if (forced != null) devSetReadinessScore(forced[1] === 'off' ? null : Number(forced[1]));
-        const leg = LEG_STATE_PARAM.exec(url);
-        if (leg != null) devSetLegState(leg[1] === 'off' ? null : leg[1]);
-        const info = READINESS_INFO_PARAM.exec(url);
-        if (info != null) devOpenReadinessInfo(info[1]);
+        if (V3_GALLERY_PARAM.test(url)) setTimeout(() => router.push('/v3-gallery'), CANCEL_PUSH_MS);
         previewStreak(url);
         previewLimitedOffer(url);
         previewCancel(url);

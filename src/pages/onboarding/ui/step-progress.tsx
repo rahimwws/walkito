@@ -13,7 +13,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
-import { accents, meterColors, type AccentName } from '@/shared/config';
+import { classicAccents as accents, classicMeterColors as meterColors, type ClassicAccentName as AccentName } from '@/shared/config';
 import { settle } from '@/shared/lib/motion';
 import { useColorScheme } from '@/shared/lib/theme';
 import { MascotStill, runningRig, walkingRig } from '@/shared/ui/mascot';

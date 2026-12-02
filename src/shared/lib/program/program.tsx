@@ -1,4 +1,4 @@
-import { createContext, use, useCallback, useEffect, useMemo, type ReactNode } from 'react';
+import { createContext, use, useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { BackHandler } from 'react-native';
 import {
   Easing,
@@ -44,6 +44,10 @@ type ProgramValue = {
   open: () => void;
   close: () => void;
   toggle: () => void;
+  /** Raise or drop the axis without switching tabs: the Plan tab itself, as
+   * it gains and loses focus. */
+  show: () => void;
+  hide: () => void;
   openDetail: () => void;
   closeDetail: () => void;
 };
@@ -58,10 +62,32 @@ const ProgramContext = createContext<ProgramValue | null>(null);
  * through state would re-render four subtrees on every frame of a transition
  * that is meant to be the smoothest thing in the app.
  */
-export function ProgramProvider({ children }: { children: ReactNode }) {
+/**
+ * `onOpen` and `onClose` let the layout move to the Plan tab and back: the
+ * plan is a tab, so asking for it from Today (`open()`) has to switch tabs as
+ * well as raise the axis the page reads.
+ */
+export function ProgramProvider({
+  children,
+  onOpen,
+  onClose,
+}: {
+  children: ReactNode;
+  onOpen?: () => void;
+  onClose?: () => void;
+}) {
   const progress = useSharedValue(0);
   const detail = useSharedValue(0);
   const scrollTop = useSharedValue(0);
+
+  // The layout passes these inline, and it re-renders whenever the navigation
+  // theme does (an appearance change, for one). Read through a ref, so a new
+  // callback is not a new `value`: the Plan tab's focus effect depends on it,
+  // and its cleanup hides the program, which closed a running session.
+  const handlers = useRef({ onOpen, onClose });
+  useEffect(() => {
+    handlers.current = { onOpen, onClose };
+  });
 
   const spring = useCallback((target: SharedValue<number>, value: number) => {
     target.value = withTiming(value, {
@@ -96,11 +122,27 @@ export function ProgramProvider({ children }: { children: ReactNode }) {
       progress,
       detail,
       scrollTop,
-      open: () => to(1),
-      close: shut,
+      open: () => {
+        to(1);
+        handlers.current.onOpen?.();
+      },
+      close: () => {
+        shut();
+        handlers.current.onClose?.();
+      },
       // Read on the JS thread, so it needs the current value rather than a
       // worklet: `.value` is safe here because a tap is not a frame loop.
-      toggle: () => (progress.value > 0.5 ? shut() : to(1)),
+      toggle: () => {
+        if (progress.value > 0.5) {
+          shut();
+          handlers.current.onClose?.();
+        } else {
+          to(1);
+          handlers.current.onOpen?.();
+        }
+      },
+      show: () => to(1),
+      hide: shut,
       openDetail: () => spring(detail, 1),
       closeDetail: () => spring(detail, 0),
     };

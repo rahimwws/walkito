@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { accents, type AccentName } from '@/shared/config';
+import { classicAccents as accents, type ClassicAccentName as AccentName } from '@/shared/config';
 import { shade } from '@/shared/lib/color';
 import { useColorScheme } from '@/shared/lib/theme';
 import { Mascot, MascotStill, peekBottomRig, type MascotHandle, type MascotRig } from '@/shared/ui/mascot';

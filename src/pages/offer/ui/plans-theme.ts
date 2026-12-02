@@ -1,51 +1,104 @@
-import { PRIMARY, filled, meterColors, palette, raised } from '@/shared/config';
+import { createContext, useContext } from 'react';
+
+import { CLASSIC_PRIMARY as PRIMARY, filled, classicMeterColors as meterColors, classicPalette as palette, raised } from '@/shared/config';
 import { mix, shade } from '@/shared/lib/color';
 
 /**
  * The plans step's colours, in one place.
  *
- * The step is a picture of the product rather than a screen of the app: a sky
- * in the brand colour with the mascot in it, and a white sheet under it. Both
- * stay the same in the dark appearance, the way the reference draws them, so
- * every colour here is fixed rather than read from the scheme.
+ * The step is drawn in the app's own appearance, as the onboarding before it
+ * is: the navigation theme paints the screen, and the pieces here take the
+ * page's surface and card from `palette`. It used to be a picture of the
+ * product rather than a screen of the app (a light violet sky with the mascot
+ * in it over a white sheet, the same in the dark appearance), and the jump
+ * from two dark pages to a bright sky read as somebody else's pop-up.
  *
- * Everything that says "Plus" (the sky, the highlighted word, the chosen plan,
- * the checks, the Plus pill) is derived from `HUE`; change that one line and
- * the whole step follows (the reference itself is green). Derived the way the
- * kit derives its own violet, so with `PRIMARY` these are exactly the kit's
- * `filled.light.primary` and `raised.light.selected*` values.
+ * Everything that marks the choice (the chosen plan, the checks, the button)
+ * is derived from `HUE`, the way the kit derives its own violet, so with
+ * `PRIMARY` these are the kit's `filled.*.primary` values.
  */
 const HUE: string = PRIMARY;
 
-export const PLUS = {
-  /** The sky, top to bottom: the hue a little lighter, then a deeper one. */
-  skyTop: mix(HUE, '#FFFFFF', 0.12),
-  skyBottom: shade(HUE, 0.32),
-  /** On the white sheet: the highlighted word, the chosen plan's border, the
-   * checks, the Plus pill. The hue a step down, as the kit's filled violet
-   * is, so white on it reads at AA. */
-  accent: shade(HUE, 0.1),
+type Plus = {
+  /** The chosen plan's border, the checks, the button. */
+  accent: string;
   /** The ledge under anything filled with `accent`. */
-  accentLip: shade(shade(HUE, 0.1), 0.2),
+  accentLip: string;
   /** Words and ticks on `accent`. */
-  onAccent: filled.light.primary.label,
-  /** The chosen plan's fill and the Plus column's strip. */
-  wash: mix('#FFFFFF', HUE, 0.1),
+  onAccent: string;
+  /** The highlighted word of the headline, on the surface. */
+  lit: string;
+  /** The chosen plan's fill. */
+  wash: string;
   /** The chosen plan's lip, and a tint for a radio not chosen. */
-  washEdge: mix('#FFFFFF', HUE, 0.45),
-} as const;
+  washEdge: string;
+};
 
-/** The white sheet, the same in both appearances. */
-export const SHEET = {
-  surface: '#FFFFFF',
-  ink: palette.light.foreground,
+type Sheet = {
+  surface: string;
+  /** A plan's face when it is not chosen. */
+  card: string;
+  ink: string;
   /** Secondary lines: a plan's note, a table row. */
-  label: meterColors.light.label,
+  label: string;
   /** The quietest lines: "per month", "Not now". */
-  caption: meterColors.light.caption,
+  caption: string;
   /** A plan that is not chosen: its border and its lip. */
-  edge: raised.light.edge,
-} as const;
+  edge: string;
+};
 
-/** The floating button: the kit's ink face, light scheme, since the sheet is. */
-export const PILL = filled.light.ink;
+export type PlansTheme = { scheme: 'light' | 'dark'; PLUS: Plus; SHEET: Sheet };
+
+const LIGHT: PlansTheme = {
+  scheme: 'light',
+  PLUS: {
+    accent: shade(HUE, 0.1),
+    accentLip: shade(shade(HUE, 0.1), 0.2),
+    onAccent: filled.light.primary.label,
+    lit: shade(HUE, 0.1),
+    wash: mix('#FFFFFF', HUE, 0.1),
+    washEdge: mix('#FFFFFF', HUE, 0.45),
+  },
+  SHEET: {
+    surface: palette.light.background,
+    card: palette.light.card,
+    ink: palette.light.foreground,
+    label: meterColors.light.label,
+    caption: meterColors.light.caption,
+    edge: raised.light.edge,
+  },
+};
+
+/** The app's dark page: its own surface and card, the kit's dark violet, and
+ * a lighter violet for the lit word, which the filled one is too dim for on
+ * near-black. */
+const DARK: PlansTheme = {
+  scheme: 'dark',
+  PLUS: {
+    accent: filled.dark.primary.face,
+    accentLip: filled.dark.primary.lip,
+    onAccent: filled.dark.primary.label,
+    lit: mix(HUE, '#FFFFFF', 0.3),
+    wash: mix(palette.dark.card, HUE, 0.16),
+    washEdge: mix(palette.dark.card, HUE, 0.5),
+  },
+  SHEET: {
+    surface: palette.dark.background,
+    card: palette.dark.card,
+    ink: palette.dark.foreground,
+    label: meterColors.dark.label,
+    caption: meterColors.dark.caption,
+    edge: raised.dark.edge,
+  },
+};
+
+/** The step in the app's appearance. */
+export function plansThemeFor(scheme: 'light' | 'dark'): PlansTheme {
+  return scheme === 'dark' ? DARK : LIGHT;
+}
+
+export const PlansThemeContext = createContext<PlansTheme>(DARK);
+
+export function usePlansTheme(): PlansTheme {
+  return useContext(PlansThemeContext);
+}

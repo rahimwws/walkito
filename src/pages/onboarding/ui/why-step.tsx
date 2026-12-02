@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeInDown, ReduceMotion } from 'react-native-reanimated';
 
-import { accents, fonts, meterColors, palette } from '@/shared/config';
+import { classicAccents as accents, classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
 import { useColorScheme } from '@/shared/lib/theme';
 import { Card3D } from '@/shared/ui/card-3d';
 

@@ -16,7 +16,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { DEPTH, filled, fonts, palette, raised, type AccentName, type DepthSize } from '@/shared/config';
+import { DEPTH, filled, classicFonts as fonts, classicPalette as palette, raised, type ClassicAccentName as AccentName, type DepthSize } from '@/shared/config';
 import {
   GLASS_FACE,
   GLASS_RIM,

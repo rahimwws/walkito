@@ -1,123 +1,197 @@
 import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
+import SmartPhone01Icon from '@hugeicons/core-free-icons/SmartPhone01Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
-import * as Haptics from 'expo-haptics';
-import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useVideoPlayer, VideoView } from 'expo-video';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { ExercisePreview } from '@/widgets/session-player';
-import { PRIMARY, accents, fonts, meterColors, palette } from '@/shared/config';
+import { FootCheckCard } from '@/entities/foot-check';
+import { CLASSIC_PRIMARY as PRIMARY, clipShape, classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
-import { Card3D } from '@/shared/ui/card-3d';
-import {
-  Mascot,
-  handsUpRig,
-  type MascotHandle,
-  type MascotRig,
-  type MascotShot,
-} from '@/shared/ui/mascot';
 
-import { BALANCE_CAP_SECONDS } from '../model/journey';
+import { HEEL_SLIDE, HEEL_SLIDE_SHAPE } from '../config/heel-slide';
 import type { ResolvedOption } from '../model/steps';
 import { ChoiceStep } from './choice-step';
 
 /**
- * The 30-second check, behind the `onboarding_mini_test` flag.
+ * The Foot Check, two things she does sitting down and answers herself:
+ * which heel lifts first as both feet slide back (`TestHeel`), and whether an
+ * arch appears as the big toe lifts (`TestToe`). Then what she saw, and what
+ * the plan does about it (`TestResult`).
  *
- * GOWOD's lesson: somebody who has tested themselves with their own hands has
- * invested in the result, and the plan that follows is visibly theirs. Two
- * checks only — the big toe lift, which tells a flexible flat foot from a
- * rigid one, and, on a quiet morning, standing on one leg. No result screen:
- * the plan built from it is the next thing they see.
+ * GOWOD's lesson still holds: somebody who has checked their own feet has
+ * invested in the result, and the plan that follows is visibly theirs. It
+ * used to measure the ankle with the phone on the shin and time one leg; the
+ * measure lives on in Progress, and one leg in the first test on day 2.
  */
-
-/** The mascot on the check's first screen. */
-const HERO = 140;
-/** He moves once he has arrived, not while the screen is still sliding in. */
-const HERO_SHOT_MS = 300;
 
 /** The page's side padding: the clip's column is measured inside it. */
 const PAGE_GUTTER = 24;
-/** The clip's share of the window's height, at most. Upright and whole, the
- * feet stay in frame, and there is still room for the question under it. */
+/** The clip's share of the window's height, at most: whole, the feet stay in
+ * frame, and there is still room for the question under it. */
 const CLIP_SHARE = 0.46;
-const CLIP_ASPECT = 9 / 16;
 
 /**
- * The clip's box: the films' own 9:16, so `cover` crops under one percent, as
- * tall as the share allows, and narrow enough to clear the coach in the top
- * corner on both sides, so it stays centred. A full-width box would have to
- * crop the clip, and the feet are what goes first.
+ * The clip's box, in the film's own shape, so `cover` crops under one
+ * percent and the feet stay in frame. A wide film lies across the page under
+ * the heading and the coach. An upright one stands beside him, as tall as the
+ * share allows and narrow enough to clear him on both sides, so it stays
+ * centred.
+ *
+ * The check's films were upright when this was drawn and wide ones were
+ * fitted into the same upright box: a strip of film between two black bands,
+ * with the question pushed under the fold.
  */
-function useClipBox(clear: number) {
+function useClipBox(exerciseId: string, clear: number) {
   const { width, height } = useWindowDimensions();
-  const room = width - PAGE_GUTTER * 2 - clear * 2;
-  const tall = Math.min(height * CLIP_SHARE, room / CLIP_ASPECT);
-  return { width: Math.round(tall * CLIP_ASPECT), height: Math.round(tall) };
+  const shape = clipShape(exerciseId);
+  const page = width - PAGE_GUTTER * 2;
+  const wide = Math.round(Math.min(shape > 1 ? page : page - clear * 2, height * CLIP_SHARE * shape));
+  return { width: wide, height: Math.round(wide / shape) };
 }
 
-/**
- * The mascot standing in a step: one pose, one move once it is up. Silent —
- * the check is the person's to do, and nothing here is a reward for a result.
- */
-function Hero({ rig, shot }: { rig: MascotRig; shot: MascotShot }) {
-  const colors = palette[useColorScheme()];
-  const mascot = useRef<MascotHandle>(null);
-  useEffect(() => {
-    const timer = setTimeout(() => mascot.current?.play(shot), HERO_SHOT_MS);
-    return () => clearTimeout(timer);
-  }, [shot]);
-  return <Mascot ref={mascot} rig={rig} size={HERO} surface={colors.background} />;
-}
-
-export function TestIntro({ withBalance, onSkip }: { withBalance: boolean; onSkip: () => void }) {
-  const scheme = useColorScheme();
-  const colors = palette[scheme];
-  const meter = meterColors[scheme];
+/** "Foot Check · 1 of 2" over each check, or the name alone when there is one. */
+function Meta({ index, total }: { index: number; total: number }) {
+  const meter = meterColors[useColorScheme()];
   const t = useT();
-  const rows = [t('exercises.bigToeLift.title'), ...(withBalance ? [t('onboarding.test.introBalance')] : [])];
-
   return (
-    <View style={styles.fill}>
-      <View style={styles.center}>
-        <Hero rig={handsUpRig} shot="present" />
-        <Text style={[styles.title, styles.centerText, { color: colors.foreground }]}>
-          {t('onboarding.test.introTitle')}
-        </Text>
-        <Text style={[styles.body, styles.centerText, { color: meter.caption }]}>{t('onboarding.test.introBody')}</Text>
-        <Card3D style={styles.card} contentStyle={styles.cardFace}>
-          {rows.map((row, i) => (
-            <View key={row} style={styles.listRow}>
-              <View style={[styles.badge, { backgroundColor: accents[scheme].violet.track }]}>
-                <Text style={[styles.badgeText, { color: accents[scheme].violet.fill }]}>{i + 1}</Text>
-              </View>
-              <Text style={[styles.listText, { color: colors.foreground }]}>{row}</Text>
-            </View>
-          ))}
-        </Card3D>
-      </View>
-      <Pressable accessibilityRole="button" onPress={onSkip} hitSlop={10} style={styles.skip}>
-        <Text style={[styles.skipText, { color: meter.caption }]}>{t('onboarding.test.notNow')}</Text>
-      </Pressable>
+    <Text style={[styles.meta, { color: meter.caption }]}>
+      {total > 1 ? t('footCheck.meta', { n: index, total }) : t('footCheck.metaOne')}
+    </Text>
+  );
+}
+
+/** What to do, in ink at reading size: she reads it, then does it. */
+function Steps({ lines }: { lines: readonly string[] }) {
+  const colors = palette[useColorScheme()];
+  return (
+    <View style={styles.steps}>
+      {lines.map((line) => (
+        <View key={line} style={styles.stepRow}>
+          <HugeiconsIcon icon={ArrowRight01Icon} size={18} color={PRIMARY} strokeWidth={2.2} />
+          <Text style={[styles.stepText, { color: colors.foreground }]}>{line}</Text>
+        </View>
+      ))}
     </View>
   );
 }
 
+/**
+ * Both feet sliding back under a chair until a heel lifts: the loop when it
+ * exists (`HEEL_SLIDE.clip`), muted, and the still otherwise or with Reduce
+ * Motion on. On a tile, so the transparent drawing sits on either scheme.
+ */
+function HeelPicture({ width }: { width: number }) {
+  const meter = meterColors[useColorScheme()];
+  const reduceMotion = useReducedMotion();
+  const box = { width, height: Math.round(width / HEEL_SLIDE_SHAPE) };
+  return (
+    <View style={[styles.picture, box, { backgroundColor: meter.iconTile }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Image source={HEEL_SLIDE.still} style={box} resizeMode="contain" />
+      {HEEL_SLIDE.clip != null && !reduceMotion && <HeelLoop clip={HEEL_SLIDE.clip} />}
+    </View>
+  );
+}
+
+function HeelLoop({ clip }: { clip: number }) {
+  const player = useVideoPlayer(clip, (instance) => {
+    instance.loop = true;
+    instance.muted = true;
+    // Muted and mixing, as every preview is: it must not stop her music.
+    instance.audioMixingMode = 'mixWithOthers';
+    instance.play();
+  });
+  return <VideoView player={player} style={StyleSheet.absoluteFill} nativeControls={false} contentFit="cover" />;
+}
+
+/**
+ * Which heel lifts first, sitting: both feet flat, slid back slowly until a
+ * heel starts to lift, only as far as feels easy. Nothing is held at the end
+ * and the phone stays in her hand, so it is asked of everybody but a fall, a
+ * calf red flag or a pop (`heelAsked`). "Skip it" goes on to the toe.
+ */
+export function TestHeel({
+  index,
+  total,
+  options,
+  answer,
+  onAnswer,
+  onSkip,
+  speakerInset = 0,
+  speakerSize = 0,
+}: {
+  index: number;
+  total: number;
+  options: readonly ResolvedOption[];
+  answer: string | null;
+  onAnswer: (next: string) => void;
+  onSkip: () => void;
+  /** Room the coach takes in the top-right corner, beside the heading. */
+  speakerInset?: number;
+  speakerSize?: number;
+}) {
+  const scheme = useColorScheme();
+  const colors = palette[scheme];
+  const meter = meterColors[scheme];
+  const t = useT();
+  const { width } = useWindowDimensions();
+
+  return (
+    <ScrollView style={styles.fill} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <View style={[styles.head, { paddingRight: speakerInset, minHeight: speakerSize }]}>
+        <Meta index={index} total={total} />
+        <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>
+          {t('footCheck.ankle.title')}
+        </Text>
+      </View>
+      <HeelPicture width={width - PAGE_GUTTER * 2} />
+      <Steps lines={[t('footCheck.heel.step1'), t('footCheck.heel.step2'), t('footCheck.heel.step3')]} />
+      <Text style={[styles.question, { color: colors.foreground }]}>{t('footCheck.heel.question')}</Text>
+      {/* The pair of feet, the heel that lifts first lit, as the side question draws it. */}
+      <ChoiceStep
+        options={options}
+        selected={answer != null ? [answer] : []}
+        multi={false}
+        art="side"
+        calm
+        onChange={(next) => onAnswer(next[0])}
+      />
+      <Pressable accessibilityRole="button" onPress={onSkip} hitSlop={10} style={styles.skip}>
+        <Text style={[styles.skipText, { color: meter.caption }]}>{t('onboarding.test.notNow')}</Text>
+      </Pressable>
+    </ScrollView>
+  );
+}
+
+/**
+ * The big toe lift, asked sitting: whether an arch appears as the big toe
+ * lifts on its own (which sets `footType`). The onboarding's early "Can you
+ * lift just your big toe?" is not asked again; its answer keeps doing what it
+ * does (`toeWork`).
+ */
 export function TestToe({
+  index,
   total,
   options,
   answer,
   onAnswer,
   speakerInset = 0,
+  speakerSize = 0,
   onViewerChange,
 }: {
+  /** Which check of the `total` this is. */
+  index: number;
   total: number;
   options: readonly ResolvedOption[];
   answer: string | null;
   onAnswer: (next: string) => void;
-  /** Room the coach takes in the top-right corner. The heading here is under
-   * the clip, so it is the clip's column that has to clear him. */
+  /** Room the coach takes in the top-right corner, beside the heading. */
   speakerInset?: number;
+  /** How tall he is there: the heading is at least that, so the clip starts
+   * under his feet. */
+  speakerSize?: number;
   /** The clip opened full screen, or closed: the coach stops under it. */
   onViewerChange?: (open: boolean) => void;
 }) {
@@ -125,21 +199,18 @@ export function TestToe({
   const colors = palette[scheme];
   const meter = meterColors[scheme];
   const t = useT();
-  const clip = useClipBox(speakerInset);
+  const clip = useClipBox('big_toe_lift', speakerInset);
 
   return (
     <ScrollView style={styles.fill} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-      <CheckClip exerciseId="big_toe_lift" box={clip} onViewerChange={onViewerChange} />
-      <Text style={[styles.meta, { color: meter.caption }]}>{t('onboarding.test.meta', { n: 1, total })}</Text>
-      <Text style={[styles.title, { color: colors.foreground }]}>{t('exercises.bigToeLift.title')}</Text>
-      <View style={styles.steps}>
-        {[t('onboarding.test.toeStep1'), t('onboarding.test.toeStep2')].map((line) => (
-          <View key={line} style={styles.stepRow}>
-            <HugeiconsIcon icon={ArrowRight01Icon} size={18} color={PRIMARY} strokeWidth={2.2} />
-            <Text style={[styles.stepText, { color: colors.foreground }]}>{line}</Text>
-          </View>
-        ))}
+      <View style={[styles.head, { paddingRight: speakerInset, minHeight: speakerSize }]}>
+        <Meta index={index} total={total} />
+        <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>
+          {t('exercises.bigToeLift.title')}
+        </Text>
       </View>
+      <CheckClip exerciseId="big_toe_lift" box={clip} onViewerChange={onViewerChange} />
+      <Steps lines={[t('onboarding.test.toeStep1'), t('onboarding.test.toeStep2')]} />
       <Text style={[styles.question, { color: colors.foreground }]}>{t('onboarding.test.toeQuestion')}</Text>
       {/* An observation about the foot, as on the toe check: its verdict circles. */}
       <ChoiceStep
@@ -149,121 +220,6 @@ export function TestToe({
         art="verdict"
         onChange={(next) => onAnswer(next[0])}
       />
-    </ScrollView>
-  );
-}
-
-type Side = 'left' | 'right';
-
-/**
- * One leg, then the other. A tap starts the count, a tap stops it, and the
- * count stops itself at the cap — past thirty seconds it is no longer a test.
- */
-export function TestBalance({
-  total,
-  left,
-  right,
-  onResult,
-  onStart,
-  speakerInset = 0,
-  onViewerChange,
-}: {
-  total: number;
-  left: number | null;
-  right: number | null;
-  onResult: (side: Side, seconds: number) => void;
-  /** A side's count has started: the coach hops along. */
-  onStart?: (side: Side) => void;
-  /** As on the toe check: the clip's column clears the coach. */
-  speakerInset?: number;
-  onViewerChange?: (open: boolean) => void;
-}) {
-  const scheme = useColorScheme();
-  const colors = palette[scheme];
-  const meter = meterColors[scheme];
-  const t = useT();
-  const clip = useClipBox(speakerInset);
-  const [running, setRunning] = useState<Side | null>(null);
-  const [elapsed, setElapsed] = useState(0);
-  const started = useRef(0);
-
-  useEffect(() => {
-    if (running == null) return;
-    started.current = Date.now();
-    setElapsed(0);
-    const timer = setInterval(() => {
-      const seconds = Math.min((Date.now() - started.current) / 1000, BALANCE_CAP_SECONDS);
-      setElapsed(seconds);
-      if (seconds >= BALANCE_CAP_SECONDS) {
-        clearInterval(timer);
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        onResult(running, BALANCE_CAP_SECONDS);
-        setRunning(null);
-      }
-    }, 100);
-    return () => clearInterval(timer);
-    // `onResult` is the page's setter; the run is keyed on the side alone.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [running]);
-
-  const stop = () => {
-    if (running == null) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    onResult(running, Math.round(Math.min((Date.now() - started.current) / 1000, BALANCE_CAP_SECONDS)));
-    setRunning(null);
-  };
-
-  const start = (side: Side) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setRunning(side);
-    onStart?.(side);
-  };
-
-  const next: Side | null = left == null ? 'left' : right == null ? 'right' : null;
-
-  return (
-    <ScrollView style={styles.fill} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-      <CheckClip exerciseId="single_leg_hold" box={clip} onViewerChange={onViewerChange} />
-      <Text style={[styles.meta, { color: meter.caption }]}>{t('onboarding.test.meta', { n: 2, total })}</Text>
-      <Text style={[styles.title, { color: colors.foreground }]}>{t('exercises.singleLegHold.title')}</Text>
-      <Text style={[styles.body, { color: meter.caption }]}>{t('onboarding.test.balanceBody')}</Text>
-
-      <View style={styles.sides}>
-        {(['left', 'right'] as const).map((side) => {
-          const value = side === 'left' ? left : right;
-          const live = running === side;
-          return (
-            <View key={side} style={[styles.side, { backgroundColor: colors.card }, live && { borderColor: PRIMARY }]}>
-              <Text style={[styles.sideLabel, { color: meter.caption }]}>{t(side === 'left' ? 'onboarding.test.left' : 'onboarding.test.right')}</Text>
-              <Text style={[styles.sideValue, { color: colors.foreground }]}>
-                {live
-                  ? t('onboarding.test.seconds', { count: Math.floor(elapsed) })
-                  : value != null
-                    ? t('onboarding.test.seconds', { count: value })
-                    : t('widget.goalUnknown')}
-              </Text>
-            </View>
-          );
-        })}
-      </View>
-
-      {running != null ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={stop}
-          style={({ pressed }) => [styles.timerButton, { backgroundColor: PRIMARY }, pressed && { opacity: 0.8 }]}>
-          <Text style={styles.timerLabel}>{t('onboarding.test.stop')}</Text>
-        </Pressable>
-      ) : next != null ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => start(next)}
-          style={({ pressed }) => [styles.timerButton, { backgroundColor: colors.card }, pressed && { opacity: 0.8 }]}>
-          <Text style={[styles.timerLabel, { color: colors.foreground }]}>
-            {t(next === 'left' ? 'onboarding.test.startLeft' : 'onboarding.test.startRight')}
-          </Text>
-        </Pressable>
-      ) : null}
     </ScrollView>
   );
 }
@@ -288,7 +244,7 @@ function CheckClip({
       <ExercisePreview
         exerciseId={exerciseId}
         style={box}
-        aspectRatio={CLIP_ASPECT}
+        aspectRatio={clipShape(exerciseId)}
         fit="cover"
         expandPlacement="top-right"
         expandable
@@ -298,31 +254,75 @@ function CheckClip({
   );
 }
 
+/**
+ * What she saw, and what the plan does about it: the heel first when it was
+ * asked, else the toe; then the card with what is done and what the first
+ * test does next. An observation and a consequence, never a diagnosis, never
+ * a promise and never a number; nothing here is sent anywhere. On a phone
+ * that can measure, where the degrees are, if she wants them.
+ */
+export function TestResult({
+  said,
+  plan,
+  ankle,
+  toe,
+  canMeasure,
+}: {
+  said: string | null;
+  plan: string | null;
+  /** The ankle row on the card: which heel lifted first. */
+  ankle: string | null;
+  /** The toe row: what the big toe lift showed. */
+  toe: string | null;
+  canMeasure: boolean;
+}) {
+  const scheme = useColorScheme();
+  const colors = palette[scheme];
+  const meter = meterColors[scheme];
+  const t = useT();
+
+  return (
+    <ScrollView style={styles.fill} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>
+        {t('footCheck.card.title')}
+      </Text>
+      {said != null && <Text style={[styles.said, { color: colors.foreground }]}>{said}</Text>}
+      {plan != null && (
+        <View style={styles.stepRow}>
+          <HugeiconsIcon icon={ArrowRight01Icon} size={18} color={PRIMARY} strokeWidth={2.2} />
+          <Text style={[styles.planLine, { color: meter.caption }]}>{plan}</Text>
+        </View>
+      )}
+      <View style={styles.checkCard}>
+        <FootCheckCard ankle={ankle} toe={toe} />
+      </View>
+      {canMeasure && (
+        <View style={[styles.note, { backgroundColor: colors.card }]}>
+          <HugeiconsIcon icon={SmartPhone01Icon} size={22} color={PRIMARY} strokeWidth={1.8} />
+          <Text style={[styles.noteText, { color: colors.foreground }]}>{t('footCheck.result.measureLater')}</Text>
+        </View>
+      )}
+    </ScrollView>
+  );
+}
+
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   scroll: { gap: 12, paddingBottom: 12 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
-  centerText: { textAlign: 'center' },
   title: { ...fonts.heavy(26, -0.6), lineHeight: 31 },
-  body: { ...fonts.regular(16), lineHeight: 22 },
-  meta: { ...fonts.semibold(13), marginTop: 4 },
+  head: { gap: 4, justifyContent: 'center' },
+  meta: fonts.semibold(13),
   clipColumn: { alignItems: 'center' },
-  card: { alignSelf: 'stretch' },
-  cardFace: { gap: 8 },
-  listRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4 },
-  badge: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  badgeText: fonts.heavy(14),
-  listText: fonts.semibold(16),
+  picture: { alignSelf: 'center', borderRadius: 22, borderCurve: 'continuous', overflow: 'hidden' },
+  said: { ...fonts.bold(19, -0.2), lineHeight: 25, marginTop: 4 },
+  planLine: { ...fonts.medium(16), lineHeight: 22, flex: 1 },
+  checkCard: { marginTop: 8 },
+  note: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, borderRadius: 20, borderCurve: 'continuous', padding: 16 },
+  noteText: { ...fonts.medium(15), lineHeight: 21, flex: 1 },
   skip: { alignSelf: 'center', paddingVertical: 10 },
   skipText: fonts.semibold(15),
   steps: { gap: 8 },
   stepRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  stepText: { ...fonts.medium(15), lineHeight: 21, flex: 1 },
+  stepText: { ...fonts.medium(17), lineHeight: 23, flex: 1 },
   question: { ...fonts.bold(18), lineHeight: 23, marginTop: 8 },
-  sides: { flexDirection: 'row', gap: 10 },
-  side: { flex: 1, borderRadius: 18, borderCurve: 'continuous', padding: 14, gap: 4, borderWidth: 2, borderColor: 'transparent' },
-  sideLabel: fonts.semibold(13),
-  sideValue: { ...fonts.heavy(28, -0.6), fontVariant: ['tabular-nums'] },
-  timerButton: { height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
-  timerLabel: { ...fonts.bold(17), color: '#FFFFFF' },
 });

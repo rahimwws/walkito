@@ -1,12 +1,12 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { ReduceMotion, interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { fonts } from '@/shared/config';
+import { classicFonts as fonts } from '@/shared/config';
 import { Raised } from '@/shared/ui/raised';
 
 import type { PlanCopy } from '../model/plans';
-import { PLUS, SHEET } from './plans-theme';
+import { usePlansTheme } from './plans-theme';
 
 /** Colours cross over as fast as the kit's answer cards do. */
 const SELECT_MS = 120;
@@ -16,8 +16,10 @@ const RADIO = 22;
 
 export type PlanCardProps = {
   copy: PlanCopy;
-  /** The pill at the card's top: "Most popular", "Comeback price". */
+  /** The pill at the card's top: "Comeback price". */
   badge?: string | null;
+  /** The quieter card under the subscriptions: the lifetime plan. */
+  small?: boolean;
   selected: boolean;
   /** A radio by the title, once there is more than one plan to choose from:
    * the choice is then said by more than the colour. */
@@ -25,6 +27,8 @@ export type PlanCardProps = {
   /** The store answered and has no such plan: shown, never chosen. */
   disabled?: boolean;
   onPress: () => void;
+  /** Under the plan's own line, inside the card: the free week, day by day. */
+  children?: ReactNode;
 };
 
 /**
@@ -36,14 +40,15 @@ export type PlanCardProps = {
  * Until the store answers there is no figure: a quiet bar holds its place,
  * so nothing is quoted that the store has not said.
  */
-export function PlanCard({ copy, badge, selected, radio, disabled = false, onPress }: PlanCardProps) {
+export function PlanCard({ copy, badge, small = false, selected, radio, disabled = false, onPress, children }: PlanCardProps) {
+  const { PLUS, SHEET } = usePlansTheme();
   const on = useSharedValue(selected ? 1 : 0);
   useEffect(() => {
     on.value = withTiming(selected ? 1 : 0, { duration: SELECT_MS, reduceMotion: ReduceMotion.System });
   }, [selected, on]);
 
   const face = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(on.value, [0, 1], [SHEET.surface, PLUS.wash]),
+    backgroundColor: interpolateColor(on.value, [0, 1], [SHEET.card, PLUS.wash]),
     borderColor: interpolateColor(on.value, [0, 1], [SHEET.edge, PLUS.accent]),
   }));
   const lip = useAnimatedStyle(() => ({
@@ -54,13 +59,13 @@ export function PlanCard({ copy, badge, selected, radio, disabled = false, onPre
   }));
   const dot = useAnimatedStyle(() => ({ opacity: on.value, transform: [{ scale: 0.5 + 0.5 * on.value }] }));
 
-  const spoken = [copy.title, copy.price != null ? `${copy.price} ${copy.caption}` : null, copy.note, badge]
+  const spoken = [copy.title, copy.price != null ? `${copy.price} ${copy.caption}` : null, copy.note, copy.perMonth, badge]
     .filter((part): part is string => part != null && part !== '')
     .join(', ');
 
   return (
     <Raised
-      face={SHEET.surface}
+      face={SHEET.card}
       edge={SHEET.edge}
       lip={SHEET.edge}
       depth={LIP}
@@ -73,10 +78,10 @@ export function PlanCard({ copy, badge, selected, radio, disabled = false, onPre
       accessibilityRole="radio"
       accessibilityLabel={spoken}
       accessibilityState={{ checked: selected, selected }}
-      contentStyle={[styles.face, disabled && styles.dimmed]}>
+      contentStyle={[styles.face, small && styles.faceSmall, disabled && styles.dimmed]}>
       {badge != null && badge !== '' && (
         <View style={[styles.badge, { backgroundColor: PLUS.accent }]}>
-          <Text style={styles.badgeText} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+          <Text style={[styles.badgeText, { color: PLUS.onAccent }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
             {badge}
           </Text>
         </View>
@@ -89,7 +94,7 @@ export function PlanCard({ copy, badge, selected, radio, disabled = false, onPre
                 <Animated.View style={[styles.radioDot, { backgroundColor: PLUS.accent }, dot]} />
               </Animated.View>
             )}
-            <Text style={[styles.title, { color: SHEET.ink }]} numberOfLines={1} maxFontSizeMultiplier={1.4}>
+            <Text style={[small ? styles.titleSmall : styles.title, { color: SHEET.ink }]} numberOfLines={1} maxFontSizeMultiplier={1.4}>
               {copy.title}
             </Text>
           </View>
@@ -98,10 +103,17 @@ export function PlanCard({ copy, badge, selected, radio, disabled = false, onPre
               {copy.note}
             </Text>
           )}
+          {/* The year over a month: under the title, smaller than the billed
+              price on the right, which stays the most prominent figure. */}
+          {copy.perMonth != null && (
+            <Text style={[styles.perMonth, { color: SHEET.ink }]} maxFontSizeMultiplier={1.4}>
+              {copy.perMonth}
+            </Text>
+          )}
         </View>
         <View style={styles.right}>
           {copy.price != null ? (
-            <Text style={[styles.price, { color: SHEET.ink }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+            <Text style={[small ? styles.priceSmall : styles.price, { color: SHEET.ink }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
               {copy.price}
             </Text>
           ) : (
@@ -112,24 +124,7 @@ export function PlanCard({ copy, badge, selected, radio, disabled = false, onPre
           </Text>
         </View>
       </View>
-    </Raised>
-  );
-}
-
-/** The "Plus" pill by the wordmark: the Plus colour, raised on its lip. */
-export function PlusPill({ label }: { label: string }) {
-  return (
-    <Raised
-      face={PLUS.accent}
-      lip={PLUS.accentLip}
-      depth={3}
-      radius={10}
-      accessibilityRole="text"
-      accessibilityLabel={label}
-      contentStyle={styles.pill}>
-      <Text style={styles.pillText} numberOfLines={1} maxFontSizeMultiplier={1.3}>
-        {label}
-      </Text>
+      {children}
     </Raised>
   );
 }
@@ -141,6 +136,7 @@ const styles = StyleSheet.create({
     paddingBottom: 14,
     gap: 8,
   },
+  faceSmall: { paddingTop: 11, paddingBottom: 11 },
   dimmed: { opacity: 0.5 },
   badge: {
     alignSelf: 'flex-start',
@@ -150,7 +146,7 @@ const styles = StyleSheet.create({
     borderCurve: 'continuous',
     justifyContent: 'center',
   },
-  badgeText: { ...fonts.heavy(13, 0.1), color: PLUS.onAccent },
+  badgeText: fonts.heavy(13, 0.1),
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -159,9 +155,12 @@ const styles = StyleSheet.create({
   left: { flex: 1, gap: 3 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   title: fonts.heavy(21, -0.4),
+  titleSmall: fonts.heavy(18, -0.3),
   note: { ...fonts.semibold(14), lineHeight: 18 },
+  perMonth: { ...fonts.bold(16, -0.2), lineHeight: 21 },
   right: { alignItems: 'flex-end', gap: 1 },
   price: fonts.heavy(23, -0.4),
+  priceSmall: fonts.heavy(19, -0.3),
   pricePending: { width: 72, height: 22, borderRadius: 8, marginVertical: 3 },
   caption: fonts.semibold(13),
   radio: {
@@ -173,11 +172,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   radioDot: { width: 10, height: 10, borderRadius: 5 },
-  pill: {
-    height: 26,
-    paddingHorizontal: 9,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pillText: { ...fonts.heavy(16, -0.1), color: PLUS.onAccent },
 });

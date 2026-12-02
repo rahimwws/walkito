@@ -4,7 +4,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
-import { PRIMARY, RAISED_BORDER, filled, meterColors, palette, raised } from '@/shared/config';
+import { CLASSIC_PRIMARY as PRIMARY, RAISED_BORDER, filled, classicMeterColors as meterColors, classicPalette as palette, raised } from '@/shared/config';
 import { mix } from '@/shared/lib/color';
 import { surfaceFor, useReduceTransparency, type GlassSurface } from '@/shared/lib/theme';
 

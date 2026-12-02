@@ -2,10 +2,10 @@ import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
+import { setPerson, track, type NotificationsPermission } from '@/shared/lib/analytics';
 import { getLanguage, translatorFor } from '@/shared/lib/i18n';
 import { currentUserId, supabase } from '@/shared/lib/supabase';
 
-import { scheduleWithArt } from './attachment';
 import type { Message } from './copy';
 import { offerPushesAllowed } from './offer-prefs';
 
@@ -138,6 +138,10 @@ export async function notificationsAllowed(): Promise<boolean> {
  * the flow spends a screen explaining what the app will send before calling
  * it. A silent request behind a "Continue" would spend the one ask the app
  * gets on a user who has not been told anything.
+ *
+ * The answer is tracked (`notifications_answered`), from the one place the
+ * system is asked: until 1.0.13 nothing recorded it, so nobody could say what
+ * share of the people a reminder is meant for can receive one.
  */
 export async function requestNotificationAccess(): Promise<boolean> {
   try {
@@ -148,9 +152,39 @@ export async function requestNotificationAccess(): Promise<boolean> {
     const result = await Notifications.requestPermissionsAsync({
       ios: { allowAlert: true, allowSound: true, allowBadge: false },
     });
+    track('notifications_answered', { granted: result.granted });
+    reportPermission(permissionOf(result));
     return result.granted;
   } catch {
     return false;
+  }
+}
+
+function permissionOf({ granted, status }: Notifications.NotificationPermissionsStatus): NotificationsPermission {
+  if (granted) return 'granted';
+  return status === 'denied' ? 'denied' : 'undetermined';
+}
+
+/** What the person property was last set to in this run of the app. */
+let reported: NotificationsPermission | null = null;
+
+function reportPermission(permission: NotificationsPermission): void {
+  if (permission === reported) return;
+  reported = permission;
+  setPerson({ notifications_permission: permission });
+}
+
+/**
+ * Puts the system's current answer on the PostHog person
+ * (`notifications_permission`). Called at every return to the foreground,
+ * because it can be changed in iOS Settings without the app knowing; sent
+ * once per launch and again only when it changes.
+ */
+export async function reportNotificationPermission(): Promise<void> {
+  try {
+    reportPermission(permissionOf(await Notifications.getPermissionsAsync()));
+  } catch {
+    // No answer to report: leave the property as it was.
   }
 }
 
@@ -192,7 +226,7 @@ export async function scheduleWinback(percent: number, name?: string): Promise<b
   const message = winbackMessage(percent, name);
   try {
     // The gift on iPhone; see `attachment.ts`.
-    await scheduleWithArt('offer', {
+    await Notifications.scheduleNotificationAsync({
       identifier: WINBACK_ID,
       content: {
         title: message.title,
@@ -292,7 +326,7 @@ export async function syncExpiryNotice(endsAt: Date | null): Promise<void> {
   const message = expiryMessage();
   try {
     // The crown and key on iPhone; see `attachment.ts`.
-    await scheduleWithArt('expiry', {
+    await Notifications.scheduleNotificationAsync({
       identifier: EXPIRY_ID,
       content: {
         title: message.title,

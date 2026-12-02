@@ -1,4 +1,15 @@
-export { analyticsClient, featureFlag, identify, screen, setPerson, setPersonOnce, track } from './analytics';
+export {
+  analyticsClient,
+  featureFlag,
+  identify,
+  markInternal,
+  onFlagsReady,
+  register,
+  screen,
+  setPerson,
+  setPersonOnce,
+  track,
+} from './analytics';
 export type {
   AcquisitionSource,
   AppUpdateKind,
@@ -6,8 +17,15 @@ export type {
   AnalyticsEvents,
   CancelOffer,
   CancelReason,
+  NotificationOpenType,
+  NotificationsPermission,
+  OnboardingFlow,
   PassPlacement,
+  PaywallPlacement,
+  PlanShown,
   PlanTier,
   PurchaseProps,
+  SessionFeel,
   SessionProps,
+  StoreResult,
 } from './events';

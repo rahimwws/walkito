@@ -1,4 +1,4 @@
-import { identify, setPerson, track, type PlanTier, type PurchaseProps } from '@/shared/lib/analytics';
+import { identify, register, setPerson, track, type PlanTier, type PurchaseProps, type StoreResult } from '@/shared/lib/analytics';
 import {
   getAppsFlyerUID,
   logAppsFlyerEvent,
@@ -27,6 +27,7 @@ import Purchases, {
 import { decideAccess, hadAccess as hadAccessOf, passEnd as passEndOf } from './access';
 import { campaignAttributes } from './attribution';
 import { noteInstall } from './trial-audience';
+import { noteTrial } from './trial-start';
 import { syncPassFromServer } from './pass';
 import {
   ENTITLEMENT,
@@ -35,8 +36,10 @@ import {
   OFFERING_V2,
   PACKAGES,
   PASS_PACKAGES,
+  V2_SHELF_PRODUCTS,
   V2_SHELVES,
   isPassProduct,
+  v2Package,
   type IntroOffer,
   type Offering,
   type Plan,
@@ -127,6 +130,8 @@ let flaggedSandbox = false;
 function announce(info: CustomerInfo) {
   lastInfo = info;
   flagSandbox(info);
+  const held = info.entitlements.active[ENTITLEMENT];
+  noteTrial(held?.periodType?.toUpperCase() === 'TRIAL' ? held.latestPurchaseDateMillis : null);
   void relinkAppsFlyer();
   // Dated from the store's record alone. No code, invite or bonus lengthens a
   // pass (AGENTS.md, "Codes: only Apple's").
@@ -325,6 +330,51 @@ function wasCancelled(error: unknown): boolean {
  */
 function wasPending(error: unknown): boolean {
   return (error as PurchasesError | undefined)?.code === PURCHASES_ERROR_CODE.PAYMENT_PENDING_ERROR;
+}
+
+/**
+ * Why a purchase failed, as the store said it: RevenueCat's code, its name
+ * for it, and StoreKit's own words under it. "It failed" is no use the week
+ * every purchase fails; this is what tells a declined card from a product the
+ * store would not sell.
+ */
+function failureOf(error: unknown): { store_result: StoreResult; reason: string; readable?: string; underlying?: string } {
+  const failure = error as PurchasesError | undefined;
+  const code = failure?.code;
+  return {
+    store_result:
+      code === PURCHASES_ERROR_CODE.INELIGIBLE_ERROR
+        ? 'not_eligible'
+        : code === PURCHASES_ERROR_CODE.PURCHASE_NOT_ALLOWED_ERROR
+          ? 'not_allowed'
+          : 'failed',
+    reason: String(code ?? 'unknown'),
+    readable: failure?.readableErrorCode,
+    underlying: failure?.underlyingErrorMessage?.slice(0, 160),
+  };
+}
+
+const IN_FLIGHT_KEY = 'purchase/in-flight';
+
+/** A purchase is with the store: kept until it answers. */
+function holdInFlight(props: PurchaseProps): void {
+  kv.set(IN_FLIGHT_KEY, JSON.stringify(props));
+}
+
+/**
+ * A purchase that was started and never answered: the app was closed, or
+ * killed, under the store's sheet. Said at the next launch, so "started, and
+ * then nothing" is a count rather than a gap in the funnel.
+ */
+function reportUnresolved(): void {
+  const raw = kv.getString(IN_FLIGHT_KEY);
+  if (raw == null) return;
+  kv.remove(IN_FLIGHT_KEY);
+  try {
+    track('purchase_unresolved', JSON.parse(raw) as PurchaseProps);
+  } catch {
+    // Not ours to read: nothing to say.
+  }
 }
 
 /**
@@ -575,18 +625,21 @@ const reportedV2 = new Set<string>();
 function v2Slots(v2: PurchasesOffering, identifier: string): Slots | null {
   const wanted = V2_SHELVES[identifier];
   if (wanted == null) return null;
+  const products = V2_SHELF_PRODUCTS[identifier] ?? {};
   const byId = (id: string | undefined): PurchasesPackage | null =>
     id == null ? null : (v2.availablePackages.find((pkg) => pkg.identifier === id) ?? null);
-  const billed = (id: string | undefined): PurchasesPackage | null => {
-    const pkg = byId(id);
+  // The package by its identifier, else by the product it should hold: a
+  // package typed differently in the dashboard still sells its own product.
+  const billed = (period: BilledPeriod): PurchasesPackage | null => {
+    const pkg = v2Package(v2.availablePackages, wanted[period], products[period]);
     return pkg != null && !isPassProduct(pkg.product.identifier) ? pkg : null;
   };
   const pass = byId(wanted.pass);
   const slots: Slots = {
-    annual: billed(wanted.annual),
-    monthly: billed(wanted.monthly),
-    weekly: billed(wanted.weekly),
-    lifetime: billed(wanted.lifetime),
+    annual: billed('annual'),
+    monthly: billed('monthly'),
+    weekly: billed('weekly'),
+    lifetime: billed('lifetime'),
     pass: pass != null && isPassProduct(pass.product.identifier) ? pass : null,
   };
   if (__DEV__ && Platform.OS === 'ios') {
@@ -788,19 +841,19 @@ async function retentionPurchase(props: PurchaseProps, run: () => Promise<MakePu
       track('purchase_completed', props);
       return { status: 'purchased' };
     }
-    track('purchase_failed', { ...props, reason: 'no-entitlement' });
+    track('purchase_failed', { ...props, store_result: 'failed', reason: 'no-entitlement' });
     explainMissingEntitlement(customerInfo);
     return { status: 'failed', message: translatorFor(getLanguage())('offer.notUnlocked') };
   } catch (error) {
     if (wasCancelled(error)) {
-      track('purchase_cancelled', props);
+      track('purchase_cancelled', { ...props, store_result: 'cancelled' });
       return { status: 'cancelled' };
     }
     if (wasPending(error)) {
-      track('purchase_pending', props);
+      track('purchase_pending', { ...props, store_result: 'pending' });
       return { status: 'pending' };
     }
-    track('purchase_failed', { ...props, reason: String((error as PurchasesError | undefined)?.code ?? 'unknown') });
+    track('purchase_failed', { ...props, ...failureOf(error) });
     return { status: 'failed', message: messageFor(error) };
   }
 }
@@ -818,6 +871,7 @@ export async function startRevenueCat(apiKey: string, verbose: boolean): Promise
   // paywall and noise in a shipped build.
   Purchases.setLogLevel(verbose ? LOG_LEVEL.VERBOSE : LOG_LEVEL.WARN);
   Purchases.configure({ apiKey });
+  reportUnresolved();
 
   // Registered before the first fetch, so a renewal that lands between
   // configure and the fetch is not missed.
@@ -826,8 +880,26 @@ export async function startRevenueCat(apiKey: string, verbose: boolean): Promise
   void linkAnalytics();
   relinkOnSignIn();
   void collectAdAttribution();
+  void recordStorefront();
 
   await refreshEntitlement();
+}
+
+/**
+ * The store country this customer buys in (`storefront_country`), on every
+ * event and on the person. GeoIP is off, and the currency was known only for
+ * the people who reached the store's sheet; a paywall view needs it too, to
+ * read a regional price.
+ */
+async function recordStorefront(): Promise<void> {
+  try {
+    const country = (await Purchases.getStorefront())?.countryCode;
+    if (country == null || country === '') return;
+    register({ storefront_country: country });
+    setPerson({ storefront_country: country });
+  } catch {
+    // An older store or none at all: the events simply go without it.
+  }
 }
 
 /**
@@ -1081,6 +1153,21 @@ export async function setAcquisitionSource(source: string): Promise<void> {
   }
 }
 
+/** Which introductory offer the store gave this customer on a plan, as the
+ * purchase events name it. */
+function introKindOf(plan: Plan): NonNullable<PurchaseProps['intro']> {
+  switch (plan.intro?.kind) {
+    case 'free-trial':
+      return 'free_trial';
+    case 'pay-up-front':
+      return 'pay_up_front';
+    case 'pay-as-you-go':
+      return 'pay_as_you_go';
+    default:
+      return 'none';
+  }
+}
+
 /** What a purchase event says about the plan behind a token. The price is a
  * funnel property, never revenue — RevenueCat reports that server-side. */
 function purchaseProps(pkg: PurchasesPackage, plan: PlanTier, offering: string): PurchaseProps {
@@ -1089,6 +1176,7 @@ function purchaseProps(pkg: PurchasesPackage, plan: PlanTier, offering: string):
     product_id: pkg.product.identifier,
     offering,
     price: pkg.product.price,
+    price_string: pkg.product.priceString,
     currency: pkg.product.currencyCode,
   };
 }
@@ -1151,11 +1239,13 @@ export const revenueCatStore: Store = {
     }
     const { pkg, period } = held;
     const offering = plan.token.split(':')[0];
-    const props = purchaseProps(pkg, period, offering);
+    const props: PurchaseProps = { ...purchaseProps(pkg, period, offering), intro: introKindOf(plan) };
     const pass = period === 'pass' || isPassProduct(pkg.product.identifier);
     track('purchase_started', props);
+    holdInFlight(props);
     try {
       const { customerInfo } = await Purchases.purchasePackage(pkg);
+      kv.remove(IN_FLIGHT_KEY);
       announce(customerInfo);
       // Reported against the entitlement rather than against the call
       // returning. A purchase that completes without granting the entitlement
@@ -1174,7 +1264,7 @@ export const revenueCatStore: Store = {
         }
         return { status: 'purchased' };
       }
-      track('purchase_failed', { ...props, reason: 'no-entitlement' });
+      track('purchase_failed', { ...props, store_result: 'failed', reason: 'no-entitlement' });
       // Bought, but nothing was granted. Almost always a dashboard that has no
       // entitlement by this name, or products not attached to it.
       explainMissingEntitlement(customerInfo);
@@ -1183,18 +1273,16 @@ export const revenueCatStore: Store = {
         message: translatorFor(getLanguage())('offer.notUnlocked'),
       };
     } catch (error) {
+      kv.remove(IN_FLIGHT_KEY);
       if (wasCancelled(error)) {
-        track('purchase_cancelled', props);
+        track('purchase_cancelled', { ...props, store_result: 'cancelled' });
         return { status: 'cancelled' };
       }
       if (wasPending(error)) {
-        track('purchase_pending', props);
+        track('purchase_pending', { ...props, store_result: 'pending' });
         return { status: 'pending' };
       }
-      track('purchase_failed', {
-        ...props,
-        reason: String((error as PurchasesError | undefined)?.code ?? 'unknown'),
-      });
+      track('purchase_failed', { ...props, ...failureOf(error) });
       return { status: 'failed', message: messageFor(error) };
     }
   },
@@ -1224,9 +1312,11 @@ export const revenueCatStore: Store = {
       product_id: product.identifier,
       offering: source,
       price: product.price,
+      price_string: product.priceString,
       currency: product.currencyCode,
     };
     track('purchase_started', props);
+    holdInFlight(props);
     try {
       // On Google Play the paywall chose a base plan and maybe an offer; buying
       // the bare product would let the store pick its default offer instead.
@@ -1235,25 +1325,27 @@ export const revenueCatStore: Store = {
           ? product.subscriptionOptions?.find((o) => o.id === (offerId ? `${basePlanId}:${offerId}` : basePlanId))
           : undefined;
       const { customerInfo } = option != null ? await Purchases.purchaseSubscriptionOption(option) : await Purchases.purchaseStoreProduct(product);
+      kv.remove(IN_FLIGHT_KEY);
       announce(customerInfo);
       if (props.plan === 'pass' || entitledIn(customerInfo)) {
         track('purchase_completed', props);
         logStoreConversion(customerInfo, product.identifier, props.plan);
         return { status: 'purchased' };
       }
-      track('purchase_failed', { ...props, reason: 'no-entitlement' });
+      track('purchase_failed', { ...props, store_result: 'failed', reason: 'no-entitlement' });
       explainMissingEntitlement(customerInfo);
       return { status: 'failed', message: translatorFor(getLanguage())('offer.notUnlocked') };
     } catch (error) {
+      kv.remove(IN_FLIGHT_KEY);
       if (wasCancelled(error)) {
-        track('purchase_cancelled', props);
+        track('purchase_cancelled', { ...props, store_result: 'cancelled' });
         return { status: 'cancelled' };
       }
       if (wasPending(error)) {
-        track('purchase_pending', props);
+        track('purchase_pending', { ...props, store_result: 'pending' });
         return { status: 'pending' };
       }
-      track('purchase_failed', { ...props, reason: String((error as PurchasesError | undefined)?.code ?? 'unknown') });
+      track('purchase_failed', { ...props, ...failureOf(error) });
       return { status: 'failed', message: messageFor(error) };
     }
   },

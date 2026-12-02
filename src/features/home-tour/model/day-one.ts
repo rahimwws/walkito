@@ -7,12 +7,16 @@ import {
   planSessionDone,
   retestResults,
   planSettings,
+  sessions,
   todayDayNumber,
   todayKey,
   type ProgramDay,
 } from '@/entities/program';
-import { homeTourState, setHomeTourStage } from '@/entities/session';
+import { askForPlans, useLookingAround, type PlansAskedFrom } from '@/entities/purchase';
+import { askForDayOne, dropDayOneAsk, homeTourState, setHomeTourStage } from '@/entities/session';
 import { track } from '@/shared/lib/analytics';
+
+import { offerAfterDayOneSoon } from './after-day-one';
 
 /**
  * The first session somebody does in the app: two easy minutes, over before
@@ -34,37 +38,36 @@ const MOVES = 2;
 const MOVE_SECONDS = (DAY_ONE_MINUTES * 60) / MOVES;
 
 /**
- * The first thing the app shows in motion, so both moves are clips filmed
- * with a person, never the grey anatomical mannequin a few others are, and
- * both are easy for anybody: nothing that loads the fascia, nothing on one
- * leg or with the eyes shut, no jumping.
+ * The first thing the app shows in motion, and both moves are done sitting
+ * on a chair, by everybody: the first two minutes ask nobody to stand at a
+ * wall, get down on the floor or balance, least of all somebody of sixty
+ * with a sore heel who has not decided yet whether this is for them. Nothing
+ * on one leg or with the eyes shut, no jumping.
  *
- * Ankle rocks first, the knee rocked over the toes to wake the ankle and
- * calf; for somebody whose week one starts sitting down, the plantar stretch
- * the plan gives every morning instead. Then rolling
- * the sole on a ball, the one that feels best, to end on; for somebody who
- * said in the onboarding there is no ball at home (`equipmentMissing`), the
- * side leg raise instead, which needs only the floor.
+ * The plantar stretch first, the one the plan gives every morning. Then
+ * rolling the sole on a ball, the one that feels best, to end on; for
+ * somebody who said in the onboarding there is no ball at home
+ * (`equipmentMissing`), the big toe lift instead, which needs only the chair.
+ *
+ * It used to open standing (ankle rocks) and, without a ball, end lying on
+ * the floor (the side leg raise), with the chair kept for a `seatedStart`.
  *
  * Two rather than three: a first session short enough to be finished is the
  * one that gets finished.
  */
-const OPENER = 'ankle_rocks';
-/** For somebody whose week one starts sitting down (`seatedStart`). */
-const OPENER_SEATED = 'fascia_stretch';
+const OPENER = 'fascia_stretch';
 const CLOSER = 'foot_roll';
 /** The closer without a ball. */
-const CLOSER_NO_BALL = 'hip_abduction';
+const CLOSER_NO_BALL = 'big_toe_lift';
 
 /** Every clip a day-one session can play, for the prefetch to fetch first. */
-export const DAY_ONE_CLIPS: readonly string[] = [OPENER, OPENER_SEATED, CLOSER, CLOSER_NO_BALL];
+export const DAY_ONE_CLIPS: readonly string[] = [OPENER, CLOSER, CLOSER_NO_BALL];
 
-/** The moves, as ids: the opener (seated for a `seatedStart`), then the
- * closer (the ball, or the floor without one). Not picked by where it hurts:
- * the first two minutes are for everybody, and the plan from tomorrow is the
- * part fitted to them. */
-export function dayOneIds(seatedOnly: boolean, hasBall: boolean): string[] {
-  return [seatedOnly ? OPENER_SEATED : OPENER, hasBall ? CLOSER : CLOSER_NO_BALL];
+/** The moves, as ids: the opener, then the closer (the ball, or the toe lift
+ * without one). Not picked by where it hurts: the first two minutes are for
+ * everybody, and the plan from tomorrow is the part fitted to them. */
+export function dayOneIds(hasBall: boolean): string[] {
+  return [OPENER, hasBall ? CLOSER : CLOSER_NO_BALL];
 }
 
 /**
@@ -82,12 +85,11 @@ export type DayOneRun = {
 };
 
 /**
- * The session as it opens: whether week one starts seated and whether there
- * is a ball are read now, and the run is fixed once it is handed over.
+ * The session as it opens: whether there is a ball is read now, and the run
+ * is fixed once it is handed over.
  */
 export function dayOneRun(): DayOneRun {
-  const settings = planSettings();
-  const ids = dayOneIds(settings.seatedStart === true, !settings.equipmentMissing.includes('ball'));
+  const ids = dayOneIds(!planSettings().equipmentMissing.includes('ball'));
   const n = todayDayNumber();
   return {
     day: {
@@ -117,7 +119,7 @@ export function dayOneRun(): DayOneRun {
  * planned again with the test on tomorrow. Once only: a day whose session is
  * already on record is left alone, and the stage moves on either way.
  */
-export function finishDayOne(run: DayOneRun, now: number = Date.now()): void {
+export function finishDayOne(run: DayOneRun, skipped: readonly string[] = [], now: number = Date.now()): void {
   const today = todayKey(now);
   if (!planSessionDone(today)) {
     // Only the very first test moves to tomorrow: a returning user's due
@@ -128,9 +130,49 @@ export function finishDayOne(run: DayOneRun, now: number = Date.now()): void {
       source: 'plan',
       minutes: run.minutes,
       exerciseIds: run.steps.map((step) => step.exerciseId),
+      skippedIds: skipped,
       now,
     });
   }
   track('day1_session_completed');
+  dropDayOneAsk();
   if (homeTourState() === 'armed') setHomeTourStage('tour');
+  else offerAfterDayOneSoon();
+}
+
+/**
+ * Whether Day 1 went well: done, and not answered "Hard" (the first session
+ * on record is Day 1, and its answer, when it was asked, is kept on it). The
+ * App Store rating is asked for only after one (`useReviewOnThirdOpen`):
+ * somebody whose first two minutes were hard is not asked to rate the app.
+ */
+export function dayOneWentWell(): boolean {
+  const first = sessions()[0];
+  return first != null && first.feedback !== 'hard';
+}
+
+/**
+ * A plan session tapped by somebody looking around without buying
+ * (`lookingAround`): Day 1, which is free, while it is still ahead (no
+ * session on record: `finishDayOne` files it as the first), raised as Home's
+ * "Day 1" card; once it is done, the plans.
+ */
+export function answerLockedPlanTap(from: PlansAskedFrom): void {
+  if (sessions().length === 0) askForDayOne();
+  else askForPlans(from);
+}
+
+/**
+ * Whether a plan session tapped now raises the plans: looking around, with
+ * Day 1 behind her. What draws a lock on it (the plan's Start and tomorrow,
+ * Home's task rows): Day 1, while it is ahead, is free and carries none.
+ */
+export function planSessionsLocked(looking: boolean, sessionCount: number = sessions().length): boolean {
+  return looking && sessionCount > 0;
+}
+
+/** `planSessionsLocked`, following the purchase and the skip. Read with the
+ * sessions on record at each render, which a finished session causes. */
+export function usePlanSessionsLocked(): boolean {
+  return planSessionsLocked(useLookingAround());
 }

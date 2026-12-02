@@ -17,14 +17,20 @@ import { WIDGET_PT } from './widget';
 import { UPDATE_PT } from './update';
 import { DONE_PT } from './done';
 import { STREAKS_PT } from './streaks';
-import { STICKERS_PT } from './stickers';
 import { RECAP_PT } from './recap';
 import { HOME_OFFER_PT } from './home-offer';
 import { CANCEL_PT } from './cancel';
 import { PASS_PT } from './pass';
 import { COMMUNITY_PT } from './community';
 import { INSIGHTS_PT } from './insights';
-import { REVIEWER_PT } from './reviewer';
+import { TRUST_PT } from './trust';
+import { FOOT_CHECK_PT } from './foot-check';
+import { STORY_PT } from './story';
+import { V3_A_PT } from './v3-a';
+import { V3_B_PT } from './v3-b';
+import { V3_C_PT } from './v3-c';
+import { V3_D_PT } from './v3-d';
+import { OFFER3_PT } from './offer3';
 
 /**
  * Assembled from its domain files, then checked against English as a whole.
@@ -52,12 +58,18 @@ export const pt: CatalogueFor<'pt'> = {
   ...UPDATE_PT,
   ...DONE_PT,
   ...STREAKS_PT,
-  ...STICKERS_PT,
   ...RECAP_PT,
   ...HOME_OFFER_PT,
   ...CANCEL_PT,
   ...PASS_PT,
   ...COMMUNITY_PT,
   ...INSIGHTS_PT,
-  ...REVIEWER_PT,
+  ...TRUST_PT,
+  ...FOOT_CHECK_PT,
+  ...STORY_PT,
+  ...V3_A_PT,
+  ...V3_B_PT,
+  ...V3_C_PT,
+  ...V3_D_PT,
+  ...OFFER3_PT,
 };

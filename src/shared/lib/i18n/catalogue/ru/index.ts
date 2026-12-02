@@ -17,14 +17,20 @@ import { WIDGET_RU } from './widget';
 import { UPDATE_RU } from './update';
 import { DONE_RU } from './done';
 import { STREAKS_RU } from './streaks';
-import { STICKERS_RU } from './stickers';
 import { RECAP_RU } from './recap';
 import { HOME_OFFER_RU } from './home-offer';
 import { CANCEL_RU } from './cancel';
 import { PASS_RU } from './pass';
 import { COMMUNITY_RU } from './community';
 import { INSIGHTS_RU } from './insights';
-import { REVIEWER_RU } from './reviewer';
+import { TRUST_RU } from './trust';
+import { FOOT_CHECK_RU } from './foot-check';
+import { STORY_RU } from './story';
+import { V3_A_RU } from './v3-a';
+import { V3_B_RU } from './v3-b';
+import { V3_C_RU } from './v3-c';
+import { V3_D_RU } from './v3-d';
+import { OFFER3_RU } from './offer3';
 
 /**
  * Assembled from its domain files, then checked against English as a whole.
@@ -52,12 +58,18 @@ export const ru: CatalogueFor<'ru'> = {
   ...UPDATE_RU,
   ...DONE_RU,
   ...STREAKS_RU,
-  ...STICKERS_RU,
   ...RECAP_RU,
   ...HOME_OFFER_RU,
   ...CANCEL_RU,
   ...PASS_RU,
   ...COMMUNITY_RU,
   ...INSIGHTS_RU,
-  ...REVIEWER_RU,
+  ...TRUST_RU,
+  ...FOOT_CHECK_RU,
+  ...STORY_RU,
+  ...V3_A_RU,
+  ...V3_B_RU,
+  ...V3_C_RU,
+  ...V3_D_RU,
+  ...OFFER3_RU,
 };

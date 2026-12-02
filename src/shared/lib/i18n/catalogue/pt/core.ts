@@ -24,10 +24,13 @@ export const CORE_PT = {
 
   // ── Settings ─────────────────────────────────────────────────────────────
   'settings.title': 'Ajustes',
+  'settings.appearance.title': 'Aparência',
+  'settings.appearance.system': 'Sistema',
+  'settings.appearance.light': 'Claro',
+  'settings.appearance.dark': 'Escuro',
+  'settings.appearance.restart': 'O Walkito reinicia para mudar.',
   'settings.terms': 'Termos de uso',
-  'settings.termsHint': 'O contrato da assinatura',
   'settings.privacy': 'Política de privacidade',
-  'settings.privacyHint': 'O que guardamos, e onde',
   'settings.unpublished': 'Ainda não publicado',
   'settings.email.section': 'E-mail',
   'settings.email.address': 'Enviado para {email}',
@@ -38,8 +41,8 @@ export const CORE_PT = {
   'settings.email.unsubscribeAll': 'Cancelar todos os e-mails',
   'settings.email.unsubscribed': 'Você não vai receber nenhum e-mail. Ative uma opção de novo para voltar a receber.',
   'settings.write': 'Escrever para o Rahim',
-  'settings.writeHint': 'Uma pessoa lê cada mensagem',
   'settings.writeSubject': 'Walkito',
+  'splash.wordmark': 'Walkito',
   'settings.writeBody': '\n\n\n-\nWalkito {version} · {platform}\nID {id}',
   'settings.planSection': 'Seu plano',
   'settings.outcome': 'Seu objetivo',
@@ -63,12 +66,9 @@ export const CORE_PT = {
   'settings.whereItHurtsNone': 'Nada marcado',
   'settings.sound.title': 'Sons da sessão',
   'settings.sound.tempo': 'Som na sessão',
-  'settings.sound.tempoHint': 'Cada exercício explicado em voz alta ao começar, e uma batida para as repetições lentas.',
   'settings.sound.voice': 'Contagem em voz alta',
-  'settings.sound.voiceHint': 'Diz “sobe, 2, 3, segura, desce” em vez de tons.',
   'settings.notifications.title': 'Notificações',
   'settings.notifications.offers': 'Ofertas e descontos',
-  'settings.notifications.offersHint': 'De vez em quando, um preço menor no Walkito Plus.',
   'settings.equipment': 'O que tenho em casa',
   'settings.equipment.step': 'Um degrau',
   'settings.equipment.band': 'Faixa elástica',
@@ -86,8 +86,6 @@ export const CORE_PT = {
 
   // ── Streak ───────────────────────────────────────────────────────────────
   'streak.title': { one: '{count} dia seguido', other: '{count} dias seguidos' },
-  'streak.milestoneBlurb': 'Cada um desses dias contou.',
-  'streak.milestoneBigBlurb': 'Dez dias. É aqui que um hábito começa a se firmar.',
   'streak.rule':
     'Um dia conta quando você faz o check-in, treina ou termina uma rotina da biblioteca. Num dia de descanso, o check-in já basta.',
   'streak.total': { one: '{count} dia até agora.', other: '{count} dias até agora.' },
@@ -149,7 +147,9 @@ export const CORE_PT = {
   'quick.deleteSubtitle': 'Vai apagar? Conte o que deu errado.',
 
   // ── Tab bar ──────────────────────────────────────────────────────────────
-  'tabs.home': 'Início',
+  'tabs.today': 'Hoje',
+  'tabs.plan': 'Plano',
+  'tabs.exercises': 'Exercícios',
   'tabs.progress': 'Progresso',
 
   // ── Account / sign-in errors ───────────────────────────────────────────────

@@ -46,22 +46,16 @@ export const PAGES_FR = {
   'pages.program.kindMobility': 'Mobilité',
   'pages.program.kindBalance': 'Équilibre',
   'pages.program.kindRecovery': 'Récupération',
-  'pages.program.retest': 'Réévaluation',
 
   'pages.program.testCount': { one: '{count} test', other: '{count} tests' },
   'pages.program.minuteCount': { one: '{count} minute', other: '{count} minutes' },
 
-  'pages.program.dayCardA11y': 'Jour {day}, {kind}, {minutes}',
   'pages.program.moveWithDose': '{title} · {dose}',
   'pages.program.zoneCalf': 'Mollet',
   'pages.program.zoneArch': 'Voûte',
   'pages.program.zoneBalance': 'Équilibre',
   'pages.program.zoneSymmetry': 'Symétrie',
 
-  'pages.program.statSession': 'Séance',
-  'pages.program.statTests': 'Tests',
-  'pages.program.statExercises': 'Exercices',
-  'pages.program.getStarted': 'Commencer',
 
   'pages.program.blockSeam': 'Bloc {index} · {name}',
   'pages.program.blockAllDone': { one: '{count} jour fait', other: '{count} jours faits' },
@@ -70,9 +64,9 @@ export const PAGES_FR = {
   'pages.program.blockAbout1':
     'Calmer le pied. Étirements et mouvements doux - aucune charge pour l’instant.',
   'pages.program.blockAbout2':
-    'Le travail de force commence. Les montées sur pointes avec serviette sont ce qui aide le plus contre la douleur ; le pied court assis renforce la voûte. Beaucoup de gens sentent un premier vrai soulagement vers le jour 20.',
+    'Le travail de force commence. Les montées sur pointes avec serviette sont ce qui aide le plus contre la douleur ; le pied court assis renforce la voûte.',
   'pages.program.blockAbout3':
-    'La charge augmente : montées sur pointes 4 × 10 avec un sac à dos, et le pied court quitte la chaise - la voûte travaille maintenant sous le poids du corps. Les premiers changements de la voûte se voient souvent à partir de la sixième semaine.',
+    'La charge augmente : montées sur pointes 4 × 10 avec un sac à dos, et le pied court quitte la chaise - la voûte travaille maintenant sous le poids du corps.',
   'pages.program.blockAbout4':
     'Les montées sur pointes passent à 5 × 8, le plus lourd du programme. Le pied court passe sur une jambe, et l’élastique arrive - seulement maintenant, une fois que les petits muscles du pied tiennent.',
   'pages.program.blockAbout5':
@@ -96,8 +90,8 @@ export const PAGES_FR = {
   // Each phrase continues «…tes pieds», so they agree with it.
   'pages.welcome.phrase1': 'qui font mal chaque matin',
   'pages.welcome.phrase2': 'après 3 paires de semelles',
-  'pages.welcome.phrase3': 'pour que ta prochaine sortie longue ne te coûte pas une semaine',
-  'pages.welcome.phrase4': 'pour courir à nouveau',
+  'pages.welcome.phrase3': 'qui font mal en fin de journée',
+  'pages.welcome.phrase4': 'pour remarcher avec plaisir',
   'pages.welcome.cta': 'C’est parti',
 
   // ── Expired ──────────────────────────────────────────────────────────────
@@ -154,13 +148,15 @@ export const PAGES_FR = {
   'pages.week.nextGoal': 'Prochain objectif : {goal}',
   'pages.week.dayCardA11y': '{day}, {kind}, {minutes}',
   'pages.plan.title': 'Ton plan',
+  'pages.plan.monthA11y': 'Calendrier du mois',
+  'pages.plan.month.prev': 'Mois précédent',
+  'pages.plan.month.next': 'Mois suivant',
   'pages.plan.goalEyebrow': 'Ton objectif',
   'pages.plan.short.pain_free_mornings': 'matins',
   'pages.plan.short.arch_hold': 'voûte',
   'pages.plan.short.calf_raises': 'mollets',
   'pages.plan.short.balance': 'équilibre',
   'pages.plan.short.symmetry': 'les deux pieds',
-  'pages.plan.todayEyebrow': 'Aujourd’hui',
   'pages.plan.todayTitle': '{kind} · {goal}',
   'pages.plan.easyDay': 'Jour léger · sur une chaise',
   'pages.plan.start': 'Commencer',
@@ -222,39 +218,22 @@ export const PAGES_FR = {
   'pages.plan.nextWeekHow': 'Chaque dimanche soir, une nouvelle semaine est planifiée d’après celle-ci - tes bilans, tes tests et la difficulté ressentie des séances.',
   'pages.plan.nextWeekSummary': '{sessions} · objectif : {goal}',
   'pages.plan.sessionCount': { one: '{count} séance', other: '{count} séances' },
-  'pages.plan.restDay': 'Repos',
 
   // ── Exercices du jour et récompenses ────────────────────────────────────
   'pages.plan.movesTitle': 'Exercices du jour',
   'pages.plan.movesProgress': '{done} / {total}',
   'pages.plan.movesDoneA11y': 'Faits : {done} sur {total}',
   'pages.plan.moveDoneA11y': '{name}, fait',
-  'pages.plan.rewardTitle': 'Récompenses',
-  'pages.plan.rewardStreakStart': 'Termine aujourd’hui pour lancer ta série.',
-  'pages.plan.rewardStreak': {
-    one: 'Termine aujourd’hui et tu arrives à {count} jour d’affilée.',
-    other: 'Termine aujourd’hui et tu arrives à {count} jours d’affilée.',
-  },
-  'pages.plan.rewardSticker': 'Prochain autocollant : {name}.',
-  'pages.plan.rewardStickerLast': 'Termine aujourd’hui pour gagner un autocollant : {name}.',
-  'pages.plan.rewardStickerCount': '{have} / {need}',
-  'pages.plan.rewardStickerCountA11y': '{have} sur {need}',
 
   // ── Une journée finie : ce qu’elle a rapporté, et demain ────────────────
-  'pages.plan.earnedMinutes': 'Minutes',
-  'pages.plan.earnedMoves': 'Exercices',
-  'pages.plan.earnedTests': 'Tests',
-  'pages.plan.earnedStreak': 'Jours d’affilée',
   'pages.plan.earnedMinutesA11y': { one: '{count} minute aujourd’hui', other: '{count} minutes aujourd’hui' },
   'pages.plan.earnedMovesA11y': { one: '{count} exercice fait aujourd’hui', other: '{count} exercices faits aujourd’hui' },
   'pages.plan.earnedTestsA11y': { one: '{count} test fait aujourd’hui', other: '{count} tests faits aujourd’hui' },
-  'pages.plan.earnedStickerLast': 'Encore une séance pour gagner un autocollant : {name}.',
   'pages.plan.tomorrowEyebrow': 'Demain',
   'pages.plan.opensIn': 'Disponible dans {time}',
   'pages.plan.doneToday': 'Fini pour aujourd’hui',
 
   // ── Les semaines de l’objectif : celle-ci et la suivante sur une ligne, les jours de test entre
-  'pages.plan.path.now': 'En cours',
   'pages.plan.path.done': 'Fait',
   'pages.plan.path.testToday': 'Jour de test · aujourd’hui',
   'pages.plan.path.testTomorrow': 'Jour de test · demain',

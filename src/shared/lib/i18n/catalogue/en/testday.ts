@@ -18,10 +18,6 @@ export const TESTDAY_EN = {
   // have ready, before anything starts counting.
   'testday.intro.eyebrow': 'Test day',
   'testday.intro.title': 'Three short tests',
-  'testday.intro.body': {
-    one: 'About {count} minute.',
-    other: 'About {count} minutes.',
-  },
   // Each test's line under its name: where the last test left it, and the aim.
   'testday.intro.nowSeconds': 'Now {now} s · goal {goal} s',
   'testday.intro.nowRaises': {
@@ -33,9 +29,8 @@ export const TESTDAY_EN = {
     one: 'First measurement · goal {count} raise',
     other: 'First measurement · goal {count} raises',
   },
-  'testday.intro.need': 'You need',
   'testday.intro.needBarefoot': 'Bare feet',
-  'testday.intro.needWall': 'A wall to touch for balance',
+  'testday.intro.needWall': 'A wall or a counter to hold on to',
   'testday.intro.needPhone': 'The phone where you can see it',
   // Shown only when today's check-in has not been answered. Answering here is
   // the check-in, so Home stops asking for it after the test.
@@ -52,7 +47,6 @@ export const TESTDAY_EN = {
   'testday.intro.tomorrow': 'Test tomorrow',
 
   // ── The three tests ───────────────────────────────────────────────────────
-  'testday.test.eyebrow': 'Test {current} of {total}',
   'testday.test.calf.name': 'Calf raises',
   'testday.test.arch.name': 'Arch hold',
   'testday.test.balance.name': 'Balance',
@@ -79,10 +73,13 @@ export const TESTDAY_EN = {
   'testday.arch.step3': 'Stop when the arch drops.',
   'testday.arch.stopHint': 'Tap the moment the arch drops',
 
-  // Eyes closed, as the plan screen describes this test. The end is heard, not
-  // seen, for the same reason.
-  'testday.balance.step1': 'One leg, hands on your hips.',
-  'testday.balance.step2': 'Eyes closed on go.',
+  // Next to a counter, a hand near it: the test is the first time on one leg
+  // for everybody, the onboarding no longer asks it. Eyes closed, as the plan
+  // screen describes this test, and so the end is heard, not seen; eyes open
+  // for numb or diabetic feet and for a seated start (`balanceEyesOpen`).
+  'testday.balance.step1': 'Stand next to a counter with one hand near it.',
+  'testday.balance.step2': 'Lift one foot. Close your eyes on go.',
+  'testday.balance.step2Open': 'Lift one foot. Keep your eyes open.',
   'testday.balance.step3': 'Stop when the other foot touches down.',
   'testday.balance.stopHint': 'Tap when the other foot touches down',
 
@@ -121,7 +118,6 @@ export const TESTDAY_EN = {
   'testday.confirm.finish': 'See results',
 
   // ── Results ───────────────────────────────────────────────────────────────
-  'testday.results.firstBlurb': 'The next test shows how far you have come.',
   'testday.results.name.arch_hold': 'Arch hold',
   'testday.results.name.calf_raises': 'Calf raises',
   'testday.results.name.balance': 'Balance',
@@ -167,7 +163,6 @@ export const TESTDAY_EN = {
   'testday.results.same': 'Same as last time',
   'testday.results.first': 'First measurement',
   'testday.results.nextTest': 'Next test: {date}',
-  'testday.results.planUpdated': 'Your plan for the next two weeks is updated.',
   'testday.results.done': 'Done',
 
   // The headline over the cards. It names what went up and never what went
@@ -179,10 +174,6 @@ export const TESTDAY_EN = {
   'testday.results.verdictUp.balance': 'You balanced for longer',
   'testday.results.verdictUpTwo': 'Two of three went up',
   'testday.results.verdictUpAll': 'All three went up',
-  // The line over the headline, and the headline when a goal was reached.
-  'testday.results.heroEyebrowUp': 'New best',
-  'testday.results.heroEyebrowFirst': 'Your starting point',
-  'testday.results.heroEyebrowSteady': 'Test day done',
   'testday.results.verdictGoal.calf_raises': 'You hit your calf raise goal',
   'testday.results.verdictGoal.arch_hold': 'You hit your arch hold goal',
   'testday.results.verdictGoal.balance': 'You hit your balance goal',

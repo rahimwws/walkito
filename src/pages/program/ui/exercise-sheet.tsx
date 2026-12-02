@@ -1,111 +1,141 @@
-import { BlurView } from 'expo-blur';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { exerciseById } from '@/entities/program';
-import { clipShape, fonts, meterColors, palette } from '@/shared/config';
+import { EXERCISES_BY_ID, exerciseById, markCantDo, planMeta, type CantDoReason } from '@/entities/program';
+import { bitepal, clipShape, colors, fonts, target } from '@/shared/config';
+import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
-import { useColorScheme } from '@/shared/lib/theme';
-import { ReviewerLine } from '@/shared/ui/reviewer';
-import { ExercisePreview } from '@/widgets/session-player';
+import {
+  CardLabel,
+  CantDoReasons,
+  ExercisePreview,
+  RoundButton,
+  StepList,
+  TITLE_SCALE,
+  cardStyle,
+  moveColor,
+  pastel,
+  stepsOf,
+} from '@/widgets/session-player';
 
-const BLUR = 28;
+const SIDE = 16;
+const STUDIO = '#ECF0F1';
 
 /**
- * One exercise, previewed: its clip, the one line that matters most while
- * doing it, and why it is in the plan. Opened from a move in today's checklist. It starts nothing —
- * the session begins from the today card's own button — and a tap anywhere outside
- * closes it, the same way the day sheet closes.
+ * One move, as a native form sheet, in BitePal's card language: the clip
+ * looping in a circle on the disc of the part it works, its name, "How to do
+ * it" as the grey label of a white card of numbered steps, why it is in the
+ * plan on another, and
+ * "Can't do this" in words, which takes it out of the plan with the player's
+ * reasons and store. It starts nothing.
  */
-export function ExerciseSheet({ exerciseId, onClose }: { exerciseId: string | null; onClose: () => void }) {
-  const scheme = useColorScheme();
-  const colors = palette[scheme];
-  const meter = meterColors[scheme];
+export function ExerciseSheetPage() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const t = useT();
-  if (exerciseId == null) return null;
-  const exercise = exerciseById(exerciseId);
+  const [asking, setAsking] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  if (id == null || EXERCISES_BY_ID[id] == null) return null;
+  const exercise = exerciseById(id);
+  const wide = clipShape(id) > 1;
+  const disc = Math.round(Math.min(width - 96, 300));
+  const inner = Math.round(disc * 0.9);
+
+  const pick = (reason: CantDoReason) => {
+    markCantDo(id, reason);
+    track('exercise_cant_do', { exercise: id, reason: reason === 'hurts' ? 'other' : reason });
+    setAsking(false);
+    setSaved(true);
+  };
 
   return (
-    <Modal transparent visible animationType="fade" statusBarTranslucent onRequestClose={onClose}>
-      <View style={styles.fill}>
-        <BlurView tint={scheme === 'dark' ? 'dark' : 'light'} intensity={BLUR} style={styles.fill} />
-        <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} style={styles.fill} onPress={onClose} />
-        <View style={[styles.dock, { paddingBottom: Math.max(insets.bottom, 16) }]} pointerEvents="box-none">
-          <View style={[styles.card, { backgroundColor: colors.card }]}>
+    <ScrollView
+      style={styles.root}
+      contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 20) + 16 }}
+      showsVerticalScrollIndicator={false}>
+      <View style={styles.bar}>
+        <RoundButton icon={Cancel01Icon} size={44} label={t('common.close')} onPress={() => router.back()} />
+      </View>
+
+      <View style={styles.top}>
+        <View style={[styles.disc, { width: disc, height: disc, borderRadius: disc / 2, backgroundColor: pastel(moveColor(id)) }]}>
+          <View style={[styles.inner, { width: inner, height: inner, borderRadius: inner / 2 }]}>
             <ExercisePreview
-              exerciseId={exercise.id}
-              aspectRatio={clipShape(exercise.id)}
-              style={clipShape(exercise.id) > 1 ? styles.wideClip : styles.clip}
+              exerciseId={id}
+              aspectRatio={wide ? 16 / 9 : 9 / 16}
+              style={wide ? { height: inner, aspectRatio: 16 / 9 } : { height: inner, aspectRatio: 9 / 16 }}
             />
-            <ReviewerLine />
-            <Text style={[styles.title, { color: colors.foreground }]}>{exercise.title}</Text>
-            <Text style={[styles.cue, { color: meter.caption }]}>{exercise.cue}</Text>
-            {/* Why it is here, said on screen rather than only to VoiceOver. */}
-            {exercise.rationale.length > 0 && (
-              <View style={[styles.why, { backgroundColor: meter.iconTile }]}>
-                <Text style={[styles.whyLabel, { color: meter.caption }]}>{t('pages.exerciseSheet.why')}</Text>
-                <Text style={[styles.whyText, { color: colors.foreground }]}>{exercise.rationale}</Text>
-              </View>
-            )}
           </View>
         </View>
+        <Text maxFontSizeMultiplier={TITLE_SCALE} accessibilityRole="header" style={styles.title}>
+          {exercise.title}
+        </Text>
       </View>
-    </Modal>
+
+      <View style={styles.body}>
+        <View style={styles.card}>
+          <CardLabel>{t('player.sheet.stepsTitle')}</CardLabel>
+          <StepList steps={stepsOf(exercise.cue)} />
+        </View>
+
+        {exercise.rationale.length > 0 && (
+          <View style={styles.card}>
+            <CardLabel>{t('player.detail.whyTitle')}</CardLabel>
+            <Text style={styles.why}>{exercise.rationale}</Text>
+          </View>
+        )}
+
+        {saved ? (
+          <Text style={styles.saved} accessibilityLiveRegion="polite">
+            {t('player.sheet.saved')}
+          </Text>
+        ) : asking ? (
+          <View style={styles.card}>
+            <Text accessibilityRole="header" style={styles.section}>
+              {t('player.sheet.cantDoTitle')}
+            </Text>
+            <CantDoReasons equipment={planMeta(id)?.equipment ?? []} onPick={pick} />
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setAsking(false)}
+              style={({ pressed }) => [styles.text, pressed && styles.pressed]}>
+              <Text style={styles.textQuiet}>{t('common.cancel')}</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setAsking(true)}
+            style={({ pressed }) => [styles.text, styles.cantDo, pressed && styles.pressed]}>
+            <Text style={styles.textLabel}>{t('player.cantDo.button')}</Text>
+          </Pressable>
+        )}
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  fill: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
-  dock: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    paddingHorizontal: 14,
-  },
-  card: {
-    borderRadius: 36,
-    borderCurve: 'continuous',
-    padding: 18,
-    gap: 12,
-  },
-  title: {
-    ...fonts.heavy(24, -0.6),
-    textAlign: 'center',
-    marginTop: 4,
-  },
-  cue: {
-    ...fonts.medium(16),
-    lineHeight: 22,
-    textAlign: 'center',
-  },
-  /** Upright, like the clips: the whole body in frame. */
-  clip: {
-    aspectRatio: 9 / 16,
-    height: 340,
-    alignSelf: 'center',
-  },
-  // A wide clip, framed on the feet: the card's whole width.
-  wideClip: {
-    width: '100%',
-  },
-  why: {
-    borderRadius: 20,
-    borderCurve: 'continuous',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    gap: 4,
-  },
-  whyLabel: fonts.semibold(13),
-  whyText: {
-    ...fonts.medium(16),
-    lineHeight: 22,
-  },
+  root: { backgroundColor: bitepal.page },
+  bar: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 16, paddingTop: 14 },
+  top: { alignItems: 'center', paddingHorizontal: SIDE, gap: 16 },
+  disc: { alignItems: 'center', justifyContent: 'center' },
+  inner: { overflow: 'hidden', backgroundColor: STUDIO, alignItems: 'center', justifyContent: 'center' },
+  title: { ...fonts.heavy(30, -0.6), color: colors.text, textAlign: 'center' },
+  body: { paddingHorizontal: SIDE, paddingTop: 20, gap: 12 },
+  card: { ...cardStyle, padding: 20, gap: 12 },
+  why: { ...fonts.regular(19), color: colors.text },
+  section: { ...fonts.semibold(19), color: colors.text },
+  text: { minHeight: target.min, justifyContent: 'center' },
+  cantDo: { alignSelf: 'center' },
+  textLabel: { ...fonts.bold(19), color: colors.text },
+  textQuiet: { ...fonts.medium(19), color: colors.text2 },
+  saved: { ...fonts.regular(19), color: colors.text, textAlign: 'center' },
+  pressed: { opacity: 0.55 },
 });

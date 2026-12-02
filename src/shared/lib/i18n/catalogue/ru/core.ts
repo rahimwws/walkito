@@ -27,10 +27,13 @@ export const CORE_RU = {
 
   // ── Settings ─────────────────────────────────────────────────────────────
   'settings.title': 'Настройки',
+  'settings.appearance.title': 'Оформление',
+  'settings.appearance.system': 'Системное',
+  'settings.appearance.light': 'Светлое',
+  'settings.appearance.dark': 'Тёмное',
+  'settings.appearance.restart': 'Walkito перезапустится, чтобы сменить его.',
   'settings.terms': 'Условия использования',
-  'settings.termsHint': 'Соглашение о подписке',
   'settings.privacy': 'Политика конфиденциальности',
-  'settings.privacyHint': 'Что мы храним и где',
   'settings.unpublished': 'Ещё не опубликовано',
   'settings.email.section': 'Письма',
   'settings.email.address': 'Приходят на {email}',
@@ -41,8 +44,8 @@ export const CORE_RU = {
   'settings.email.unsubscribeAll': 'Отписаться от всех писем',
   'settings.email.unsubscribed': 'Писем не будет. Включите любой переключатель, чтобы вернуть их.',
   'settings.write': 'Написать Рахиму',
-  'settings.writeHint': 'Каждое письмо читает человек',
   'settings.writeSubject': 'Walkito',
+  'splash.wordmark': 'Walkito',
   'settings.writeBody': '\n\n\n-\nWalkito {version} · {platform}\nID {id}',
   'settings.planSection': 'Ваш план',
   'settings.outcome': 'Ваша цель',
@@ -66,12 +69,9 @@ export const CORE_RU = {
   'settings.whereItHurtsNone': 'Ничего не отмечено',
   'settings.sound.title': 'Звуки во время тренировки',
   'settings.sound.tempo': 'Звук во время тренировки',
-  'settings.sound.tempoHint': 'Голос объясняет каждое упражнение в начале, плюс ритм для медленных повторов.',
   'settings.sound.voice': 'Голосовой счёт',
-  'settings.sound.voiceHint': 'Говорит «вверх, два, три, держим, вниз» вместо сигналов.',
   'settings.notifications.title': 'Уведомления',
   'settings.notifications.offers': 'Акции и скидки',
-  'settings.notifications.offersHint': 'Иногда, когда Walkito Plus дешевле обычного.',
   'settings.equipment': 'Что есть дома',
   'settings.equipment.step': 'Ступенька',
   'settings.equipment.band': 'Эспандер-лента',
@@ -93,8 +93,6 @@ export const CORE_RU = {
     few: '{count} дня подряд',
     many: '{count} дней подряд',
   },
-  'streak.milestoneBlurb': 'Каждый из этих дней засчитан.',
-  'streak.milestoneBigBlurb': 'Десять дней. Здесь привычка начинает держаться.',
   'streak.rule':
     'День засчитан, если вы отметили боль, провели занятие или прошли комплекс из библиотеки. В день отдыха достаточно отметить боль.',
   'streak.total': {
@@ -174,7 +172,9 @@ export const CORE_RU = {
   'quick.deleteSubtitle': 'Удаляете? Расскажите, что не сработало.',
 
   // ── Tab bar ──────────────────────────────────────────────────────────────
-  'tabs.home': 'Главная',
+  'tabs.today': 'Сегодня',
+  'tabs.plan': 'План',
+  'tabs.exercises': 'Упражнения',
   'tabs.progress': 'Прогресс',
 
 

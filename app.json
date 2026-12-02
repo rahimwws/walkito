@@ -3,10 +3,10 @@
     "name": "Walkito",
     "slug": "tread",
     "scheme": "walkito",
-    "version": "1.0.9",
+    "version": "1.1.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
       "infoPlist": {
@@ -50,31 +50,17 @@
     },
     "plugins": [
       "./plugins/with-strip-frameworks",
-      "./plugins/with-scene-delegate",
+      "./plugins/with-appsflyer-scene",
       "expo-router",
-      [
-        "expo-font",
-        {
-          "android": {
-            "fonts": [
-              "./node_modules/@expo-google-fonts/nunito/400Regular/Nunito_400Regular.ttf",
-              "./node_modules/@expo-google-fonts/nunito/500Medium/Nunito_500Medium.ttf",
-              "./node_modules/@expo-google-fonts/nunito/600SemiBold/Nunito_600SemiBold.ttf",
-              "./node_modules/@expo-google-fonts/nunito/700Bold/Nunito_700Bold.ttf",
-              "./node_modules/@expo-google-fonts/nunito/800ExtraBold/Nunito_800ExtraBold.ttf"
-            ]
-          }
-        }
-      ],
       "expo-asset",
       "expo-video",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#111113",
-          "image": "./assets/update/mascot-handoff@3x.png",
-          "imageWidth": 200,
-          "resizeMode": "contain"
+          "backgroundColor": "#FFFFFF",
+          "dark": {
+            "backgroundColor": "#000000"
+          }
         }
       ],
       "./plugins/with-widget-locales",
@@ -127,24 +113,12 @@
       [
         "expo-quick-actions",
         {
-          "iosIcons": {
-            "talk": {
-              "1x": "./assets/quick-actions/talk.png",
-              "2x": "./assets/quick-actions/talk@2x.png",
-              "3x": "./assets/quick-actions/talk@3x.png"
-            },
-            "wait": {
-              "1x": "./assets/quick-actions/wait.png",
-              "2x": "./assets/quick-actions/wait@2x.png",
-              "3x": "./assets/quick-actions/wait@3x.png"
-            }
-          },
           "iosActions": [
             {
               "id": "talk",
               "title": "SOMETHING OFF?",
               "subtitle": "Tell us. A person replies.",
-              "icon": "asset:talk"
+              "icon": "symbol:bubble.left"
             }
           ]
         }
@@ -162,9 +136,6 @@
       [
         "react-native-android-widget",
         {
-          "fonts": [
-            "./node_modules/@expo-google-fonts/nunito/700Bold/Nunito_700Bold.ttf"
-          ],
           "widgets": [
             {
               "name": "DailyCheck",
@@ -174,7 +145,6 @@
               "minHeight": "110dp",
               "targetCellWidth": 4,
               "targetCellHeight": 2,
-              "previewImage": "./assets/widget/mascot-tasks.png",
               "resizeMode": "horizontal|vertical",
               "updatePeriodMillis": 1800000
             }
@@ -195,7 +165,9 @@
             "it"
           ]
         }
-      ]
+      ],
+      "expo-secure-store",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true

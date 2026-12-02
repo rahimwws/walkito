@@ -16,7 +16,7 @@
 export const ONBOARDING_FR = {
   // ── Acts ─────────────────────────────────────────────────────────────────
   'onboarding.act.about': 'À propos de toi',
-  'onboarding.act.sport': 'Ton sport',
+  'onboarding.act.sport': 'Ta journée',
   'onboarding.act.health': 'Ta santé',
   'onboarding.act.plan': 'Ton plan',
 
@@ -34,7 +34,7 @@ export const ONBOARDING_FR = {
   'onboarding.intro.title': 'Cours sans douter de chaque pas',
   'onboarding.intro.blurb': 'Un plan quotidien qui change quand tes jambes changent.',
   'onboarding.intro.greeting': 'Salut, moi c’est Walkito',
-  'onboarding.intro.headline': 'Voyons pourquoi ça fait encore mal.',
+  'onboarding.intro.headline': 'Construisons un plan pour tes pieds.',
   'onboarding.intro.cta': 'Continuer avec Apple',
   'onboarding.intro.ctaGoogle': 'Continuer avec Google',
   'onboarding.intro.signInFailed': 'La connexion n’a pas abouti. Réessaie.',
@@ -142,12 +142,12 @@ export const ONBOARDING_FR = {
   'onboarding.goal.consistent': 'Courir plus régulièrement',
   'onboarding.goal.stronger': 'Renforcer mes jambes',
   'onboarding.goal.injuryfree': 'Éviter les blessures',
-  'onboarding.goal.flatfeet': 'Des voûtes plus fortes',
+  'onboarding.goal.flatfeet': 'Des voûtes plus fortes (pieds plats)',
   'onboarding.goal.ankles': 'Des chevilles plus stables',
   'onboarding.goal.jump': 'Sauter plus haut',
-  'onboarding.goal.allday': 'Tenir debout toute la journée',
+  'onboarding.goal.allday': 'Passer la journée sans douleur',
   'onboarding.goal.comeback': 'Reprendre après une blessure',
-  'onboarding.goal.steady': 'Marcher avec assurance',
+  'onboarding.goal.steady': 'Marcher plus loin, plus confortablement',
   // Days, minutes and what is at home: a screen each, the cards under a
   // drawing of the answer. The kit's question is `onboarding.equipment.title`.
   'onboarding.days.title': 'Combien de jours par semaine ?',
@@ -174,10 +174,10 @@ export const ONBOARDING_FR = {
   'onboarding.reminder.title': 'Quand veux-tu qu’on te le rappelle ?',
   'onboarding.reminder.blurb': 'Un rappel par jour. Choisis une heure où tu as souvent cinq minutes de libre.',
   // ── Pain ─────────────────────────────────────────────────────────────────
-  'onboarding.pain.title': 'Où as-tu mal d’habitude, {name} ?',
+  'onboarding.pain.title': 'Où as-tu mal la plupart du temps, {name} ?',
   'onboarding.pain.blurb': 'Touche les points sur la jambe, jusqu’à {count}.',
   'onboarding.pain.full': 'Jusqu’à {count} à la fois. Touches-en un pour l’échanger.',
-  'onboarding.pain.none': 'Rien ne me fait mal en ce moment',
+  'onboarding.pain.none': 'Je viens pour prévenir la douleur',
   'onboarding.pain.disclaimer':
     'Ce n’est pas un avis médical. Si la douleur est vive, s’aggrave, ou s’accompagne de gonflement ou d’engourdissement, consulte un médecin.',
 
@@ -309,13 +309,12 @@ export const ONBOARDING_FR = {
   'onboarding.notify.ask': 'On avance ensemble',
   'onboarding.notify.bannerApp': 'Walkito',
   'onboarding.notify.bannerTime': 'maintenant',
-  'onboarding.notify.bannerBody':
-    'Aujourd’hui, renforcement du pied - 7 minutes. Tes tibias te remercieront.',
+  'onboarding.notify.bannerBody': 'Aujourd’hui : 5 minutes pour tes talons, avant ton premier pas.',
   'onboarding.notify.turnOn': 'Activer les notifications',
   'onboarding.notify.opening': 'Ouverture…',
   'onboarding.notify.notNow': 'Pas maintenant',
   'onboarding.notify.declined': 'Pas de souci - tu pourras les activer plus tard dans Réglages.',
-  'onboarding.notify.consent': 'Rappels, progrès et offres de temps en temps.',
+  'onboarding.notify.consent': 'Rappels et progrès de ton plan. Tu peux les couper à tout moment.',
 
   // ── Building ─────────────────────────────────────────────────────────────
   'onboarding.building.title': 'Création de ton plan',
@@ -371,9 +370,10 @@ export const ONBOARDING_FR = {
     '{volume}. Les deux premières semaines posent une base avant toute charge.',
 
   // ── Contract ─────────────────────────────────────────────────────────────
-  'onboarding.contract.title': 'Faisons un contrat, {name}',
-  'onboarding.contract.blurb': 'Pas avec moi. Avec toi-même.',
-  'onboarding.contract.hint': 'Signe ici',
+  'onboarding.contract.title': 'Une promesse, {name}',
+  'onboarding.contract.blurb': 'Pas à moi. À toi-même.',
+  'onboarding.contract.hint': 'Signe ici, si tu veux',
+  'onboarding.contract.cta': 'Je m’engage',
   'onboarding.contract.stampTop': '★ Walkito ★',
   'onboarding.contract.stampText': 'Engagement',
   'onboarding.contract.stampLine1': 'Jour un',
@@ -418,7 +418,6 @@ export const ONBOARDING_FR = {
   'onboarding.referral.title': 'Tu as un code de parrainage ?',
   'onboarding.referral.blurb': 'Saisis-le pour avoir {percent} % de réduction sur l’abonnement annuel.',
   'onboarding.referral.applied': 'Réduction de {percent} % sur l’abonnement annuel appliquée.',
-  'onboarding.referral.unlocked': 'Code accepté. Walkito Premium est activé.',
   'onboarding.referral.unknown': 'On ne connaît pas ce code. Vérifie-le et réessaie.',
   'onboarding.referral.own': 'Celui-là, c’est le tien. Envoie-le à quelqu’un d’autre.',
   'onboarding.referral.already': 'Tu as déjà utilisé un code.',

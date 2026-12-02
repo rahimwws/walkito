@@ -23,7 +23,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import type { ExercisePreviewHandle } from '@/widgets/session-player';
-import { fonts, meterColors, palette } from '@/shared/config';
+import { classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';

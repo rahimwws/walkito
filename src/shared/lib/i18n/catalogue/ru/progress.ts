@@ -50,8 +50,6 @@ export const PROGRESS_RU = {
   'progress.retestToday': 'Замеры сегодня',
   'progress.todayMinutes': 'Сегодня · {minutes} мин',
   'progress.retest': 'Замеры',
-  'progress.blockDivider': 'Блок {block} · {name}',
-  'progress.weekDivider': 'Неделя {week}',
 
   // ── Pain legend ──────────────────────────────────────────────────────────
   'progress.painEasy': 'Легко',
@@ -78,9 +76,6 @@ export const PROGRESS_RU = {
   'progress.goalReached': 'Достигнута',
   'progress.streakCaption': 'Тяжёлые дни и дни по 2 минуты тоже считаются.',
   // ── The redesigned screen ────────────────────────────────────────────────
-  'progress.avgWeek': 'В среднем за последние 7 дней',
-  'progress.avgMonth': 'В среднем за последний месяц',
-  'progress.avgQuarter': 'В среднем за последние 3 месяца',
   'progress.painOutOf': '/10',
   'progress.deltaWeek': '{delta} к прошлой неделе',
   'progress.deltaMonth': '{delta} к прошлому месяцу',
@@ -119,6 +114,29 @@ export const PROGRESS_RU = {
   'progress.heatDone': 'Занимались',
   'progress.heatRest': 'День отдыха',
   'progress.heatA11y': '{done} из {total} дней за последние 4 недели',
+
+  // ── Прогресс в карточках BitePal ─────────────────────────────────────────
+  'progress.sessionsA11y': { one: '{count} занятие всего', few: '{count} занятия всего', many: '{count} занятий всего' },
+  'progress.unit.sessions': { one: 'занятие', few: 'занятия', many: 'занятий' },
+  'progress.unit.checkins': { one: 'отметка', few: 'отметки', many: 'отметок' },
+  'progress.month.hint': 'Открывает месяц',
+  'progress.month.longest': 'Самая длинная серия: {days}',
+  'progress.month.sheetTitle': {
+    one: 'день сделан в этом месяце',
+    few: 'дня сделано в этом месяце',
+    many: 'дней сделано в этом месяце',
+  },
+  'progress.month.prev': 'Предыдущий месяц',
+  'progress.month.next': 'Следующий месяц',
+  'progress.month.gridA11y': {
+    one: '{month}: {count} день сделан',
+    few: '{month}: {count} дня сделано',
+    many: '{month}: {count} дней сделано',
+  },
+  'progress.rangeHint': 'Меняет период',
+  'progress.nextTestLabel': 'Следующая проверка стоп',
+  'progress.goalLine': 'Цель: {value} {unit}',
+  'progress.onFeet.stepsToday': 'Шагов сегодня',
 };
 
 /**

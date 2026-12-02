@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 
-import { fonts, meterColors, palette } from '@/shared/config';
+import { classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
 import { useColorScheme } from '@/shared/lib/theme';
 import { Mascot, type MascotHandle, type MascotRig, type MascotState } from '@/shared/ui/mascot';
 import { TypedText } from '@/shared/ui/typed-text';

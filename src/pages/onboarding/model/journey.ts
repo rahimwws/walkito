@@ -54,24 +54,22 @@ export function sportFor(answers: Answers): string | null {
 /**
  * The goals offered, by who they are.
  *
- * Five at most: eleven was a list nobody reads to the end. Pain first, and
- * only when something hurts. The values are analytics identifiers and map to
- * outcomes in `entities/program` (`GOAL_ANSWER`): `comeback` and `allday`
- * keep their old values under new words, so nothing downstream moves.
+ * Five at most: eleven was a list nobody reads to the end. Mornings first,
+ * for everybody: it is what the ads promise, and hiding it from whoever said
+ * nothing hurts left most of the first paid audience without their reason to
+ * be here. "Stay injury-free" is a runner's goal and stays with runners. The
+ * values are analytics identifiers and map to outcomes in `entities/program`
+ * (`GOAL_ANSWER`): `comeback` and `allday` keep their old values under new
+ * words, so nothing downstream moves.
  */
-export function goalValuesFor(role: Role | null, painless: boolean): string[] {
-  const pain = painless ? [] : ['mornings'];
+export function goalValuesFor(role: Role | null): string[] {
   switch (role) {
     case 'running':
-      return [...pain, 'comeback', 'race', 'flatfeet', 'injuryfree'];
-    case 'feet':
-      return [...pain, 'allday', 'flatfeet', 'injuryfree'];
+      return ['mornings', 'comeback', 'race', 'flatfeet', 'injuryfree'];
     case 'both':
-      return [...pain, 'comeback', 'allday', 'flatfeet', 'injuryfree'];
-    case 'walking':
-      return [...pain, 'steady', 'allday', 'flatfeet', 'injuryfree'];
+      return ['mornings', 'comeback', 'allday', 'flatfeet'];
     default:
-      return [...pain, 'flatfeet', 'injuryfree'];
+      return ['mornings', 'allday', 'steady', 'flatfeet'];
   }
 }
 
@@ -157,27 +155,73 @@ export function painBandOf(score: number): PainBand {
   return 'hard';
 }
 
-// ── The 30-second check ─────────────────────────────────────────────────────
-
-/** The PostHog flag the check is rolled out behind. */
-export const MINI_TEST_FLAG = 'onboarding_mini_test';
-
-/** The most a balance hold is counted for; past it, it is not a test any more. */
-export const BALANCE_CAP_SECONDS = 30;
+// ── The Foot Check ──────────────────────────────────────────────────────────
 
 /**
- * Who the check is for: a goal about the arch, or nothing hurting. A sore foot
- * is not asked to stand on one leg to be measured.
+ * The answers that leave the heel question out: a fall, a calf red flag or a
+ * pop at the back of the ankle. Sliding a foot back until the heel lifts loads
+ * the calf and the Achilles, which is the one thing not to ask of any of the
+ * three before a doctor or a fortnight has had a look. They get the toe alone.
  */
-export function miniTestEligible(answers: Answers, painless: boolean): boolean {
-  return painless || first(answers, 'goal') === 'flatfeet';
+const HEEL_LEFT_OUT = ['fall', 'calf', 'pop'];
+
+/**
+ * Whether the Foot Check asks which heel lifts first. Everybody but the three
+ * answers above: a seated question, as far as feels easy, with nothing held at
+ * the end, so a hard morning or a diabetic foot is asked it too.
+ */
+export function heelAsked(answers: Answers): boolean {
+  return !list(answers, 'safety').some((value) => HEEL_LEFT_OUT.includes(value));
 }
 
-/** Balance on one leg only with little pain this morning. */
-export function balanceAllowed(answers: Answers, painless: boolean): boolean {
-  if (painless) return true;
-  const score = morningPainOf(answers);
-  return score != null && score <= 3;
+export type HeelAnswer = 'left' | 'right' | 'both' | 'unsure';
+
+/** The heel answer, if the question is still hers to answer: one given before
+ * the safety answer changed to a fall, a calf or a pop no longer counts. */
+export function heelOf(answers: Answers): HeelAnswer | null {
+  if (!heelAsked(answers)) return null;
+  const value = first(answers, 'test-heel');
+  return value === 'left' || value === 'right' || value === 'both' || value === 'unsure' ? value : null;
+}
+
+/**
+ * What the heel answer is said back as: the sentence on the result, what the
+ * plan does about it, and the row on the Foot Check card. Whole sentences per
+ * language. "Bends a little less" is as far as an answer by eye goes: never a
+ * number, never "tight", and the plan is the one she would have had anyway.
+ */
+export function heelFinding(heel: HeelAnswer | null): { said: Key; plan: Key; row: Key } | null {
+  switch (heel) {
+    case 'left':
+      return { said: 'footCheck.heel.leftSaid', plan: 'footCheck.result.plan', row: 'footCheck.heel.leftRow' };
+    case 'right':
+      return { said: 'footCheck.heel.rightSaid', plan: 'footCheck.result.plan', row: 'footCheck.heel.rightRow' };
+    case 'both':
+      return { said: 'footCheck.heel.bothSaid', plan: 'footCheck.heel.bothPlan', row: 'footCheck.heel.bothRow' };
+    case 'unsure':
+      return { said: 'footCheck.heel.unsureSaid', plan: 'footCheck.heel.unsurePlan', row: 'footCheck.card.checked' };
+    default:
+      return null;
+  }
+}
+
+/**
+ * What the big toe check showed, and what the plan does about it, as two
+ * whole sentences. True to `footTypeFor` and the plan's goals: a flexible
+ * foot gets the arch hold as a goal, a rigid one does not, and "not sure"
+ * leaves the plan as it was. Never a diagnosis, and never sent anywhere.
+ */
+export function archFinding(arch: string | null): { saw: Key; plan: Key } | null {
+  switch (arch) {
+    case 'yes':
+      return { saw: 'onboarding.result.archYes', plan: 'onboarding.result.archYesPlan' };
+    case 'no':
+      return { saw: 'onboarding.result.archNo', plan: 'onboarding.result.archNoPlan' };
+    case 'unsure':
+      return { saw: 'onboarding.result.archUnsure', plan: 'onboarding.result.archUnsurePlan' };
+    default:
+      return null;
+  }
 }
 
 /** The arch answer as the plan's foot type. */

@@ -1,13 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 
 import {
-  balanceAllowed,
+  archFinding,
   durationReaction,
   equipmentReaction,
   firstWeekMoves,
   footTypeFor,
   goalValuesFor,
-  miniTestEligible,
+  heelAsked,
+  heelFinding,
+  heelOf,
   painBandOf,
   reminderFor,
   safetyPlan,
@@ -19,18 +21,19 @@ import {
 } from './journey';
 
 describe('goals by who they are', () => {
-  test('five at most, pain first only when something hurts', () => {
+  test('five at most, mornings first for everybody', () => {
     for (const role of ['running', 'feet', 'both', 'walking', null] as const) {
-      expect(goalValuesFor(role, false).length).toBeLessThanOrEqual(5);
-      expect(goalValuesFor(role, false)[0]).toBe('mornings');
-      expect(goalValuesFor(role, true)).not.toContain('mornings');
+      expect(goalValuesFor(role).length).toBeLessThanOrEqual(5);
+      expect(goalValuesFor(role)[0]).toBe('mornings');
     }
   });
 
-  test('a shift for a standing job, running for a runner', () => {
-    expect(goalValuesFor('feet', false)).toContain('allday');
-    expect(goalValuesFor('feet', false)).not.toContain('comeback');
-    expect(goalValuesFor('running', false)).toContain('comeback');
+  test('a shift for a standing job, running for a runner, injury-free for runners only', () => {
+    expect(goalValuesFor('feet')).toContain('allday');
+    expect(goalValuesFor('feet')).not.toContain('comeback');
+    expect(goalValuesFor('running')).toContain('comeback');
+    expect(goalValuesFor('running')).toContain('injuryfree');
+    for (const role of ['feet', 'both', 'walking', null] as const) expect(goalValuesFor(role)).not.toContain('injuryfree');
   });
 });
 
@@ -83,17 +86,39 @@ describe('reactions and bands', () => {
   });
 });
 
-describe('the 30-second check', () => {
-  test('for an arch goal or nothing hurting', () => {
-    expect(miniTestEligible({ goal: ['flatfeet'] }, false)).toBe(true);
-    expect(miniTestEligible({ goal: ['mornings'] }, false)).toBe(false);
-    expect(miniTestEligible({}, true)).toBe(true);
+describe('the Foot Check', () => {
+  const SAFETY = ['none', 'numb', 'diabetes', 'calf', 'pop', 'fall'];
+
+  test('the heel question for everybody but a fall, a calf red flag or a pop, whatever the morning', () => {
+    for (const morning of [undefined, '0', '3', '6', '7', '10']) {
+      for (const flag of SAFETY) {
+        const answers = { safety: [flag], ...(morning == null ? {} : { morningPain: morning }) };
+        expect(heelAsked(answers), `${flag} at ${morning}`).toBe(!['fall', 'calf', 'pop'].includes(flag));
+      }
+    }
+    expect(heelAsked({})).toBe(true);
+    expect(heelAsked({ safety: ['numb', 'pop'] })).toBe(false);
   });
 
-  test('one leg only on a quiet morning', () => {
-    expect(balanceAllowed({ morningPain: '3' }, false)).toBe(true);
-    expect(balanceAllowed({ morningPain: '4' }, false)).toBe(false);
-    expect(balanceAllowed({}, true)).toBe(true);
+  test('every heel answer is said back with what the plan does, and a row on the card', () => {
+    for (const heel of ['left', 'right', 'both', 'unsure'] as const) {
+      const finding = heelFinding(heel);
+      expect(finding).not.toBeNull();
+      expect(heelOf({ 'test-heel': [heel] })).toBe(heel);
+    }
+    expect(heelFinding(heelOf({}))).toBeNull();
+    expect(heelOf({ 'test-heel': [] })).toBeNull();
+    expect(heelOf({ 'test-heel': ['up'] })).toBeNull();
+  });
+
+  test('a heel answer stops counting once the safety answer leaves the question out', () => {
+    expect(heelOf({ 'test-heel': ['left'], safety: ['numb'] })).toBe('left');
+    for (const flag of ['fall', 'calf', 'pop']) expect(heelOf({ 'test-heel': ['left'], safety: [flag] })).toBeNull();
+  });
+
+  test('every arch answer has something seen and something the plan does', () => {
+    for (const arch of ['yes', 'no', 'unsure']) expect(archFinding(arch)).not.toBeNull();
+    expect(archFinding(null)).toBeNull();
   });
 
   test('the arch answer sets the foot type', () => {

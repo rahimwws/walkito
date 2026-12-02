@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { AccessibilityRole, StyleProp, ViewStyle } from 'react-native';
 
-import { accents, palette, raised, type AccentName } from '@/shared/config';
+import { classicAccents as accents, classicPalette as palette, raised, type ClassicAccentName as AccentName } from '@/shared/config';
 import { mix } from '@/shared/lib/color';
 import { useReduceTransparency } from '@/shared/lib/theme';
 import { GLASS_FACE, GLASS_MATERIAL, GLASS_RIM, Raised, seeThrough, useRaisedScheme } from '@/shared/ui/raised';

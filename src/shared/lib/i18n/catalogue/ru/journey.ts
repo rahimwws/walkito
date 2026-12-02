@@ -24,7 +24,7 @@ export const JOURNEY_RU = {
   'onboarding.role.blurb': 'Чтобы план подошёл под ваш день, а не под чужой.',
   'onboarding.role.running': 'Бег',
   'onboarding.role.feet': 'Весь день на ногах на работе',
-  'onboarding.role.both': 'И то и другое',
+  'onboarding.role.both': 'Бег и работа на ногах',
   'onboarding.role.walking': 'Обычная ходьба',
   'onboarding.runner.titleRunning': 'Как вы бегаете, {name}?',
 
@@ -40,7 +40,7 @@ export const JOURNEY_RU = {
   // ── Where it hurts ───────────────────────────────────────────────────────
   'onboarding.react.areaHeel': 'Самое частое здесь.',
   'onboarding.react.areaFoot': 'С этого план и начнётся.',
-  'onboarding.react.areaAchilles': 'Хорошо отвечает на медленную нагрузку.',
+  'onboarding.react.areaAchilles': 'План даёт нагрузку постепенно.',
   'onboarding.react.areaCalf': 'Тянет за собой всё, что ниже.',
   'onboarding.react.areaShin': 'Нагрузка росла быстрее, чем ноги привыкали.',
   'onboarding.react.areaNone': 'Хорошее время укрепиться.',
@@ -76,7 +76,7 @@ export const JOURNEY_RU = {
   'onboarding.react.yearTitle': 'Это долго.',
   'onboarding.react.yearBody': 'Обычно нагрузка так и не менялась. Изменим её.',
   'onboarding.react.longerTitle': 'Больше года. Понимаем, это непросто.',
-  'onboarding.react.longerBody': 'Нужна другая нагрузка, а не ещё больше отдыха.',
+  'onboarding.react.longerBody': 'План начинается мягко и наращивает нагрузку постепенно.',
 
   // ── Morning pain ─────────────────────────────────────────────────────────
   'onboarding.morning.title': 'Боль на первых шагах сегодня?',
@@ -130,7 +130,7 @@ export const JOURNEY_RU = {
 
   // ── Goal ─────────────────────────────────────────────────────────────────
   'onboarding.goal.titleShort': 'Что важнее всего?',
-  'onboarding.goal.mornings': 'Утро полегче',
+  'onboarding.goal.mornings': 'Утро без боли на первых шагах',
   'onboarding.goal.backToRunning': 'Вернуться к бегу',
   'onboarding.goal.shift': 'Легче выдерживать смену',
 
@@ -144,8 +144,7 @@ export const JOURNEY_RU = {
   'onboarding.reflection.feetDaily': 'На ногах {band} в день',
 
   // ── Halfway ──────────────────────────────────────────────────────────────
-  'onboarding.midway.nothing': 'Сейчас ничего не болит',
-
+  'onboarding.midway.nothing': 'Для профилактики',
   // ── Why it still hurts ───────────────────────────────────────────────────
   'onboarding.why.title': 'Почему всё ещё болит, {name}',
   'onboarding.why.patternHead': 'Картина',
@@ -190,42 +189,42 @@ export const JOURNEY_RU = {
   'onboarding.react.equipmentSome': 'Учтём это.',
 
   // ── The 30-second check ──────────────────────────────────────────────────
-  'onboarding.test.introTitle': 'Быстрая проверка: встаньте',
-  'onboarding.test.introBody': 'Две проверки, 30 секунд.',
-  'onboarding.test.introBalance': 'Стойка на одной ноге',
-  'onboarding.test.start': 'Начать проверку',
+  // The move shown after the pain map, and what the 30-second check showed.
+  'onboarding.move.eyebrow': 'Одно из движений вашего плана',
+  'onboarding.result.archYes': 'Свод появляется, когда поднимается большой палец.',
+  'onboarding.result.archYesPlan': 'Одна из целей вашего плана: дольше удерживать свод.',
+  'onboarding.result.archNo': 'Свод остаётся как есть, когда поднимается большой палец.',
+  'onboarding.result.archNoPlan': 'Цели вашего плана стоят там, где тренировка может что-то изменить.',
+  'onboarding.result.archUnsure': 'Свод было трудно разглядеть. Так бывает часто.',
+  'onboarding.result.archUnsurePlan': 'Цели плана остаются обычными. Первый тест посмотрит ещё раз.',
   'onboarding.test.notNow': 'Пропустить',
-  'onboarding.test.meta': 'Проверка {n} из {total}',
-  'onboarding.test.toeStep1': 'Встаньте, стопы ровно и расслабленно.',
+  'onboarding.test.toeStep1': 'Не вставая, обе стопы ровно на полу.',
   'onboarding.test.toeStep2': 'Поднимите только большой палец. Остальные прижаты.',
   'onboarding.test.toeQuestion': 'Под стопой появляется свод?',
   'onboarding.test.toeYes': 'Да, свод появляется',
   'onboarding.test.toeNo': 'Нет',
   'onboarding.test.toeUnsure': 'Не уверен(а)',
-  'onboarding.test.balanceBody': 'Поднимите ногу. Нажмите «Стоп», когда коснётесь пола.',
-  'onboarding.test.startLeft': 'Начать на левой',
-  'onboarding.test.startRight': 'Начать на правой',
-  'onboarding.test.stop': 'Стоп',
   'onboarding.test.left': 'Левая',
   'onboarding.test.right': 'Правая',
-  'onboarding.test.seconds': '{count} с',
 
   // ── Building ─────────────────────────────────────────────────────────────
   'onboarding.building.heading': 'Собираем ваш план',
   'onboarding.building.where': '{where} · по утрам {score}/10',
   // Under the place, on the building screen's first card.
-  'onboarding.building.mornings': 'Первые шаги {score}/10',
+  'onboarding.building.mornings': 'Боль при первых шагах: {score} из 10',
+  'onboarding.building.whereTitle': 'Где болит: {where}',
   'onboarding.building.safety': 'Проверка безопасности пройдена',
   'onboarding.building.seated': 'Первая неделя - сидя',
   'onboarding.building.kitAll': 'Всё нужное есть дома',
   'onboarding.building.kitWithout': 'Без: {items}',
   'onboarding.building.kitNone': 'Инвентарь не нужен',
   'onboarding.building.choosing': 'Подбираем первую неделю…',
+  'onboarding.building.chosen': 'Первая неделя подобрана',
   'onboarding.building.ctaWeek': 'Показать первую неделю',
 
   // ── The coach ────────────────────────────────────────────────────────────
   'onboarding.coach.toeTry': 'Попробуйте прямо сейчас: поднимите только большой палец.',
-  'onboarding.coach.beatFeet': 'Теперь о ваших стопах.',
+  'onboarding.coach.beatFeet': 'Нажмите на место или выберите название.',
   'onboarding.coach.beatGoal': 'Теперь о том, чего вы хотите.',
   'onboarding.coach.midway': 'Полпути позади, {name}.',
   'onboarding.coach.planReady': 'Ваш план готов, {name}.',
@@ -277,9 +276,6 @@ export const JOURNEY_RU = {
   'setup.widget.nudgeBody': 'Не спешите. Это три касания, и так проще всего возвращаться каждое утро. Показать ещё раз?',
   'setup.widget.nudgeAgain': 'Показать ещё раз',
   'setup.widget.nudgeLater': 'Может, позже',
-  'setup.widget.addedTitle': 'Виджет на экране «Домой»',
-  'setup.widget.addedBlurb': 'До встречи там завтра утром.',
-  'setup.widget.addedCta': 'Продолжить',
   'setup.next': 'Далее',
   'setup.done': 'Готово',
   'setup.finish': 'Завершить',

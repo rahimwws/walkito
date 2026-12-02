@@ -22,23 +22,20 @@ import { kv } from '@/shared/lib/storage';
  * once App Tracking Transparency is answered, just before the paywall, so its
  * report may come during the paywall's first steps; the paywall settles on its
  * answer when the plans step shows (`pages/offer`), never after.
- *
- * Whether the first paywall did sell the trial is kept apart from who it is
- * for (`paywallSoldTrial`): the offer screen after a skip offers the trial
- * only to somebody the paywall did not, and an AppsFlyer report arriving
- * after the paywall must not change what it already showed.
  */
 
 const META_INSTALL_KEY = 'purchase/meta-install';
 const SOURCE_ANSWER_KEY = 'purchase/source-answer';
-const PAYWALL_TRIAL_KEY = 'purchase/paywall-sold-trial';
 
 /** The survey answers that mean a Meta app (`AcquisitionSource` values). */
 const META_ANSWERS = new Set(['instagram', 'facebook']);
 
 /** AppsFlyer's media source for Meta is "Facebook Ads"; the rest cover
- * Instagram-named and Meta-named sources set by hand on a link. */
-const META_SOURCE = /facebook|instagram|^meta/i;
+ * Instagram-named and Meta-named sources set by hand on a link. "restricted"
+ * is what AppsFlyer reports for a Meta install while Meta withholds the
+ * campaign detail (its Advanced Mobile Measurement terms not accepted): the
+ * only paid sources are Meta and Apple Ads, and Apple Ads is never restricted. */
+const META_SOURCE = /facebook|instagram|^meta|^restricted$/i;
 
 /** Whether AppsFlyer's conversion data says a Meta ad brought this install:
  * its `is_fb` flag, which AppsFlyer sets on Meta installs only, or a Meta media
@@ -73,33 +70,32 @@ export function noteSourceAnswer(source: string): void {
   emit();
 }
 
-/** Whether the first paywall sells the annual with its free week. */
-export function trialOnFirstPaywall(): boolean {
-  if (devForced != null) return devForced;
+/**
+ * The free week goes to everybody, not only to somebody a Meta ad brought.
+ *
+ * On iPhone AppsFlyer sees a Meta install only when tracking was allowed (5 of
+ * 21 on the first paid day), so the split leaned on the survey answer, and 4
+ * of 32 people the ads brought answered something else and were shown full
+ * price. Apple decides eligibility per Apple ID anyway (`trialDays` in
+ * `pages/offer`). False puts the split back.
+ */
+const TRIAL_FOR_EVERYONE = true;
+
+/** Whether a Meta ad brought this install, by AppsFlyer or the survey. */
+export function fromMetaAd(): boolean {
   if (kv.getBoolean(META_INSTALL_KEY) === true) return true;
   const answer = kv.getString(SOURCE_ANSWER_KEY);
   return answer != null && META_ANSWERS.has(answer);
 }
 
+/** Whether the first paywall sells the annual with its free week. */
+export function trialOnFirstPaywall(): boolean {
+  if (devForced != null) return devForced;
+  return TRIAL_FOR_EVERYONE || fromMetaAd();
+}
+
 export function useTrialOnFirstPaywall(): boolean {
   return useSyncExternalStore(subscribe, trialOnFirstPaywall, () => false);
-}
-
-/** The first paywall's plans showed the trial. */
-export function markPaywallSoldTrial(): void {
-  kv.set(PAYWALL_TRIAL_KEY, true);
-}
-
-/** Whether the first paywall's plans showed the trial, so the offer after a
- * skip goes past it. */
-export function paywallSoldTrial(): boolean {
-  return kv.getBoolean(PAYWALL_TRIAL_KEY) === true;
-}
-
-/** Development only: forget what the paywall showed (`?previewPaywall`). */
-export function devForgetPaywallTrial(): void {
-  if (!__DEV__) return;
-  kv.remove(PAYWALL_TRIAL_KEY);
 }
 
 /** Development only (`?trialAudience=meta|organic|off`): answer as somebody

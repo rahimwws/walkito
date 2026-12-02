@@ -18,7 +18,6 @@ import { currentDay, nextSession, painEntriesOn, toDateKey } from '@/entities/pr
 import { getLanguage } from '@/shared/lib/i18n';
 import { kv } from '@/shared/lib/storage';
 
-import { scheduleWithArt } from './attachment';
 import { messageFor, onFeetMessage, retestFollowUpBody, stepsCheckMessage } from './copy';
 import {
   FOLLOW_UP_HOURS,
@@ -280,6 +279,28 @@ function fireAt(dateKey: string, minutes: number): Date {
 }
 
 /**
+ * Somebody the plan's nudges are not for yet, as the app layer judges it
+ * (`holdPlanNudgesWhile`): asked at every refresh, so the answer is never
+ * a render old.
+ */
+let nudgesHeld: () => boolean = () => false;
+
+/**
+ * Holds the plan's window back while `held` answers true.
+ *
+ * The window was laid for everybody who finished the onboarding, bought or
+ * not: a morning "session" nudge, the day-two test and its tail, the evening
+ * check-in, up to five in the first week, every one of them opening on the
+ * paywall for somebody who had not bought. For the person the Day 1 reminder
+ * speaks to (`day-one.ts`: not bought, Day 1 not done) those two are all that
+ * is sent, so the app layer holds the window for exactly them. Whatever was
+ * already laid is taken back at the next refresh.
+ */
+export function holdPlanNudgesWhile(held: () => boolean): void {
+  nudgesHeld = held;
+}
+
+/**
  * Cancel the window and lay down a fresh one.
  *
  * Safe to call as often as the app likes — on launch, on foreground, after a
@@ -296,6 +317,13 @@ export async function refresh(now: number = Date.now()): Promise<PlannedItem[]> 
       // Already delivered or already gone. Either way there is nothing to do,
       // and a failure here must not stop the rest of the window being laid.
     }
+  }
+
+  // Cancelled above and not laid again: see `holdPlanNudgesWhile`.
+  if (nudgesHeld()) {
+    kv.remove(SCHEDULED_KEY);
+    kv.remove(LAID_KEY);
+    return [];
   }
 
   const planned = planWindow(now);
@@ -330,8 +358,7 @@ export async function refresh(now: number = Date.now()): Promise<PlannedItem[]> 
 
     const id = identifierFor(item);
     try {
-      // The mascot for the kind rides along on iPhone; see `attachment.ts`.
-      await scheduleWithArt(item.kind, {
+      await Notifications.scheduleNotificationAsync({
         identifier: id,
         content: {
           title: item.title,
@@ -489,7 +516,7 @@ export async function maybeSendStepCheck(
   writeDelivery(recordSent(delivery, STEP_CHECK, dateKey));
   const message = stepsCheckMessage(stepsToday ?? 0, getLanguage());
   try {
-    await scheduleWithArt('steps', {
+    await Notifications.scheduleNotificationAsync({
       identifier: `steps-${dateKey}`,
       content: {
         title: message.title,
@@ -540,7 +567,7 @@ export async function maybeSendOnFeetCheck(
   writeDelivery(recordSent(delivery, ON_FEET_CHECK, dateKey));
   const message = onFeetMessage(onFeetStreak(hours, now), getLanguage());
   try {
-    await scheduleWithArt('steps', {
+    await Notifications.scheduleNotificationAsync({
       identifier: `on-feet-${dateKey}`,
       content: {
         title: message.title,
@@ -563,7 +590,7 @@ export async function devPreviewOnFeet(): Promise<void> {
   if (!__DEV__) return;
   await ensureNotificationChannel();
   const message = onFeetMessage(4, getLanguage());
-  await scheduleWithArt('steps', {
+  await Notifications.scheduleNotificationAsync({
     identifier: 'on-feet-preview',
     content: { title: message.title, body: message.body, data: { kind: ON_FEET_KIND } },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 5, channelId: CHANNEL_ID },

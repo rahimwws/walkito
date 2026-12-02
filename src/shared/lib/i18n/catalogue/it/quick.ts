@@ -1,10 +1,12 @@
 /** Quick-tab strings, Italian. Filled per domain; see `../en/core.ts` for the rules. */
 
 export const QUICK_IT = {
-  'quick.tab': 'Rapido',
   'quick.title': 'Rapido',
   'quick.subtitle': 'Per quando ti serve subito',
-  'quick.featured': 'Adesso',
+  'quick.situations': 'Situazioni',
+  'quick.bodyParts': 'Zone',
+  'quick.allMoves': 'Tutti gli esercizi',
+  'quick.showAll': 'Mostra tutto',
 
   'quick.flare.title': 'Fa male adesso',
   'quick.preRun.title': 'Prima di correre',

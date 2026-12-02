@@ -15,7 +15,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
-import { PRIMARY, accents, fonts, meterColors, palette } from '@/shared/config';
+import { CLASSIC_PRIMARY as PRIMARY, classicAccents as accents, classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
 import { mix, shade } from '@/shared/lib/color';
 import { useT } from '@/shared/lib/i18n';
 import { settle } from '@/shared/lib/motion';

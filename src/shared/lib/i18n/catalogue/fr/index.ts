@@ -17,14 +17,20 @@ import { WIDGET_FR } from './widget';
 import { UPDATE_FR } from './update';
 import { DONE_FR } from './done';
 import { STREAKS_FR } from './streaks';
-import { STICKERS_FR } from './stickers';
 import { RECAP_FR } from './recap';
 import { HOME_OFFER_FR } from './home-offer';
 import { CANCEL_FR } from './cancel';
 import { PASS_FR } from './pass';
 import { COMMUNITY_FR } from './community';
 import { INSIGHTS_FR } from './insights';
-import { REVIEWER_FR } from './reviewer';
+import { TRUST_FR } from './trust';
+import { FOOT_CHECK_FR } from './foot-check';
+import { STORY_FR } from './story';
+import { V3_A_FR } from './v3-a';
+import { V3_B_FR } from './v3-b';
+import { V3_C_FR } from './v3-c';
+import { V3_D_FR } from './v3-d';
+import { OFFER3_FR } from './offer3';
 
 /**
  * Assembled from its domain files, then checked against English as a whole.
@@ -52,12 +58,18 @@ export const fr: CatalogueFor<'fr'> = {
   ...UPDATE_FR,
   ...DONE_FR,
   ...STREAKS_FR,
-  ...STICKERS_FR,
   ...RECAP_FR,
   ...HOME_OFFER_FR,
   ...CANCEL_FR,
   ...PASS_FR,
   ...COMMUNITY_FR,
   ...INSIGHTS_FR,
-  ...REVIEWER_FR,
+  ...TRUST_FR,
+  ...FOOT_CHECK_FR,
+  ...STORY_FR,
+  ...V3_A_FR,
+  ...V3_B_FR,
+  ...V3_C_FR,
+  ...V3_D_FR,
+  ...OFFER3_FR,
 };

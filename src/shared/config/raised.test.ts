@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import { contrast, filledFace, labelOn, mix, readableOn, shade } from '@/shared/lib/color';
 
 import { DEPTH, RAISED_BORDER, filled, raised } from './raised';
-import { PRIMARY, accents, palette } from './theme';
+import { PRIMARY, accents, palette } from './classic-theme';
 
 const SCHEMES = ['light', 'dark'] as const;
 /**

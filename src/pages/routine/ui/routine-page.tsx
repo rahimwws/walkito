@@ -6,10 +6,9 @@ import LeftToRightListNumberIcon from '@hugeicons/core-free-icons/LeftToRightLis
 import ManIcon from '@hugeicons/core-free-icons/ManIcon';
 import SquareLock02Icon from '@hugeicons/core-free-icons/SquareLock02Icon';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react-native';
-import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, {
   interpolate,
@@ -30,8 +29,11 @@ import {
   type ProtocolPosition,
 } from '@/entities/protocols';
 import { accents, fonts, meterColors, palette } from '@/shared/config';
+import { colors as tokens } from '@/shared/config';
+import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
+import { NavGlass, useNavGlass } from '@/shared/ui/glass';
 import { PRIMARY_BUTTON_HEIGHT, PrimaryButton } from '@/shared/ui/primary-button';
 import { thumbFor } from '@/widgets/session-player';
 
@@ -55,7 +57,7 @@ const HERO_SHARE = 0.46;
 /** The band at the foot of the picture that melts it into the page. */
 const BLEND = 48;
 const SIDE_PAD = 20;
-const BACK_SIZE = 40;
+const BACK_SIZE = 48;
 const TILE = 52;
 
 /** Over the photograph the text is always light, whatever the scheme. */
@@ -76,17 +78,17 @@ function clear(hex: string): string {
 }
 
 export function RoutinePage() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
   const protocol: Protocol | null =
     id != null && id in PROTOCOLS_BY_ID ? PROTOCOLS_BY_ID[id as ProtocolId] : null;
 
   // A link to a routine that does not exist lands on the list of the ones
   // that do, rather than on a blank page.
-  if (protocol == null) return <Redirect href="/quick" />;
-  return <Routine protocol={protocol} />;
+  if (protocol == null) return <Redirect href="/exercises" />;
+  return <Routine protocol={protocol} from={from} />;
 }
 
-function Routine({ protocol }: { protocol: Protocol }) {
+function Routine({ protocol, from }: { protocol: Protocol; from?: string }) {
   const scheme = useColorScheme();
   const colors = palette[scheme];
   const meter = meterColors[scheme];
@@ -97,12 +99,18 @@ function Routine({ protocol }: { protocol: Protocol }) {
   const t = useT();
 
   const { locked, running, start, stop } = useStartRoutine(protocol);
+  // The first-step routine, opened from its morning: counted from start to end.
+  const firstSteps = protocol?.id === 'first_steps';
+  useEffect(() => {
+    if (running && firstSteps)
+      track('first_step_session_started', { from: from === 'notification' ? 'notification' : 'app_open' });
+  }, [running, firstSteps, from]);
 
   const heroHeight = Math.round(height * HERO_SHARE);
 
   const leave = () => {
     if (router.canGoBack()) router.back();
-    else router.replace('/quick');
+    else router.replace('/exercises');
   };
 
   /**
@@ -128,7 +136,7 @@ function Routine({ protocol }: { protocol: Protocol }) {
   }));
 
   const page = colors.background;
-  const glass = isLiquidGlassAvailable();
+  const glass = useNavGlass();
 
   return (
     <View style={styles.screen}>
@@ -277,24 +285,15 @@ function Routine({ protocol }: { protocol: Protocol }) {
         accessibilityRole="button"
         accessibilityLabel={t('common.back')}
         onPress={leave}
-        hitSlop={8}
-        style={({ pressed }) => [
-          styles.back,
-          { top: insets.top + 8 },
-          pressed && { opacity: 0.7 },
-        ]}>
-        {glass ? (
-          <GlassView
-            glassEffectStyle="regular"
-            tintColor="rgba(17,17,19,0.28)"
-            style={styles.backFace}>
-            <HugeiconsIcon icon={ArrowLeft02Icon} size={22} color={ON_PHOTO} strokeWidth={2} />
-          </GlassView>
-        ) : (
-          <View style={[styles.backFace, styles.backSolid]}>
-            <HugeiconsIcon icon={ArrowLeft02Icon} size={22} color={ON_PHOTO} strokeWidth={2} />
-          </View>
-        )}
+        style={[styles.back, { top: insets.top + 8 }]}>
+        <NavGlass variant="clear" style={styles.backFace}>
+          <HugeiconsIcon
+            icon={ArrowLeft02Icon}
+            size={22}
+            color={glass ? ON_PHOTO : tokens.text}
+            strokeWidth={2}
+          />
+        </NavGlass>
       </Pressable>
 
       {/* Start, pinned over a fade of the page so the last row shows through
@@ -323,6 +322,7 @@ function Routine({ protocol }: { protocol: Protocol }) {
           protocol={protocol}
           onClose={stop}
           onFinished={() => {
+            if (firstSteps) track('first_step_session_completed');
             stop();
             leave();
           }}
@@ -440,7 +440,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  backSolid: { backgroundColor: 'rgba(17,17,19,0.55)' },
   dock: {
     position: 'absolute',
     left: 0,

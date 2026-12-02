@@ -24,7 +24,7 @@ export const JOURNEY_DE = {
   'onboarding.role.blurb': 'Damit der Plan zu deinem Tag passt, nicht zu dem von jemand anderem.',
   'onboarding.role.running': 'Laufen',
   'onboarding.role.feet': 'Den ganzen Tag im Stehen arbeiten',
-  'onboarding.role.both': 'Beides',
+  'onboarding.role.both': 'Laufen und Arbeit im Stehen',
   'onboarding.role.walking': 'Gehen im Alltag',
   'onboarding.runner.titleRunning': 'Wie läufst du, {name}?',
 
@@ -40,7 +40,7 @@ export const JOURNEY_DE = {
   // ── Where it hurts ───────────────────────────────────────────────────────
   'onboarding.react.areaHeel': 'Das Häufigste hier.',
   'onboarding.react.areaFoot': 'Genau da setzt der Plan an.',
-  'onboarding.react.areaAchilles': 'Sie spricht gut auf langsame Belastung an.',
+  'onboarding.react.areaAchilles': 'Der Plan belastet sie langsam.',
   'onboarding.react.areaCalf': 'Sie zieht an allem darunter.',
   'onboarding.react.areaShin': 'Die Belastung stieg schneller als die Beine mitkamen.',
   'onboarding.react.areaNone': 'Gute Zeit, um aufzubauen.',
@@ -76,7 +76,7 @@ export const JOURNEY_DE = {
   'onboarding.react.yearTitle': 'Das ist eine lange Zeit.',
   'onboarding.react.yearBody': 'Meist hat sich die Belastung nie geändert. Das ändern wir.',
   'onboarding.react.longerTitle': 'Über ein Jahr. Das nehmen wir ernst.',
-  'onboarding.react.longerBody': 'Es braucht eine andere Belastung, nicht mehr Ruhe.',
+  'onboarding.react.longerBody': 'Der Plan beginnt sanft und steigert sich langsam.',
 
   // ── Morning pain ─────────────────────────────────────────────────────────
   'onboarding.morning.title': 'Schmerz bei den ersten Schritten heute?',
@@ -130,7 +130,7 @@ export const JOURNEY_DE = {
 
   // ── Goal ─────────────────────────────────────────────────────────────────
   'onboarding.goal.titleShort': 'Was ist dir am wichtigsten?',
-  'onboarding.goal.mornings': 'Leichtere Morgen',
+  'onboarding.goal.mornings': 'Morgens ohne Schmerz bei den ersten Schritten',
   'onboarding.goal.backToRunning': 'Zurück zum Laufen',
   'onboarding.goal.shift': 'Eine Schicht mit weniger Schmerzen schaffen',
 
@@ -144,8 +144,7 @@ export const JOURNEY_DE = {
   'onboarding.reflection.feetDaily': '{band} am Tag auf den Beinen',
 
   // ── Halfway ──────────────────────────────────────────────────────────────
-  'onboarding.midway.nothing': 'Gerade tut nichts weh',
-
+  'onboarding.midway.nothing': 'Zur Vorbeugung',
   // ── Why it still hurts ───────────────────────────────────────────────────
   'onboarding.why.title': 'Warum es noch wehtut, {name}',
   'onboarding.why.patternHead': 'Das Muster',
@@ -190,42 +189,42 @@ export const JOURNEY_DE = {
   'onboarding.react.equipmentSome': 'Wir planen drumherum.',
 
   // ── The 30-second check ──────────────────────────────────────────────────
-  'onboarding.test.introTitle': 'Kurzer Check: steh auf',
-  'onboarding.test.introBody': 'Zwei Checks, 30 Sekunden.',
-  'onboarding.test.introBalance': 'Auf einem Bein stehen',
-  'onboarding.test.start': 'Check starten',
+  // The move shown after the pain map, and what the 30-second check showed.
+  'onboarding.move.eyebrow': 'Eine der Übungen aus deinem Plan',
+  'onboarding.result.archYes': 'Ein Fußgewölbe zeigt sich, wenn dein großer Zeh hochgeht.',
+  'onboarding.result.archYesPlan': 'Das Gewölbe länger zu halten ist eines der Ziele deines Plans.',
+  'onboarding.result.archNo': 'Dein Fußgewölbe bleibt, wie es ist, wenn dein großer Zeh hochgeht.',
+  'onboarding.result.archNoPlan': 'Dein Plan setzt seine Ziele dort, wo Training etwas ändern kann.',
+  'onboarding.result.archUnsure': 'Das Gewölbe war schwer zu erkennen. Das ist häufig so.',
+  'onboarding.result.archUnsurePlan': 'Dein Plan behält seine üblichen Ziele. Dein erster Test schaut noch einmal hin.',
   'onboarding.test.notNow': 'Überspringen',
-  'onboarding.test.meta': 'Check {n} von {total}',
-  'onboarding.test.toeStep1': 'Stell dich mit flachen, lockeren Füßen hin.',
+  'onboarding.test.toeStep1': 'Bleib sitzen, beide Füße flach auf dem Boden.',
   'onboarding.test.toeStep2': 'Heb nur den großen Zeh. Die anderen bleiben unten.',
   'onboarding.test.toeQuestion': 'Zeigt sich ein Gewölbe unter deinem Fuß?',
   'onboarding.test.toeYes': 'Ja, ein Gewölbe zeigt sich',
   'onboarding.test.toeNo': 'Nein',
   'onboarding.test.toeUnsure': 'Nicht sicher',
-  'onboarding.test.balanceBody': 'Heb einen Fuß. Tippe auf Stopp, wenn er den Boden berührt.',
-  'onboarding.test.startLeft': 'Linkes Bein starten',
-  'onboarding.test.startRight': 'Rechtes Bein starten',
-  'onboarding.test.stop': 'Stopp',
   'onboarding.test.left': 'Links',
   'onboarding.test.right': 'Rechts',
-  'onboarding.test.seconds': '{count} s',
 
   // ── Building ─────────────────────────────────────────────────────────────
   'onboarding.building.heading': 'Dein Plan wird erstellt',
   'onboarding.building.where': '{where} · morgens {score}/10',
   // Under the place, on the building screen's first card.
-  'onboarding.building.mornings': 'Erste Schritte {score}/10',
+  'onboarding.building.mornings': 'Schmerz bei den ersten Schritten: {score} von 10',
+  'onboarding.building.whereTitle': 'Wo es wehtut: {where}',
   'onboarding.building.safety': 'Sicherheitscheck bestanden',
   'onboarding.building.seated': 'Woche eins startet im Sitzen',
   'onboarding.building.kitAll': 'Alles, was du brauchst, ist zu Hause',
   'onboarding.building.kitWithout': 'Geplant ohne: {items}',
   'onboarding.building.kitNone': 'Keine Ausrüstung nötig',
   'onboarding.building.choosing': 'Deine erste Woche wird gewählt…',
+  'onboarding.building.chosen': 'Deine erste Woche steht',
   'onboarding.building.ctaWeek': 'Meine erste Woche ansehen',
 
   // ── The coach ────────────────────────────────────────────────────────────
   'onboarding.coach.toeTry': 'Probier es gleich aus und heb nur den großen Zeh an.',
-  'onboarding.coach.beatFeet': 'Jetzt zu deinen Füßen.',
+  'onboarding.coach.beatFeet': 'Tippe auf die Stelle oder wähle einen Namen.',
   'onboarding.coach.beatGoal': 'Jetzt zu dem, was du dir wünschst.',
   'onboarding.coach.midway': 'Die Hälfte ist geschafft, {name}.',
   'onboarding.coach.planReady': 'Dein Plan ist fertig, {name}.',
@@ -276,9 +275,6 @@ export const JOURNEY_DE = {
   'setup.widget.nudgeBody': 'Keine Eile. Es sind drei Tipps, und so kommst du jeden Morgen am leichtesten zurück. Soll ich es dir noch mal zeigen?',
   'setup.widget.nudgeAgain': 'Noch mal zeigen',
   'setup.widget.nudgeLater': 'Vielleicht später',
-  'setup.widget.addedTitle': 'Es ist auf deinem Home-Bildschirm',
-  'setup.widget.addedBlurb': 'Wir sehen uns dort morgen früh.',
-  'setup.widget.addedCta': 'Weiter',
   'setup.next': 'Weiter',
   'setup.done': 'Fertig',
   'setup.finish': 'Fertig',

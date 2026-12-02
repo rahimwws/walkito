@@ -1,4 +1,3 @@
-import { useFonts } from 'expo-font';
 import { useEffect, type ComponentType, type ReactNode } from 'react';
 import { Stack } from 'expo-router/stack';
 import { StatusBar } from 'expo-status-bar';
@@ -11,6 +10,8 @@ import {
   NavThemeProvider,
   PaywallRoot,
   useOfferNotifications,
+  useDayOneReminder,
+  useFirstStep,
   usePendingOfferPresenter,
   useHealthPipeline,
   useNotificationScheduler,
@@ -28,16 +29,24 @@ import {
   useReferralSync,
   useQuickActions,
   useDevLinks,
+  useNotificationOpens,
   useOneLinks,
   usePendingLink,
 } from '@/app/providers';
 import { AppUpdateHost, updateRestartHoldMs } from '@/features/app-update';
-import { useDevOfferWall } from '@/features/home-tour';
+import { dayOneWentWell, devPreviewOfferWall, offerAfterDayOne, useDevOfferWall } from '@/features/home-tour';
 import { HomeWidgetSync } from '@/features/home-widget';
 import { endResumeActivities } from '@/pages/onboarding';
 import { PassSetPreview } from '@/widgets/pass-checkout';
 import { SessionDonePreview } from '@/widgets/session-player';
-import { useAccessLapsed, useBrowsingLapsed, useEntitled, usePaywallSkipped } from '@/entities/purchase';
+import {
+  closePlans,
+  useAccessLapsed,
+  useBrowsingLapsed,
+  useEntitled,
+  usePaywallSkipped,
+  usePlansAsked,
+} from '@/entities/purchase';
 import {
   armHomeTour,
   useAccountOwed,
@@ -45,40 +54,28 @@ import {
   useOnboarded,
   useSetupPending,
 } from '@/entities/session';
-import { fontAssets } from '@/shared/config';
 import { configureObserve, markInteractive } from '@/shared/lib/observe';
 // Imported for its module-scope side effect as much as anything: reading the
 // stored preference applies the saved appearance before the first render.
-import '@/shared/lib/theme';
+import { useColorScheme } from '@/shared/lib/theme';
 import { IntroRevealProvider, SplashReveal } from '@/shared/ui/splash';
 
+import { FORM_SHEET, sheetRouteOptions } from './form-sheet';
 import { OfferWall } from './offer-wall';
 import { runStoreShots } from '../providers/store-shots';
 
 /**
  * The app shell: fonts, theme, gesture root, routes.
  *
- * The launch is one continuous shot: the native splash (the mascot in a
- * 200 pt square on the background colour), then `SplashReveal`'s identical
- * first frame, then the app opening through the mascot as he leaps at the
- * screen. The same picture ends an over-the-air update's restart, so a reload
- * lands in the same place a cold start does.
- *
- * The splash before it was removed for delaying the first screen: a Lottie
- * that had to finish before anything else could show, which pushed the welcome
- * screen's own introduction a second and a half back. This one is not that.
- * The navigator mounts underneath it the moment the fonts resolve, exactly as
- * it would with no splash at all; the overlay only covers it, and the reveal
- * is the first screen appearing. It adds under 0.9 s after the fonts (two
- * frames for the first screen to lay out, then the 0.74 s reveal), never waits
- * on anything slow, and starts 2.5 s after launch at the latest whatever it is
- * still waiting for (`REVEAL_BY_MS` in `shared/ui/splash`), so it cannot shut
- * the app away. With Reduce Motion it is a quarter-second fade.
+ * The launch: the native splash (plain white), then `SplashReveal`'s identical
+ * white with the wordmark, then a quarter-second fade onto the app, which
+ * mounts underneath the moment the fonts resolve. It starts 2.5 s after launch
+ * at the latest (`REVEAL_BY_MS` in `shared/ui/splash`), so it cannot shut the
+ * app away. The same overlay ends an over-the-air update's restart.
  *
  * `IntroRevealProvider` stays pinned true. The staggered reveal it drives was
- * choreographed for the old splash's fade, and under a zoom that already
- * brings the whole screen in it would only delay content. Held at true, every
- * `IntroReveal` renders its children immediately and animates nothing.
+ * choreographed for an older splash, and under the fade it would only delay
+ * content. Held at true, every `IntroReveal` renders its children immediately and animates nothing.
  *
  * Add new top-level routes as `Stack.Screen` entries here (modals, full-screen
  * flows). Tabs live one level down, in `tabs-layout`.
@@ -104,6 +101,14 @@ const ObserveRoot: ComponentType<{ children: ReactNode }> = (() => {
   }
 })();
 
+/** The status bar in the scheme the app renders in, which a held dark
+ * (the classic onboarding and paywall) can differ from the system's: 'auto'
+ * reads the system and would draw dark text on their dark pages. */
+function SchemeStatusBar() {
+  const scheme = useColorScheme();
+  return <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />;
+}
+
 export function RootLayout() {
   return (
     <ObserveRoot>
@@ -113,10 +118,6 @@ export function RootLayout() {
 }
 
 function RootLayoutInner() {
-  // The fonts that are files: Inter for the note sheet, and on Android Nunito
-  // (Expo Go can't embed fonts at build time). iOS draws the app's face from
-  // the system, so nothing of it loads here.
-  const [fontsReady, fontError] = useFonts(fontAssets);
   // Read synchronously from MMKV, so the very first paint mounts the right
   // stack rather than flashing Home and swapping.
   // Not bypassed in development builds. It was, to get a simulator past Sign in
@@ -161,6 +162,12 @@ function RootLayoutInner() {
   // than on the sheet: the tap can be what launches the app, in which case no
   // screen has mounted yet to hear it.
   useOfferNotifications();
+  // Counts every notification tap (`notification_opened`), the launching one
+  // included.
+  useNotificationOpens();
+  // The Day 1 reminder for somebody who left without buying or doing the two
+  // free minutes: laid as the app is left, taken back as it is opened.
+  useDayOneReminder(onboarded, entitled, lapsed);
   // Raises the offer over Home a beat after the flow finishes.
   usePendingOfferPresenter();
   // Keeps the home screen's long-press shortcuts in step with what we know, and
@@ -192,24 +199,53 @@ function RootLayoutInner() {
   // otherwise kept and opened once they are. Email links tapped before the
   // onboarding was done open through the second hook too.
   //
-  // Somebody who skipped the paywall gets the tabs too, for what is free: the
-  // "Day 1" card's two-minute session and the Home tour after it
-  // (`tryingOut`). Once the tour is done the offer wall stands over Home
-  // (`OfferWall`) until a purchase, so the rest of the app stays behind it, as
-  // it stayed behind the paywall.
+  // Somebody who skipped the paywall gets the tabs too (`tryingOut`): the
+  // "Day 1" card's two-minute session (or "Later") and the Home tour, then the
+  // app to look around, with every session but Day 1 locked
+  // (`lookingAround`). A locked tap raises the plans over Home (`OfferWall`),
+  // and closing them leaves them where they were.
   const skipped = usePaywallSkipped();
   const tourState = useHomeTourState();
   const tryingOut = onboarded && !entitled && !lapsed && skipped;
   const devWall = useDevOfferWall();
-  const offerWall = (tryingOut && tourState === 'done') || devWall;
+  const plansUp = usePlansAsked();
+  const offerWall = (tryingOut && plansUp) || devWall;
+  // Bought or restored over the plans: down with them, so a later lapse does
+  // not open on them.
+  useEffect(() => {
+    if (!tryingOut) closePlans();
+  }, [tryingOut]);
+  const closeWall = () => {
+    closePlans();
+    devPreviewOfferWall(false);
+  };
   // A skip from before the tour existed has no tour armed: it gets one, or
   // Home would be open with nothing in front of it and no offer after.
   useEffect(() => {
     if (tryingOut && tourState === 'off') armHomeTour();
   }, [tryingOut, tourState]);
+  // The tour over, with Day 1 behind her: the plans once more, "Day 1 done"
+  // (once per person; `offerAfterDayOne`).
+  useEffect(() => {
+    if (tryingOut && tourState === 'done') offerAfterDayOne();
+  }, [tryingOut, tourState]);
   const tabsReachable = onboarded && ((entitled && !setupPending) || (lapsed && browsing) || tryingOut);
+  // Where a guarded route sends you. Without it expo-router falls back to the
+  // shortest unguarded route name, which opened a fresh install on /profile.
+  const door = !onboarded
+    ? '/onboarding'
+    : tabsReachable
+      ? '/'
+      : entitled
+        ? '/setup'
+        : lapsed
+          ? '/expired'
+          : '/offer';
   useOneLinks(tabsReachable);
   usePendingLink(tabsReachable);
+  // The first-step routine's morning: the notification's tap, or the first
+  // open that morning.
+  useFirstStep(onboarded, tabsReachable);
   // The onboarding's Lock Screen reminder has done its job once they have
   // bought or are inside the app.
   const pastOnboarding = onboarded && (entitled || tabsReachable);
@@ -221,7 +257,8 @@ function RootLayoutInner() {
   // so does any offer to update the app: somebody on the paywall is not yet a
   // customer, and "update first" there is a reason to leave.
   const homeIsTheirs = tabsReachable && entitled && tourState !== 'armed' && !offerWall;
-  useReviewOnThirdOpen(homeIsTheirs);
+  // And only after a good Day 1: done, and not answered "Hard".
+  useReviewOnThirdOpen(homeIsTheirs && dayOneWentWell());
   // Clears a Live Activity left pinned to the Dynamic Island by a crash. At the
   // root because the earliest moment is the point — the player swept these too,
   // but only when a new session began.
@@ -241,14 +278,12 @@ function RootLayoutInner() {
   // A `$screen` per route, for the paths and retention charts in PostHog.
   useScreenTracking();
 
-  // Interactive once the fonts have resolved and the first real screen has had
-  // a frame to paint — the end of the `tti` measurement in EAS Observe.
-  const ready = fontsReady || fontError != null;
+  // Interactive once the first real screen has had a frame to paint — the end
+  // of the `tti` measurement in EAS Observe.
   useEffect(() => {
-    if (!ready) return;
     const frame = requestAnimationFrame(() => markInteractive());
     return () => cancelAnimationFrame(frame);
-  }, [ready]);
+  }, []);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -259,124 +294,136 @@ function RootLayoutInner() {
         <IntroRevealProvider value>
           <NavThemeProvider>
             <PaywallRoot>
-              {fontsReady || fontError ? (
-                <Stack>
-                  {/* The two halves of the app are mutually exclusive stacks,
-                      not a route pushed over another. Finishing the
-                      questionnaire flips the guard, expo-router unmounts the
-                      onboarding stack, and back has nothing to return to — the
-                      one-way door the navigation laws ask for. A `replace` would
-                      leave /onboarding reachable; this makes it not exist.
+              <Stack>
+                {/* The two halves of the app are mutually exclusive stacks,
+                    not a route pushed over another. Finishing the
+                    questionnaire flips the guard, expo-router unmounts the
+                    onboarding stack, and back has nothing to return to — the
+                    one-way door the navigation laws ask for. A `replace` would
+                    leave /onboarding reachable; this makes it not exist.
 
-                      Both halves must be guarded, and on opposite conditions:
-                      `Stack.Protected` gates *availability*, it does not
-                      navigate, so if (tabs) stayed reachable the initial "/"
-                      would resolve to it and onboarding would never show.
+                    Both halves must be guarded, and on opposite conditions:
+                    `Stack.Protected` gates *availability*, it does not
+                    navigate, so if (tabs) stayed reachable the initial "/"
+                    would resolve to it and onboarding would never show.
 
-                      `guard` means *available*, not *blocked*. Both were the
-                      wrong way round from the first commit: onboarding was gated
-                      on having finished onboarding, so a new user — for whom the
-                      flag is false — found the flow unavailable and landed on
-                      Home, and had the guard ever flipped they would have been
-                      thrown back into the flow with the tabs unreachable. The
-                      comment above described the intended behaviour the whole
-                      time, which is why it read as correct. */}
-                  <Stack.Protected guard={!onboarded}>
-                    <Stack.Screen
-                      name="onboarding"
-                      options={{ headerShown: false, animation: 'fade', gestureEnabled: false }}
-                    />
-                  </Stack.Protected>
+                    `guard` means *available*, not *blocked*. Both were the
+                    wrong way round from the first commit: onboarding was gated
+                    on having finished onboarding, so a new user — for whom the
+                    flag is false — found the flow unavailable and landed on
+                    Home, and had the guard ever flipped they would have been
+                    thrown back into the flow with the tabs unreachable. The
+                    comment above described the intended behaviour the whole
+                    time, which is why it read as correct. */}
+                <Stack.Protected redirectTo={door} guard={!onboarded}>
+                  <Stack.Screen
+                    name="onboarding"
+                    options={{ headerShown: false, animation: 'fade', gestureEnabled: false }}
+                  />
+                </Stack.Protected>
 
-                  {/* The wall, as a third state of the same door rather than a
-                      sheet somebody has to fail to dismiss.
+                {/* The wall, as a third state of the same door rather than a
+                    sheet somebody has to fail to dismiss.
 
-                      A form sheet with the grabber off and the gesture disabled
-                      is still a sheet: there is a screen behind it, the OS knows
-                      it, and every version of iOS finds one more way to get back
-                      to what it can see. Guarding the tabs instead means there is
-                      nothing behind the paywall to reach — the same mechanism
-                      that makes onboarding a one-way door.
+                    A form sheet with the grabber off and the gesture disabled
+                    is still a sheet: there is a screen behind it, the OS knows
+                    it, and every version of iOS finds one more way to get back
+                    to what it can see. Guarding the tabs instead means there is
+                    nothing behind the paywall to reach — the same mechanism
+                    that makes onboarding a one-way door.
 
-                      Not shown to somebody whose paid access has ended: they get
-                      `expired` below instead. This door is for a first
-                      purchase.
+                    Not shown to somebody whose paid access has ended: they get
+                    `expired` below instead. This door is for a first
+                    purchase.
 
-                      A hard paywall: there is no way into the app without
-                      buying. "Not now" on it leads to the one-time trial offer
-                      and the offers after it, on this same screen
-                      (`pages/offer` draws them in place of the plans), so
-                      somebody who skipped it is still here, and still without
-                      the tabs. */}
-                  <Stack.Protected guard={onboarded && !entitled && !lapsed && !skipped}>
-                    <Stack.Screen
-                      name="offer"
-                      options={{
-                        headerShown: false,
-                        // A screen, not a sheet, when it is the gate: a sheet
-                        // implies something to go back to.
-                        presentation: 'card',
-                        gestureEnabled: false,
-                        animation: 'fade',
-                      }}
-                    />
-                  </Stack.Protected>
+                    A hard paywall: there is no way into the app without
+                    buying. "Not now" on it leads to the one-time trial offer
+                    and the offers after it, on this same screen
+                    (`pages/offer` draws them in place of the plans), so
+                    somebody who skipped it is still here, and still without
+                    the tabs. */}
+                <Stack.Protected redirectTo={door} guard={onboarded && !entitled && !lapsed && !skipped}>
+                  <Stack.Screen
+                    name="offer"
+                    options={{
+                      headerShown: false,
+                      // A screen, not a sheet, when it is the gate: a sheet
+                      // implies something to go back to.
+                      presentation: 'card',
+                      gestureEnabled: false,
+                      animation: 'fade',
+                    }}
+                  />
+                </Stack.Protected>
 
-                  {/* A subscription that ended, which is not the same door as the
-                      paywall — see the note on `lapsed` above. Guarded on
-                      `!browsing` so answering it with "Not now" is answering it
-                      once, rather than meeting it again every cold launch. */}
-                  <Stack.Protected guard={onboarded && !entitled && lapsed && !browsing}>
-                    <Stack.Screen
-                      name="expired"
-                      options={{
-                        headerShown: false,
-                        presentation: 'card',
-                        gestureEnabled: false,
-                        animation: 'fade',
-                      }}
-                    />
-                  </Stack.Protected>
+                {/* A subscription that ended, which is not the same door as the
+                    paywall — see the note on `lapsed` above. Guarded on
+                    `!browsing` so answering it with "Not now" is answering it
+                    once, rather than meeting it again every cold launch. */}
+                <Stack.Protected redirectTo={door} guard={onboarded && !entitled && lapsed && !browsing}>
+                  <Stack.Screen
+                    name="expired"
+                    options={{
+                      headerShown: false,
+                      presentation: 'card',
+                      gestureEnabled: false,
+                      animation: 'fade',
+                    }}
+                  />
+                </Stack.Protected>
 
-                  {/* Paid, or browsing their own history after access ended. The
-                      second case is read-only: the session player refuses
-                      to start anything while `sessionsLocked()` holds. */}
-                  {/* Straight after the first purchase, once: the same one-way door
-                      as the paywall, so there is nothing behind it to swipe to. */}
-                  <Stack.Protected guard={onboarded && entitled && setupPending}>
-                    <Stack.Screen
-                      name="setup"
-                      options={{
-                        headerShown: false,
-                        presentation: 'card',
-                        gestureEnabled: false,
-                        animation: 'fade',
-                      }}
-                    />
-                  </Stack.Protected>
+                {/* Paid, or browsing their own history after access ended. The
+                    second case is read-only: the session player refuses
+                    to start anything while `sessionsLocked()` holds. */}
+                {/* Straight after the first purchase, once: the same one-way door
+                    as the paywall, so there is nothing behind it to swipe to. */}
+                <Stack.Protected redirectTo={door} guard={onboarded && entitled && setupPending}>
+                  <Stack.Screen
+                    name="setup"
+                    options={{
+                      headerShown: false,
+                      presentation: 'card',
+                      gestureEnabled: false,
+                      animation: 'fade',
+                    }}
+                  />
+                </Stack.Protected>
 
-                  {/* The tabs: paid and past setup, or browsing after access
-                      ended (above). `tabsReachable`, so the links wait for the
-                      same thing. */}
-                  <Stack.Protected guard={tabsReachable}>
-                    <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                    {/* A routine from the Quick tab or Home's row: a pushed
-                        page over the tabs, under the same guard, so it goes
-                        wherever the tabs go. */}
-                    <Stack.Screen name="routine/[id]" options={{ headerShown: false }} />
-                  </Stack.Protected>
+                {/* The tabs: paid and past setup, or browsing after access
+                    ended (above). `tabsReachable`, so the links wait for the
+                    same thing. */}
+                <Stack.Protected redirectTo={door} guard={tabsReachable}>
+                  <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                  {/* A routine from the Quick tab or Home's row: a pushed
+                      page over the tabs, under the same guard, so it goes
+                      wherever the tabs go. */}
+                  <Stack.Screen name="routine/[id]" options={{ headerShown: false }} />
+                  {/* One move: its clip, how to do it and "Can't do this", as
+                      a native sheet over Session detail or the plan. */}
+                  <Stack.Screen
+                    name="move/[id]"
+                    options={{
+                      presentation: 'formSheet',
+                      headerShown: false,
+                      sheetAllowedDetents: [0.5, 1],
+                      sheetGrabberVisible: true,
+                      sheetCornerRadius: 28,
+                    }}
+                  />
+                </Stack.Protected>
 
-                  {/* Where an email button lands (`/open/today`, `/open/plan` …).
-                      Outside every guard, so a link always resolves; it renders
-                      nothing, records the click and replaces itself with the
-                      screen the email meant — see `pages/open`. */}
-                  <Stack.Screen name="open/[...path]" options={{ headerShown: false, animation: 'none' }} />
+                {/* Where an email button lands (`/open/today`, `/open/plan` …).
+                    Outside every guard, so a link always resolves; it renders
+                    nothing, records the click and replaces itself with the
+                    screen the email meant — see `pages/open`. */}
+                <Stack.Screen name="open/[...path]" options={{ headerShown: false, animation: 'none' }} />
 
-                  {/* The account, as a pushed screen rather than a sheet.
-                      Everything else reached from the header is an aside you
-                      dismiss back out of; this is somewhere you go, and it holds
-                      the exits Apple expects to be findable rather than
-                      dismissed past. */}
+                {/* The account, as a pushed screen rather than a sheet.
+                    Everything else reached from the header is an aside you
+                    dismiss back out of; this is somewhere you go, and it holds
+                    the exits Apple expects to be findable rather than
+                    dismissed past. */}
+                <Stack.Protected redirectTo={door} guard={tabsReachable}>
                   <Stack.Screen
                     name="profile"
                     options={{
@@ -384,39 +431,61 @@ function RootLayoutInner() {
                       presentation: 'card',
                     }}
                   />
+                </Stack.Protected>
 
-                  {/* Native form sheet sized to its content, so the list rises
-                      only as far as it needs and the app stays visible behind
-                      it. */}
+                {/* Native form sheet sized to its content, so the list rises
+                    only as far as it needs and the app stays visible behind
+                    it. */}
+                <Stack.Screen
+                  name="settings"
+                  options={{
+                    presentation: 'formSheet',
+                    headerShown: false,
+                    // Android's sheet sized to its content stops at the screen
+                    // edge and never scrolls, which cut Settings off halfway.
+                    // A fixed, nearly full height scrolls like any other screen.
+                    sheetAllowedDetents: Platform.OS === 'android' ? [0.94] : 'fitToContents',
+                    sheetGrabberVisible: true,
+                    sheetCornerRadius: 28,
+                  }}
+                />
+                {/* One day off the path, same treatment: a missed day is two
+                    lines and a completed retest is a table, and neither should
+                    rise higher than it needs to. */}
+                <Stack.Screen
+                  name="day/[day]"
+                  options={{
+                    presentation: 'formSheet',
+                    headerShown: false,
+                    sheetAllowedDetents: 'fitToContents',
+                    sheetGrabberVisible: true,
+                    sheetCornerRadius: 28,
+                  }}
+                />
+                {/* Today's two sheets: "Why today looks like this" and the
+                    first-step wake time. Guarded with the tabs so neither can
+                    become the launch fallback (see `sheet-route.tsx`). */}
+                <Stack.Protected redirectTo={door} guard={tabsReachable}>
+                  <Stack.Screen name="why" options={FORM_SHEET} />
+                  <Stack.Screen name="first-step-time" options={FORM_SHEET} />
+                </Stack.Protected>
+                {/* Native form sheets (spec §4), `/sheet/<name>`, outside
+                    every guard so a sheet opened from the onboarding, the
+                    setup or the tabs finds its route. Each is opened by its
+                    host through `useSheetRoute` (`shared/lib/sheet-route`);
+                    one dynamic route so it never becomes a guard's fallback
+                    (`sheet-route.tsx`). */}
+                <Stack.Screen name="sheet/[name]" options={sheetRouteOptions} />
+                {/* "You're in" after a purchase or a restore: a one-way door
+                    over the tabs, raised by `useYoureInPresenter`. */}
+                <Stack.Protected redirectTo={door} guard={tabsReachable}>
                   <Stack.Screen
-                    name="settings"
-                    options={{
-                      presentation: 'formSheet',
-                      headerShown: false,
-                      // Android's sheet sized to its content stops at the screen
-                      // edge and never scrolls, which cut Settings off halfway.
-                      // A fixed, nearly full height scrolls like any other screen.
-                      sheetAllowedDetents: Platform.OS === 'android' ? [0.94] : 'fitToContents',
-                      sheetGrabberVisible: true,
-                      sheetCornerRadius: 28,
-                    }}
+                    name="youre-in"
+                    options={{ headerShown: false, presentation: 'fullScreenModal', gestureEnabled: false, animation: 'fade' }}
                   />
-                  {/* One day off the path, same treatment: a missed day is two
-                      lines and a completed retest is a table, and neither should
-                      rise higher than it needs to. */}
-                  <Stack.Screen
-                    name="day/[day]"
-                    options={{
-                      presentation: 'formSheet',
-                      headerShown: false,
-                      sheetAllowedDetents: 'fitToContents',
-                      sheetGrabberVisible: true,
-                      sheetCornerRadius: 28,
-                    }}
-                  />
-                </Stack>
-              ) : null}
-              <StatusBar style="auto" />
+                </Stack.Protected>
+              </Stack>
+              <SchemeStatusBar />
               {/* An over-the-air update or a new App Store build, offered in a
                   sheet, and the "up to date" note after the restart. Mounted
                   with the fonts, so neither draws in a fallback face. Updates
@@ -431,16 +500,16 @@ function RootLayoutInner() {
                   redraws it. A leaf, so a check-in re-renders it alone rather
                   than this whole layout. */}
               <HomeWidgetSync enabled={onboarded} />
-              {(fontsReady || fontError) && <AppUpdateHost enabled={onboarded} canOffer={homeIsTheirs} />}
-              {/* The offer after the free first run (the day-one session and the
-                  tour), over a blurred Home. */}
-              {(fontsReady || fontError) && <OfferWall visible={offerWall} />}
+              {<AppUpdateHost enabled={onboarded} canOffer={homeIsTheirs} />}
+              {/* The plans over Home, raised by a locked tap while looking
+                  around without buying. */}
+              {<OfferWall visible={offerWall} onClose={closeWall} />}
               {/* Development only: the end-of-session sheet without finishing a
                   session (`?previewDone`, `?previewDone=stopped`). */}
-              {__DEV__ && (fontsReady || fontError) && <SessionDonePreview />}
+              {__DEV__ && <SessionDonePreview />}
               {/* Development only: the pass checkout's "Your 3 months are set"
                   (`?previewPassSet`). */}
-              {__DEV__ && (fontsReady || fontError) && <PassSetPreview />}
+              {__DEV__ && <PassSetPreview />}
             </PaywallRoot>
           </NavThemeProvider>
         </IntroRevealProvider>
@@ -449,7 +518,7 @@ function RootLayoutInner() {
           padding: it covers the whole window from the very first frame,
           before the fonts, and unmounts completely once the app is showing.
           After an update's restart it waits out the reload screen's fade. */}
-      <SplashReveal ready={ready} holdMs={updateRestartHoldMs()} />
+      <SplashReveal ready holdMs={updateRestartHoldMs()} />
     </GestureHandlerRootView>
   );
 }

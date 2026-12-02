@@ -17,14 +17,20 @@ import { WIDGET_IT } from './widget';
 import { UPDATE_IT } from './update';
 import { DONE_IT } from './done';
 import { STREAKS_IT } from './streaks';
-import { STICKERS_IT } from './stickers';
 import { RECAP_IT } from './recap';
 import { HOME_OFFER_IT } from './home-offer';
 import { CANCEL_IT } from './cancel';
 import { PASS_IT } from './pass';
 import { COMMUNITY_IT } from './community';
 import { INSIGHTS_IT } from './insights';
-import { REVIEWER_IT } from './reviewer';
+import { TRUST_IT } from './trust';
+import { FOOT_CHECK_IT } from './foot-check';
+import { STORY_IT } from './story';
+import { V3_A_IT } from './v3-a';
+import { V3_B_IT } from './v3-b';
+import { V3_C_IT } from './v3-c';
+import { V3_D_IT } from './v3-d';
+import { OFFER3_IT } from './offer3';
 
 /**
  * Assembled from its domain files, then checked against English as a whole.
@@ -52,12 +58,18 @@ export const it: CatalogueFor<'it'> = {
   ...UPDATE_IT,
   ...DONE_IT,
   ...STREAKS_IT,
-  ...STICKERS_IT,
   ...RECAP_IT,
   ...HOME_OFFER_IT,
   ...CANCEL_IT,
   ...PASS_IT,
   ...COMMUNITY_IT,
   ...INSIGHTS_IT,
-  ...REVIEWER_IT,
+  ...TRUST_IT,
+  ...FOOT_CHECK_IT,
+  ...STORY_IT,
+  ...V3_A_IT,
+  ...V3_B_IT,
+  ...V3_C_IT,
+  ...V3_D_IT,
+  ...OFFER3_IT,
 };

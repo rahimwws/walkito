@@ -11,7 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { DEPTH, accents, filled, fonts, meterColors, palette, raised, type AccentName } from '@/shared/config';
+import { DEPTH, classicAccents as accents, filled, classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette, raised, type ClassicAccentName as AccentName } from '@/shared/config';
 import { Raised, useRaisedScheme } from '@/shared/ui/raised';
 
 /** Colours cross over this fast: Duolingo swaps them instantly, and a few

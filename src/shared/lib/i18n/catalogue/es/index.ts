@@ -17,14 +17,20 @@ import { WIDGET_ES } from './widget';
 import { UPDATE_ES } from './update';
 import { DONE_ES } from './done';
 import { STREAKS_ES } from './streaks';
-import { STICKERS_ES } from './stickers';
 import { RECAP_ES } from './recap';
 import { HOME_OFFER_ES } from './home-offer';
 import { CANCEL_ES } from './cancel';
 import { PASS_ES } from './pass';
 import { COMMUNITY_ES } from './community';
 import { INSIGHTS_ES } from './insights';
-import { REVIEWER_ES } from './reviewer';
+import { TRUST_ES } from './trust';
+import { FOOT_CHECK_ES } from './foot-check';
+import { STORY_ES } from './story';
+import { V3_A_ES } from './v3-a';
+import { V3_B_ES } from './v3-b';
+import { V3_C_ES } from './v3-c';
+import { V3_D_ES } from './v3-d';
+import { OFFER3_ES } from './offer3';
 
 /**
  * Assembled from its domain files, then checked against English as a whole.
@@ -52,12 +58,18 @@ export const es: CatalogueFor<'es'> = {
   ...UPDATE_ES,
   ...DONE_ES,
   ...STREAKS_ES,
-  ...STICKERS_ES,
   ...RECAP_ES,
   ...HOME_OFFER_ES,
   ...CANCEL_ES,
   ...PASS_ES,
   ...COMMUNITY_ES,
   ...INSIGHTS_ES,
-  ...REVIEWER_ES,
+  ...TRUST_ES,
+  ...FOOT_CHECK_ES,
+  ...STORY_ES,
+  ...V3_A_ES,
+  ...V3_B_ES,
+  ...V3_C_ES,
+  ...V3_D_ES,
+  ...OFFER3_ES,
 };

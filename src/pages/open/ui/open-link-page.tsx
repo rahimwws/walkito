@@ -7,7 +7,8 @@ import { recordEmailLinkOpened } from '@/entities/profile';
 import { requestProtocol } from '@/entities/protocols';
 import { clearBrowsingLapsed, useAccessLapsed, useEntitled } from '@/entities/purchase';
 import { useAccountOwed, useOnboarded, useSetupPending } from '@/entities/session';
-import { track } from '@/shared/lib/analytics';
+import { markInternal, track } from '@/shared/lib/analytics';
+import { forceOnboardingArm } from '@/shared/lib/onboarding-arm';
 import { requestProgram } from '@/shared/lib/program';
 
 import { savePendingLink } from '../model/pending';
@@ -55,6 +56,25 @@ export function OpenLinkPage() {
       void recordEmailLinkOpened(params.e, path);
     }
 
+    // A phone of the team's, marked so its events are not counted as a
+    // customer's (`markInternal`). Never kept for later: it has to hold from
+    // the onboarding on.
+    if (path === 'internal' || path === 'internal/off') {
+      markInternal(path === 'internal');
+      router.replace('/');
+      return;
+    }
+
+    // Which onboarding and paywall this phone gets, whatever the flag says
+    // (`forceOnboardingArm`): `v3` the new ones, `v3/off` the classic ones,
+    // `v3/auto` back to the flag. Never kept for later, as above: it is
+    // opened before the onboarding, on a store build too.
+    if (path === 'v3' || path === 'v3/off' || path === 'v3/auto') {
+      forceOnboardingArm(path === 'v3' ? 'v3' : path === 'v3/off' ? 'classic' : null);
+      router.replace('/');
+      return;
+    }
+
     if (tabsAhead) {
       if (path.length > 0) {
         const query = new URLSearchParams();
@@ -78,7 +98,7 @@ export function OpenLinkPage() {
         return;
       case 'library':
         requestProtocol(target.protocol);
-        router.replace('/quick');
+        router.replace('/exercises');
         return;
       case 'offer':
         // The email's discount is the win-back price, unlocked the same way the

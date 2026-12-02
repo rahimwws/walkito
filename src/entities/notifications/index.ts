@@ -7,6 +7,7 @@ export {
   cancelWinback,
   notificationsAllowed,
   registerPushToken,
+  reportNotificationPermission,
   requestNotificationAccess,
   scheduleWinback,
 } from './model/notifications';
@@ -21,6 +22,7 @@ export {
   clearAll,
   deliveryState,
   explainToday,
+  holdPlanNudgesWhile,
   markDelivered,
   maybeSendStepCheck,
   onAppOpen,
@@ -67,23 +69,42 @@ export {
   wakeMinutes,
 } from './model/wake';
 export { setAudience, type Audience } from './model/audience';
-export { NOTIFICATION_ART, type NotificationArt } from './model/art';
+export {
+  FIRST_STEP_KIND,
+  clampWake,
+  firstStepAt,
+  firstStepDueInApp,
+  firstStepMessage,
+  wakeLabel,
+} from './model/first-step';
+export {
+  devFirstStep,
+  firstStepDueAt,
+  firstStepDueNow,
+  firstStepHandled,
+  isFirstStepTap,
+  markFirstStepHandled,
+  scheduleFirstStep,
+  setFirstStepReady,
+  useFirstStepReady,
+} from './model/first-step-push';
 export { PREVIEW_KIND, previewNotification, type PreviewOptions } from './model/preview';
 export {
-  COMEBACK_KIND,
+  DAY_ONE_KIND,
+  NEXT_DAY_KIND,
   TRIAL_ENDING_KIND,
   cancelComebackPushes,
-  dismissLastChance,
-  endsSoonMessage,
-  lastChanceMessage,
+  cancelDayOneReminders,
+  cancelNextDayPush,
+  nextDayMessage,
   notificationsPossible,
-  prepareComebackPush,
-  releaseComebackPush,
-  scheduleEndsSoonPush,
+  onDayOneTap,
+  scheduleDayOneReminders,
+  scheduleNextDayPush,
   scheduleTrialReminder,
-  sendComebackPush,
+  takeDayOneTap,
   trialEndingMessage,
-  type ComebackDeals,
-  type ReadyComeback,
 } from './model/offer-pushes';
-export { offerPushesAllowed, setOfferPushes, useOfferPushes } from './model/offer-prefs';
+export { DAY_ONE_REMINDERS, dayOneMessage } from './model/day-one';
+export { notificationOpenOf, type NotificationOpen } from './model/tapped';
+export { offerPushesAllowed, setOfferPushes, useOfferPushes, withholdOfferPushes } from './model/offer-prefs';

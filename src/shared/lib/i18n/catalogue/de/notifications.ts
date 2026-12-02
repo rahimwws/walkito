@@ -124,6 +124,17 @@ export const NOTIFICATIONS_DE = {
   'notifications.offerWaitNamed': '{name}, bevor du gehst - {percent}% Rabatt im ersten Jahr',
   'notifications.offerWait': 'Bevor du gehst - {percent}% Rabatt im ersten Jahr',
   'notifications.offerWaitBody': 'Das Jahresabo wartet zu einem niedrigeren Preis. Tippe, um es anzusehen.',
+  // The morning after the first session, for somebody who left the paywall.
+  'notifications.nextDay': 'Tag {day} ist bereit',
+  'notifications.nextDayNamed': '{name}, Tag {day} ist bereit',
+  'notifications.nextDayBody': 'Tag 1 ist geschafft. Der nächste dauert ein paar Minuten.',
+  // The Day 1 reminder, for somebody who left the paywall. See `en`.
+  'notifications.dayOneReady': 'Dein Plan ist fertig',
+  'notifications.dayOneReadyNamed': 'Dein Plan ist fertig, {name}',
+  'notifications.dayOneReadyBody': 'Tag 1 dauert 2 Minuten.',
+  'notifications.dayOneStill': 'Tag 1 ist da, wann immer du magst',
+  'notifications.dayOneStillNamed': '{name}, Tag 1 ist da, wann immer du magst',
+  'notifications.dayOneStillBody': 'Zwei Minuten, im Sitzen.',
 
   // ── Programme expiry ─────────────────────────────────────────────────────
   'notifications.expiryTitle': 'Dein 3-Monats-Pass endet in einer Woche',

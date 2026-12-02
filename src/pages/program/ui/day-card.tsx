@@ -1,217 +1,212 @@
-import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
-import CheckmarkCircle02Icon from '@hugeicons/core-free-icons/CheckmarkCircle02Icon';
+import ArrowDown01Icon from '@hugeicons/core-free-icons/ArrowDown01Icon';
+import ArrowUp01Icon from '@hugeicons/core-free-icons/ArrowUp01Icon';
 import Clock01Icon from '@hugeicons/core-free-icons/Clock01Icon';
-import LockIcon from '@hugeicons/core-free-icons/LockIcon';
-import Target01Icon from '@hugeicons/core-free-icons/Target01Icon';
+import RepeatIcon from '@hugeicons/core-free-icons/RepeatIcon';
+import SquareLock02Icon from '@hugeicons/core-free-icons/SquareLock02Icon';
+import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
+import Timer01Icon from '@hugeicons/core-free-icons/Timer01Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
-import { StyleSheet, Text, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
-import {
-  movePlanFor,
-  movesFor,
-  RETEST_TESTS,
-  type DayStatus,
-  type ProgramDay,
-  type SessionKind,
-} from '@/entities/program';
-import { fonts, meterColors, palette, type AccentName } from '@/shared/config';
-import { useT, type Key } from '@/shared/lib/i18n';
-import { useColorScheme } from '@/shared/lib/theme';
-import { Card3D } from '@/shared/ui/card-3d';
-import { Chip3D } from '@/shared/ui/chip-3d';
-import { FluentIcon, type FluentName } from '@/shared/ui/fluent-icon';
+import { dayLook, doseLabel, exerciseById, fromDateKey, type PlanDay } from '@/entities/program';
+import { bitepal, colors, fonts, target } from '@/shared/config';
+import { useLanguage, useT } from '@/shared/lib/i18n';
+import { FluentIcon } from '@/shared/ui/fluent-icon';
+import { MetaChip } from '@/shared/ui/meta-chip';
+import { MoveCircle, TITLE_SCALE, cardStyle } from '@/widgets/session-player';
 
-import { KIND_LOOK, REST_ART, TEST_LOOK, moveLook } from './kind-tone';
-import { RestButton } from './rest-button';
-
-/** The day's emoji, where the mascot pose used to stand: one figure on the
- * screen is the rule, and it is on today's card. */
-const EMOJI = 34;
-
-/** What a day's work is called. The day sheet reads these same keys — a card
- * that says "Strength" and a sheet that says something else would be describing
- * two different sessions. */
-const KIND_KEY = {
-  strength: 'pages.program.kindStrength',
-  mobility: 'pages.program.kindMobility',
-  balance: 'pages.program.kindBalance',
-  recovery: 'pages.program.kindRecovery',
-} as const satisfies Record<SessionKind, Key>;
-
-/** The three chips a checkpoint card carries, in the order they are tested. */
-const RETEST_ZONE_KEYS = [
-  'pages.program.zoneCalf',
-  'pages.program.zoneArch',
-  'pages.program.zoneBalance',
-] as const satisfies readonly Key[];
+const PHOTO = 46;
+const STATUS = 44;
 
 export type DayCardProps = {
-  day: ProgramDay;
-  status: DayStatus;
-  /**
-   * Opens the day itself — what it holds, what it measured, when it comes up.
-   *
-   * Every card has one, including today's. It is the card, not the button: the
-   * button on today's card starts the session, and a row tap that hijacked it
-   * would make the one actionable card in the list the one place a tap did
-   * something other than what the button under your thumb says.
-   */
-  onOpen?: () => void;
-  /**
-   * When this day opens, in epoch milliseconds — for the next day up only. Null
-   * on every other card: a column of countdowns is a queue, not a plan.
-   */
-  unlockAt?: number | null;
-  /** Starts the session, once the wait is over. */
-  onStart?: () => void;
-  /** The weekly plan's weekday, "WED", in place of "DAY 17". */
-  label?: string;
-  /** The weekly plan has no locks: a day ahead is a preview, not a door. */
-  locks?: boolean;
-  /** A planned rest day: named as rest, with no minutes to count. */
-  rest?: boolean;
+  day: PlanDay;
+  /** "Strength · calves", "Test day", "Rest day". */
+  title: string;
+  /** `YYYY-MM-DD`. */
+  today: string;
+  done: boolean;
+  /** A test day: what its three tests are. */
+  testBody: string;
+  onPreview: (exerciseId: string) => void;
+  /** Looking around without buying: a day ahead is locked, and its corner
+   * mark is a lock. Its moves still open to be read. */
+  locked?: boolean;
 };
 
 /**
- * One day of the plan, as a solid 3D card.
- *
- * The day's emoji at the left, the day and its kind beside it, its minutes as
- * a chip, and at the right what tapping does: a chevron for a day to read, a
- * lock or a tick where the old program still draws them. Toned by kind, so the
- * list can be read as a column of colours before a word of it is read; the
- * accent names the kind and never rates it, and a rest day is the plain card.
- *
- * An open card (today's, or the next one up) also lists what the session is
- * made of, as 3D chips, and the next one up counts down on the button it
- * becomes.
+ * One day of the week on the plan, as BitePal's home cards (#99): the date as
+ * the grey label, what the day is as the heavy title, the moves as
+ * overlapping circles on their parts' colours with how long as a clock chip
+ * beside them (the circles already count the moves), and a round mark at the
+ * corner (a violet tick once done). A tap opens the day's moves, each
+ * opening its sheet. A test day has its own card with the test's icon; a rest
+ * day is one short line.
  */
-export function DayCard({ day, status, onOpen, unlockAt, onStart, label: dayLabel, locks = true, rest = false }: DayCardProps) {
-  const scheme = useColorScheme();
-  const colors = palette[scheme];
-  const meter = meterColors[scheme];
-  // Subscribed rather than read once: `movePlanFor` resolves its titles and
-  // doses through the catalogue at call time, so the chips only repaint on a
-  // language change if this component is listening for one.
+export function DayCard({ day, title, today, done, testBody, onPreview, locked = false }: DayCardProps) {
   const t = useT();
+  const language = useLanguage();
+  const [open, setOpen] = useState(false);
+  const large = useWindowDimensions().fontScale >= 1.35;
+  const label = new Intl.DateTimeFormat(language, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'short',
+  }).format(fromDateKey(day.date));
+  const past = day.date < today;
+  const rest = day.type === 'rest' && !done;
+  const test = day.type === 'test';
+  const moves = test || rest ? [] : day.exercises;
+  const lock = locked && !rest && !done && !past;
+  const name = lock ? `${label}, ${title}, ${t('quick.locked')}` : `${label}, ${title}`;
 
-  /**
-   * Whether the card shows what the session is made of: today, and the next
-   * one up. An upcoming day stays shut on purpose: the plan adapts to what the
-   * check-in says, so its exercises are a guess until the morning it arrives.
-   */
-  const open = status === 'today' || unlockAt != null;
+  const skipped = past && !done;
+  const meta = test ? testBody : skipped && !rest ? t('pages.week.skipped') : null;
+  const length = t('quick.minutes', { count: day.minutes });
+  const spoken =
+    meta ??
+    t('player.header.meta', {
+      minutes: length,
+      moves: t('quick.moves', { count: moves.length }),
+    });
 
-  const look: { art: FluentName; accent: AccentName | null } = day.checkpoint
-    ? TEST_LOOK
-    : rest
-      ? { art: REST_ART, accent: null }
-      : KIND_LOOK[day.kind];
+  const status = done ? (
+    <View style={[styles.status, styles.statusDone]}>
+      <HugeiconsIcon icon={Tick02Icon} size={24} color={bitepal.onPrimary} strokeWidth={2.6} />
+    </View>
+  ) : lock ? (
+    <View style={styles.status}>
+      <HugeiconsIcon icon={SquareLock02Icon} size={22} color={colors.text2} strokeWidth={2} />
+    </View>
+  ) : (
+    <View style={styles.status}>
+      <FluentIcon name={dayLook(day.type).art} size={24} />
+    </View>
+  );
 
-  const label = day.checkpoint ? t('pages.program.retest') : rest ? t('pages.plan.restDay') : t(KIND_KEY[day.kind]);
-  const items = day.checkpoint
-    ? t('pages.program.testCount', { count: RETEST_TESTS })
-    : t('session.moveCount', { count: movesFor(day).length });
+  const head = (
+    <View style={[styles.head, large && styles.headLarge]}>
+      <View style={styles.headText}>
+        <Text style={styles.label}>{label}</Text>
+        <Text style={[styles.title, (rest || (past && !done)) && styles.quiet]} maxFontSizeMultiplier={TITLE_SCALE}>
+          {title}
+        </Text>
+      </View>
+      {status}
+    </View>
+  );
+
+  if (moves.length === 0) {
+    return (
+      <View
+        style={[styles.card, rest && styles.restCard]}
+        accessible
+        accessibilityLabel={name}
+        accessibilityValue={done ? { text: t('pages.plan.path.done') } : undefined}>
+        {head}
+        {meta != null && <Text style={styles.meta}>{meta}</Text>}
+      </View>
+    );
+  }
 
   return (
-    <Card3D
-      material="solid"
-      tone={look.accent ?? undefined}
-      padding={14}
-      onPress={onOpen}
-      accessibilityLabel={t('pages.program.dayCardA11y', {
-        day: day.day,
-        kind: label,
-        // Spelled out, unlike the "7 min" on the face of the card: read aloud,
-        // an abbreviation is a syllable.
-        minutes: t('pages.program.minuteCount', { count: day.minutes }),
-      })}
-      contentStyle={styles.content}>
-      <View style={styles.row}>
-        <FluentIcon name={look.art} size={EMOJI} />
-
-        <View style={styles.facts}>
-          <Text style={[styles.dayLabel, { color: meter.caption }]}>{dayLabel ?? t('session.day', { day: day.day })}</Text>
-          <Text style={[styles.kind, { color: colors.foreground }]} numberOfLines={1}>
-            {label}
-          </Text>
+    <View style={styles.card}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={name}
+        accessibilityValue={{ text: done ? t('pages.plan.path.done') : spoken }}
+        accessibilityState={{ expanded: open }}
+        onPress={() => {
+          void Haptics.selectionAsync();
+          setOpen((was) => !was);
+        }}
+        style={({ pressed }) => [styles.toggle, pressed && styles.pressed]}>
+        {head}
+        {meta != null && <Text style={styles.meta}>{meta}</Text>}
+        <View style={styles.photoRow}>
+          <View style={styles.photos} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            {moves.slice(0, 5).map((move, index) => (
+              <MoveCircle
+                key={move.id}
+                exerciseId={move.id}
+                size={PHOTO}
+                style={[styles.photo, index > 0 && styles.overlap]}
+              />
+            ))}
+            {meta == null && <MetaChip icon={Clock01Icon} label={length} style={styles.length} />}
+          </View>
+          <HugeiconsIcon icon={open ? ArrowUp01Icon : ArrowDown01Icon} size={24} color={colors.text3} strokeWidth={2} />
         </View>
-
-        {!rest && <Chip3D icon={Clock01Icon} accent="neutral" label={t('session.minutes', { count: day.minutes })} />}
-
-        <Mark status={status} locks={locks} ink={colors.foreground} dim={meter.unit} />
-      </View>
-
+      </Pressable>
       {open && (
-        <View style={styles.tags}>
-          {day.checkpoint
-            ? // The three tests wear the checkpoint's own amber: they are not
-              // exercises and have no kind.
-              RETEST_ZONE_KEYS.map((zone) => <Chip3D key={zone} label={t(zone)} icon={Target01Icon} accent="amber" />)
-            : // The dose rides in the chip it belongs to: the prescription is
-              // what changes from week to week.
-              movePlanFor(day).map((move) => (
-                <Chip3D
-                  key={move.id}
-                  label={
-                    move.dose == null
-                      ? move.title
-                      : t('pages.program.moveWithDose', { title: move.title, dose: move.dose })
-                  }
-                  accent={moveLook(move.id, move.category).accent}
-                />
-              ))}
-          {/* The count names no kind, so it is the one neutral chip. */}
-          <Chip3D label={items} accent="neutral" />
+        <View style={styles.list}>
+          {moves.map((move) => {
+            const name = exerciseById(move.id).title;
+            return (
+              <Pressable
+                key={move.id}
+                accessibilityRole="button"
+                accessibilityLabel={t('pages.plan.chipPreviewA11y', { name })}
+                onPress={() => onPreview(move.id)}
+                style={({ pressed }) => [styles.move, pressed && styles.pressed]}>
+                <MoveCircle exerciseId={move.id} size={PHOTO} />
+                <View style={styles.moveText}>
+                  <Text style={styles.moveName} maxFontSizeMultiplier={TITLE_SCALE}>
+                    {name}
+                  </Text>
+                  <MetaChip
+                    icon={move.dose.reps == null ? Timer01Icon : RepeatIcon}
+                    label={doseLabel(move.dose.sets, move.dose.reps, move.dose.holdSec, move.dose.perSide)}
+                  />
+                </View>
+              </Pressable>
+            );
+          })}
         </View>
       )}
-
-      {/* Last, under what the session is, because it is what to do about it.
-          The countdown lives inside the button rather than beside it. */}
-      {unlockAt != null && <RestButton unlockAt={unlockAt} onStart={onStart ?? (() => {})} />}
-    </Card3D>
+    </View>
   );
 }
 
-/**
- * What the trailing edge says. A day of the weekly plan opens a sheet, so it
- * gets the chevron; the old program's locks and ticks are kept for the days it
- * still draws. Missed days get nothing: nothing here is red and nothing scolds.
- */
-function Mark({ status, locks, ink, dim }: { status: DayStatus; locks: boolean; ink: string; dim: string }) {
-  if (!locks && status === 'upcoming') {
-    return <HugeiconsIcon icon={ArrowRight01Icon} size={20} color={dim} strokeWidth={2.2} />;
-  }
-  if (status === 'upcoming') return <HugeiconsIcon icon={LockIcon} size={22} color={dim} strokeWidth={2} />;
-  if (status === 'done' || status === 'rest') {
-    return <HugeiconsIcon icon={CheckmarkCircle02Icon} size={24} color={ink} strokeWidth={2} />;
-  }
-  return <View style={styles.blank} />;
-}
-
 const styles = StyleSheet.create({
-  content: {
-    gap: 12,
+  card: { ...cardStyle, padding: 20, gap: 8 },
+  restCard: { paddingVertical: 16 },
+  toggle: { gap: 8 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  headLarge: { flexDirection: 'column-reverse', alignItems: 'flex-start' },
+  headText: { flexGrow: 1, flexShrink: 1, gap: 2 },
+  label: { ...fonts.semibold(17), color: colors.text3 },
+  title: { ...fonts.heavy(22, -0.4), color: colors.text },
+  quiet: { color: colors.text2 },
+  meta: { ...fonts.medium(17), color: colors.text2 },
+  status: {
+    width: STATUS,
+    height: STATUS,
+    borderRadius: STATUS / 2,
+    backgroundColor: bitepal.well,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  row: {
+  statusDone: { backgroundColor: bitepal.selected },
+  photoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 4,
+  },
+  photos: { flexDirection: 'row', alignItems: 'center', flexShrink: 1 },
+  length: { marginLeft: 10, alignSelf: 'center' },
+  photo: { borderWidth: 3, borderColor: bitepal.card },
+  overlap: { marginLeft: -12 },
+  list: { gap: 6, marginTop: 6 },
+  move: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+    minHeight: target.min + 4,
   },
-  facts: {
-    flex: 1,
-    gap: 2,
-  },
-  dayLabel: fonts.bold(12, 0.1),
-  kind: fonts.semibold(17, -0.2),
-  /** Holds the trailing column's width open on days with no mark, so the
-   * facts beside them do not widen and the list stays in one grid. */
-  blank: {
-    width: 22,
-    height: 22,
-  },
-  tags: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
+  moveText: { flex: 1, gap: 4 },
+  moveName: { ...fonts.semibold(19), color: colors.text },
+  pressed: { opacity: 0.6 },
 });

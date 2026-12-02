@@ -7,7 +7,7 @@
  *
  * Gendered agreement about the user is avoided rather than guessed at: the
  * seated start is "sur une chaise", not "assis/assise", and "not sure" is
- * "je ne sais pas". The mascot speaks of himself in the masculine.
+ * "je ne sais pas".
  *
  * Never a diagnosis, never a promised result, no figures we cannot stand
  * behind, no doctors and no refusals: see the header of `../en/journey.ts`.
@@ -30,7 +30,7 @@ export const JOURNEY_FR = {
   'onboarding.role.blurb': 'Pour que le plan colle à ta journée, pas à celle de quelqu’un d’autre.',
   'onboarding.role.running': 'La course',
   'onboarding.role.feet': 'Je travaille debout toute la journée',
-  'onboarding.role.both': 'Les deux',
+  'onboarding.role.both': 'La course et le travail debout',
   'onboarding.role.walking': 'La marche au quotidien',
   'onboarding.runner.titleRunning': 'Comment cours-tu, {name} ?',
 
@@ -46,7 +46,7 @@ export const JOURNEY_FR = {
   // ── Where it hurts ───────────────────────────────────────────────────────
   'onboarding.react.areaHeel': 'Le plus courant ici.',
   'onboarding.react.areaFoot': 'C’est là que le plan commence.',
-  'onboarding.react.areaAchilles': 'Il répond bien à une charge lente.',
+  'onboarding.react.areaAchilles': 'Le plan le charge petit à petit.',
   'onboarding.react.areaCalf': 'Il tire sur tout ce qui est en dessous.',
   'onboarding.react.areaShin': 'La charge a augmenté plus vite que tes jambes ne se sont adaptées.',
   'onboarding.react.areaNone': 'Bon moment pour se renforcer.',
@@ -82,7 +82,7 @@ export const JOURNEY_FR = {
   'onboarding.react.yearTitle': 'C’est long.',
   'onboarding.react.yearBody': 'En général, la charge n’a jamais changé. On va la changer.',
   'onboarding.react.longerTitle': 'Plus d’un an. C’est bien réel.',
-  'onboarding.react.longerBody': 'Il faut une autre charge, pas plus de repos.',
+  'onboarding.react.longerBody': 'Le plan commence en douceur et progresse lentement.',
 
   // ── Morning pain ─────────────────────────────────────────────────────────
   'onboarding.morning.title': 'Douleur aux premiers pas aujourd’hui ?',
@@ -136,7 +136,7 @@ export const JOURNEY_FR = {
 
   // ── Goal ─────────────────────────────────────────────────────────────────
   'onboarding.goal.titleShort': 'Qu’est-ce qui compte le plus ?',
-  'onboarding.goal.mornings': 'Des matins plus faciles',
+  'onboarding.goal.mornings': 'Des matins sans douleur aux premiers pas',
   'onboarding.goal.backToRunning': 'Reprendre la course',
   'onboarding.goal.shift': 'Tenir une journée de travail avec moins de douleur',
 
@@ -150,8 +150,7 @@ export const JOURNEY_FR = {
   'onboarding.reflection.feetDaily': '{band} debout par jour',
 
   // ── Halfway ──────────────────────────────────────────────────────────────
-  'onboarding.midway.nothing': 'Rien ne fait mal en ce moment',
-
+  'onboarding.midway.nothing': 'Pour prévenir la douleur',
   // ── Why it still hurts ───────────────────────────────────────────────────
   'onboarding.why.title': 'Pourquoi ça fait encore mal, {name}',
   'onboarding.why.patternHead': 'Le schéma',
@@ -196,42 +195,42 @@ export const JOURNEY_FR = {
   'onboarding.react.equipmentSome': 'On en tiendra compte.',
 
   // ── The 30-second check ──────────────────────────────────────────────────
-  'onboarding.test.introTitle': 'Petit test : lève-toi',
-  'onboarding.test.introBody': 'Deux tests, 30 secondes.',
-  'onboarding.test.introBalance': 'Sur une jambe',
-  'onboarding.test.start': 'Commencer le test',
+  // The move shown after the pain map, and what the 30-second check showed.
+  'onboarding.move.eyebrow': 'Un des mouvements de ton plan',
+  'onboarding.result.archYes': 'Une voûte apparaît quand ton gros orteil se lève.',
+  'onboarding.result.archYesPlan': 'Mieux tenir la voûte est l’un des objectifs de ton plan.',
+  'onboarding.result.archNo': 'Ta voûte reste comme elle est quand ton gros orteil se lève.',
+  'onboarding.result.archNoPlan': 'Ton plan place ses objectifs là où l’entraînement peut changer quelque chose.',
+  'onboarding.result.archUnsure': 'La voûte était difficile à voir. C’est courant.',
+  'onboarding.result.archUnsurePlan': 'Ton plan garde ses objectifs habituels. Ton premier test regarde à nouveau.',
   'onboarding.test.notNow': 'Passer',
-  'onboarding.test.meta': 'Test {n} sur {total}',
-  'onboarding.test.toeStep1': 'Tiens-toi debout, pieds à plat et détendus.',
+  'onboarding.test.toeStep1': 'Sans te lever, les deux pieds à plat au sol.',
   'onboarding.test.toeStep2': 'Lève seulement le gros orteil. Les autres restent au sol.',
   'onboarding.test.toeQuestion': 'Une voûte apparaît-elle sous ton pied ?',
   'onboarding.test.toeYes': 'Oui, une voûte apparaît',
   'onboarding.test.toeNo': 'Non',
   'onboarding.test.toeUnsure': 'Je ne sais pas',
-  'onboarding.test.balanceBody': 'Lève un pied. Touche Stop quand il retouche le sol.',
-  'onboarding.test.startLeft': 'Commencer jambe gauche',
-  'onboarding.test.startRight': 'Commencer jambe droite',
-  'onboarding.test.stop': 'Stop',
   'onboarding.test.left': 'Gauche',
   'onboarding.test.right': 'Droite',
-  'onboarding.test.seconds': '{count} s',
 
   // ── Building ─────────────────────────────────────────────────────────────
   'onboarding.building.heading': 'Création de ton plan',
   'onboarding.building.where': '{where} · matins {score}/10',
   // Under the place, on the building screen's first card.
-  'onboarding.building.mornings': 'Premiers pas {score}/10',
+  'onboarding.building.mornings': 'Douleur aux premiers pas : {score} sur 10',
+  'onboarding.building.whereTitle': 'Où ça fait mal : {where}',
   'onboarding.building.safety': 'Vérification de sécurité validée',
   'onboarding.building.seated': 'La première semaine commence sur une chaise',
   'onboarding.building.kitAll': 'Tout ce qu’il faut à la maison',
   'onboarding.building.kitWithout': 'Prévu sans : {items}',
   'onboarding.building.kitNone': 'Aucun matériel nécessaire',
   'onboarding.building.choosing': 'Choix de ta première semaine…',
+  'onboarding.building.chosen': 'Ta première semaine est choisie',
   'onboarding.building.ctaWeek': 'Voir ma première semaine',
 
   // ── The coach ────────────────────────────────────────────────────────────
   'onboarding.coach.toeTry': 'Essaie maintenant : lève seulement le gros orteil.',
-  'onboarding.coach.beatFeet': 'Maintenant, tes pieds.',
+  'onboarding.coach.beatFeet': 'Touche l’endroit ou choisis un nom.',
   'onboarding.coach.beatGoal': 'Maintenant, ce que tu veux en retirer.',
   'onboarding.coach.midway': 'Tu es à mi-chemin, {name}.',
   'onboarding.coach.planReady': 'Ton plan est prêt, {name}.',
@@ -282,9 +281,6 @@ export const JOURNEY_FR = {
   'setup.widget.nudgeBody': 'Rien ne presse. Ça prend trois gestes, et c’est le plus simple pour revenir chaque matin. Je te remontre ?',
   'setup.widget.nudgeAgain': 'Remontre-moi',
   'setup.widget.nudgeLater': 'Plus tard',
-  'setup.widget.addedTitle': 'Il est sur ton écran d’accueil',
-  'setup.widget.addedBlurb': 'Rendez-vous là demain matin.',
-  'setup.widget.addedCta': 'Continuer',
   'setup.next': 'Suivant',
   'setup.done': 'OK',
   'setup.finish': 'Terminer',

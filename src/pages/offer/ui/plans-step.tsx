@@ -1,57 +1,27 @@
-import ArrowDown01Icon from '@hugeicons/core-free-icons/ArrowDown01Icon';
+import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
 import SecurityCheckIcon from '@hugeicons/core-free-icons/SecurityCheckIcon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
-import { useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState, type ReactNode } from 'react';
-import {
-  ActivityIndicator,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-} from 'react-native';
-import Animated, {
-  Easing,
-  ReduceMotion,
-  interpolate,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-  type SharedValue,
-} from 'react-native-reanimated';
-import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { PaywallPeriod, Plan } from '@/entities/purchase';
-import { fonts } from '@/shared/config';
+import { classicAccents as accents, classicFonts as fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
-import { RaisedScheme, Raised } from '@/shared/ui/raised';
-import { useSplashRevealed } from '@/shared/ui/splash';
-import { ReviewerLine } from '@/shared/ui/reviewer';
+import { useColorScheme } from '@/shared/lib/theme';
+import { Raised, RaisedScheme } from '@/shared/ui/raised';
+import { ReplayMask } from '@/shared/ui/replay-mask';
 import { LegalLinks } from '@/shared/ui/subscription-terms';
 
-import { describeCta, describePlan, splitHighlight } from '../model/plans';
-import { PlanCard, PlusPill } from './plan-card';
-import { PlansHero } from './plans-hero';
+import { describeCta, describePlan, freeDaysOf, splitHighlight, type ChargeStop } from '../model/plans';
+import { ChargeRail } from './charge-rail';
+import { PlanCard } from './plan-card';
 import { PlansTable } from './plans-table';
-import { TrialTimeline } from './trial-timeline';
-import { PILL, PLUS, SHEET } from './plans-theme';
+import { PlansThemeContext, plansThemeFor } from './plans-theme';
 
-/** How long after "Show all plans" "Not now" appears. Not before it: the
- * founders' rule is that the plans are seen in full before anyone is offered
- * a way past them. */
-export const CLOSE_AFTER_MS = 3000;
-
-/** The sky's share of the screen. */
-const SKY = 0.45;
-/** "Show all plans": the rows open over this long, each a beat after the last. */
-const OPEN_MS = 420;
-const ROW_STAGGER = 0.18;
+const GUTTER = 22;
 
 export type PlansStepRow = {
   kind: PaywallPeriod;
@@ -62,19 +32,37 @@ export type PlansStepRow = {
   missing: boolean;
 };
 
+/** Over the plans: what the plan is for, in her own answers. */
+export type PlansHead = {
+  /** "Anna, your plan is ready", or "Day 1 done, Anna." after the first
+   * session. Null on the comeback view. */
+  eyebrow: string | null;
+  /** Her goal from the onboarding, in the words she picked it in. */
+  title: string;
+  /** Where it hurts, this morning's first steps, how long: her own answers,
+   * kept out of any recording (`ReplayMask`). */
+  chips: readonly string[];
+  /** The v3 page's: where the paywall opened, which it dresses by (the classic step ignores it). */
+  placement?: 'onboarding' | 'after_day1' | 'locked' | 'comeback';
+  /** The v3 page's: the line under its headline (the classic step ignores it). */
+  sub?: string | null;
+};
+
 export type PlansStepProps = {
-  /** The first view's step bar, laid over the sky. */
-  stepBar?: ReactNode;
-  /** The lead plan (the annual), then whatever else the offering holds. Rows
-   * the store answered without are left out by the caller, the lead aside. */
-  lead: PlansStepRow;
-  extras: readonly PlansStepRow[];
+  head: PlansHead;
+  /** Every plan, in the lineup's order: the first is chosen on open. */
+  rows: readonly PlansStepRow[];
   selected: PaywallPeriod;
   onSelect: (kind: PaywallPeriod) => void;
-  /** The pill on the lead plan. */
-  leadBadge: string;
-  /** The comeback view: its own headline. */
-  comeback: boolean;
+  /** The pill on the first card: the comeback view's alone. */
+  leadBadge: string | null;
+  /** The chosen plan's charges with their dates, when it has an intro. */
+  stops: readonly ChargeStop[] | null;
+  /** Over the button: what the store's sheet shows next (`sheetLine`). */
+  confirm: string | null;
+  /** A plan to bring into view: the one "What stopped you?" pointed back to.
+   * `at` makes the same plan a new request. */
+  reveal?: { kind: PaywallPeriod; at: number } | null;
   busy: boolean;
   onBuy: () => void;
   /** What the store said last, over the button. */
@@ -82,205 +70,163 @@ export type PlansStepProps = {
   onRestore: () => void;
   /** Apple's offer-code sheet, where there is one. */
   onRedeemCode?: () => void;
-  /** Something is over the step (the store's sheet, the celebration): the
-   * sky holds still. */
-  covered: boolean;
-  onExpand: () => void;
-  /** "Not now", and the close over the sky: on to the one-time trial offer
-   * (`skipPaywall`), never into the app. */
-  onSkip: () => void;
-  /** Laid over everything: the celebration. */
+  /** "Not now", and the close at the top: on to Home's free first run
+   * (`skipPaywall`). Left out over Home (`PaywallWall`), where there is no
+   * way past: then neither is drawn. */
+  onSkip?: () => void;
+  /** What the store has told the page; the v3 step draws each state (the classic step ignores it). */
+  storeState?: 'loading' | 'ready' | 'unreachable' | 'empty';
+  /** Laid over everything: "What stopped you?", the exit gift. */
   children?: ReactNode;
 };
 
 /**
- * The plans: the third step of the first paywall, and every view after it.
- *
- * BitePal's paywall, with our mascot: a sky with him in it, a white sheet with
- * a cloud edge over his legs, "Walkito Plus", one headline, the annual plan,
- * "Show all plans", what Plus includes, and a black button floating over the
- * foot of it all. The sheet stays white in the dark appearance, as the
- * reference's does, so the kit under it is drawn light.
- *
- * A hard paywall: there is no way into the app without buying. Three seconds
- * after "Show all plans", a close button fades in over the sky and "Not now"
- * appears at the very bottom; both lead to the one-time trial offer, the
- * offer screen's next state (`skipPaywall`), never to the app. Nothing here
- * may say or imply the app can be used without Plus.
+ * The paywall in the classic (1.0.x) look over the v2 lineup: her goal as the
+ * title with her answers as chips, "7 days free. Then you decide." while the
+ * chosen plan starts free, every plan stacked as a raised card with the chosen
+ * one's charges and their dates inside it, and the violet raised button with
+ * the line that says what Apple's sheet shows next over it. The dock stands on
+ * a solid ground, so that line can never sit over a card.
  */
 export function PlansStep({
-  stepBar,
-  lead,
-  extras,
+  head,
+  rows,
   selected,
   onSelect,
   leadBadge,
-  comeback,
+  stops,
+  confirm,
+  reveal = null,
   busy,
   onBuy,
   notice,
   onRestore,
   onRedeemCode,
-  covered,
-  onExpand,
   onSkip,
   children,
 }: PlansStepProps) {
+  const scheme = useColorScheme();
   const t = useT();
+  const theme = plansThemeFor(scheme);
+  const { PLUS, SHEET } = theme;
   const insets = useSafeAreaInsets();
-  const frame = useSafeAreaFrame();
-  const focused = useIsFocused();
-  const revealed = useSplashRevealed();
-  const width = frame.width;
-  // Its share of the screen, but never so much that the lead plan starts
-  // under the floating button on a short phone.
-  const skyHeight = Math.round(Math.max(Math.min(frame.height * SKY, frame.height - 420), 240));
 
-  // ── "Show all plans", and "Not now" three seconds after it ──────────────
-  const [expanded, setExpanded] = useState(false);
-  const [waited, setWaited] = useState(false);
-  useEffect(() => {
-    if (!expanded || waited) return undefined;
-    const timer = setTimeout(() => setWaited(true), CLOSE_AFTER_MS);
-    return () => clearTimeout(timer);
-  }, [expanded, waited]);
-  const closable = waited;
-
-  const open = useSharedValue(0);
-  // Measured off-flow (the rows sit absolutely inside the clip), so the
-  // zero-height clip cannot squash what it is measuring.
-  const extrasHeight = useSharedValue(0);
-  const expand = () => {
-    if (expanded) return;
-    void Haptics.selectionAsync();
-    setExpanded(true);
-    open.value = withTiming(1, { duration: OPEN_MS, easing: Easing.out(Easing.cubic), reduceMotion: ReduceMotion.System });
-    onExpand();
-  };
-  const opening = useAnimatedStyle(() => ({ height: open.value * extrasHeight.value }));
-
-  // ── the status bar follows what is under it ─────────────────────────────
-  const [onSheet, setOnSheet] = useState(false);
-  const scrolled = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const next = event.nativeEvent.contentOffset.y > skyHeight - insets.top - 28;
-    if (next !== onSheet) setOnSheet(next);
-  };
-
-  const [dockHeight, setDockHeight] = useState(170);
-
-  const chosen = selected === lead.kind ? lead : (extras.find((row) => row.kind === selected) ?? lead);
+  const lead = rows[0];
+  const chosen = rows.find((row) => row.kind === selected) ?? lead;
   const cta = describeCta(chosen.kind, chosen.plan, t, Platform.OS === 'android');
-  const headline = splitHighlight(t(comeback ? 'offer.plans.headlineComeback' : 'offer.plans.headline'));
-  const many = extras.length > 0 && expanded;
+  const monthly = rows.find((row) => row.kind === 'monthly')?.plan ?? null;
+  const freeDays = freeDaysOf(chosen.kind, chosen.plan);
+  const headline = freeDays != null ? splitHighlight(t('offer.plans.headlineTrial', { count: freeDays })) : null;
+
+  const [dockHeight, setDockHeight] = useState(200);
+
+  // Where each card sits in the scroll, so a plan pointed back to by "What
+  // stopped you?" can be brought into view rather than left below the fold.
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const plansTop = useRef(0);
+  const cardTops = useRef<Partial<Record<PaywallPeriod, number>>>({});
+  useEffect(() => {
+    if (reveal == null) return;
+    const y = cardTops.current[reveal.kind];
+    if (y == null) return;
+    scroll.current?.scrollTo({ y: Math.max(0, plansTop.current + y - 120), animated: true });
+  }, [reveal]);
 
   return (
-    <View style={styles.full}>
-      <StatusBar style={onSheet ? 'dark' : 'light'} />
-      {/* The kit drawn light under the white sheet, whatever the app's
-        appearance; the celebration over it (`children`) follows the app. */}
-      <RaisedScheme scheme="light">
-        <ScrollView
-          style={styles.full}
-          contentContainerStyle={styles.content}
-          showsVerticalScrollIndicator={false}
-          onScroll={scrolled}
-          scrollEventThrottle={64}>
-          {/* Pulled past either end, the sky goes on above and the sheet below. */}
-          <View pointerEvents="none" style={[styles.overTop, { backgroundColor: PLUS.skyTop }]} />
-          <View pointerEvents="none" style={[styles.overBottom, { backgroundColor: SHEET.surface }]} />
-
-          <PlansHero
-            width={width}
-            height={skyHeight}
-            topInset={insets.top}
-            live={focused && revealed && !covered}
-            top={stepBar}
-            closable={closable}
-            onClose={onSkip}
-          />
-
-          {/* The room under the last row for the floating dock is the sheet's own
-              padding, so it stays white rather than showing the screen under it. */}
-          <View style={[styles.sheet, { backgroundColor: SHEET.surface, paddingBottom: dockHeight + 12 }]}>
-            <View style={styles.brand}>
-              <Text style={[styles.wordmark, { color: SHEET.ink }]} maxFontSizeMultiplier={1.3}>
-                {t('offer.plans.brand')}
-              </Text>
-              <PlusPill label={t('offer.plans.badge')} />
-            </View>
-
-            {/* Two lines at most: a long language comes down a few sizes rather
-              than pushing the plan under the button. */}
-            <Text
-              accessibilityRole="header"
-              numberOfLines={2}
-              adjustsFontSizeToFit
-              minimumFontScale={0.7}
-              style={[width < 360 ? styles.headlineSmall : styles.headline, { color: SHEET.ink }]}
-              maxFontSizeMultiplier={1.25}>
-              {headline.map((run, i) =>
-                run.lit ? (
-                  <Text key={i} style={{ color: PLUS.accent }}>
-                    {run.text}
-                  </Text>
-                ) : (
-                  run.text
-                ),
-              )}
-            </Text>
-
-            <ReviewerLine long color={SHEET.caption} />
-
-            <View accessibilityRole="radiogroup" style={styles.plans}>
-              <PlanCard
-                copy={describePlan(lead.kind, lead.plan, t)}
-                badge={leadBadge}
-                selected={selected === lead.kind}
-                radio={many}
-                disabled={lead.missing}
-                onPress={() => onSelect(lead.kind)}
-              />
-
-              {extras.length > 0 && (
-                <Animated.View
-                  pointerEvents={expanded ? 'auto' : 'none'}
-                  accessibilityElementsHidden={!expanded}
-                  importantForAccessibility={expanded ? 'auto' : 'no-hide-descendants'}
-                  style={[styles.extras, opening]}>
-                  <View
-                    style={styles.extrasInner}
-                    onLayout={(event) => {
-                      extrasHeight.value = Math.ceil(event.nativeEvent.layout.height);
-                    }}>
-                    {extras.map((row, i) => (
-                      <Reveal key={row.kind} open={open} index={i}>
-                        <PlanCard
-                          copy={describePlan(row.kind, row.plan, t)}
-                          selected={selected === row.kind}
-                          radio={many}
-                          disabled={row.missing}
-                          onPress={() => onSelect(row.kind)}
-                        />
-                      </Reveal>
-                    ))}
-                  </View>
-                </Animated.View>
-              )}
-
-              {chosen.kind === 'annual' && <TrialTimeline plan={chosen.plan} />}
-
-              {!expanded && (
+    <PlansThemeContext.Provider value={theme}>
+      <View style={[styles.full, { backgroundColor: SHEET.surface }]}>
+        <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+        <RaisedScheme scheme={theme.scheme}>
+          <ScrollView
+            ref={scroll}
+            style={styles.full}
+            contentContainerStyle={[styles.content, { paddingTop: insets.top + 12, paddingBottom: dockHeight + 16 }]}
+            showsVerticalScrollIndicator={false}>
+            {onSkip != null && (
+              <View style={styles.topRow}>
                 <Pressable
                   accessibilityRole="button"
-                  onPress={expand}
-                  hitSlop={10}
-                  style={({ pressed }) => [styles.showAll, pressed && { opacity: 0.6 }]}>
-                  <Text style={[styles.showAllText, { color: SHEET.caption }]} maxFontSizeMultiplier={1.4}>
-                    {t('offer.plans.showAll')}
-                  </Text>
-                  <HugeiconsIcon icon={ArrowDown01Icon} size={18} color={SHEET.caption} strokeWidth={2.4} />
+                  accessibilityLabel={t('common.close')}
+                  hitSlop={12}
+                  onPress={() => {
+                    void Haptics.selectionAsync();
+                    onSkip();
+                  }}
+                  style={({ pressed }) => [styles.close, { backgroundColor: SHEET.card }, pressed && { opacity: 0.6 }]}>
+                  <HugeiconsIcon icon={Cancel01Icon} size={16} color={SHEET.label} strokeWidth={2.4} />
                 </Pressable>
+              </View>
+            )}
+
+            <View style={styles.head}>
+              {head.eyebrow != null && (
+                <Text style={[styles.eyebrow, { color: PLUS.lit }]} maxFontSizeMultiplier={1.3}>
+                  {head.eyebrow}
+                </Text>
               )}
+              <Text
+                accessibilityRole="header"
+                numberOfLines={2}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+                style={[styles.title, { color: SHEET.ink }]}
+                maxFontSizeMultiplier={1.25}>
+                {head.title}
+              </Text>
+              {head.chips.length > 0 && (
+                <ReplayMask style={styles.chips}>
+                  {head.chips.map((chip) => (
+                    <View key={chip} style={[styles.chip, { backgroundColor: SHEET.card, borderColor: accents[theme.scheme].orange.fill }]}>
+                      <Text style={[styles.chipText, { color: SHEET.ink }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+                        {chip}
+                      </Text>
+                    </View>
+                  ))}
+                </ReplayMask>
+              )}
+              {headline != null && (
+                <Text style={[styles.headline, { color: SHEET.ink }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={1.25}>
+                  {headline.map((run, i) =>
+                    run.lit ? (
+                      <Text key={i} style={{ color: PLUS.lit }}>
+                        {run.text}
+                      </Text>
+                    ) : (
+                      run.text
+                    ),
+                  )}
+                </Text>
+              )}
+            </View>
+
+            <View
+              accessibilityRole="radiogroup"
+              style={styles.plans}
+              onLayout={(event) => {
+                plansTop.current = event.nativeEvent.layout.y;
+              }}>
+              {rows.map((row) => {
+                const copy = describePlan(row.kind, row.plan, t, monthly);
+                return (
+                  <View
+                    key={row.kind}
+                    onLayout={(event) => {
+                      cardTops.current[row.kind] = event.nativeEvent.layout.y;
+                    }}>
+                    <PlanCard
+                      copy={copy}
+                      badge={row.kind === lead.kind && leadBadge != null ? leadBadge : copy.badge}
+                      small={row.kind === 'lifetime'}
+                      selected={selected === row.kind}
+                      radio={rows.length > 1}
+                      disabled={row.missing}
+                      onPress={() => onSelect(row.kind)}>
+                      {/* The chosen plan's first charges, day by day, in its own card. */}
+                      {row.kind === chosen.kind && stops != null && <ChargeRail stops={stops} />}
+                    </PlanCard>
+                  </View>
+                );
+              })}
             </View>
 
             <PlansTable />
@@ -294,120 +240,84 @@ export function PlansStep({
                 <Text style={[styles.quietText, { color: SHEET.label }]}>{t('offer.haveCode')}</Text>
               </Pressable>
             )}
+          </ScrollView>
 
-            {closable && (
+          <View
+            onLayout={(event) => setDockHeight(Math.round(event.nativeEvent.layout.height))}
+            style={[styles.dock, { backgroundColor: SHEET.surface, paddingBottom: Math.max(insets.bottom, 12) + 2 }]}>
+            {notice != null && <Text style={[styles.notice, { color: SHEET.label }]}>{notice}</Text>}
+            {notice == null && confirm != null && (
+              <Text style={[styles.confirm, { color: SHEET.ink }]} maxFontSizeMultiplier={1.3}>
+                {confirm}
+              </Text>
+            )}
+            <Raised
+              face={PLUS.accent}
+              lip={PLUS.accentLip}
+              depth={5}
+              radius={30}
+              haptic="medium"
+              pressDelay={0}
+              busy={busy}
+              onPress={onBuy}
+              accessibilityRole="button"
+              accessibilityLabel={cta.label}
+              style={styles.pillOuter}
+              contentStyle={styles.pillFace}>
+              {busy ? (
+                <ActivityIndicator color={PLUS.onAccent} />
+              ) : (
+                <Text style={[styles.pillLabel, { color: PLUS.onAccent }]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3}>
+                  {cta.label}
+                </Text>
+              )}
+            </Raised>
+            {onSkip != null && (
               <Pressable
                 accessibilityRole="button"
                 onPress={() => {
                   void Haptics.selectionAsync();
                   onSkip();
                 }}
+                disabled={busy}
                 hitSlop={8}
-                style={({ pressed }) => [styles.quiet, pressed && { opacity: 0.6 }]}>
-                <Text style={[styles.quietText, { color: SHEET.caption }]}>{t('offer.plans.skip')}</Text>
+                style={({ pressed }) => [styles.notNow, pressed && { opacity: 0.6 }]}>
+                <Text style={[styles.notNowText, { color: SHEET.ink }]} maxFontSizeMultiplier={1.3}>
+                  {t('offer.plans.skip')}
+                </Text>
               </Pressable>
             )}
-          </View>
-        </ScrollView>
-
-        {/* Floating over the foot of the sheet, on a white fade, so the one
-          action is always on screen with what it charges under it. Restore,
-          Terms and Privacy stay with it rather than at the end of a scroll. */}
-        <View
-          onLayout={(event) => setDockHeight(Math.round(event.nativeEvent.layout.height))}
-          style={[styles.dock, { paddingBottom: Math.max(insets.bottom, 12) + 2 }]}>
-          {notice != null && <Text style={[styles.notice, { color: SHEET.label }]}>{notice}</Text>}
-          <Raised
-            face={PILL.face}
-            lip={PILL.lip}
-            depth={5}
-            radius={30}
-            haptic="medium"
-            pressDelay={0}
-            busy={busy}
-            onPress={onBuy}
-            accessibilityRole="button"
-            accessibilityLabel={cta.label}
-            style={styles.pillOuter}
-            contentStyle={styles.pillFace}>
-            {busy ? (
-              <ActivityIndicator color={PILL.label} />
-            ) : (
-              <Text style={[styles.pillLabel, { color: PILL.label }]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3}>
-                {cta.label}
-              </Text>
+            {cta.terms != null && (
+              <View style={styles.terms}>
+                <HugeiconsIcon icon={SecurityCheckIcon} size={14} color={SHEET.caption} strokeWidth={2} />
+                <Text style={[styles.termsText, { color: SHEET.label }]} maxFontSizeMultiplier={1.3}>
+                  {cta.terms}
+                </Text>
+              </View>
             )}
-          </Raised>
-          {cta.terms != null && (
-            <View style={styles.terms}>
-              <HugeiconsIcon icon={SecurityCheckIcon} size={14} color={SHEET.caption} strokeWidth={2} />
-              <Text style={[styles.termsText, { color: SHEET.label }]} maxFontSizeMultiplier={1.3}>
-                {cta.terms}
-              </Text>
-            </View>
-          )}
-          <LegalLinks onRestore={onRestore} disabled={busy} scheme="light" />
-        </View>
-      </RaisedScheme>
+            <LegalLinks onRestore={onRestore} disabled={busy} scheme={theme.scheme} />
+          </View>
+        </RaisedScheme>
 
-      {children}
-    </View>
+        {children}
+      </View>
+    </PlansThemeContext.Provider>
   );
-}
-
-/** One extra plan arriving as the list opens: a fade and a short rise, each a
- * beat after the one above it. */
-function Reveal({ open, index, children }: { open: SharedValue<number>; index: number; children: ReactNode }) {
-  const style = useAnimatedStyle(() => {
-    const start = index * ROW_STAGGER;
-    const shown = interpolate(open.value, [start, Math.min(start + 0.6, 1)], [0, 1], 'clamp');
-    return { opacity: shown, transform: [{ translateY: (1 - shown) * 10 }] };
-  });
-  return <Animated.View style={style}>{children}</Animated.View>;
 }
 
 const styles = StyleSheet.create({
   full: { flex: 1 },
-  content: { flexGrow: 1 },
-  overTop: { position: 'absolute', left: 0, right: 0, top: -1000, height: 1000 },
-  overBottom: { position: 'absolute', left: 0, right: 0, bottom: -1000, height: 1000 },
-  sheet: {
-    flexGrow: 1,
-    paddingHorizontal: 22,
-    paddingTop: 2,
-    gap: 18,
-  },
-  brand: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-  },
-  wordmark: fonts.heavy(24, -0.6),
-  headline: {
-    ...fonts.heavy(40, -1.4),
-    lineHeight: 42,
-    textAlign: 'center',
-    marginTop: -6,
-  },
-  headlineSmall: {
-    ...fonts.heavy(34, -1.1),
-    lineHeight: 37,
-    textAlign: 'center',
-    marginTop: -6,
-  },
-  plans: { gap: 12, marginTop: 4 },
-  extras: { overflow: 'hidden' },
-  extrasInner: { position: 'absolute', left: 0, right: 0, top: 0, gap: 12 },
-  showAll: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    alignSelf: 'center',
-    gap: 4,
-    paddingVertical: 6,
-  },
-  showAllText: fonts.bold(17),
+  content: { flexGrow: 1, paddingHorizontal: GUTTER, gap: 14 },
+  topRow: { flexDirection: 'row', justifyContent: 'flex-end', minHeight: 32 },
+  close: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  head: { gap: 12, alignItems: 'center' },
+  eyebrow: { ...fonts.heavy(15, -0.1), textAlign: 'center' },
+  title: { ...fonts.heavy(30, -0.9), lineHeight: 34, textAlign: 'center' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
+  chip: { height: 32, paddingHorizontal: 12, borderRadius: 16, borderWidth: 1.5, borderCurve: 'continuous', justifyContent: 'center' },
+  chipText: fonts.semibold(14),
+  headline: { ...fonts.heavy(24, -0.6), lineHeight: 28, textAlign: 'center', marginTop: 2 },
+  plans: { gap: 12 },
   quiet: { alignSelf: 'center', paddingVertical: 4 },
   quietText: fonts.semibold(15),
   dock: {
@@ -415,36 +325,18 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    paddingTop: 22,
-    paddingHorizontal: 22,
+    paddingTop: 14,
+    paddingHorizontal: GUTTER,
     gap: 8,
     alignItems: 'center',
-    experimental_backgroundImage: 'linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.94) 22%, #FFFFFF 40%)',
   },
-  notice: {
-    ...fonts.medium(13),
-    lineHeight: 17,
-    textAlign: 'center',
-  },
-  pillOuter: { alignSelf: 'center', minWidth: '72%', maxWidth: '100%' },
-  pillFace: {
-    height: 56,
-    paddingHorizontal: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pillLabel: fonts.heavy(18, -0.2),
-  terms: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 5,
-    paddingHorizontal: 8,
-  },
-  termsText: {
-    flexShrink: 1,
-    ...fonts.medium(12),
-    lineHeight: 16,
-    textAlign: 'center',
-  },
+  notice: { ...fonts.medium(13), lineHeight: 17, textAlign: 'center' },
+  confirm: { ...fonts.bold(15, -0.2), lineHeight: 20, textAlign: 'center', paddingHorizontal: 8 },
+  pillOuter: { alignSelf: 'stretch' },
+  pillFace: { height: 58, paddingHorizontal: 28, alignItems: 'center', justifyContent: 'center' },
+  pillLabel: fonts.heavy(19, -0.2),
+  notNow: { alignSelf: 'center', paddingVertical: 4, paddingHorizontal: 16 },
+  notNowText: fonts.semibold(16),
+  terms: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 8 },
+  termsText: { flexShrink: 1, ...fonts.medium(12), lineHeight: 16, textAlign: 'center' },
 });

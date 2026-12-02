@@ -9,7 +9,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { accents } from '@/shared/config';
+import { classicAccents as accents } from '@/shared/config';
 import { useColorScheme } from '@/shared/lib/theme';
 
 const PIECES = 46;

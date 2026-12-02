@@ -14,10 +14,10 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { PRIMARY, fonts, meterColors, palette } from '@/shared/config';
+import { CLASSIC_PRIMARY as PRIMARY, classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
-import { Badge } from '@/shared/ui/badge';
+import { RaisedBadge } from '@/shared/ui/badge';
 import { FluentIcon } from '@/shared/ui/fluent-icon';
 import { OptionCard3D } from '@/shared/ui/option-card-3d';
 
@@ -67,7 +67,8 @@ const IDLE_FOOT = { light: '#D3D3D8', dark: '#3A3A3E' } as const;
  * - `fluent` (the default): the option's colourful Fluent emoji, or the card's
  *   own tile where the option brings a glyph (the platforms' logos), or nothing.
  * - `peek`: Walkito peeking up over the card's bottom edge (`PeekMascot`).
- * - `side`: the pair of feet, the sore one lit.
+ * - `side`: the pair of feet, the sore one (or the heel that lifts first) lit;
+ *   none for "not sure".
  * - `verdict`: how full a circle is, for an observation about the foot.
  * - `sport`: wrapping capsules, with the sport's own glyph.
  * - `kit`: a grid of coloured 3D tiles, two to a row (`KitTile`).
@@ -389,7 +390,12 @@ function ChoiceRow({
     if (artKind === 'side') {
       return (
         <View style={[styles.tile, { backgroundColor: meter.iconTile }]}>
-          <FeetGlyph side={option.value as FeetSide} size={ICON + 4} active={PRIMARY} idle={IDLE_FOOT[scheme]} />
+          <FeetGlyph
+            side={option.value === 'unsure' ? 'none' : (option.value as FeetSide)}
+            size={ICON + 4}
+            active={PRIMARY}
+            idle={IDLE_FOOT[scheme]}
+          />
         </View>
       );
     }
@@ -430,7 +436,7 @@ function ChoiceRow({
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           style={styles.badge}>
-          <Badge label={badge} accent="orange" raised />
+          <RaisedBadge label={badge} accent="orange" raised />
         </View>
       )}
     </Animated.View>

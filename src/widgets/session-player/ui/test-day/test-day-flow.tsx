@@ -19,9 +19,8 @@ import {
   todayKey,
   type TestDayOutcome,
 } from '@/entities/program';
-import { palette } from '@/shared/config';
+import { colors } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
-import { useColorScheme } from '@/shared/lib/theme';
 
 import { mirroredFor } from '../../model/mirror';
 import {
@@ -39,7 +38,7 @@ import {
 } from '../../model/test-day';
 import { TestDayHeader } from './test-day-header';
 import { TestDayIntro } from './test-day-intro';
-import { TestDayResults } from './test-day-results';
+import { FootCheckResults } from './foot-check-results';
 import { TestRunner } from './test-runner';
 import { legLabel } from './test-meta';
 
@@ -86,8 +85,6 @@ const FADE_MS = 220;
  * fresh one per opening (key it), as the session player is.
  */
 export function TestDayFlow({ onClose, onSaved, review = false }: TestDayFlowProps) {
-  const scheme = useColorScheme();
-  const colors = palette[scheme];
   const t = useT();
   const side = useIntake()?.side ?? null;
 
@@ -168,7 +165,7 @@ export function TestDayFlow({ onClose, onSaved, review = false }: TestDayFlowPro
   let key: string;
   if (screen.at === 'results' && outcome != null) {
     key = 'results';
-    content = <TestDayResults outcome={outcome} side={side} active={!leaving} onDone={close} />;
+    content = <FootCheckResults outcome={outcome} side={side} onDone={close} />;
   } else if (screen.at === 'test') {
     const { station } = screen;
     const { kind, leg } = station;
@@ -195,7 +192,6 @@ export function TestDayFlow({ onClose, onSaved, review = false }: TestDayFlowPro
     key = 'intro';
     content = (
       <TestDayIntro
-        active={!leaving}
         onStart={() => {
           setAutoStart(false);
           setScreen({ at: 'test', station: STATIONS[0] });
@@ -218,7 +214,7 @@ export function TestDayFlow({ onClose, onSaved, review = false }: TestDayFlowPro
   const position = screen.at === 'test' ? screen.station.kind : screen.at === 'results' ? 'results' : null;
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.background }]}>
+    <View style={[styles.root, { backgroundColor: colors.bg }]}>
       {/* Native, not the hook: the insets have to be this view's own. In a
           page sheet the top edge is already clear of the status bar and the
           hook would pad it a second time. */}

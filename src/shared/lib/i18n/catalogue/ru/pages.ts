@@ -46,7 +46,6 @@ export const PAGES_RU = {
   'pages.program.kindMobility': 'Подвижность',
   'pages.program.kindBalance': 'Баланс',
   'pages.program.kindRecovery': 'Восстановление',
-  'pages.program.retest': 'Замеры',
 
   'pages.program.testCount': {
     one: '{count} тест',
@@ -59,17 +58,12 @@ export const PAGES_RU = {
     many: '{count} минут',
   },
 
-  'pages.program.dayCardA11y': 'День {day}, {kind}, {minutes}',
   'pages.program.moveWithDose': '{title} · {dose}',
   'pages.program.zoneCalf': 'Икра',
   'pages.program.zoneArch': 'Свод',
   'pages.program.zoneBalance': 'Баланс',
   'pages.program.zoneSymmetry': 'Симметрия',
 
-  'pages.program.statSession': 'Занятие',
-  'pages.program.statTests': 'Тесты',
-  'pages.program.statExercises': 'Упражнения',
-  'pages.program.getStarted': 'Начать',
 
   'pages.program.blockSeam': 'Блок {index} · {name}',
   // The participle agrees with the count, which is why all three forms differ:
@@ -84,9 +78,9 @@ export const PAGES_RU = {
   'pages.program.blockAbout1':
     'Успокаиваем стопу. Растяжки и мягкое движение - никакой нагрузки.',
   'pages.program.blockAbout2':
-    'Начинается силовая работа. Подъёмы на носки с полотенцем больше всего помогают при боли, короткая стопа сидя укрепляет свод. Многие замечают первое облегчение около 20-го дня.',
+    'Начинается силовая работа. Подъёмы на носки с полотенцем больше всего помогают при боли, короткая стопа сидя укрепляет свод.',
   'pages.program.blockAbout3':
-    'Нагрузка растёт: подъёмы 4 × 10 с рюкзаком, а короткая стопа встаёт со стула - теперь свод работает под весом тела. Первые изменения свода часто видны с шестой недели.',
+    'Нагрузка растёт: подъёмы 4 × 10 с рюкзаком, а короткая стопа встаёт со стула - теперь свод работает под весом тела.',
   'pages.program.blockAbout4':
     'Подъёмы доходят до 5 × 8 - это максимум программы. Короткая стопа переходит на одну ногу, и появляется резинка - только теперь, когда мелкие мышцы стопы уже держат.',
   'pages.program.blockAbout5':
@@ -111,8 +105,8 @@ export const PAGES_RU = {
   // with «стопы» rather than the bare fragments English gets away with.
   'pages.welcome.phrase1': 'которые болят каждое утро',
   'pages.welcome.phrase2': 'после трёх пар стелек',
-  'pages.welcome.phrase3': 'чтобы долгая пробежка не стоила вам недели',
-  'pages.welcome.phrase4': 'чтобы снова бегать',
+  'pages.welcome.phrase3': 'которые ноют к концу дня',
+  'pages.welcome.phrase4': 'чтобы ходить снова было легко',
   'pages.welcome.cta': 'Поехали',
 
   // ── Expired ──────────────────────────────────────────────────────────────
@@ -170,13 +164,15 @@ export const PAGES_RU = {
   'pages.week.nextGoal': 'Следующая цель: {goal}',
   'pages.week.dayCardA11y': '{day}, {kind}, {minutes}',
   'pages.plan.title': 'Ваш план',
+  'pages.plan.monthA11y': 'Календарь месяца',
+  'pages.plan.month.prev': 'Предыдущий месяц',
+  'pages.plan.month.next': 'Следующий месяц',
   'pages.plan.goalEyebrow': 'Ваша цель',
   'pages.plan.short.pain_free_mornings': 'утро',
   'pages.plan.short.arch_hold': 'свод',
   'pages.plan.short.calf_raises': 'икры',
   'pages.plan.short.balance': 'баланс',
   'pages.plan.short.symmetry': 'обе стопы',
-  'pages.plan.todayEyebrow': 'Сегодня',
   'pages.plan.todayTitle': '{kind} · {goal}',
   'pages.plan.easyDay': 'Лёгкий день · сидя',
   'pages.plan.start': 'Начать',
@@ -239,30 +235,14 @@ export const PAGES_RU = {
   'pages.plan.nextWeekHow': 'Каждое воскресенье вечером план на новую неделю собирается заново - по вашим отметкам боли, тестам и тому, насколько тяжело шли занятия.',
   'pages.plan.nextWeekSummary': '{sessions} · фокус: {goal}',
   'pages.plan.sessionCount': { one: '{count} занятие', few: '{count} занятия', many: '{count} занятий' },
-  'pages.plan.restDay': 'Отдых',
 
   // ── Упражнения на сегодня и награды ─────────────────────────────────────
   'pages.plan.movesTitle': 'Упражнения на сегодня',
   'pages.plan.movesProgress': '{done} / {total}',
   'pages.plan.movesDoneA11y': 'Сделано {done} из {total}',
   'pages.plan.moveDoneA11y': '{name}, сделано',
-  'pages.plan.rewardTitle': 'Награды',
-  'pages.plan.rewardStreakStart': 'Закончите сегодня - и начнётся отсчёт дней подряд.',
-  'pages.plan.rewardStreak': {
-    one: 'Закончите сегодня - и будет {count} день подряд.',
-    few: 'Закончите сегодня - и будет {count} дня подряд.',
-    many: 'Закончите сегодня - и будет {count} дней подряд.',
-  },
-  'pages.plan.rewardSticker': 'Следующая наклейка: {name}.',
-  'pages.plan.rewardStickerLast': 'Закончите сегодня - и получите наклейку: {name}.',
-  'pages.plan.rewardStickerCount': '{have} / {need}',
-  'pages.plan.rewardStickerCountA11y': '{have} из {need}',
 
   // ── Законченный день: что он принёс, и завтра ──────────────────────────
-  'pages.plan.earnedMinutes': 'Минуты',
-  'pages.plan.earnedMoves': 'Упражнения',
-  'pages.plan.earnedTests': 'Тесты',
-  'pages.plan.earnedStreak': 'Дней подряд',
   'pages.plan.earnedMinutesA11y': {
     one: 'Сегодня {count} минута',
     few: 'Сегодня {count} минуты',
@@ -278,13 +258,11 @@ export const PAGES_RU = {
     few: 'Сегодня пройдено {count} теста',
     many: 'Сегодня пройдено {count} тестов',
   },
-  'pages.plan.earnedStickerLast': 'Ещё одно занятие - и наклейка ваша: {name}.',
   'pages.plan.tomorrowEyebrow': 'Завтра',
   'pages.plan.opensIn': 'Откроется через {time}',
   'pages.plan.doneToday': 'На сегодня всё',
 
   // ── Недели цели: эта и следующая на линии, дни теста между ними ───────
-  'pages.plan.path.now': 'Сейчас',
   'pages.plan.path.done': 'Пройден',
   'pages.plan.path.testToday': 'День теста · сегодня',
   'pages.plan.path.testTomorrow': 'День теста · завтра',

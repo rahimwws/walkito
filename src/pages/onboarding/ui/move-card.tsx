@@ -7,7 +7,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
 import { CLIP_BACKDROP, ExercisePreview, type ExercisePreviewHandle } from '@/widgets/session-player';
-import { fonts, palette } from '@/shared/config';
+import { classicFonts as fonts, classicPalette as palette } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
 import { Raised, faceFor } from '@/shared/ui/raised';

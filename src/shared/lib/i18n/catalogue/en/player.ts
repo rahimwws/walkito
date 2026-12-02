@@ -45,6 +45,10 @@ export const PLAYER_EN = {
   'player.cantDo.hurts': 'It hurts',
   'player.cantDo.swapped': 'Swapped for {name}.',
   'player.cantDo.skipped': 'Nothing fits here today, so this one is skipped.',
+  /** Skip, the transport button after Pause: on to the next move, for today
+   * only, with no question. The move stays in the plan. */
+  'player.skip.hint': 'Skips this exercise for today. It stays in your plan.',
+  'player.skip.note': 'Skipped for today. It stays in your plan.',
   'player.load.backpack': 'Add a backpack with about 5-10% of your body weight. If 12 slow reps feel easy, add a little more.',
   'player.painRule.title': 'How much pain is OK?',
   'player.painRule.body': '0-3 is fine. 4-5 is OK if it settles by next morning. 6 or more - stop.',
@@ -52,14 +56,18 @@ export const PLAYER_EN = {
   'player.painRule.a11y': 'How much pain is OK',
   'player.tempo.on': 'Sound on',
   'player.tempo.off': 'Sound off',
+  /** The round ⋯ button at the top right of the player, read by VoiceOver. */
+  'player.more.a11y': 'More options',
   'player.voice.replay': 'Play the instruction again',
 
   // ── The player's own chrome ───────────────────────────────────────────────
   // The second line of the centred header title, under "Day 1". Both halves
   // arrive already counted (`session.minutes`, `session.moveCount`).
   'player.header.meta': '{minutes} · {moves}',
-  // The chip on the demonstration: which move of the session this is.
-  'player.chip.position': '{index} of {total}',
+  // The switch on the demonstration: the clip of the motion, or the drawing
+  // of the position to hold. One at a time, never both on the screen.
+  'player.media.video': 'Video',
+  'player.media.pose': 'Pose',
   // The one button under the readout. It is an action in every state: pause
   // the move, pick it up again, or close a session that is over.
   'player.cta.pause': 'Pause',
@@ -71,9 +79,6 @@ export const PLAYER_EN = {
   'player.line.plainSet': 'Rep {rep} of {reps} · Set {set} of {sets}',
   'player.line.plain': 'Rep {rep} of {reps}',
   'player.line.set': 'Set {set} of {sets}',
-  // The big number during a set of counted reps, and its unit beside it:
-  // "4/10 reps". The count is the rep under way, out of the set.
-  'player.repCount': '{rep}/{reps}',
   'player.unit.reps': { one: 'rep', other: 'reps' },
   // Letting go between two holds inside a set.
   'player.phase.relax': 'Relax',
@@ -88,4 +93,38 @@ export const PLAYER_EN = {
   'player.break.switchRight': 'Switch to your right foot',
   'player.break.skipRest': 'Skip rest',
   'player.break.ready': 'Start now',
+
+  // ── Redesign v1.1: session detail, exercise sheet, player controls ──
+  'player.detail.title': '{day} · {minutes}',
+  'player.detail.chipSeated': 'In a chair',
+  'player.detail.chipStanding': 'Standing',
+  'player.detail.chipFloor': 'Lying down',
+  'player.detail.chipMixed': 'Sitting and standing',
+  'player.detail.chipNoEquipment': 'No equipment',
+  'player.detail.whyTitle': 'Why today',
+  'player.detail.start': 'Start · {minutes}',
+  'player.detail.eachFoot': 'each foot',
+  'player.detail.reps': { one: '{count} time', other: '{count} times' },
+  'player.detail.setsReps': '{sets} × {reps} times',
+  'player.detail.seconds': { one: '{count} s', other: '{count} s' },
+  'player.detail.rowHint': 'Shows how to do it',
+  'player.sheet.stepsTitle': 'How to do it',
+  'player.sheet.cantDoTitle': 'What gets in the way?',
+  'player.sheet.saved': 'Got it. Your plan will leave this move out.',
+  'player.close.title': 'Pause or end?',
+  'player.close.body': 'Pause keeps your place for next time.',
+  'player.close.keepGoing': 'Keep going',
+  'player.close.pause': 'Pause and leave',
+  'player.close.end': 'End session',
+  'player.close.a11y': 'Close the session',
+  'player.next': 'Next: {name}',
+  'player.cta.back': 'Back',
+  'player.cta.skip': 'Skip',
+  'player.cta.backA11y': 'Previous move',
+  'player.cta.skipA11y': 'Skip this move',
+  'player.a11y.move': '{name}. {time}. Next: {next}.',
+  'player.a11y.moveLast': '{name}. {time}. Last move.',
+  // ── Redesign v1.1 (BitePal): the player's timer card and the detail's columns ──
+  'player.card.lastMove': 'Last move',
+  'player.nextA11y': 'Next: {name}',
 } as const satisfies Record<string, SourceEntry>;

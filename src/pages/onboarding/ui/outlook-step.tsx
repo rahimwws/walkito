@@ -26,7 +26,7 @@ import {
   ZONE_LABEL_KEYS,
   type LegZone,
 } from '@/entities/leg-zone';
-import { accents, fonts, meterColors, palette } from '@/shared/config';
+import { classicAccents as accents, classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
 

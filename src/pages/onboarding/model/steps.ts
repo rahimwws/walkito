@@ -15,12 +15,14 @@ import { Platform } from 'react-native';
 
 import { MAX_ZONES } from '@/entities/leg-zone';
 
-import type { AccentName } from '@/shared/config';
+import type { ClassicAccentName as AccentName } from '@/shared/config';
 import type { Translate } from '@/shared/lib/i18n';
 import type { FluentName } from '@/shared/ui/fluent-icon';
 
 import { chose } from './answers';
-import { balanceAllowed, miniTestEligible, roleOf, runs, standsAtWork } from './journey';
+import { heelAsked, roleOf, runs, standsAtWork } from './journey';
+import { notifyAfterDayOne, withNotifyAfterDayOne } from './notify-placement';
+import { moved } from './story';
 
 /**
  * One line of copy, resolved against whatever language is current.
@@ -120,6 +122,9 @@ export type OnboardingStep = StepBase &
          * session days lit (`week`), or a timer ring filled to the minutes
          * (`timer`). */
         gauge?: 'week' | 'timer';
+        /** A warm line over the answers, said before the question (the web
+         * funnel's "Foot pain changes your whole day."). */
+        banner?: Phrase;
       }
     /** A full-screen answer to the question before it: mascot, a heading, a
      * line, tap anywhere. `of` names the question it reacts to. */
@@ -134,11 +139,18 @@ export type OnboardingStep = StepBase &
     | { kind: 'notify' }
     /** The moment of the day the session is tied to, and the reminder it sets. */
     | { kind: 'habit'; options: readonly OnboardingOption[] }
-    /** The 30-second check, behind a PostHog flag: what it is, the big toe
-     * lift and one leg. No result screen: the plan it changes is shown next. */
+    /** Retired, kept so the indices and a saved place hold: the Foot Check's
+     * intro, the ankle measured on the shin (now in Progress) and one leg
+     * (now in the first test, on day 2). */
     | { kind: 'test-intro' }
+    | { kind: 'test-ankle' }
+    /** The Foot Check, sitting down: which heel lifts first as both feet
+     * slide back, then whether an arch appears as the big toe lifts. */
+    | { kind: 'test-heel' }
     | { kind: 'test-toe' }
     | { kind: 'test-balance' }
+    /** What the check showed, and what the plan does about it. */
+    | { kind: 'test-result' }
     /** The liquid-glass gate that opens the app. */
     | { kind: 'welcome' }
     /** Signing the commitment contract. */
@@ -149,8 +161,34 @@ export type OnboardingStep = StepBase &
     | { kind: 'first-week' }
     /** Where it hurts, on the leg. Up to `MAX_ZONES` zones, or "nothing". */
     | { kind: 'pain-map' }
+    /** One move of the plan for where it hurts, playing: the first thing the
+     * flow gives back, straight after the map. */
+    | { kind: 'move-preview' }
     /** The marked zones again, beside what the plan changes and when. */
     | { kind: 'outlook' }
+    // ── The story, from the web funnel's v4/v5 ──────────────────────────────
+    /** One of the three cards: the problem, not her fault, the research. */
+    | { kind: 'story-card'; card: 'fault' | 'path' | 'research' }
+    /** Without Walkito / with Walkito. */
+    | { kind: 'compare' }
+    /** The App Store's reviews, word for word. */
+    | { kind: 'reviews' }
+    /** "When do you usually get up?": the first-step routine's time. */
+    | { kind: 'wake' }
+    /** The first move: one minute of Day 1, or "Skip, show my plan". */
+    | { kind: 'first-move' }
+    /** "How did that feel?", in words. */
+    | { kind: 'felt' }
+    /** Her answer, given back toward her own goal. */
+    | { kind: 'felt-answer' }
+    /** "Nice work. Day 1 of your plan is done", in full colour. */
+    | { kind: 'praise' }
+    /** "Tomorrow at 7:00, before your first step": the routine in bed. */
+    | { kind: 'routine' }
+    /** Her promise, signed with a finger. */
+    | { kind: 'sign' }
+    /** A peek at her plan: week 1 from her own moves, the rest locked. */
+    | { kind: 'plan-peek' }
   );
 
 /**
@@ -174,9 +212,10 @@ export function hurts(answers: Readonly<Record<string, unknown>>): boolean {
   return Array.isArray(pain) && pain.some((value) => value !== 'none');
 }
 
-/** In the 30-second check's experiment, and somebody it is for. */
+/** In the Foot Check: everybody from the kit question on. An answer of
+ * "skipped" is a visit begun on a build whose intro could turn it down. */
 function testing(answers: Readonly<Record<string, unknown>>): boolean {
-  return chose(answers, 'miniTest', 'test') && miniTestEligible(answers, !hurts(answers));
+  return chose(answers, 'miniTest', 'test');
 }
 
 /**
@@ -216,7 +255,11 @@ export const STEPS: readonly OnboardingStep[] = [
   {
     // Who they are, before anything about running: half the people with
     // heel pain are on their feet at work, and "what kind of athlete are
-    // you" lost them on the fifth screen. `role` is an analytics identifier.
+    // you" lost them on the fifth screen. `role` is an analytics identifier,
+    // and so is each value: only the order they are shown in may change.
+    // Walking and a job on their feet lead, because that is who most of the
+    // people here are; running follows, and "both" (running and a job on
+    // their feet) says what it joins, since it no longer sits under the two.
     kind: 'choice',
     key: 'role',
     act: 0,
@@ -224,13 +267,35 @@ export const STEPS: readonly OnboardingStep[] = [
     blurb: (t) => t('onboarding.role.blurb'),
     art: 'peek',
     options: [
-      { value: 'running', label: (t) => t('onboarding.role.running') },
-      { value: 'feet', label: (t) => t('onboarding.role.feet') },
-      { value: 'both', label: (t) => t('onboarding.role.both') },
       { value: 'walking', label: (t) => t('onboarding.role.walking') },
+      { value: 'feet', label: (t) => t('onboarding.role.feet') },
+      { value: 'running', label: (t) => t('onboarding.role.running') },
+      { value: 'both', label: (t) => t('onboarding.role.both') },
     ],
   },
-  { kind: 'reaction', of: 'role', key: 'role-reaction', act: 0, title: UNUSED, blurb: UNUSED, skipWhen: (a) => roleOf(a) == null },
+  // The three reactions are no longer screens of their own: a full screen to
+  // tap through after an answer was three taps that asked nothing. What each
+  // said is now the coach's line over the next question (`carried` in the
+  // page). Kept in the table, as the other retired steps are, so the indices
+  // and a saved place stay where they were.
+  { kind: 'reaction', of: 'role', key: 'role-reaction', act: 0, title: UNUSED, blurb: UNUSED, skipWhen: () => true },
+  {
+    // Her usual day, so the plan knows whether she sits or stands most of it
+    // (`kindFrom`: Desk, On your feet, Runner). Asked only for everyday
+    // walking: who runs or works on their feet has said so already. The
+    // values are the web funnel's.
+    kind: 'choice',
+    key: 'day',
+    act: 0,
+    title: (t) => t('story.day.title'),
+    blurb: UNUSED,
+    options: [
+      { value: 'sit8', label: (t) => t('story.day.sit8'), caption: (t) => t('story.day.sit8Hint'), emoji: 'couch' },
+      { value: 'sit4', label: (t) => t('story.day.sit4'), caption: (t) => t('story.day.sit4Hint'), emoji: 'briefcase' },
+      { value: 'feet', label: (t) => t('story.day.feet'), emoji: 'leg' },
+    ],
+    skipWhen: (a) => roleOf(a) !== 'walking',
+  },
   {
     // Only for somebody who runs. The values are analytics identifiers.
     kind: 'choice',
@@ -291,6 +356,9 @@ export const STEPS: readonly OnboardingStep[] = [
     title: (t) => t('onboarding.pain.title', NAME_SLOT),
     blurb: (t) => t('onboarding.pain.blurb', { count: MAX_ZONES }),
   },
+  // Value before the next question: they said where it hurts, and the flow
+  // answers with a move for it, playing, instead of with another question.
+  { kind: 'move-preview', key: 'pain-move', act: 1, title: UNUSED, blurb: UNUSED, skipWhen: (a) => !hurts(a) },
   {
     // Which side: the retest compares the sore leg with the other, and "both"
     // switches the asymmetry signals off rather than leaving them dead.
@@ -323,7 +391,7 @@ export const STEPS: readonly OnboardingStep[] = [
     ],
     skipWhen: (a) => !hurts(a),
   },
-  { kind: 'reaction', of: 'duration', key: 'duration-reaction', act: 1, title: UNUSED, blurb: UNUSED, skipWhen: (a) => !hurts(a) },
+  { kind: 'reaction', of: 'duration', key: 'duration-reaction', act: 1, title: UNUSED, blurb: UNUSED, skipWhen: () => true },
   {
     kind: 'morning-pain',
     key: 'morningPain',
@@ -371,7 +439,7 @@ export const STEPS: readonly OnboardingStep[] = [
     ],
     skipWhen: (a) => !hurts(a),
   },
-  { kind: 'reaction', of: 'tried', key: 'tried-reaction', act: 1, title: UNUSED, blurb: UNUSED, skipWhen: (a) => !hurts(a) },
+  { kind: 'reaction', of: 'tried', key: 'tried-reaction', act: 1, title: UNUSED, blurb: UNUSED, skipWhen: () => true },
   {
     // Options swapped in by the page from `goalValuesFor`: five at most, pain
     // first, worded for who they are. Values are analytics identifiers.
@@ -382,6 +450,10 @@ export const STEPS: readonly OnboardingStep[] = [
     blurb: (t) => t('onboarding.goal.blurb'),
     art: 'peek',
     options: [],
+    // Retired: what she wants back is asked later, in her own day's words
+    // (`goals`, the web funnel's "What do you want back?"). Kept in the
+    // table so the indices and a saved place hold.
+    skipWhen: () => true,
   },
   {
     // Placeholder copy: the page swaps in kilometres for a runner and hours
@@ -494,35 +566,101 @@ export const STEPS: readonly OnboardingStep[] = [
       { value: 'none', label: (t) => t('onboarding.equipment.none'), emoji: 'sparkles', accent: 'teal' },
     ],
   },
-  { kind: 'test-intro', key: 'test-intro', act: 3, title: UNUSED, blurb: UNUSED, skipWhen: (a) => !testing(a) },
-  { kind: 'test-toe', key: 'test-toe', act: 3, title: UNUSED, blurb: UNUSED, skipWhen: (a) => !testing(a) },
+  // ── The story (the web funnel's v4/v5) ──────────────────────────────────
+  // How her feet get in her way, the three cards, without and with, real
+  // reviews, and what she wants back; then the Foot Check, the first move,
+  // her promise, and a peek at her plan. The options of `life` and `goals`
+  // are the page's (`lifeFor`: a runner sees running first).
   {
-    kind: 'test-balance',
-    key: 'test-balance',
+    kind: 'choice',
+    key: 'life',
+    act: 2,
+    title: (t) => t('story.life.title'),
+    blurb: UNUSED,
+    banner: (t) => t('story.life.banner'),
+    multi: true,
+    options: [],
+  },
+  { kind: 'story-card', card: 'fault', key: 'fault', act: 2, title: UNUSED, blurb: UNUSED },
+  { kind: 'story-card', card: 'path', key: 'path', act: 2, title: UNUSED, blurb: UNUSED },
+  { kind: 'story-card', card: 'research', key: 'research', act: 2, title: UNUSED, blurb: UNUSED },
+  { kind: 'compare', key: 'compare', act: 2, title: UNUSED, blurb: UNUSED },
+  { kind: 'reviews', key: 'reviews', act: 2, title: UNUSED, blurb: UNUSED },
+  {
+    kind: 'choice',
+    key: 'goals',
+    act: 2,
+    title: (t) => t('story.goals.title'),
+    blurb: UNUSED,
+    multi: true,
+    options: [],
+  },
+  { kind: 'wake', key: 'wake', act: 2, title: (t) => t('story.wake.title'), blurb: UNUSED },
+  // The Foot Check: two things she does sitting down and answers herself,
+  // the same for everybody (no intro, nothing held, no phone on a shin). The
+  // retired steps stay in the table, skipped, as the contract does: the keys
+  // are analytics identifiers and a saved place may name one.
+  { kind: 'test-intro', key: 'test-intro', act: 3, title: UNUSED, blurb: UNUSED, skipWhen: () => true },
+  { kind: 'test-ankle', key: 'test-ankle', act: 3, title: UNUSED, blurb: UNUSED, skipWhen: () => true },
+  // Not for a fall, a calf red flag or a pop: they get the toe alone (`heelAsked`).
+  {
+    kind: 'test-heel',
+    key: 'test-heel',
     act: 3,
     title: UNUSED,
     blurb: UNUSED,
-    skipWhen: (a) => !testing(a) || !balanceAllowed(a, !hurts(a)),
+    skipWhen: (a) => !testing(a) || !heelAsked(a),
   },
+  { kind: 'test-toe', key: 'test-toe', act: 3, title: UNUSED, blurb: UNUSED, skipWhen: (a) => !testing(a) },
+  { kind: 'test-balance', key: 'test-balance', act: 3, title: UNUSED, blurb: UNUSED, skipWhen: () => true },
+  { kind: 'test-result', key: 'test-result', act: 3, title: UNUSED, blurb: UNUSED, skipWhen: (a) => !testing(a) },
+  // The first move and what it was worth, in words; tomorrow's routine; her
+  // promise. "How did that feel?" and after only when she did the move.
+  { kind: 'first-move', key: 'first-move', act: 3, title: UNUSED, blurb: UNUSED },
+  { kind: 'felt', key: 'felt', act: 3, title: UNUSED, blurb: UNUSED, skipWhen: (a) => !moved(a) },
+  { kind: 'felt-answer', key: 'felt-answer', act: 3, title: UNUSED, blurb: UNUSED, skipWhen: (a) => !moved(a) },
+  { kind: 'praise', key: 'praise', act: 3, title: UNUSED, blurb: UNUSED, skipWhen: (a) => !moved(a) },
+  { kind: 'routine', key: 'routine', act: 3, title: UNUSED, blurb: UNUSED },
+  { kind: 'sign', key: 'sign', act: 3, title: UNUSED, blurb: UNUSED },
   { kind: 'building', key: 'building', act: 3, title: UNUSED, blurb: UNUSED },
-  { kind: 'first-week', key: 'first-week', act: 3, title: UNUSED, blurb: UNUSED },
+  { kind: 'plan-peek', key: 'plan-peek', act: 3, title: UNUSED, blurb: UNUSED },
+  // Retired: the plan peek shows her first week now, from the same moves.
+  // Kept in the table so the indices and a saved place hold.
+  { kind: 'first-week', key: 'first-week', act: 3, title: UNUSED, blurb: UNUSED, skipWhen: () => true },
+  // Retired: a signature before a price read as a trick, and lost one in five
+  // of the people who reached it on the first paid day, optional or not.
+  // Kept in the table until its copy and code are removed.
   {
     kind: 'contract',
     key: 'contract',
     act: 3,
     title: (t) => t('onboarding.contract.title', NAME_SLOT),
     blurb: (t) => t('onboarding.contract.blurb'),
+    skipWhen: () => true,
   },
+  // Retired: a stage per month on the leg they marked ("Month 3: Calmer")
+  // read as a promise of how pain changes and when, footnote or not. Kept in
+  // the table, as the contract is, so the indices and a saved place stay
+  // where they were. The first week is the last screen now.
   {
     kind: 'outlook',
     key: 'outlook',
     act: 3,
     title: (t) => t('onboarding.outlook.title', NAME_SLOT),
     blurb: (t) => t('onboarding.outlook.blurb'),
+    skipWhen: () => true,
   },
 ];
 
 export const STEP_COUNT = STEPS.length;
+
+const STEPS_NOTIFY_AFTER_DAY_ONE = withNotifyAfterDayOne(STEPS);
+
+/** The steps in the order this person meets them (`notify-placement.ts`):
+ * `STEPS` until the order is decided, and for everyone in the control. */
+export function onboardingSteps(): readonly OnboardingStep[] {
+  return notifyAfterDayOne() === true ? STEPS_NOTIFY_AFTER_DAY_ONE : STEPS;
+}
 
 /**
  * The next step in a direction, stepping over anything that does not apply.
@@ -536,10 +674,11 @@ export function stepAfter(
   from: number,
   forward: boolean,
   answers: Readonly<Record<string, unknown>>,
+  steps: readonly OnboardingStep[] = onboardingSteps(),
 ): number | null {
   const step = forward ? 1 : -1;
-  for (let i = from + step; i >= 0 && i < STEPS.length; i += step) {
-    if (STEPS[i].skipWhen?.(answers) !== true) return i;
+  for (let i = from + step; i >= 0 && i < steps.length; i += step) {
+    if (steps[i].skipWhen?.(answers) !== true) return i;
   }
   return null;
 }

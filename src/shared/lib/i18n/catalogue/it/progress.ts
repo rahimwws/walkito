@@ -40,8 +40,6 @@ export const PROGRESS_IT = {
   'progress.retestToday': 'Verifica oggi',
   'progress.todayMinutes': 'Oggi · {minutes} min',
   'progress.retest': 'Verifica',
-  'progress.blockDivider': 'Blocco {block} · {name}',
-  'progress.weekDivider': 'Settimana {week}',
 
   // ── Pain legend ──────────────────────────────────────────────────────────
   'progress.painEasy': 'Lieve',
@@ -68,9 +66,6 @@ export const PROGRESS_IT = {
   'progress.goalReached': 'Raggiunto',
   'progress.streakCaption': 'I giorni difficili e quelli da 2 minuti contano tutti.',
   // ── The redesigned screen ────────────────────────────────────────────────
-  'progress.avgWeek': 'Media degli ultimi 7 giorni',
-  'progress.avgMonth': 'Media dell’ultimo mese',
-  'progress.avgQuarter': 'Media degli ultimi 3 mesi',
   'progress.painOutOf': '/10',
   'progress.deltaWeek': '{delta} rispetto alla settimana prima',
   'progress.deltaMonth': '{delta} rispetto al mese prima',
@@ -109,6 +104,21 @@ export const PROGRESS_IT = {
   'progress.heatDone': 'Fatto',
   'progress.heatRest': 'Riposo',
   'progress.heatA11y': '{done} giorni su {total} nelle ultime 4 settimane',
+
+  // I progressi nelle schede BitePal.
+  'progress.sessionsA11y': { one: '{count} sessione finora', other: '{count} sessioni finora' },
+  'progress.unit.sessions': { one: 'sessione', other: 'sessioni' },
+  'progress.unit.checkins': { one: 'check-in', other: 'check-in' },
+  'progress.month.hint': 'Apre il mese',
+  'progress.month.longest': 'Serie più lunga: {days}',
+  'progress.month.sheetTitle': { one: 'giorno fatto questo mese', other: 'giorni fatti questo mese' },
+  'progress.month.prev': 'Mese precedente',
+  'progress.month.next': 'Mese successivo',
+  'progress.month.gridA11y': { one: '{month}: {count} giorno fatto', other: '{month}: {count} giorni fatti' },
+  'progress.rangeHint': 'Cambia il periodo',
+  'progress.nextTestLabel': 'Prossimo check del piede',
+  'progress.goalLine': 'Obiettivo: {value} {unit}',
+  'progress.onFeet.stepsToday': 'Passi oggi',
 };
 
 /**

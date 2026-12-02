@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
 import { DevSettings, Linking, Modal, StyleSheet, View } from 'react-native';
 
-import { todayKey, weekPlan } from '@/entities/program';
-import { palette } from '@/shared/config';
-import { useColorScheme } from '@/shared/lib/theme';
-
-import { SessionDoneSheet } from './session-done-sheet';
+import { todayDayNumber, todayKey, weekPlan } from '@/entities/program';
+import { Done } from './player/done';
+import { ink } from './player/kit';
 
 /**
  * The development menu's entries. Developer-facing only (the component is
@@ -23,9 +21,9 @@ const PREVIEW_PARAM = /[?&]previewDone(?:=([^&#]*))?/;
 
 /** What a session would have shown: today's plan session, or the first one
  * this week when today is a rest day. A fallback only if there is no plan. */
-const FALLBACK = { minutes: 8, moves: 5 };
+const FALLBACK = { minutes: 8, moves: 5, sets: 7 };
 
-type Preview = { early: boolean; minutes: number; moves: number; startedAt: number };
+type Preview = { early: boolean; minutes: number; moves: number; sets: number; dayNumber: number; startedAt: number };
 
 function previewFor(early: boolean): Preview {
   let shape = FALLBACK;
@@ -35,11 +33,17 @@ function previewFor(early: boolean): Preview {
     const day =
       plan.days.find((candidate) => candidate.date === today && candidate.exercises.length > 0) ??
       plan.days.find((candidate) => candidate.exercises.length > 0);
-    if (day != null) shape = { minutes: Math.max(1, day.minutes), moves: day.exercises.length };
+    if (day != null) {
+      shape = {
+        minutes: Math.max(1, day.minutes),
+        moves: day.exercises.length,
+        sets: day.exercises.reduce((sum, exercise) => sum + Math.max(1, exercise.dose.sets), 0),
+      };
+    }
   } catch {
     // No plan yet (onboarding not finished): the fallback shape will do.
   }
-  return { early, ...shape, startedAt: Date.now() };
+  return { early, ...shape, dayNumber: todayDayNumber(), startedAt: Date.now() };
 }
 
 /**
@@ -47,7 +51,7 @@ function previewFor(early: boolean): Preview {
  *
  * The sheet is the session player's and only appears when the last move runs
  * out, which is minutes of standing on one foot per look. This raises the same
- * `SessionDoneSheet` in a page sheet, as the player presents it, with the real
+ * `Done` in a page sheet, as the player presents it, with the real
  * streak and days of care and today's plan for the minutes and the moves. Its
  * answers go nowhere (`preview`): a feedback note or a step back filed from
  * here would change the next real session.
@@ -56,7 +60,6 @@ function previewFor(early: boolean): Preview {
  * bundle folds all of it away.
  */
 export function SessionDonePreview() {
-  const scheme = useColorScheme();
   const [preview, setPreview] = useState<Preview | null>(null);
   /** Up only once the page sheet has finished presenting, so the celebration
    * rises the way it does over a session rather than sliding in with the page. */
@@ -75,7 +78,7 @@ export function SessionDonePreview() {
         // Not in this runtime.
       }
 
-      const onUrl = (url: string | null) => {
+      const onUrl = (url: string | null | undefined) => {
         const match = url == null ? null : PREVIEW_PARAM.exec(url);
         if (match != null) open(match[1] === 'stopped');
       };
@@ -100,14 +103,14 @@ export function SessionDonePreview() {
       presentationStyle="pageSheet"
       onShow={() => setShown(true)}
       onRequestClose={close}>
-      {/* The page the player paints, so the blur behind the sheet has the
-          app's own colour to soften. */}
-      <View style={[styles.page, { backgroundColor: palette[scheme].background }]}>
+      <View style={styles.page}>
         {preview != null && (
-          <SessionDoneSheet
+          <Done
             visible={shown}
             early={preview.early}
             moves={preview.moves}
+            sets={preview.sets}
+            dayNumber={preview.dayNumber}
             minutes={preview.minutes}
             feedback={!preview.early}
             startedAt={preview.startedAt}
@@ -121,5 +124,5 @@ export function SessionDonePreview() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1 },
+  page: { flex: 1, backgroundColor: ink.canvas },
 });

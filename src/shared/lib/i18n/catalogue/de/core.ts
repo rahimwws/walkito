@@ -23,10 +23,13 @@ export const CORE_DE = {
 
   // ── Settings ─────────────────────────────────────────────────────────────
   'settings.title': 'Einstellungen',
+  'settings.appearance.title': 'Erscheinungsbild',
+  'settings.appearance.system': 'System',
+  'settings.appearance.light': 'Hell',
+  'settings.appearance.dark': 'Dunkel',
+  'settings.appearance.restart': 'Walkito startet dafür neu.',
   'settings.terms': 'Nutzungsbedingungen',
-  'settings.termsHint': 'Die Abovereinbarung',
   'settings.privacy': 'Datenschutzerklärung',
-  'settings.privacyHint': 'Was wir speichern und wo',
   'settings.unpublished': 'Noch nicht veröffentlicht',
   'settings.email.section': 'E-Mail',
   'settings.email.address': 'Geht an {email}',
@@ -37,8 +40,8 @@ export const CORE_DE = {
   'settings.email.unsubscribeAll': 'Von allem abmelden',
   'settings.email.unsubscribed': 'Du bekommst keine E-Mails mehr. Schalte einen Schalter wieder ein, um neu zu starten.',
   'settings.write': 'Rahim schreiben',
-  'settings.writeHint': 'Jede Nachricht liest ein Mensch',
   'settings.writeSubject': 'Walkito',
+  'splash.wordmark': 'Walkito',
   'settings.writeBody': '\n\n\n-\nWalkito {version} · {platform}\nID {id}',
   'settings.planSection': 'Dein Plan',
   'settings.outcome': 'Dein Ziel',
@@ -62,12 +65,9 @@ export const CORE_DE = {
   'settings.whereItHurtsNone': 'Nichts markiert',
   'settings.sound.title': 'Töne in der Einheit',
   'settings.sound.tempo': 'Ton während der Einheit',
-  'settings.sound.tempoHint': 'Jede Übung wird zu Beginn laut erklärt, dazu ein Takt für langsame Wiederholungen.',
   'settings.sound.voice': 'Mitzählen per Stimme',
-  'settings.sound.voiceHint': 'Sagt „hoch, 2, 3, halten, runter“ statt Töne.',
   'settings.notifications.title': 'Mitteilungen',
   'settings.notifications.offers': 'Angebote und Rabatte',
-  'settings.notifications.offersHint': 'Ab und zu ein günstigerer Preis für Walkito Plus.',
   'settings.equipment': 'Was ich zu Hause habe',
   'settings.equipment.step': 'Eine Stufe',
   'settings.equipment.band': 'Widerstandsband',
@@ -85,8 +85,6 @@ export const CORE_DE = {
 
   // ── Streak ───────────────────────────────────────────────────────────────
   'streak.title': { one: '{count} Tag in Folge', other: '{count} Tage in Folge' },
-  'streak.milestoneBlurb': 'Jeder einzelne dieser Tage hat gezählt.',
-  'streak.milestoneBigBlurb': 'Zehn Tage. Ab hier beginnt eine Gewohnheit zu halten.',
   'streak.rule':
     'Ein Tag zählt, wenn du eincheckst, trainierst oder eine Routine aus der Bibliothek beendest. An einem Ruhetag reicht das Einchecken.',
   'streak.total': { one: 'Bisher {count} Tag.', other: 'Bisher {count} Tage.' },
@@ -147,7 +145,9 @@ export const CORE_DE = {
   'quick.deleteSubtitle': 'Löschen? Sag uns, was kaputt ist.',
 
   // ── Tab bar ──────────────────────────────────────────────────────────────
-  'tabs.home': 'Start',
+  'tabs.today': 'Heute',
+  'tabs.plan': 'Plan',
+  'tabs.exercises': 'Übungen',
   'tabs.progress': 'Fortschritt',
 
 

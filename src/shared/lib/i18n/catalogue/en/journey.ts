@@ -36,7 +36,7 @@ export const JOURNEY_EN = {
   'onboarding.role.blurb': 'So the plan fits your day, not someone else’s.',
   'onboarding.role.running': 'Running',
   'onboarding.role.feet': 'Work on my feet all day',
-  'onboarding.role.both': 'Both',
+  'onboarding.role.both': 'Running and work on my feet',
   'onboarding.role.walking': 'Everyday walking',
   'onboarding.runner.titleRunning': 'How do you run, {name}?',
 
@@ -52,7 +52,7 @@ export const JOURNEY_EN = {
   // ── Where it hurts ───────────────────────────────────────────────────────
   'onboarding.react.areaHeel': 'The most common one here.',
   'onboarding.react.areaFoot': 'That’s where the plan starts.',
-  'onboarding.react.areaAchilles': 'It responds well to slow loading.',
+  'onboarding.react.areaAchilles': 'The plan loads it slowly.',
   'onboarding.react.areaCalf': 'It pulls on everything below.',
   'onboarding.react.areaShin': 'Load rose faster than the legs.',
   'onboarding.react.areaNone': 'Good time to build.',
@@ -90,7 +90,7 @@ export const JOURNEY_EN = {
   'onboarding.react.yearTitle': 'That’s a long time.',
   'onboarding.react.yearBody': 'Usually the load never changed. We’ll change it.',
   'onboarding.react.longerTitle': 'Over a year. It’s real.',
-  'onboarding.react.longerBody': 'It needs a different load, not more rest.',
+  'onboarding.react.longerBody': 'The plan starts gently and builds slowly.',
 
   // ── Morning pain ─────────────────────────────────────────────────────────
   'onboarding.morning.title': 'Pain in your first steps today?',
@@ -145,7 +145,7 @@ export const JOURNEY_EN = {
 
   // ── Goal ─────────────────────────────────────────────────────────────────
   'onboarding.goal.titleShort': 'What matters most?',
-  'onboarding.goal.mornings': 'Easier mornings',
+  'onboarding.goal.mornings': 'Mornings without first-step pain',
   'onboarding.goal.backToRunning': 'Back to running',
   'onboarding.goal.shift': 'Get through a shift with less aching',
 
@@ -160,8 +160,7 @@ export const JOURNEY_EN = {
   'onboarding.reflection.feetDaily': '{band} a day on your feet',
 
   // ── Halfway ──────────────────────────────────────────────────────────────
-  'onboarding.midway.nothing': 'Nothing hurts right now',
-
+  'onboarding.midway.nothing': 'Here to prevent pain',
   // ── Why it still hurts ───────────────────────────────────────────────────
   'onboarding.why.title': 'Why it still hurts, {name}',
   'onboarding.why.patternHead': 'The pattern',
@@ -205,38 +204,38 @@ export const JOURNEY_EN = {
   'onboarding.react.equipmentNone': 'Nothing needed.',
   'onboarding.react.equipmentSome': 'We’ll plan around it.',
 
-  // ── The 30-second check ──────────────────────────────────────────────────
-  'onboarding.test.introTitle': 'Quick check: stand up',
-  'onboarding.test.introBody': 'Two checks, 30 seconds.',
-  'onboarding.test.introBalance': 'Standing on one leg',
-  'onboarding.test.start': 'Start the check',
+  // ── The Foot Check ───────────────────────────────────────────────────────
+  // The move shown after the pain map, and what the big toe lift showed.
+  'onboarding.move.eyebrow': 'One of the moves in your plan',
+  'onboarding.result.archYes': 'An arch appears when your big toe lifts.',
+  'onboarding.result.archYesPlan': 'A stronger arch hold is one of your plan’s goals.',
+  'onboarding.result.archNo': 'Your arch stays as it is when your big toe lifts.',
+  'onboarding.result.archNoPlan': 'Your plan sets its goals on what training can change.',
+  'onboarding.result.archUnsure': 'The arch was hard to read. That’s common.',
+  'onboarding.result.archUnsurePlan': 'Your plan keeps its usual goals. Your first test looks again.',
   'onboarding.test.notNow': 'Skip it',
-  'onboarding.test.meta': 'Check {n} of {total}',
-  'onboarding.test.toeStep1': 'Stand with your feet flat and relaxed.',
+  'onboarding.test.toeStep1': 'Stay seated, both feet flat on the floor.',
   'onboarding.test.toeStep2': 'Lift only your big toe. Keep the others down.',
   'onboarding.test.toeQuestion': 'Does an arch appear under your foot?',
   'onboarding.test.toeYes': 'Yes, an arch appears',
   'onboarding.test.toeNo': 'No',
   'onboarding.test.toeUnsure': 'Not sure',
-  'onboarding.test.balanceBody': 'Lift one foot. Tap Stop when it touches down.',
-  'onboarding.test.startLeft': 'Start left leg',
-  'onboarding.test.startRight': 'Start right leg',
-  'onboarding.test.stop': 'Stop',
   'onboarding.test.left': 'Left',
   'onboarding.test.right': 'Right',
-  'onboarding.test.seconds': '{count} s',
 
   // ── Building ─────────────────────────────────────────────────────────────
   'onboarding.building.heading': 'Building your plan',
   'onboarding.building.where': '{where} · mornings {score}/10',
   // Under the place, on the building screen's first card.
-  'onboarding.building.mornings': 'First steps {score}/10',
+  'onboarding.building.mornings': 'Pain in your first steps: {score} out of 10',
+  'onboarding.building.whereTitle': 'Where it hurts: {where}',
   'onboarding.building.safety': 'Safety check passed',
   'onboarding.building.seated': 'Week one starts seated',
   'onboarding.building.kitAll': 'Everything you need at home',
   'onboarding.building.kitWithout': 'Planned without: {items}',
   'onboarding.building.kitNone': 'No equipment needed',
   'onboarding.building.choosing': 'Choosing your first week…',
+  'onboarding.building.chosen': 'Your first week is picked',
   'onboarding.building.ctaWeek': 'See my first week',
 
   // ── The coach ────────────────────────────────────────────────────────────
@@ -245,7 +244,7 @@ export const JOURNEY_EN = {
   // plan ready. They speak to the flow, never to an answer: nothing here
   // judges what was said.
   'onboarding.coach.toeTry': 'Try it now: lift just your big toe.',
-  'onboarding.coach.beatFeet': 'Now, your feet.',
+  'onboarding.coach.beatFeet': 'Tap the spot, or pick a name.',
   'onboarding.coach.beatGoal': 'Now, what you want from this.',
   'onboarding.coach.midway': 'Halfway there, {name}.',
   'onboarding.coach.planReady': 'Your plan is ready, {name}.',
@@ -301,10 +300,6 @@ export const JOURNEY_EN = {
   'setup.widget.nudgeBody': 'No rush. It takes three taps, and it’s the easiest way back each morning. Shall I show you again?',
   'setup.widget.nudgeAgain': 'Show me again',
   'setup.widget.nudgeLater': 'Maybe later',
-  /** The widget step checked and found it on the Home Screen. */
-  'setup.widget.addedTitle': 'It’s on your Home Screen',
-  'setup.widget.addedBlurb': 'See you there tomorrow morning.',
-  'setup.widget.addedCta': 'Continue',
   'setup.next': 'Next',
   'setup.done': 'Done',
   /** The last step's button. Setup ends on Home; nothing is started for them. */
