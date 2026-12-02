@@ -1,8 +1,9 @@
 import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
+  Easing,
   ReduceMotion,
   interpolateColor,
   useAnimatedStyle,
@@ -12,122 +13,122 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { v3MaxScale, v3Motion, v3Palette, v3Radius, v3Size, v3Space, v3Type } from '@/shared/config';
+import { v3Motion } from '@/shared/config';
+import { useT } from '@/shared/lib/i18n';
 
-import type { PlanCopy } from '../../model/plans';
+import type { CardV3 } from '../../model/card-v3';
+import { splitHighlight } from '../../model/plans';
+import { pw, pwRadius, pwScale, pwSize, pwType } from './look-v3';
 
 export type PlanCardV3Props = {
-  copy: PlanCopy;
-  /** The pill at the card's top: the free days, "Comeback price". */
+  card: CardV3;
+  /** Over the card's own tag: the comeback price. */
   badge?: string | null;
   selected: boolean;
-  /** A radio by the title, once there is more than one plan to choose from. */
-  radio: boolean;
-  /** The store answered and has no such plan: shown, never chosen. */
-  disabled?: boolean;
+  /** `loading`: the store has not answered; `missing`: it answered without this plan. Neither can be chosen. */
+  state: 'ready' | 'loading' | 'missing';
+  /** Text above 1.2: the price phrase moves under the name. */
+  stacked: boolean;
   onPress: () => void;
-  /** Under the plan's own lines, inside the card: its first charges. */
-  children?: ReactNode;
 };
 
+const SELECT = { duration: 120, easing: Easing.out(Easing.quad), reduceMotion: ReduceMotion.Never } as const;
+
 /**
- * One plan in the v3 look: the row an answer is drawn as (`V3OptionCard`),
- * with the amount billed at the right as the card's largest figure and what
- * it is for under it. Chosen, the border and the wash spring to the violet
- * and the radio fills, so the choice is said by shape as well as colour.
+ * One plan (spec E5): a radio, the name with its tag and note, and the price
+ * phrase at the right, whose marked span is the amount billed: the largest
+ * figure on the card and the only large one. The phrase is one catalogue
+ * string, so each language orders the figure and its unit itself.
  *
- * Until the store answers there is no figure: a quiet bar holds its place,
- * so nothing is quoted that the store has not said.
- *
- * PROVISIONAL placeholder: the design spec fixes the final card.
+ * Chosen, it is the soft violet with a violet border and a ticked mark, all
+ * in 120 ms. Until the store answers, and for a plan it does not have, the
+ * card is quiet and cannot be pressed.
  */
-export function PlanCardV3({ copy, badge, selected, radio, disabled = false, onPress, children }: PlanCardV3Props) {
+export function PlanCardV3({ card, badge, selected, state, stacked, onPress }: PlanCardV3Props) {
+  const t = useT();
   const reduceMotion = useReducedMotion();
-  const lit = selected && !disabled;
+  const ready = state === 'ready';
+  const lit = selected && ready;
+
   const on = useSharedValue(lit ? 1 : 0);
+  const press = useSharedValue(0);
   useEffect(() => {
-    on.value = reduceMotion
-      ? withTiming(lit ? 1 : 0, { duration: v3Motion.timing.select, reduceMotion: ReduceMotion.Never })
-      : withSpring(lit ? 1 : 0, { ...v3Motion.spring.select, reduceMotion: ReduceMotion.Never });
-  }, [lit, on, reduceMotion]);
+    on.value = withTiming(lit ? 1 : 0, SELECT);
+  }, [lit, on]);
 
-  const face = useAnimatedStyle(() => {
-    const at = Math.min(Math.max(on.value, 0), 1);
-    return {
-      backgroundColor: interpolateColor(at, [0, 1], [v3Palette.surface, v3Palette.violetSoft]),
-      borderColor: interpolateColor(at, [0, 1], [v3Palette.line, v3Palette.violet]),
-    };
-  });
-  const mark = useAnimatedStyle(() => {
-    const at = Math.min(Math.max(on.value, 0), 1);
-    return {
-      backgroundColor: interpolateColor(at, [0, 1], [v3Palette.surface, v3Palette.violet]),
-      borderColor: interpolateColor(at, [0, 1], [v3Palette.line, v3Palette.violet]),
-    };
-  });
-  const tick = useAnimatedStyle(() => ({
-    opacity: Math.min(Math.max(on.value, 0), 1),
-    transform: [{ scale: reduceMotion ? 1 : 0.4 + 0.6 * on.value }],
+  const face = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(on.value, [0, 1], [pw.card, pw.violetSoft]),
+    borderColor: interpolateColor(on.value, [0, 1], ['rgba(109,40,217,0)', pw.violet]),
+    transform: reduceMotion ? [] : [{ scale: 1 - press.value * 0.03 }],
   }));
+  const mark = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(on.value, [0, 1], [pw.card, pw.violet]),
+    borderColor: interpolateColor(on.value, [0, 1], [pw.markRing, pw.violet]),
+  }));
+  const tick = useAnimatedStyle(() => ({ opacity: on.value, transform: [{ scale: reduceMotion ? 1 : 0.5 + 0.5 * on.value }] }));
 
-  const spoken = [copy.title, copy.price != null ? `${copy.price} ${copy.caption}` : null, copy.note, copy.perMonth, badge]
-    .filter((part): part is string => part != null && part !== '')
-    .join(', ');
+  const tag = badge ?? card.tag;
+  const runs = card.phrase == null ? [] : splitHighlight(card.phrase);
+  const plain = runs.map((run) => run.text.trim()).join(' ');
+  const spoken = [card.title, tag, plain, card.note, lit ? t('offer3.card.a11ySelected') : null].filter((part): part is string => part != null && part !== '').join(', ');
+
+  const phrase =
+    runs.length === 0 ? (
+      <View style={styles.pending} />
+    ) : (
+      runs.map((run, i) =>
+        run.lit ? (
+          <Text key={i} style={styles.amount} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={pwScale.numeral}>
+            {run.text}
+          </Text>
+        ) : (
+          <Text key={i} style={styles.unit} numberOfLines={1} maxFontSizeMultiplier={pwScale.text}>
+            {run.text.trim()}
+          </Text>
+        ),
+      )
+    );
 
   return (
     <Pressable
       accessibilityRole="radio"
       accessibilityLabel={spoken}
-      accessibilityState={{ checked: lit, selected: lit, disabled }}
-      disabled={disabled}
+      accessibilityState={{ disabled: !ready }}
+      disabled={!ready}
+      onPressIn={() => {
+        press.value = withTiming(1, { duration: 90, easing: Easing.out(Easing.quad), reduceMotion: ReduceMotion.Never });
+      }}
+      onPressOut={() => {
+        press.value = withSpring(0, { ...v3Motion.spring.press, reduceMotion: ReduceMotion.Never });
+      }}
       onPress={onPress}>
-      <Animated.View style={[styles.card, disabled && styles.disabled, face]}>
-        {badge != null && badge !== '' && (
-          <View style={styles.badge}>
-            <Text style={styles.badgeText} numberOfLines={1} maxFontSizeMultiplier={v3MaxScale.chrome}>
-              {badge}
+      <Animated.View style={[styles.card, !ready && styles.quiet, face]}>
+        <Animated.View style={[styles.mark, mark]}>
+          <Animated.View style={tick}>
+            <HugeiconsIcon icon={Tick02Icon} size={16} color={pw.onViolet} strokeWidth={3} />
+          </Animated.View>
+        </Animated.View>
+        <View style={styles.words}>
+          <View style={styles.nameRow}>
+            <Text style={[styles.name, !ready && styles.nameQuiet]} maxFontSizeMultiplier={pwScale.text}>
+              {card.title}
             </Text>
+            {tag != null && tag !== '' && (
+              <View style={styles.tag}>
+                <Text style={styles.tagText} numberOfLines={1} maxFontSizeMultiplier={pwScale.text}>
+                  {tag}
+                </Text>
+              </View>
+            )}
           </View>
-        )}
-        <View style={styles.row}>
-          {radio && (
-            <Animated.View style={[styles.mark, mark]}>
-              <Animated.View style={tick}>
-                <HugeiconsIcon icon={Tick02Icon} size={18} color={v3Palette.onViolet} strokeWidth={2.6} />
-              </Animated.View>
-            </Animated.View>
+          {card.note != null && (
+            <Text style={styles.note} maxFontSizeMultiplier={pwScale.text}>
+              {card.note}
+            </Text>
           )}
-          <View style={styles.words}>
-            <Text style={styles.title} maxFontSizeMultiplier={v3MaxScale.title}>
-              {copy.title}
-            </Text>
-            {copy.note != null && (
-              <Text style={styles.note} maxFontSizeMultiplier={v3MaxScale.title}>
-                {copy.note}
-              </Text>
-            )}
-            {/* The year over a month: smaller than the amount billed at the
-                right, which stays the most prominent figure. */}
-            {copy.perMonth != null && (
-              <Text style={styles.perMonth} maxFontSizeMultiplier={v3MaxScale.title}>
-                {copy.perMonth}
-              </Text>
-            )}
-          </View>
-          <View style={styles.amount}>
-            {copy.price != null ? (
-              <Text style={styles.price} numberOfLines={1} maxFontSizeMultiplier={v3MaxScale.chrome}>
-                {copy.price}
-              </Text>
-            ) : (
-              <View style={styles.pricePending} />
-            )}
-            <Text style={styles.caption} numberOfLines={1} maxFontSizeMultiplier={v3MaxScale.chrome}>
-              {copy.caption}
-            </Text>
-          </View>
+          {stacked && <View style={styles.stackedPhrase}>{phrase}</View>}
         </View>
-        {children}
+        {!stacked && <View style={styles.phrase}>{phrase}</View>}
       </Animated.View>
     </Pressable>
   );
@@ -135,36 +136,28 @@ export function PlanCardV3({ copy, badge, selected, radio, disabled = false, onP
 
 const styles = StyleSheet.create({
   card: {
-    gap: v3Space.md,
-    padding: v3Space.lg,
-    borderRadius: v3Radius.option,
-    borderCurve: 'continuous',
-    borderWidth: v3Size.line,
-  },
-  disabled: { opacity: 0.5 },
-  badge: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: v3Space.sm,
-    paddingVertical: 2,
-    borderRadius: v3Radius.pill,
-    backgroundColor: v3Palette.violet,
-  },
-  badgeText: { ...v3Type.label, color: v3Palette.onViolet },
-  row: { flexDirection: 'row', alignItems: 'center', gap: v3Space.md },
-  mark: {
-    width: v3Size.check,
-    height: v3Size.check,
-    borderRadius: v3Size.check / 2,
-    borderWidth: v3Size.line,
+    minHeight: pwSize.card,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 12,
+    paddingVertical: 6,
+    paddingHorizontal: 16,
+    borderRadius: pwRadius.plan,
+    borderCurve: 'continuous',
+    borderWidth: 2,
   },
-  words: { flex: 1, gap: 2 },
-  title: { ...v3Type.bodyStrong, color: v3Palette.ink },
-  note: { ...v3Type.caption, color: v3Palette.inkMuted },
-  perMonth: { ...v3Type.caption, color: v3Palette.ink },
-  amount: { alignItems: 'flex-end' },
-  price: { ...v3Type.price, color: v3Palette.ink },
-  pricePending: { width: 72, height: 22, borderRadius: v3Space.sm, marginVertical: v3Space.xs, backgroundColor: v3Palette.track },
-  caption: { ...v3Type.caption, color: v3Palette.inkMuted },
+  quiet: { opacity: 0.55 },
+  mark: { width: pwSize.mark, height: pwSize.mark, borderRadius: pwSize.mark / 2, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  words: { flex: 1, flexShrink: 1 },
+  nameRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8 },
+  name: { ...pwType.option, color: pw.ink },
+  nameQuiet: { color: pw.inkSoft },
+  tag: { height: pwSize.tag, borderRadius: pwSize.tag / 2, paddingHorizontal: 10, backgroundColor: pw.violet, justifyContent: 'center' },
+  tagText: { ...pwType.pill, color: pw.onViolet },
+  note: { ...pwType.fine, color: pw.inkSoft },
+  phrase: { alignItems: 'flex-end', flexShrink: 0, maxWidth: '45%' },
+  stackedPhrase: { marginTop: 2 },
+  amount: { ...pwType.amount, color: pw.ink },
+  unit: { ...pwType.unit, color: pw.inkSoft },
+  pending: { width: 64, height: 14, borderRadius: 7, backgroundColor: pw.track },
 });

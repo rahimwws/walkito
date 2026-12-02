@@ -14,7 +14,7 @@ import {
 } from '@/entities/notifications';
 import { useBoost } from '@/entities/offer';
 import { painAreasOf, whereKey } from '@/entities/leg-zone';
-import { firstName, getIntake, useProfileName } from '@/entities/profile';
+import { firstName, getIntake, storyOf, useProfileName } from '@/entities/profile';
 import { planSettings, sessions } from '@/entities/program';
 import {
   OFFERINGS,
@@ -45,10 +45,11 @@ import { recordAppEvent } from '@/shared/lib/supabase';
 import { afterDayOneTitle } from '../model/after-day-one';
 import { giftOpens, giftPlan } from '../model/gift';
 import { giftSeen, markGiftSeen } from '../model/gift-store';
-import { headKeyV3 } from '../model/head-v3';
+import { headV3 } from '../model/head-v3';
 import { firstChoice, lineupFor, plansOf, shownKinds, type Shelves } from '../model/lineup';
 import { nextDay } from '../model/next-day';
 import { chargeTimeline, hasIntroMonth, sheetLine, splitHighlight } from '../model/plans';
+import { storeStateOf } from '../model/store-state';
 import { paywallVariant } from '../model/variant';
 import { CancelQuestion, takeCancelQuestion, type CancelReason } from './cancel-question';
 import { ExitGift } from './exit-gift';
@@ -221,6 +222,23 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
    * to analytics.
    */
   const [head] = useState(() => {
+    // The v3 head is written from answers v3 asks: her name, her goals, and the next day's time.
+    if (v3) {
+      const next = placement === 'after_day1' ? nextDay() : null;
+      const minutes = next == null ? null : (planSettings().reminderMinutes ?? wakeMinutes(next.at));
+      const words = headV3(
+        {
+          placement,
+          boosted,
+          name: profileName,
+          goals: storyOf()?.goals ?? [],
+          next,
+          timeLabel: minutes == null ? null : wakeLabel(minutes, language),
+        },
+        t,
+      );
+      return { eyebrow: words.eyebrow, title: words.title ?? '', chips: [], placement: words.placement, sub: words.sub };
+    }
     const intake = getIntake();
     const chips: string[] = [];
     if (intake != null) {
@@ -261,11 +279,9 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
         : named
           ? t('offer.head.eyebrowNamed', { name: profileName })
           : t('offer.head.eyebrow');
-    // v3 asks no goal: its title is from where she said it hurts.
-    const title = v3 ? t(headKeyV3(intake == null ? null : painAreasOf(intake.pain)[0])) : (why ?? headline('offer.plans.headline'));
     return {
       eyebrow,
-      title: boosted ? headline('offer.plans.headlineComeback') : title,
+      title: boosted ? headline('offer.plans.headlineComeback') : (why ?? headline('offer.plans.headline')),
       chips: boosted ? [] : chips,
     };
   });
@@ -732,6 +748,7 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
   };
 
   const shownNotice = notice ?? (unreachable ? t('offer.storeUnreachable') : null);
+  const storeState = storeStateOf({ loaded, unreachable, kinds: kinds.length });
 
   /** The chosen plan's charges with their dates, and the line over the
    * button that says what the store's sheet will ask for. "Now" is read on
@@ -798,7 +815,9 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
       reveal={reveal}
       busy={busy}
       onBuy={start}
-      notice={shownNotice}
+      // The v3 page says "can't reach the store" in its head when it cannot: the line over the button is for what a tap said.
+      notice={v3 && storeState !== 'ready' ? notice : shownNotice}
+      storeState={storeState}
       onRestore={restore}
       // Apple's own offer-code sheet, never a field of ours (Guideline 3.1.1).
       onRedeemCode={
