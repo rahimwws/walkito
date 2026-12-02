@@ -7,8 +7,7 @@
  * needs to look the way it does is a named constant in this file, so a retune
  * of the look is this file and nothing else.
  *
- * PROVISIONAL: the values are the foundation's, until the design spec fixes
- * them. Change them here; `v3.test.ts` holds the text colours to 4.5:1 on the
+ * The values are the design spec's (D1). Change them here; `v3.test.ts` holds the text colours to 4.5:1 on the
  * surfaces they are allowed on.
  *
  * No React Native or Reanimated import: the test loads this file under bun.
@@ -19,39 +18,39 @@ import { classicFaces, classicFonts } from './classic-fonts';
 
 export const v3Palette = {
   /** The page: a warm off-white. */
-  page: '#FFF9F2',
+  page: '#F4F3F8',
   /** Cards and answer rows. */
   surface: '#FFFFFF',
   /** Text, and anything drawn as strongly as text. */
-  ink: '#1F1B2E',
+  ink: '#111114',
   /** Secondary text. On the page, the white surface and the soft violet
    * only: on a pastel it falls under 4.5:1, so text there is `ink`. */
-  inkMuted: '#6B6680',
+  inkMuted: '#55555E',
   /** The brand violet: the primary button, the chosen answer, progress. */
   violet: '#6D28D9',
   /** The violet pressed, and the lip of anything filled with it. */
   violetDeep: '#5B21B6',
   /** A chosen answer's wash, the secondary button. */
-  violetSoft: '#EDE7FF',
+  violetSoft: '#EFE8FD',
   /** Labels on the violet. */
   onViolet: '#FFFFFF',
   /** The line round a card that is not chosen, and the progress track. */
-  line: '#EFE6DA',
-  track: '#F1E8DD',
+  line: '#E7E6EE',
+  track: '#E4E3EB',
   /** The empty radio, checkbox and stamp slot, drawn 2 pt. Not for reading. */
   markRing: '#D2D1DB',
   /** A disabled button's fill and its label. */
-  disabled: '#E9E4EE',
-  onDisabled: '#645F79',
+  disabled: '#E1E0E8',
+  onDisabled: '#55555E',
 } as const;
 
 /** The pastels: a card's or a lead tile's tint. Text on any of them is `ink`. */
 export const v3Pastels = {
-  peach: '#FFE3D3',
-  butter: '#FFF1C2',
-  mint: '#D9F5E5',
-  sky: '#DDEEFF',
-  lilac: '#EADFFF',
+  peach: '#FFE9DA',
+  butter: '#FFF3C9',
+  mint: '#DCF4E6',
+  sky: '#DFEBFE',
+  lilac: '#ECE4FE',
   rose: '#FFDDE8',
 } as const;
 
