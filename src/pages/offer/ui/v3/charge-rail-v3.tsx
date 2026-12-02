@@ -138,6 +138,6 @@ const styles = StyleSheet.create({
   what: { ...pwType.railText, color: pw.inkSoft },
   bar: { height: 14, borderRadius: 7, backgroundColor: pw.track, marginVertical: 3 },
   /** Between two discs: at least the 6 the rows are apart, more when there are fewer stops. */
-  link: { flexGrow: 1, minHeight: pwSize.rowGap, width: pwSize.disc, alignItems: 'center' },
+  link: { flexGrow: 1, minHeight: pwSize.rowGap, marginVertical: -3, width: pwSize.disc, alignItems: 'center' },
   line: { width: 2, flex: 1, backgroundColor: pw.railLine, transformOrigin: 'top' },
 });

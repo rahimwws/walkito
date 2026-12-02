@@ -207,7 +207,7 @@ export function PlansStepV3({
                   setLaid((n) => n + 1);
                 }}>
                 <PlanCardV3
-                  card={cardV3(row.kind, row.plan, monthly, t)}
+                  card={cardV3(row.kind, state === 'ready' && !row.missing ? row.plan : null, monthly, t)}
                   badge={i === 0 ? leadBadge : null}
                   selected={selected === row.kind}
                   state={state === 'empty' || row.missing ? 'missing' : state !== 'ready' || row.plan == null ? 'loading' : 'ready'}
@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
   full: { flex: 1, backgroundColor: pw.page },
   body: { gap: 10 },
   plans: { gap: 8 },
-  plansAlone: { marginTop: 4 },
+  plansAlone: { marginTop: 14 },
   notNow: {
     position: 'absolute',
     height: pwSize.pill,

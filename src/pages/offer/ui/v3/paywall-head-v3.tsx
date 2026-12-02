@@ -92,7 +92,7 @@ export function PaywallHeadV3({ eyebrow, headline, sub, rig, mascotRight, top, o
 }
 
 const styles = StyleSheet.create({
-  head: { position: 'relative' },
+  head: { position: 'relative', paddingBottom: 12 },
   band: {
     position: 'absolute',
     top: 0,
