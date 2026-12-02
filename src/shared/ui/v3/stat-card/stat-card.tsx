@@ -12,6 +12,8 @@ export type V3StatCardProps = {
   pictureHeight?: number;
   /** The sentence in semibold, for a claim that is the card's whole point. */
   strong?: boolean;
+  /** Tighter words under the picture: a card that is a picture and one sentence. */
+  compact?: boolean;
   /** What the figure is about, in a sentence or two. */
   body: string;
   /** Where it comes from, on a chip: "Journal of Foot and Ankle Research". */
@@ -28,11 +30,11 @@ export type V3StatCardProps = {
  * so it carries the card shadow and is white (the mascot never stands on it).
  * The link is a 44 pt target.
  */
-export function V3StatCard({ picture, figure, pictureHeight, strong = false, body, source, sourceLink, onSource, style }: V3StatCardProps) {
+export function V3StatCard({ picture, figure, pictureHeight, strong = false, compact = false, body, source, sourceLink, onSource, style }: V3StatCardProps) {
   return (
     <View style={[styles.card, style]}>
       {picture != null && <View style={[styles.picture, pictureHeight != null && { height: pictureHeight }]}>{picture}</View>}
-      <View style={styles.copy}>
+      <View style={[styles.copy, compact && styles.compact]}>
         {figure != null && (
           <Text style={styles.figure} maxFontSizeMultiplier={v3MaxScale.display}>
             {figure}
@@ -74,6 +76,7 @@ const styles = StyleSheet.create({
   },
   picture: { height: v3Size.statPicture, alignItems: 'center', justifyContent: 'center', backgroundColor: v3Pastels.butter },
   copy: { gap: v3Space.sm, padding: v3Space.xl },
+  compact: { gap: v3Space.xs, paddingHorizontal: v3Space.lg + 4, paddingTop: v3Space.md + 2, paddingBottom: v3Space.sm },
   figure: { ...v3Type.cardNumber, color: v3Palette.ink },
   body: { ...v3Type.body, color: v3Palette.ink },
   strong: { ...v3Type.bodyStrong },

@@ -219,6 +219,8 @@ export type V3BodyProps = {
   /** The scroll view, for a screen that brings something into view itself. */
   scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
   contentStyle?: StyleProp<ViewStyle>;
+  /** The fade over the bottom of the scroll view. Off on a screen that is one tint to the bottom (its colour is not the page's). */
+  fade?: boolean;
 };
 
 /**
@@ -242,6 +244,7 @@ export function V3Body({
   masked = false,
   scrollRef,
   contentStyle,
+  fade = true,
 }: V3BodyProps) {
   const insets = useSafeAreaInsets();
   const motion = useV3StepMotion();
@@ -281,7 +284,7 @@ export function V3Body({
             {children}
           </View>
         )}
-        {scroll && <View pointerEvents="none" style={styles.fade} />}
+        {scroll && fade && <View pointerEvents="none" style={styles.fade} />}
       </Animated.View>
       {footer != null && <View style={[styles.footer, { paddingBottom: bottom }]}>{footer}</View>}
     </View>
