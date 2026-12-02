@@ -1,6 +1,6 @@
 import { requireOptionalNativeModule } from 'expo';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
@@ -11,12 +11,11 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { colors, fonts } from '@/shared/config';
-import { useT } from '@/shared/lib/i18n';
-import { useColorScheme } from '@/shared/lib/theme';
+import { useSplashScheme } from '@/shared/lib/theme';
 
-import { REVEAL_BY_MS, REVEAL_MS, SPLASH_BACKGROUND, UNMOUNT_GRACE_MS } from './reveal-math';
+import { REVEAL_BY_MS, REVEAL_MS, UNMOUNT_GRACE_MS } from './reveal-math';
 import { markSplashRevealed } from './revealed';
+import { SplashCover } from './splash-cover';
 
 /**
  * The native splash leaves in one frame, onto this overlay's identical white.
@@ -70,7 +69,6 @@ export function SplashReveal({ ready, holdMs = 0 }: SplashRevealProps) {
 type RevealProps = { ready: boolean; holdMs: number; onDone: () => void };
 
 function Reveal({ ready, holdMs, onDone }: RevealProps) {
-  const t = useT();
   const [appLaidOut, setAppLaidOut] = useState(false);
   const [held, setHeld] = useState(() => !(holdMs > 0));
   const holdFor = useRef(holdMs).current;
@@ -141,7 +139,8 @@ function Reveal({ ready, holdMs, onDone }: RevealProps) {
   // hit-test stops here instead of passing taps to the app underneath.
   const blockGestures = useMemo(() => Gesture.Manual(), []);
   const coverStyle = useAnimatedStyle(() => ({ opacity: cover.value }));
-  const scheme = useColorScheme();
+  // The scheme the native splash had: a held light (v3) does not flip it.
+  const scheme = useSplashScheme();
 
   return (
     <GestureDetector gesture={blockGestures}>
@@ -153,20 +152,11 @@ function Reveal({ ready, holdMs, onDone }: RevealProps) {
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         style={StyleSheet.absoluteFill}>
-        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.cover, { backgroundColor: SPLASH_BACKGROUND[scheme] }, coverStyle]}>
-          <Text style={styles.wordmark} allowFontScaling={false}>
-            {t('splash.wordmark')}
-          </Text>
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, coverStyle]}>
+          <SplashCover scheme={scheme} />
         </Animated.View>
       </View>
     </GestureDetector>
   );
 }
 
-const styles = StyleSheet.create({
-  cover: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  wordmark: { ...fonts.bold(34, -0.4), color: colors.text },
-});

@@ -3,7 +3,11 @@ export {
   setThemePreference,
   useThemePreference,
   useColorScheme,
+  useHeldScheme,
+  useHoldAppearance,
   useHoldDark,
+  useHoldLight,
+  useSplashScheme,
   THEME_PREFERENCES,
   type ThemePreference,
 } from './theme-store';

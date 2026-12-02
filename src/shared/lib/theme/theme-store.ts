@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
 import { Appearance, DevSettings, useColorScheme as useSystemColorScheme } from 'react-native';
 
 import {
@@ -74,7 +74,7 @@ export function setThemePreference(next: ThemePreference): void {
   if (next === preference) return;
   preference = next;
   kv.set(THEME_PREFERENCE_KEY, next);
-  if (holds === 0) applyNative(next);
+  if (heldScheme() == null) applyNative(next);
   listeners.forEach((listener) => listener());
   restartForScheme(next);
 }
@@ -87,38 +87,79 @@ function subscribe(listener: () => void): () => void {
 }
 
 /**
- * Screens drawn in the classic dark look (the onboarding and the paywall, as
- * 1.0.x drew them, when the app was dark only) hold the appearance dark while
- * they are up, natives included, and hand it back to the stored choice when
- * the last of them goes. Counted, and released a moment late, so one such
- * screen replacing another never flashes the app's own appearance between
- * them. iOS only: Android resolves its colours at boot and would restart.
+ * Screens drawn in a fixed look hold the appearance while they are up,
+ * natives included (the keyboard, pickers, glass, the status bar), and hand
+ * it back to the stored choice when the last of them goes: dark for the
+ * classic onboarding and paywall, as 1.0.x drew them when the app was dark
+ * only; light for the v3 onboarding and paywall, which are light only.
+ * Counted, and released a moment late, so one such screen replacing another
+ * never flashes the app's own appearance between them. Somebody is in one arm
+ * or the other, so the two never meet outside development; if they do, the
+ * newest hold is the one that shows. iOS only: Android resolves its colours
+ * at boot and would restart.
  */
-let holds = 0;
+type HeldScheme = 'dark' | 'light';
+const held: HeldScheme[] = [];
 const RELEASE_MS = 400;
+/** What the app rendered in when the first hold was taken: the launch splash
+ * keeps to it under a held light (`useSplashScheme`). Read then, because once
+ * a hold has set the native appearance React Native reports the hold. */
+let underHold: 'light' | 'dark' = 'light';
 
-function holdDark(): () => void {
+function heldScheme(): HeldScheme | null {
+  return held.length > 0 ? held[held.length - 1] : null;
+}
+
+function hold(scheme: HeldScheme): () => void {
   if (!followsLive) return () => {};
-  holds += 1;
-  if (holds === 1) {
-    applyNative('dark');
+  const before = heldScheme();
+  if (before == null) underHold = preference !== 'system' ? preference : Appearance.getColorScheme() === 'dark' ? 'dark' : 'light';
+  held.push(scheme);
+  if (before !== scheme) {
+    applyNative(scheme);
     listeners.forEach((listener) => listener());
   }
   return () => {
     setTimeout(() => {
-      holds -= 1;
-      if (holds > 0) return;
-      applyNative(preference);
+      const was = heldScheme();
+      const at = held.indexOf(scheme);
+      if (at >= 0) held.splice(at, 1);
+      const now = heldScheme();
+      if (now === was) return;
+      applyNative(now ?? preference);
       listeners.forEach((listener) => listener());
     }, RELEASE_MS);
   };
 }
 
-const getHeld = () => holds > 0;
+/**
+ * Holds the appearance in `scheme` while the calling screen is mounted. A
+ * page that is drawn in either look by arm (the paywall) calls this; a page
+ * that is always one look calls `useHoldDark` or `useHoldLight`.
+ *
+ * Dark is taken after the first paint, as it always was. Light is taken
+ * before it: a v3 page on a phone set to dark would otherwise show the dark
+ * navigation container, keyboard and status bar for a frame.
+ */
+export function useHoldAppearance(scheme: 'dark' | 'light'): void {
+  useEffect(() => (scheme === 'dark' ? hold('dark') : undefined), [scheme]);
+  useLayoutEffect(() => (scheme === 'light' ? hold('light') : undefined), [scheme]);
+}
 
 /** Holds the appearance dark while the calling screen is mounted. */
 export function useHoldDark(): void {
-  useEffect(() => holdDark(), []);
+  useHoldAppearance('dark');
+}
+
+/** Holds the appearance light while the calling screen is mounted (v3). */
+export function useHoldLight(): void {
+  useHoldAppearance('light');
+}
+
+/** The appearance a fixed-look screen is holding, or null when the app is in
+ * its own. The navigation theme paints the v3 page colour under a held light. */
+export function useHeldScheme(): 'dark' | 'light' | null {
+  return useSyncExternalStore(subscribe, heldScheme, heldScheme);
 }
 
 /** The stored choice, 'system' included. To render, use `useColorScheme()`
@@ -154,10 +195,24 @@ export function useColorScheme(): 'light' | 'dark' {
   // the rules of hooks the first time the platform answer differed.
   const current = useThemePreference();
   const system = useSystemColorScheme();
-  const held = useSyncExternalStore(subscribe, getHeld, getHeld);
+  const holding = useSyncExternalStore(subscribe, heldScheme, heldScheme);
 
   if (!followsLive) return bootScheme;
-  if (held) return 'dark';
+  if (holding != null) return holding;
   if (current !== 'system') return current;
   return system === 'dark' ? 'dark' : 'light';
+}
+
+/**
+ * The scheme the launch splash's JS cover is drawn in.
+ *
+ * A held dark is followed, as it always was: the cover turns black as the
+ * classic onboarding mounts under it. A held light is not: the cover keeps
+ * the colour the native splash had and fades onto the light v3 page, instead
+ * of flipping from black to white first on a phone set to dark.
+ */
+export function useSplashScheme(): 'light' | 'dark' {
+  const scheme = useColorScheme();
+  const holding = useSyncExternalStore(subscribe, heldScheme, heldScheme);
+  return holding === 'light' ? underHold : scheme;
 }
