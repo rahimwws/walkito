@@ -1,7 +1,7 @@
 import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, {
   FadeIn,
@@ -46,7 +46,9 @@ export function PainStep({ answer, setAnswer, next, busy }: V3StepProps) {
   const t = useT();
   const { height } = useWindowDimensions();
   const zones = zonesIn(answer);
-  const { stage, pick } = useV3AskReply();
+  const { stage, screenReader, pick } = useV3AskReply();
+  /** With a screen reader the reply is read first and Continue is pressed again. */
+  const replied = useRef(false);
   const [full, setFull] = useState(false);
   const nudge = useSharedValue(0);
   const reduceMotion = useReducedMotion();
@@ -59,11 +61,17 @@ export function PainStep({ answer, setAnswer, next, busy }: V3StepProps) {
       return;
     }
     void Haptics.selectionAsync();
+    replied.current = false;
     setFull(false);
     setAnswer([...after]);
   };
 
   const reply = (picked: readonly string[], rig: typeof heartRig) => {
+    if (replied.current) {
+      next();
+      return;
+    }
+    replied.current = screenReader;
     const key = painReplyKey(picked);
     pick({ rig, state: rig === thumbsUpRig ? 'happy' : 'idle', line: key == null ? undefined : t(key), ms: REPLY_MS }, () => next());
   };

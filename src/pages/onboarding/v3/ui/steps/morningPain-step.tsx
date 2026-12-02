@@ -7,7 +7,6 @@ import { useT } from '@/shared/lib/i18n';
 import { handsUpRig, idleRig, painRig, sadRig } from '@/shared/ui/mascot';
 import { V3Ask } from '@/shared/ui/v3/ask';
 import { V3Button } from '@/shared/ui/v3/button';
-import { useV3NumberRoll } from '@/shared/ui/v3/number-roll';
 import { V3Scale } from '@/shared/ui/v3/scale';
 
 import { MORNING_PAIN_SEED, morningPainOf } from '../../../model/journey';
@@ -15,8 +14,6 @@ import { morningLineKey, morningPose, type MorningRig } from '../../model/pain-b
 import type { V3StepProps } from '../step-props';
 
 const RIGS = { handsUp: handsUpRig, idle: idleRig, pain: painRig, sad: sadRig } as const satisfies Record<MorningRig, unknown>;
-/** The numeral counts to a new value in this long: a number under a thumb, not a count-up. */
-const ROLL_MS = 160;
 
 /**
  * Screen `morningPain` (C04): how sore the first steps were this morning, 0 to
@@ -30,7 +27,6 @@ export function MorningPainStep({ answer, setAnswer, next, busy }: V3StepProps) 
   const t = useT();
   const score = morningPainOf({ morningPain: answer }) ?? MORNING_PAIN_SEED;
   const [touched, setTouched] = useState(answer != null && answer !== String(MORNING_PAIN_SEED));
-  const shown = useV3NumberRoll(score, ROLL_MS);
   const pose = touched ? morningPose(score) : { rig: 'idle' as const, state: 'idle' as const };
 
   return (
@@ -54,7 +50,7 @@ export function MorningPainStep({ answer, setAnswer, next, busy }: V3StepProps) 
       }>
       <View style={styles.card} accessible={false}>
         <Text style={[styles.numeral, !touched && styles.numeralSoft]} maxFontSizeMultiplier={v3MaxScale.display} accessibilityElementsHidden importantForAccessibility="no">
-          {shown}
+          {score}
         </Text>
         <View style={styles.line}>
           {touched && (

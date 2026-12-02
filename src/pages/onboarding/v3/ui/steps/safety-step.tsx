@@ -28,6 +28,8 @@ import type { V3StepProps } from '../step-props';
 const SCRIM = 'rgba(31, 27, 46, 0.42)';
 const SHEET_RADIUS = 32;
 const DISC = 108;
+/** How far below its place the sheet starts: past the foot of any screen. */
+const SHEET_TRAVEL = 640;
 
 /**
  * Screen `safety` (C07): the one serious question, asked plainly and calmly.
@@ -82,7 +84,10 @@ export function SafetyStep({ answer, setAnswer, next, busy }: V3StepProps) {
                 emoji={option.emoji}
                 multi
                 selected={chosen.includes(option.value)}
-                onPress={() => setAnswer(toggleOption(chosen, option.value, { multi: true }) ?? chosen)}
+                onPress={() => {
+                  replied.current = false;
+                  setAnswer(toggleOption(chosen, option.value, { multi: true }) ?? chosen);
+                }}
               />
             ))}
         </View>
@@ -114,7 +119,7 @@ function SafetySheet({ kind, onDone }: { kind: 'doctor' | 'seated' | null; onDon
   }, [kind, reduceMotion, shown, rise]);
 
   const scrim = useAnimatedStyle(() => ({ opacity: shown.value }));
-  const body = useAnimatedStyle(() => ({ opacity: reduceMotion ? shown.value : 1, transform: [{ translateY: rise.value * 420 }] }));
+  const body = useAnimatedStyle(() => ({ opacity: reduceMotion ? shown.value : 1, transform: [{ translateY: rise.value * SHEET_TRAVEL }] }));
 
   const close = () => {
     if (leaving) return;
