@@ -101,6 +101,16 @@ export function V3Scale({
     })
     .onUpdate((event) => place(event.x));
 
+  // A quick tap never moves, and a pan that has not moved has not begun: a tap takes the number too.
+  const tap = Gesture.Tap()
+    .maxDuration(600)
+    .onEnd((event, success) => {
+      if (!success) return;
+      scheduleOnRN(touched);
+      place(event.x);
+    });
+  const gesture = Gesture.Simultaneous(pan, tap);
+
   const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: at.value - INSET }] }));
   const fill = useAnimatedStyle(() => ({ width: at.value }));
   const numeral = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
@@ -114,7 +124,7 @@ export function V3Scale({
           </Text>
         </Animated.View>
       )}
-      <GestureDetector gesture={pan}>
+      <GestureDetector gesture={gesture}>
         <View
           accessible
           accessibilityRole="adjustable"

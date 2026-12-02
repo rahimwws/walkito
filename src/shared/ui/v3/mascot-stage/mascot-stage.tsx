@@ -213,7 +213,7 @@ export function V3MascotStage({
         <V3Bubble text={said} id={reply?.line != null ? 'reply' : 'line'} tail="right" typed={typed && reply == null} style={styles.beforeBubble} />
       )}
       {said != null && bubble === 'above' && <V3Bubble text={said} id={reply?.line != null ? 'reply' : 'line'} tail="bottom" typed={typed && reply == null} />}
-      <View style={[{ width: size, height: size }, styles.figure]}>
+      <View style={[{ width: size, height: size }, styles.figure, bubble === 'before' && styles.onGround]}>
         {disc != null && <View style={[styles.disc, { borderRadius: size / 2, backgroundColor: behind }]} />}
         <Animated.View style={moved}>
           <Mascot
@@ -254,5 +254,7 @@ const styles = StyleSheet.create({
   beforeBubble: { flex: 1, marginBottom: v3Space.xl },
   stacked: { alignItems: 'center', gap: v3Space.md },
   figure: { alignItems: 'center', justifyContent: 'center' },
+  /** Beside a question that may run to four lines: it stands at the foot of the row, on the sheet. */
+  onGround: { alignSelf: 'flex-end' },
   disc: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },
 });
