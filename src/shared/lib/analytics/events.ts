@@ -105,7 +105,11 @@ export type AnalyticsEvents = {
    * a return after the process was dropped, not a second start. */
   onboarding_resumed: { step: string; index: number };
   /** A step appeared. `step` is its stable key from `STEPS`, never its title. */
-  onboarding_step_viewed: { step: string; index: number; act: number };
+  onboarding_step_viewed: { step: string; index: number; act: number; kind?: string; of?: number };
+  /** v3: she took her shoe off for the two checks, or said she could not right now. Not health data. */
+  onboarding_hands_on: { accepted: boolean };
+  /** v3: how the first move ended: finished, ended early, or skipped, with the holds she did. */
+  onboarding_first_move: { outcome: 'done' | 'ended_early' | 'skipped'; holds: number };
   /** Only for the few answers that segment a funnel without describing a body. */
   onboarding_answered: { step: 'source' | 'goal' | 'sport' | 'runner' | 'role'; answer: string };
   /** A reaction to an answer appeared — a full screen or a line said back.

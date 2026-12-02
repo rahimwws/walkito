@@ -29,10 +29,14 @@ export function stepAfter(steps: readonly V3Step[], from: number, forward: boole
 }
 
 export type V3Progress = {
-  /** The bar, 0 to 1: how many of the screens that draw it are reached, the
-   * one she is on included. Full on the last of them. */
+  /** The whole flow, 0 to 1: how many of the screens that draw a header are reached, the one she is on included. */
   value: number;
-  /** The same, a segment per chapter that has such a screen for this person. */
+  /**
+   * The header's path: a bar per chapter that has a screen for this person
+   * (spec B2). A bar is empty before its chapter, full after it, and on the
+   * chapter's screen *i* of *n* it shows (*i* - 0.5) / *n*; on its last, 1.
+   * Four bars on the main path, the welcome having none.
+   */
   chapters: number[];
   /** This screen's place among all the ones this person will see, from 1. */
   at: number;
@@ -42,12 +46,11 @@ export type V3Progress = {
 /**
  * How far along `index` is, counting only the steps this person will see: a
  * bar counted over the whole table stops short for everybody the table skips
- * something for.
+ * something for, and a no-pain person's one-screen chapter fills at once.
  *
- * The bar is drawn in the header, and a `bare` screen has none, so the bar
- * and the chapters measure the screens that draw them. The last of those is
- * 100%, whatever follows it without a header (the plan being built, the
- * ending): a bar that counted them would never be seen full.
+ * The header is drawn on every screen but a `bare` one, and the bars measure
+ * the screens that draw it. The last of them is full, whatever follows it
+ * without a header.
  */
 export function progressOf(steps: readonly V3Step[], index: number, answers: V3Answers): V3Progress {
   const shown = steps.map((step, i) => ({ step, i })).filter(({ step, i }) => i === index || applies(step, answers));
@@ -56,13 +59,16 @@ export function progressOf(steps: readonly V3Step[], index: number, answers: V3A
     0,
   );
   const barred = shown.filter(({ step }) => step.bare !== true);
-  const reached = (list: typeof barred) => list.filter(({ i }) => i <= index).length;
   const chapters = V3_CHAPTERS.flatMap((chapter) => {
     const inChapter = barred.filter(({ step }) => step.chapter === chapter);
-    return inChapter.length === 0 ? [] : [reached(inChapter) / inChapter.length];
+    if (inChapter.length === 0) return [];
+    const reached = inChapter.filter(({ i }) => i <= index).length;
+    if (reached === 0) return [0];
+    return [reached === inChapter.length ? 1 : (reached - 0.5) / inChapter.length];
   });
+  const done = barred.filter(({ i }) => i <= index).length;
   return {
-    value: barred.length > 0 ? reached(barred) / barred.length : 1,
+    value: barred.length > 0 ? done / barred.length : 1,
     chapters,
     at: place + 1,
     of: shown.length,
@@ -83,12 +89,13 @@ export function landingIndex(steps: readonly V3Step[], key: string, answers: V3A
 }
 
 /**
- * Whether a step's answer is enough to go on. A choice and the pain map need
- * one answer at least ("nothing hurts" and "none of these" are answers); the
+ * Whether a step's answer is enough to go on. A single choice and the pain map
+ * need one answer at least ("nothing hurts" is an answer); a multi-select
+ * writes its own empty answer ("None of these") through its button, and the
  * rest carry a value from the start or ask for none.
  */
 export function answered(step: V3Step, answers: V3Answers): boolean {
   if (step.optional === true) return true;
-  if (step.kind === 'choice' || step.kind === 'pain') return listOf(answers[step.key]).length > 0;
+  if (step.kind === 'choice' || step.kind === 'map') return listOf(answers[step.key]).length > 0;
   return true;
 }

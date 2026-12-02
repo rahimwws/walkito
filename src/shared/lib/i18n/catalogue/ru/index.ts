@@ -26,7 +26,10 @@ import { INSIGHTS_RU } from './insights';
 import { TRUST_RU } from './trust';
 import { FOOT_CHECK_RU } from './foot-check';
 import { STORY_RU } from './story';
-import { V3_RU } from './v3';
+import { V3_A_RU } from './v3-a';
+import { V3_B_RU } from './v3-b';
+import { V3_C_RU } from './v3-c';
+import { V3_D_RU } from './v3-d';
 import { OFFER3_RU } from './offer3';
 
 /**
@@ -64,6 +67,9 @@ export const ru: CatalogueFor<'ru'> = {
   ...TRUST_RU,
   ...FOOT_CHECK_RU,
   ...STORY_RU,
-  ...V3_RU,
+  ...V3_A_RU,
+  ...V3_B_RU,
+  ...V3_C_RU,
+  ...V3_D_RU,
   ...OFFER3_RU,
 };

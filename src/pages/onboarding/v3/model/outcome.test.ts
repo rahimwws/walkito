@@ -124,8 +124,10 @@ describe('answers to the plan', () => {
     expect(outcomeOf({ ...HEEL, role: ['feet'] }).story.kind).toBe('feet');
   });
 
-  test('no move is done inside v3, so none is filed as Day 1', () => {
-    expect(outcomeOf({ ...HEEL, firstMove: ['done'] }).story.moved).toBe(false);
+  test('the move in the flow is a taste, not Day 1: the story says she moved, and nothing is filed as done', () => {
+    expect(outcomeOf({ ...HEEL, firstMove: 'done' }).story.moved).toBe(true);
+    expect(outcomeOf({ ...HEEL, firstMove: ['done'] }).story.moved).toBe(true);
+    expect(outcomeOf(HEEL).story.moved).toBe(false);
   });
 });
 

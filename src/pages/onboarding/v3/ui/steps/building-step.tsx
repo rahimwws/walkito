@@ -35,11 +35,11 @@ export function BuildingStep({ next }: V3StepProps) {
     return () => timers.forEach(clearTimeout);
   }, [next]);
   return (
-    <V3Body title={t('onboarding.building.title')} subtitle={t('v3.building.body')} contentStyle={styles.content}>
+    <V3Body title={t('v3.building.title')} contentStyle={styles.content}>
       <View style={styles.hero}>
         <Mascot rig={thinkingRig} size={HERO} surface={v3Palette.page} />
       </View>
-      <V3Progress value={fill} accessibilityLabel={t('onboarding.building.title')} />
+      <V3Progress value={fill} accessibilityLabel={t('v3.building.title')} />
     </V3Body>
   );
 }

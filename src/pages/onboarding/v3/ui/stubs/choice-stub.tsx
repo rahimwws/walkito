@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { V3_PASTEL_ORDER, v3Motion, v3Space } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
@@ -8,7 +8,6 @@ import { V3Button } from '@/shared/ui/v3/button';
 import { V3OptionCard, toggleOption } from '@/shared/ui/v3/option-card';
 import { V3Body } from '@/shared/ui/v3/screen';
 
-import { withName } from '../../../model/personalise';
 import { listOf } from '../../model/flow';
 import { V3_QUESTIONS } from '../../model/questions';
 import type { V3StepProps } from '../step-props';
@@ -25,11 +24,10 @@ import type { V3StepProps } from '../step-props';
  * PROVISIONAL: a plain list. A question that needs its own picture or layout
  * gets its own kind and its own file.
  */
-export function ChoiceStep({ step, answers, answer, setAnswer, next, canContinue, busy }: V3StepProps) {
+export function ChoiceStub({ step, answers, answer, setAnswer, next, canContinue, busy }: V3StepProps) {
   const t = useT();
   const question = V3_QUESTIONS[step.key];
   if (question == null) return null;
-  const name = typeof answers.name === 'string' ? answers.name : '';
   const selected = listOf(answer);
   const multi = question.multi === true;
   const advance = useV3AutoAdvance();
@@ -52,7 +50,7 @@ export function ChoiceStep({ step, answers, answer, setAnswer, next, canContinue
 
   return (
     <V3Body
-      title={withName(question.title(t), name)}
+      title={question.title(t)}
       subtitle={question.subtitle?.(t)}
       masked={question.masked}
       footer={
@@ -61,7 +59,9 @@ export function ChoiceStep({ step, answers, answer, setAnswer, next, canContinue
         ) : undefined
       }>
       <View accessibilityRole={multi ? undefined : 'radiogroup'} style={styles.options}>
-        {question.options.map((option, i) => (
+        {question.options
+          .filter((option) => option.platform == null || option.platform === Platform.OS)
+          .map((option, i) => (
           <V3OptionCard
             key={option.value}
             label={option.label(t)}

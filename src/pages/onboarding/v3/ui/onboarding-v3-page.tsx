@@ -1,4 +1,5 @@
 import * as Haptics from 'expo-haptics';
+import * as Notifications from 'expo-notifications';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, Keyboard, Linking } from 'react-native';
 
@@ -20,6 +21,7 @@ import {
   V3_CHAPTERS,
   V3_SEED,
   V3_STEPS,
+  answersAfter,
   type V3Answer,
   type V3Answers,
   type V3Step,
@@ -105,7 +107,7 @@ export function OnboardingV3Page() {
   /** The end is under way: the last button shows it. */
   const [busy, setBusy] = useState(false);
   /** The step on screen, which trails the step asked for by the exit. */
-  const [shownKey, setShownKey] = useState(V3_STEPS[index].key);
+  const [shownKey, setShownKey] = useState<string>(V3_STEPS[index].key);
 
   // The same, ahead of the render that shows them: two taps in one frame, or
   // a tap and then the button, each build on the one before.
@@ -120,7 +122,7 @@ export function OnboardingV3Page() {
   const step = V3_STEPS[index];
 
   const go = useCallback((to: number, forward: boolean) => {
-    if (V3_STEPS[to].kind !== 'name') Keyboard.dismiss();
+    if (V3_STEPS[to].key !== 'name') Keyboard.dismiss();
     indexRef.current = to;
     setDirection(forward ? 1 : -1);
     setIndex(to);
@@ -132,7 +134,7 @@ export function OnboardingV3Page() {
   }, []);
 
   const setAnswer = useCallback((value: V3Answer, key?: string) => {
-    const next = { ...answersRef.current, [key ?? V3_STEPS[indexRef.current].key]: value };
+    const next = answersAfter(answersRef.current, key ?? V3_STEPS[indexRef.current].key, value);
     answersRef.current = next;
     setAnswers(next);
   }, []);
@@ -158,7 +160,7 @@ export function OnboardingV3Page() {
       };
 
       // The tracking question, on the way out of the welcome.
-      if (current.kind === 'welcome') {
+      if (current.key === 'welcome') {
         leaving.current = true;
         void askTracking().finally(() => {
           leaving.current = false;
@@ -178,7 +180,8 @@ export function OnboardingV3Page() {
         return;
       }
       // That she answered, never the time itself.
-      if (current.kind === 'wake') track('wake_time_set');
+      if (current.key === 'wake') track('wake_time_set');
+      if (current.key === 'hands-on') track('onboarding_hands_on', { accepted: listOf(given['hands-on'])[0] !== 'later' });
       move();
     },
     [go],
@@ -189,7 +192,7 @@ export function OnboardingV3Page() {
     const given = answersRef.current;
     let to = stepAfter(V3_STEPS, indexRef.current, false, given);
     // A screen that moves on by itself is not somewhere to go back to.
-    while (to != null && V3_STEPS[to].kind === 'building') to = stepAfter(V3_STEPS, to, false, given);
+    while (to != null && V3_STEPS[to].noBack === true) to = stepAfter(V3_STEPS, to, false, given);
     if (to == null) return;
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     go(to, false);
@@ -205,7 +208,8 @@ export function OnboardingV3Page() {
       // arrives instead of after a wait.
       if (purchases.configured) void fetchShelf(OFFERINGS.trial).catch(() => undefined);
     }
-    track('onboarding_step_viewed', { step: step.key, index, act: V3_CHAPTERS.indexOf(step.chapter) });
+    const place = progressOf(V3_STEPS, index, answersRef.current);
+    track('onboarding_step_viewed', { step: step.key, index: place.at - 1, act: V3_CHAPTERS.indexOf(step.chapter), kind: step.kind, of: place.of });
     // `step` follows `index`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index]);
@@ -216,6 +220,18 @@ export function OnboardingV3Page() {
     // Once, as the screen mounts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // The notification ask is stepped over for somebody the system has already
+  // been asked (the answers carry it, so the skip rule stays pure).
+  useEffect(() => {
+    let live = true;
+    void Notifications.getPermissionsAsync()
+      .then(({ status }) => live && status !== 'undetermined' && setAnswer('yes', 'notifyAsked'))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [setAnswer]);
 
   // Kept as it is answered, so leaving is never starting over.
   useEffect(() => {
@@ -262,10 +278,12 @@ export function OnboardingV3Page() {
   }, [go, setAnswer]);
 
   const progress = progressOf(V3_STEPS, index, answers);
-  const canGoBack = index > 0 && !busy;
+  const canGoBack = index > 0 && !busy && step.noBack !== true;
   /** The header belongs to the step on screen: it changes at the swap. */
   const shown = V3_STEPS.find((candidate) => candidate.key === shownKey) ?? step;
-  const StepView = V3_STEP_VIEWS[step.kind];
+  const StepView = V3_STEP_VIEWS[step.key];
+  /** The chapter she is in, from 1, for a screen reader's "Part 2 of 4". */
+  const part = Math.max(progress.chapters.filter((fill) => fill > 0).length, 1);
 
   return (
     <V3Screen
@@ -274,7 +292,7 @@ export function OnboardingV3Page() {
           <V3Header
             onBack={canGoBack ? back : undefined}
             backLabel={t('common.back')}
-            progress={<V3Progress value={progress.value} accessibilityLabel={t('v3.progress.label')} />}
+            progress={<V3Progress chapters={progress.chapters} accessibilityLabel={t('v3.chrome.progress', { part, total: progress.chapters.length })} />}
           />
         )
       }>

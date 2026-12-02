@@ -26,7 +26,10 @@ import { INSIGHTS_FR } from './insights';
 import { TRUST_FR } from './trust';
 import { FOOT_CHECK_FR } from './foot-check';
 import { STORY_FR } from './story';
-import { V3_FR } from './v3';
+import { V3_A_FR } from './v3-a';
+import { V3_B_FR } from './v3-b';
+import { V3_C_FR } from './v3-c';
+import { V3_D_FR } from './v3-d';
 import { OFFER3_FR } from './offer3';
 
 /**
@@ -64,6 +67,9 @@ export const fr: CatalogueFor<'fr'> = {
   ...TRUST_FR,
   ...FOOT_CHECK_FR,
   ...STORY_FR,
-  ...V3_FR,
+  ...V3_A_FR,
+  ...V3_B_FR,
+  ...V3_C_FR,
+  ...V3_D_FR,
   ...OFFER3_FR,
 };

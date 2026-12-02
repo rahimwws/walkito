@@ -83,7 +83,7 @@ export type V3Outcome = {
   /** How the opening blocks are paced: the `plan_weeks` analytics value. */
   planWeeks: number;
   /** For the paywall (`saveStory`). v3 has no move inside the onboarding. */
-  story: { kind: PlanKind; goals: string[]; moved: false };
+  story: { kind: PlanKind; goals: string[]; moved: boolean };
   /** As typed, trimmed; empty when she gave none. */
   name: string;
   /** The Foot Check, when v3 ran it. */
@@ -107,7 +107,7 @@ export function outcomeOf(answers: V3Answers, now: number = Date.now()): V3Outco
     story: {
       kind: kindFrom(listOf(answers.role)[0] ?? null, listOf(answers.day)[0] ?? null),
       goals: listOf(answers.goals),
-      moved: false,
+      moved: listOf(answers.firstMove)[0] === 'done' || answers.firstMove === 'done',
     },
     name: typeof answers.name === 'string' ? answers.name.trim() : '',
     footCheck: { heel, measured: (heel != null ? 1 : 0) + (miniTest != null ? 1 : 0) },

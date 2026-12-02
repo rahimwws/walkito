@@ -26,7 +26,10 @@ import { INSIGHTS_IT } from './insights';
 import { TRUST_IT } from './trust';
 import { FOOT_CHECK_IT } from './foot-check';
 import { STORY_IT } from './story';
-import { V3_IT } from './v3';
+import { V3_A_IT } from './v3-a';
+import { V3_B_IT } from './v3-b';
+import { V3_C_IT } from './v3-c';
+import { V3_D_IT } from './v3-d';
 import { OFFER3_IT } from './offer3';
 
 /**
@@ -64,6 +67,9 @@ export const it: CatalogueFor<'it'> = {
   ...TRUST_IT,
   ...FOOT_CHECK_IT,
   ...STORY_IT,
-  ...V3_IT,
+  ...V3_A_IT,
+  ...V3_B_IT,
+  ...V3_C_IT,
+  ...V3_D_IT,
   ...OFFER3_IT,
 };

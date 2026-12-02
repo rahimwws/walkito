@@ -26,7 +26,10 @@ import { INSIGHTS_PT } from './insights';
 import { TRUST_PT } from './trust';
 import { FOOT_CHECK_PT } from './foot-check';
 import { STORY_PT } from './story';
-import { V3_PT } from './v3';
+import { V3_A_PT } from './v3-a';
+import { V3_B_PT } from './v3-b';
+import { V3_C_PT } from './v3-c';
+import { V3_D_PT } from './v3-d';
 import { OFFER3_PT } from './offer3';
 
 /**
@@ -64,6 +67,9 @@ export const pt: CatalogueFor<'pt'> = {
   ...TRUST_PT,
   ...FOOT_CHECK_PT,
   ...STORY_PT,
-  ...V3_PT,
+  ...V3_A_PT,
+  ...V3_B_PT,
+  ...V3_C_PT,
+  ...V3_D_PT,
   ...OFFER3_PT,
 };

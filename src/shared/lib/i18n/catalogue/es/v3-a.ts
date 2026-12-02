@@ -1,0 +1,2 @@
+// TODO-TRANSLATE: English until the translator pass; see ../en/v3-a.ts.
+export { V3_A_EN as V3_A_ES } from '../en/v3-a';
