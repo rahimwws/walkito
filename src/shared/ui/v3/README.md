@@ -23,11 +23,12 @@ pure tested file beside it:
 | `V3Chips` (`chips`) | Two to four short answers in a row, a pill sliding under the chosen one. |
 | `V3NumberRoll`, `useV3NumberRoll` (`number-roll`) | A number counting up in 700 ms; the hook for a number inside a sentence. |
 | `V3Ring` (`ring`) | A ring following a 0 to 1 progress with the percentage rolling inside. |
-| `V3Confetti` (`confetti`) | One burst, 40 pieces, 1.2 s, then nothing; nothing under Reduce Motion. |
+| `V3Confetti` (`confetti`) | One burst, 40 pieces, 1.2 s, then nothing; nothing under Reduce Motion. `count`, `originX`, `originY` and `reach` make it a small burst round one thing (the trophy). |
 | `V3StatementCard` (`statement-card`) | A first-person statement, an optional picture, two equal buttons; the card leaves towards its answer. |
 | `V3StatCard` (`stat-card`) | A fact: picture, the figure, a sentence, a source chip and a link. |
 | `V3Banner` (`banner`) | The mock notification with the app's icon, dropping in with copies fanned behind it. |
-| `V3PlanCard` (`plan-card`) | Her plan card: title, four stamp slots, rows. What is on it comes from her answers (the plan group derives it). |
+| `V3PlanCard` (`plan-card`) | Her plan card: title, four stamp slots, rows (a row's `mark` is a tick, or the ring that becomes one). A `landing` stamp comes down after `landingDelay` ms. What is on it comes from her answers: in the onboarding, `useV3PlanCard(answers, stage)` (`pages/onboarding/v3/ui/use-plan-card`, rows in `model/plan-card`). The stamp's haptic and announcement are the header node's, not the card's. |
+| `V3Progress` (`progress`) | A bar, or with `chapters` the path (spec D3): a short bar per chapter ending in the chapter's stamp node, which lands 420 ms after its bar fills (pop, success haptic, `stampLabel` announced). |
 | `V3Leg`, `V3Footprint`, `LEG_LANDMARKS` (`drawings`) | The leg with its nine landmarks in the drawing's 342 x 208 box (`landmarkAt` scales and mirrors them), and a footprint. |
 | `useV3AutoAdvance` (`auto-advance`) | A single choice moves on by itself 600 ms after the tap; a tap on the chosen answer goes now; any number of answers and a screen reader keep their Continue. |
 
