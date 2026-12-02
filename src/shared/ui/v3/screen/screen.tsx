@@ -47,6 +47,8 @@ export type V3ScreenProps = {
    * arrives, over the tint or the page that was there.
    */
   tint?: V3Pastel;
+  /** The `tint` kept to the bottom of the screen, instead of leaving to the page colour. */
+  tintFull?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -73,10 +75,10 @@ export function useV3ScreenTint(tint: V3Pastel | undefined, fullOrOptions: boole
   }, [set, tint, full]);
 }
 
-export function V3Screen({ header, children, background = v3Palette.page, tint, style }: V3ScreenProps) {
+export function V3Screen({ header, children, background = v3Palette.page, tint, tintFull = false, style }: V3ScreenProps) {
   const insets = useSafeAreaInsets();
   const [stepTint, setStepTint] = useState<TintAsk | undefined>(undefined);
-  const asked = useMemo(() => (tint != null ? { pastel: tint, full: false } : stepTint), [tint, stepTint]);
+  const asked = useMemo(() => (tint != null ? { pastel: tint, full: tintFull } : stepTint), [tint, tintFull, stepTint]);
   return (
     <KeyboardAvoidingView
       behavior="padding"

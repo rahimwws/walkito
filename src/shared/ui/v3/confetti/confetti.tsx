@@ -10,6 +10,12 @@ import { confettiAt, confettiPieces, type ConfettiPiece } from './pieces';
 export type V3ConfettiProps = {
   /** Where it goes off, from the top, as a share of the window's height. */
   originY?: number;
+  /** Where it goes off, from the left, as a share of the window's width. */
+  originX?: number;
+  /** How many pieces. */
+  count?: number;
+  /** 0 to 1: the share of the screen it covers. A small burst round one thing. */
+  reach?: number;
   /** Counted on the UI thread from mount: for a burst that lands on a beat of an entrance. */
   delay?: number;
   /** Called once, when it is over. */
@@ -23,14 +29,14 @@ export type V3ConfettiProps = {
  * caller puts it behind the headline), and nothing at all under Reduce
  * Motion, where the burst would only be noise.
  */
-export function V3Confetti({ originY = 0.45, delay = 0, onDone }: V3ConfettiProps) {
+export function V3Confetti({ originY = 0.45, originX = 0.5, count = v3Size.confettiPieces, reach = 1, delay = 0, onDone }: V3ConfettiProps) {
   const reduceMotion = useReducedMotion();
   const { width, height } = useWindowDimensions();
   const [over, setOver] = useState(false);
   const clock = useSharedValue(0);
   const pieces = useMemo(
-    () => confettiPieces(v3Size.confettiPieces, { width, height, originY }, v3Size.confettiPiece, v3Vivid.length),
-    [width, height, originY],
+    () => confettiPieces(count, { width, height, originY, reach }, v3Size.confettiPiece, v3Vivid.length),
+    [width, height, originY, count, reach],
   );
 
   useEffect(() => {
@@ -60,7 +66,7 @@ export function V3Confetti({ originY = 0.45, delay = 0, onDone }: V3ConfettiProp
   return (
     <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFill}>
       {pieces.map((piece, i) => (
-        <Piece key={i} piece={piece} clock={clock} left={width / 2} top={height * originY} />
+        <Piece key={i} piece={piece} clock={clock} left={width * originX} top={height * originY} />
       ))}
     </View>
   );

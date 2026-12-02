@@ -214,6 +214,42 @@ export const v3Shadow = {
 } as const;
 
 /**
+ * A stamp (the plan card's slot, the header's node): a chapter earned. The
+ * halo is the violet at 16%; a stamp landing comes down from `from`, settles
+ * at `rest` and tilts to its own angle; the halo grows once and fades.
+ */
+export const v3Stamp = {
+  halo: 'rgba(109, 40, 217, 0.16)',
+  haloWidth: 7,
+  from: { scale: 2.2, turn: -28 },
+  rest: 1.3,
+  /** The hand-set tilts, slot by slot: the second and fourth lean the other way. */
+  tilts: [-10, 8, -10, 8],
+  haloFrom: 0.8,
+  haloTo: 1.9,
+  haloMs: 500,
+  /** The empty slot's drawing, and a stamp not yet earned in the header. */
+  unearnedOpacity: 0.28,
+  /** A chapter's stamp lands this long after its screen arrives, so the bar has filled. */
+  landAfter: 420,
+  /** The progress header's path (spec D3): bars and nodes alternating, over a tint. */
+  path: {
+    bar: 6,
+    node: 30,
+    nodeAir: 3,
+    nodeIcon: 18,
+    nodeTurn: -8,
+    nodeLift: 1.28,
+    nodeHalo: 6,
+    /** The bar's track and a node not yet earned: white at 80%, to read on every tint. */
+    idle: 'rgba(255, 255, 255, 0.8)',
+    /** The back button's disc: white at 75%. */
+    backDisc: 'rgba(255, 255, 255, 0.75)',
+    backSize: 40,
+  },
+} as const;
+
+/**
  * Motion presets. Springs are Reanimated `withSpring` configs; timings are
  * milliseconds; easings are bezier control points. Every piece of the kit
  * turns its moves into fades under Reduce Motion.
