@@ -91,6 +91,9 @@ function Stamp({ state, icon, tilt }: { state: StampState; icon: FluentName; til
   const turn = useSharedValue(state === 'landing' ? -28 : tilt);
   useEffect(() => {
     if (state !== 'landing') return;
+    // From large, whether the slot was drawn already or was empty until now.
+    scale.value = 2.2;
+    turn.value = -28;
     scale.value = withSpring(1.3, { ...v3Motion.spring.pop, reduceMotion: ReduceMotion.System });
     turn.value = withTiming(tilt, { duration: v3Motion.timing.fade, reduceMotion: ReduceMotion.System });
   }, [state, tilt, scale, turn]);
