@@ -1,7 +1,7 @@
 import ArrowLeft02Icon from '@hugeicons/core-free-icons/ArrowLeft02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -50,17 +50,43 @@ export type V3ScreenProps = {
   style?: StyleProp<ViewStyle>;
 };
 
+/** A tint asked for: `full` keeps the pastel to the bottom of the screen (the
+ * giving screens where the mascot is the hero), instead of fading to the page. */
+type TintAsk = { pastel: V3Pastel; full: boolean };
+
+const sameTint = (a: TintAsk | undefined, b: TintAsk | undefined) => a?.pastel === b?.pastel && a?.full === b?.full;
+
+const TintContext = createContext<((tint: TintAsk | undefined) => void) | null>(null);
+
+/**
+ * A step names its own tint from inside: the engine keeps one `V3Screen` up
+ * and does not know each step's pastel. The tint follows the step on
+ * screen (it is set as the step mounts and dropped as it leaves), and fades
+ * in over the last as the `tint` prop does. A `tint` prop wins.
+ */
+export function useV3ScreenTint(tint: V3Pastel | undefined, full = false): void {
+  const set = useContext(TintContext);
+  useEffect(() => {
+    set?.(tint == null ? undefined : { pastel: tint, full });
+    return () => set?.(undefined);
+  }, [set, tint, full]);
+}
+
 export function V3Screen({ header, children, background = v3Palette.page, tint, style }: V3ScreenProps) {
   const insets = useSafeAreaInsets();
+  const [stepTint, setStepTint] = useState<TintAsk | undefined>(undefined);
+  const asked = useMemo(() => (tint != null ? { pastel: tint, full: false } : stepTint), [tint, stepTint]);
   return (
     <KeyboardAvoidingView
       behavior="padding"
       keyboardVerticalOffset={0}
       style={[styles.screen, { backgroundColor: background, paddingTop: insets.top }, style]}>
       <StatusBar style="dark" />
-      <Tints tint={tint} page={background} />
+      <Tints tint={asked} page={background} />
       {header}
-      <View style={styles.fill}>{children}</View>
+      <TintContext.Provider value={setStepTint}>
+        <View style={styles.fill}>{children}</View>
+      </TintContext.Provider>
     </KeyboardAvoidingView>
   );
 }
@@ -73,14 +99,14 @@ const TINT_TIMING = { duration: v3Motion.timing.tint, easing: Easing.linear, red
  * covers is dropped once it is in; with no tint asked for, what is there
  * fades to the page. A fade under Reduce Motion too: nothing moves.
  */
-function Tints({ tint, page }: { tint: V3Pastel | undefined; page: string }) {
-  const [layers, setLayers] = useState<TintLayer<V3Pastel>[]>(() => (tint != null ? pushLayer([], tint) : []));
+function Tints({ tint, page }: { tint: TintAsk | undefined; page: string }) {
+  const [layers, setLayers] = useState<TintLayer<TintAsk>[]>(() => (tint != null ? pushLayer([], tint) : []));
   const asked = useRef(tint);
   /** The layers the screen mounted with, which do not fade in. */
   const [first] = useState(() => layers[0]?.id);
 
   useEffect(() => {
-    if (tint === asked.current) return undefined;
+    if (sameTint(tint, asked.current)) return undefined;
     asked.current = tint;
     if (tint != null) {
       setLayers((now) => pushLayer(now, tint));
@@ -96,7 +122,8 @@ function Tints({ tint, page }: { tint: V3Pastel | undefined; page: string }) {
       {layers.map((layer) => (
         <Tint
           key={layer.id}
-          pastel={layer.tint}
+          pastel={layer.tint.pastel}
+          full={layer.tint.full}
           page={page}
           fadesIn={layer.id !== first}
           gone={tint == null}
@@ -107,7 +134,7 @@ function Tints({ tint, page }: { tint: V3Pastel | undefined; page: string }) {
   );
 }
 
-function Tint({ pastel, page, fadesIn, gone, onIn }: { pastel: V3Pastel; page: string; fadesIn: boolean; gone: boolean; onIn: () => void }) {
+function Tint({ pastel, full, page, fadesIn, gone, onIn }: { pastel: V3Pastel; full: boolean; page: string; fadesIn: boolean; gone: boolean; onIn: () => void }) {
   // The window's height, not the screen's own: the keyboard shortens the
   // screen, and a tint must not be squeezed by it.
   const { height } = useWindowDimensions();
@@ -132,7 +159,7 @@ function Tint({ pastel, page, fadesIn, gone, onIn }: { pastel: V3Pastel; page: s
       pointerEvents="none"
       style={[
         styles.tint,
-        { height, experimental_backgroundImage: tintGradient(v3PastelsDeep[pastel], v3Pastels[pastel], page, v3Tint) },
+        { height, experimental_backgroundImage: tintGradient(v3PastelsDeep[pastel], v3Pastels[pastel], full ? v3Pastels[pastel] : page, v3Tint) },
         shown,
       ]}
     />
@@ -192,6 +219,8 @@ export type V3BodyProps = {
   /** The scroll view, for a screen that brings something into view itself. */
   scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
   contentStyle?: StyleProp<ViewStyle>;
+  /** The fade over the bottom of the scroll view. Off on a screen that is one tint to the bottom (its colour is not the page's). */
+  fade?: boolean;
 };
 
 /**
@@ -215,6 +244,7 @@ export function V3Body({
   masked = false,
   scrollRef,
   contentStyle,
+  fade = true,
 }: V3BodyProps) {
   const insets = useSafeAreaInsets();
   const motion = useV3StepMotion();
@@ -254,7 +284,7 @@ export function V3Body({
             {children}
           </View>
         )}
-        {scroll && <View pointerEvents="none" style={styles.fade} />}
+        {scroll && fade && <View pointerEvents="none" style={styles.fade} />}
       </Animated.View>
       {footer != null && <View style={[styles.footer, { paddingBottom: bottom }]}>{footer}</View>}
     </View>
