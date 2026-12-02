@@ -8,7 +8,7 @@ const TAIL = v3Size.bubbleTail;
 /** From the bubble's corner to its tail. */
 const TAIL_INSET = v3Space.xl;
 
-export type V3BubbleTail = 'left' | 'top' | 'bottom' | 'none';
+export type V3BubbleTail = 'left' | 'right' | 'top' | 'bottom' | 'none';
 
 export type V3BubbleProps = {
   text: string;
@@ -86,6 +86,7 @@ const styles = StyleSheet.create({
 /** Where the tail sits and which two of its sides are drawn, by where it points. */
 const TAILS: Record<Exclude<V3BubbleTail, 'none'>, ViewStyle> = {
   left: { left: -TAIL / 2 - LINE / 2, top: TAIL_INSET, borderLeftWidth: LINE, borderBottomWidth: LINE },
+  right: { right: -TAIL / 2 - LINE / 2, top: TAIL_INSET, borderRightWidth: LINE, borderTopWidth: LINE },
   top: { top: -TAIL / 2 - LINE / 2, left: TAIL_INSET, borderLeftWidth: LINE, borderTopWidth: LINE },
   bottom: { bottom: -TAIL / 2 - LINE / 2, left: TAIL_INSET, borderRightWidth: LINE, borderBottomWidth: LINE },
 };

@@ -1,7 +1,7 @@
 import ArrowLeft02Icon from '@hugeicons/core-free-icons/ArrowLeft02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -50,17 +50,41 @@ export type V3ScreenProps = {
   style?: StyleProp<ViewStyle>;
 };
 
+/** A tint, and whether it is kept to the bottom of the screen (the mascot is the hero) instead of leaving to the page. */
+type TintKey = V3Pastel | `${V3Pastel}:full`;
+
+const TintClaim = createContext<((key: TintKey | null) => void) | null>(null);
+
+/**
+ * A step takes the screen's tint while it is up, for a flow whose one
+ * `V3Screen` stays mounted and so cannot be handed the tint of each step:
+ * the tint then covers the header too, and changes with the step. Dropped
+ * again when the step goes. `full` keeps the pastel to the bottom of the
+ * screen instead of leaving to the page colour at `v3Tint.pageAt`.
+ */
+export function useV3ScreenTint(pastel: V3Pastel | undefined, options: { full?: boolean } = {}): void {
+  const claim = useContext(TintClaim);
+  const key: TintKey | null = pastel == null ? null : options.full === true ? `${pastel}:full` : pastel;
+  useEffect(() => {
+    claim?.(key);
+    return () => claim?.(null);
+  }, [claim, key]);
+}
+
 export function V3Screen({ header, children, background = v3Palette.page, tint, style }: V3ScreenProps) {
   const insets = useSafeAreaInsets();
+  const [claimed, setClaimed] = useState<TintKey | null>(null);
   return (
     <KeyboardAvoidingView
       behavior="padding"
       keyboardVerticalOffset={0}
       style={[styles.screen, { backgroundColor: background, paddingTop: insets.top }, style]}>
       <StatusBar style="dark" />
-      <Tints tint={tint} page={background} />
+      <Tints tint={tint ?? claimed ?? undefined} page={background} />
       {header}
-      <View style={styles.fill}>{children}</View>
+      <TintClaim.Provider value={setClaimed}>
+        <View style={styles.fill}>{children}</View>
+      </TintClaim.Provider>
     </KeyboardAvoidingView>
   );
 }
@@ -73,8 +97,8 @@ const TINT_TIMING = { duration: v3Motion.timing.tint, easing: Easing.linear, red
  * covers is dropped once it is in; with no tint asked for, what is there
  * fades to the page. A fade under Reduce Motion too: nothing moves.
  */
-function Tints({ tint, page }: { tint: V3Pastel | undefined; page: string }) {
-  const [layers, setLayers] = useState<TintLayer<V3Pastel>[]>(() => (tint != null ? pushLayer([], tint) : []));
+function Tints({ tint, page }: { tint: TintKey | undefined; page: string }) {
+  const [layers, setLayers] = useState<TintLayer<TintKey>[]>(() => (tint != null ? pushLayer([], tint) : []));
   const asked = useRef(tint);
   /** The layers the screen mounted with, which do not fade in. */
   const [first] = useState(() => layers[0]?.id);
@@ -96,7 +120,7 @@ function Tints({ tint, page }: { tint: V3Pastel | undefined; page: string }) {
       {layers.map((layer) => (
         <Tint
           key={layer.id}
-          pastel={layer.tint}
+          tintKey={layer.tint}
           page={page}
           fadesIn={layer.id !== first}
           gone={tint == null}
@@ -107,7 +131,9 @@ function Tints({ tint, page }: { tint: V3Pastel | undefined; page: string }) {
   );
 }
 
-function Tint({ pastel, page, fadesIn, gone, onIn }: { pastel: V3Pastel; page: string; fadesIn: boolean; gone: boolean; onIn: () => void }) {
+function Tint({ tintKey, page, fadesIn, gone, onIn }: { tintKey: TintKey; page: string; fadesIn: boolean; gone: boolean; onIn: () => void }) {
+  const pastel = tintKey.replace(':full', '') as V3Pastel;
+  const full = tintKey.endsWith(':full');
   // The window's height, not the screen's own: the keyboard shortens the
   // screen, and a tint must not be squeezed by it.
   const { height } = useWindowDimensions();
@@ -132,7 +158,12 @@ function Tint({ pastel, page, fadesIn, gone, onIn }: { pastel: V3Pastel; page: s
       pointerEvents="none"
       style={[
         styles.tint,
-        { height, experimental_backgroundImage: tintGradient(v3PastelsDeep[pastel], v3Pastels[pastel], page, v3Tint) },
+        {
+          height,
+          experimental_backgroundImage: full
+            ? tintGradient(v3PastelsDeep[pastel], v3Pastels[pastel], v3Pastels[pastel], { pastelAt: v3Tint.pastelAt, pageAt: 1 })
+            : tintGradient(v3PastelsDeep[pastel], v3Pastels[pastel], page, v3Tint),
+        },
         shown,
       ]}
     />
@@ -192,6 +223,8 @@ export type V3BodyProps = {
   /** The scroll view, for a screen that brings something into view itself. */
   scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
   contentStyle?: StyleProp<ViewStyle>;
+  /** The colour the body fades into above the footer, when the screen under it is not the page colour (a tint kept to the bottom). A six-digit hex. */
+  fadeTo?: string;
 };
 
 /**
@@ -215,6 +248,7 @@ export function V3Body({
   masked = false,
   scrollRef,
   contentStyle,
+  fadeTo = v3Palette.page,
 }: V3BodyProps) {
   const insets = useSafeAreaInsets();
   const motion = useV3StepMotion();
@@ -254,7 +288,7 @@ export function V3Body({
             {children}
           </View>
         )}
-        {scroll && <View pointerEvents="none" style={styles.fade} />}
+        {scroll && <View pointerEvents="none" style={[styles.fade, { experimental_backgroundImage: `linear-gradient(to bottom, ${fadeTo}00 0%, ${fadeTo} 100%)` }]} />}
       </Animated.View>
       {footer != null && <View style={[styles.footer, { paddingBottom: bottom }]}>{footer}</View>}
     </View>
