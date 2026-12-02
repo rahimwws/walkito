@@ -3,8 +3,8 @@ import { useEffect, type ReactNode } from 'react';
 
 import * as SystemUI from 'expo-system-ui';
 
-import { faces, palette } from '@/shared/config';
-import { useColorScheme } from '@/shared/lib/theme';
+import { faces, palette, v3Palette } from '@/shared/config';
+import { useColorScheme, useHeldScheme } from '@/shared/lib/theme';
 
 /**
  * Single source of truth for the native route background.
@@ -19,13 +19,17 @@ export function NavThemeProvider({ children }: { children: ReactNode }) {
   const dark = useColorScheme() === 'dark';
   const base = dark ? DarkTheme : DefaultTheme;
   const colors = dark ? palette.dark : palette.light;
+  // A v3 page is up (the only screens that hold the appearance light): the
+  // container behind it is its page colour, so nothing else shows through a
+  // transition or an overscroll.
+  const background = useHeldScheme() === 'light' ? v3Palette.page : colors.background;
 
   const navTheme = {
     ...base,
     colors: {
       ...base.colors,
-      background: colors.background,
-      card: colors.background,
+      background,
+      card: background,
       text: colors.foreground,
     },
     // Navigator-rendered text (headers, back labels) uses the app's face too.
@@ -44,8 +48,8 @@ export function NavThemeProvider({ children }: { children: ReactNode }) {
   // Keep the native root view / window (behind the routes: launch, overscroll
   // bounce, transparent sheets) in sync with the theme too.
   useEffect(() => {
-    SystemUI.setBackgroundColorAsync(colors.background);
-  }, [colors.background]);
+    SystemUI.setBackgroundColorAsync(background);
+  }, [background]);
 
   return <ThemeProvider value={navTheme}>{children}</ThemeProvider>;
 }

@@ -8,6 +8,7 @@ import { requestProtocol } from '@/entities/protocols';
 import { clearBrowsingLapsed, useAccessLapsed, useEntitled } from '@/entities/purchase';
 import { useAccountOwed, useOnboarded, useSetupPending } from '@/entities/session';
 import { markInternal, track } from '@/shared/lib/analytics';
+import { forceOnboardingArm } from '@/shared/lib/onboarding-arm';
 import { requestProgram } from '@/shared/lib/program';
 
 import { savePendingLink } from '../model/pending';
@@ -60,6 +61,16 @@ export function OpenLinkPage() {
     // the onboarding on.
     if (path === 'internal' || path === 'internal/off') {
       markInternal(path === 'internal');
+      router.replace('/');
+      return;
+    }
+
+    // Which onboarding and paywall this phone gets, whatever the flag says
+    // (`forceOnboardingArm`): `v3` the new ones, `v3/off` the classic ones,
+    // `v3/auto` back to the flag. Never kept for later, as above: it is
+    // opened before the onboarding, on a store build too.
+    if (path === 'v3' || path === 'v3/off' || path === 'v3/auto') {
+      forceOnboardingArm(path === 'v3' ? 'v3' : path === 'v3/off' ? 'classic' : null);
       router.replace('/');
       return;
     }
