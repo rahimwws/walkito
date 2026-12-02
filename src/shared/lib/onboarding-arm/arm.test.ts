@@ -23,13 +23,12 @@ function make({ flag = null, env }: { flag?: string | boolean | null; env?: stri
 }
 
 describe('the flag as an arm', () => {
-  test('true and the test variant are v3', () => {
-    expect(armFromFlag(true)).toBe('v3');
-    expect(armFromFlag('test')).toBe('v3');
+  test('v3 is the default: true, a variant, an unknown value, no answer', () => {
+    for (const value of [true, 'test', 'v3', 'true', '', null, undefined]) expect(armFromFlag(value)).toBe('v3');
   });
 
-  test('anything else is classic: off, control, an unknown variant, no answer', () => {
-    for (const value of [false, 'control', 'v3', 'true', '', null, undefined]) expect(armFromFlag(value)).toBe('classic');
+  test('only the kill switch is classic: false, control, off', () => {
+    for (const value of [false, 'control', 'off']) expect(armFromFlag(value)).toBe('classic');
   });
 });
 
@@ -57,14 +56,19 @@ describe('the onboarding arm', () => {
     expect(announced).toEqual(['v3']);
   });
 
-  test('no flag in time is classic, and is kept: a flag that loads later changes nothing', () => {
+  test('no flag in time is v3, and is kept: a flag that loads later changes nothing', () => {
     const kv = createMemoryKv();
     let flag: string | boolean | null = null;
     const store = createArmStore({ kv, env: undefined, flag: () => flag, announce: () => undefined });
+    expect(store.decide()).toBe('v3');
+    flag = false;
+    expect(store.decide()).toBe('v3');
+    expect(store.arm()).toBe('v3');
+  });
+
+  test('the kill switch thrown before the decision is classic', () => {
+    const { store } = make({ flag: false });
     expect(store.decide()).toBe('classic');
-    flag = true;
-    expect(store.decide()).toBe('classic');
-    expect(store.arm()).toBe('classic');
   });
 
   test('a decision survives a relaunch, and the flag is not read again', () => {

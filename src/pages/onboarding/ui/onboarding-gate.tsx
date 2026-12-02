@@ -24,7 +24,7 @@ import { OnboardingPage as ClassicOnboardingPage } from './onboarding-page';
  * the splash appears to stay a little longer and nothing flashes; it decides
  * as the flags load or `ARM_WAIT_MS` after the app came to the front,
  * whichever is first, and fades the frame off the first screen the way the
- * splash itself leaves. No flag in time is classic, and is kept: nobody
+ * splash itself leaves. No flag in time is v3, and is kept: nobody
  * changes flow on a later launch.
  */
 export function OnboardingGate() {

@@ -13,19 +13,20 @@ import type { KvBackend } from '@/shared/lib/storage';
  *    (`1` v3, `0` classic), set when the bundle is made.
  * 2. The decision already made (`onboarding/arm`): once a flow has started,
  *    nobody changes arm, on this launch or a later one.
- * 3. The PostHog flag `onboarding_v3`: `true` or the variant `test` is v3,
- *    anything else is classic. The flags are not loaded on the first frame of
- *    a first launch (the client is only made once the app is in front), so
- *    the onboarding gate waits for them, at most `ARM_WAIT_MS`, and then
- *    decides; no answer in time is classic, and is kept like any other
- *    decision. Somebody already inside the classic flow stays in it, and the
- *    flag is not read for them at all.
+ * 3. The PostHog flag `onboarding_v3`, now only a remote kill switch: v3 is
+ *    the default, and only an explicit `false`, `control` or `off` is
+ *    classic. A flag that does not exist, has not loaded or is a variant this
+ *    build does not know is v3. The flags are not loaded on the first frame
+ *    of a first launch (the client is only made once the app is in front),
+ *    so the onboarding gate waits for them, at most `ARM_WAIT_MS`, and then
+ *    decides; no answer in time is v3, and is kept like any other decision.
+ *    Somebody already inside the classic flow stays in it, and the flag is
+ *    not read for them at all.
  * 4. Every decision is announced: the super property and the person property
  *    `onboarding_flow`, so every later event, the paywall's and RevenueCat's
  *    server-side ones included, can be split by arm.
  *
- * Unknown is always classic: an experiment must never change the app for
- * somebody it could not measure. Kept free of React Native so the rules can
+ * Kept free of React Native so the rules can
  * be tested with the storage and the flag faked.
  */
 export type OnboardingArm = 'classic' | 'v3';
@@ -49,10 +50,10 @@ export function armFromEnv(value: string | undefined): OnboardingArm | null {
   return null;
 }
 
-/** The flag's value as an arm: `true` or `test` is v3; `false`, `control`,
- * a variant this build does not know, or no answer is classic. */
+/** The flag's value as an arm: v3 unless the kill switch is thrown, which is
+ * `false`, `control` or `off`. No answer is v3. */
 export function armFromFlag(flag: string | boolean | null | undefined): OnboardingArm {
-  return flag === true || flag === 'test' ? 'v3' : 'classic';
+  return flag === false || flag === 'control' || flag === 'off' ? 'classic' : 'v3';
 }
 
 export type ArmDeps = {
