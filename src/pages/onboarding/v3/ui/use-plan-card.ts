@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
 import { wakeLabel } from '@/entities/notifications';
+import { v3Stamp } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
 import type { V3PlanCardProps } from '@/shared/ui/v3/plan-card';
 
@@ -8,7 +9,7 @@ import { planCardView, V3_CARD_STAMPS, type V3CardStage } from '../model/plan-ca
 import type { V3Answers } from '../model/steps';
 
 /** The stamp comes down once the screen's own entrance has played (spec C05, C25). */
-const LANDING_DELAY_MS: Readonly<Record<V3CardStage, number>> = { start: 420, chapters: 300, building: 0, reveal: 400 };
+const LANDING_DELAY_MS: Readonly<Record<V3CardStage, number>> = { start: v3Stamp.landAfter, chapters: v3Stamp.landAfter, building: 0, reveal: v3Stamp.landAfter };
 
 export type UseV3PlanCardOptions = {
   /** Whether the newest stamp comes down on this screen. By default it does, except while `building`. */

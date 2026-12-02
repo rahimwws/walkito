@@ -27,6 +27,7 @@ import {
   type V3Step,
   type V3TrackedAnswer,
 } from '../model/steps';
+import { tintOf } from '../model/tint';
 import { V3_STEP_VIEWS } from './registry';
 
 /**
@@ -285,14 +286,24 @@ export function OnboardingV3Page() {
   /** The chapter she is in, from 1, for a screen reader's "Part 2 of 4". */
   const part = Math.max(progress.chapters.filter((fill) => fill > 0).length, 1);
 
+  const tint = tintOf(shown);
+
   return (
     <V3Screen
+      tint={tint.pastel}
+      tintFull={tint.full}
       header={
         shown.bare === true ? undefined : (
           <V3Header
             onBack={canGoBack ? back : undefined}
             backLabel={t('common.back')}
-            progress={<V3Progress chapters={progress.chapters} accessibilityLabel={t('v3.chrome.progress', { part, total: progress.chapters.length })} />}
+            progress={
+              <V3Progress
+                chapters={progress.chapters}
+                accessibilityLabel={t('v3.chrome.progress', { part, total: progress.chapters.length })}
+                stampLabel={t('v3.stamp.a11y')}
+              />
+            }
           />
         )
       }>
