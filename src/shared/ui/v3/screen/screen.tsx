@@ -7,7 +7,7 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { v3MaxScale, v3Motion, v3Palette, v3Pastels, v3PastelsDeep, v3Size, v3Space, v3Tint, v3Type, type V3Pastel } from '@/shared/config';
+import { v3MaxScale, v3Motion, v3Palette, v3Pastels, v3PastelsDeep, v3Size, v3Space, v3Stamp, v3Tint, v3Type, type V3Pastel } from '@/shared/config';
 import { REPLAY_MASK } from '@/shared/ui/replay-mask';
 
 import { useV3StepMotion } from '../step-transition';
@@ -47,10 +47,12 @@ export type V3ScreenProps = {
    * arrives, over the tint or the page that was there.
    */
   tint?: V3Pastel;
+  /** The tint is kept to the bottom of the screen, with no fade to the page: a giving screen whose hero is the mascot. */
+  tintFull?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
-export function V3Screen({ header, children, background = v3Palette.page, tint, style }: V3ScreenProps) {
+export function V3Screen({ header, children, background = v3Palette.page, tint, tintFull = false, style }: V3ScreenProps) {
   const insets = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView
@@ -58,7 +60,7 @@ export function V3Screen({ header, children, background = v3Palette.page, tint, 
       keyboardVerticalOffset={0}
       style={[styles.screen, { backgroundColor: background, paddingTop: insets.top }, style]}>
       <StatusBar style="dark" />
-      <Tints tint={tint} page={background} />
+      <Tints tint={tint} full={tintFull} page={background} />
       {header}
       <View style={styles.fill}>{children}</View>
     </KeyboardAvoidingView>
@@ -73,30 +75,32 @@ const TINT_TIMING = { duration: v3Motion.timing.tint, easing: Easing.linear, red
  * covers is dropped once it is in; with no tint asked for, what is there
  * fades to the page. A fade under Reduce Motion too: nothing moves.
  */
-function Tints({ tint, page }: { tint: V3Pastel | undefined; page: string }) {
-  const [layers, setLayers] = useState<TintLayer<V3Pastel>[]>(() => (tint != null ? pushLayer([], tint) : []));
-  const asked = useRef(tint);
+function Tints({ tint, full, page }: { tint: V3Pastel | undefined; full: boolean; page: string }) {
+  const [layers, setLayers] = useState<TintLayer<TintLook>[]>(() => (tint != null ? pushLayer([], { pastel: tint, full }) : []));
+  const asked = useRef(tint == null ? null : `${tint}${full}`);
   /** The layers the screen mounted with, which do not fade in. */
   const [first] = useState(() => layers[0]?.id);
 
   useEffect(() => {
-    if (tint === asked.current) return undefined;
-    asked.current = tint;
+    const key = tint == null ? null : `${tint}${full}`;
+    if (key === asked.current) return undefined;
+    asked.current = key;
     if (tint != null) {
-      setLayers((now) => pushLayer(now, tint));
+      setLayers((now) => pushLayer(now, { pastel: tint, full }));
       return undefined;
     }
     // To the page: the layers fade (`gone`), and are dropped once they have.
     const timer = setTimeout(() => setLayers([]), v3Motion.timing.tint + 50);
     return () => clearTimeout(timer);
-  }, [tint]);
+  }, [tint, full]);
 
   return (
     <>
       {layers.map((layer) => (
         <Tint
           key={layer.id}
-          pastel={layer.tint}
+          pastel={layer.tint.pastel}
+          full={layer.tint.full}
           page={page}
           fadesIn={layer.id !== first}
           gone={tint == null}
@@ -107,7 +111,23 @@ function Tints({ tint, page }: { tint: V3Pastel | undefined; page: string }) {
   );
 }
 
-function Tint({ pastel, page, fadesIn, gone, onIn }: { pastel: V3Pastel; page: string; fadesIn: boolean; gone: boolean; onIn: () => void }) {
+type TintLook = { pastel: V3Pastel; full: boolean };
+
+function Tint({
+  pastel,
+  full,
+  page,
+  fadesIn,
+  gone,
+  onIn,
+}: {
+  pastel: V3Pastel;
+  full: boolean;
+  page: string;
+  fadesIn: boolean;
+  gone: boolean;
+  onIn: () => void;
+}) {
   // The window's height, not the screen's own: the keyboard shortens the
   // screen, and a tint must not be squeezed by it.
   const { height } = useWindowDimensions();
@@ -132,7 +152,7 @@ function Tint({ pastel, page, fadesIn, gone, onIn }: { pastel: V3Pastel; page: s
       pointerEvents="none"
       style={[
         styles.tint,
-        { height, experimental_backgroundImage: tintGradient(v3PastelsDeep[pastel], v3Pastels[pastel], page, v3Tint) },
+        { height, experimental_backgroundImage: tintGradient(v3PastelsDeep[pastel], v3Pastels[pastel], full ? v3Pastels[pastel] : page, v3Tint) },
         shown,
       ]}
     />
@@ -162,12 +182,12 @@ export function V3Header({ onBack, backLabel, progress, trailing }: V3HeaderProp
             onPress={onBack}
             hitSlop={8}
             style={({ pressed }) => [styles.back, pressed && styles.pressed]}>
-            <HugeiconsIcon icon={ArrowLeft02Icon} size={26} color={v3Palette.ink} strokeWidth={2} />
+            <HugeiconsIcon icon={ArrowLeft02Icon} size={22} color={v3Palette.ink} strokeWidth={2.2} />
           </Pressable>
         )}
       </View>
       <View style={styles.fill}>{progress}</View>
-      <View style={[styles.headerSide, styles.headerTrailing]}>{trailing}</View>
+      {trailing != null && <View style={[styles.headerSide, styles.headerTrailing]}>{trailing}</View>}
     </View>
   );
 }
@@ -273,12 +293,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: v3Space.md,
-    paddingHorizontal: v3Space.gutter - 8,
+    paddingLeft: v3Space.lg,
+    paddingRight: v3Space.gutter,
     marginBottom: v3Space.sm,
   },
-  headerSide: { width: v3Size.target, height: v3Size.target, justifyContent: 'center' },
+  headerSide: { width: v3Stamp.path.backSize, height: v3Size.target, justifyContent: 'center' },
   headerTrailing: { alignItems: 'flex-end' },
-  back: { width: v3Size.target, height: v3Size.target, alignItems: 'center', justifyContent: 'center' },
+  back: {
+    width: v3Stamp.path.backSize,
+    height: v3Stamp.path.backSize,
+    borderRadius: v3Stamp.path.backSize / 2,
+    backgroundColor: v3Stamp.path.backDisc,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   pressed: { opacity: 0.5 },
   content: { flexGrow: 1, paddingHorizontal: v3Space.gutter, paddingTop: v3Space.sm, gap: v3Space.md },
   fixed: { paddingHorizontal: v3Space.gutter, paddingTop: v3Space.sm },

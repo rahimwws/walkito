@@ -22,7 +22,8 @@ export type ConfettiPiece = {
   tone: number;
 };
 
-export type ConfettiField = { width: number; height: number; originY: number };
+/** `reach` (0 to 1, default 1) shrinks the burst to a corner of the screen: how far it is thrown, spread and falls. */
+export type ConfettiField = { width: number; height: number; originY: number; reach?: number };
 
 /** How long the first piece may wait to be thrown, as a share of the burst. */
 const MAX_START = 0.18;
@@ -41,14 +42,15 @@ function sequence(seed: number): () => number {
 
 export function confettiPieces(count: number, field: ConfettiField, piece: number, tones: number, seed = 7): ConfettiPiece[] {
   const next = sequence(seed);
-  const below = field.height * (1 - field.originY);
+  const reach = field.reach ?? 1;
+  const below = field.height * (1 - field.originY) * reach;
   return Array.from({ length: Math.max(count, 0) }, (_, i) => {
-    const throwUp = field.height * (0.28 + next() * 0.3);
+    const throwUp = field.height * (0.28 + next() * 0.3) * reach;
     const round = next() < 0.35;
     const width = piece * (0.6 + next() * 0.6);
     return {
       start: next() * MAX_START,
-      drift: (next() - 0.5) * field.width * 0.95,
+      drift: (next() - 0.5) * field.width * 0.95 * reach,
       throwUp,
       fall: below + throwUp + OFF_BOTTOM,
       spin: (next() * 4 - 2) * 360,

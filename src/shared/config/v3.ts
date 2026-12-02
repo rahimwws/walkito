@@ -230,6 +230,23 @@ export const v3Stamp = {
   haloMs: 500,
   /** The empty slot's drawing, and a stamp not yet earned in the header. */
   unearnedOpacity: 0.28,
+  /** A chapter's stamp lands this long after its screen arrives, so the bar has filled. */
+  landAfter: 420,
+  /** The progress header's path (spec D3): bars and nodes alternating, over a tint. */
+  path: {
+    bar: 6,
+    node: 30,
+    nodeAir: 3,
+    nodeIcon: 18,
+    nodeTurn: -8,
+    nodeLift: 1.28,
+    nodeHalo: 6,
+    /** The bar's track and a node not yet earned: white at 80%, to read on every tint. */
+    idle: 'rgba(255, 255, 255, 0.8)',
+    /** The back button's disc: white at 75%. */
+    backDisc: 'rgba(255, 255, 255, 0.75)',
+    backSize: 40,
+  },
 } as const;
 
 /**

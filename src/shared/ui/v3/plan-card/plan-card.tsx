@@ -1,8 +1,7 @@
 import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
-import * as Haptics from 'expo-haptics';
 import { useEffect } from 'react';
-import { AccessibilityInfo, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   Easing,
   ReduceMotion,
@@ -43,7 +42,7 @@ export type V3PlanCardProps = {
   landing?: number;
   /** Wait this long (ms) before that stamp comes down: the screen's own entrance first. */
   landingDelay?: number;
-  /** Said to a screen reader as the stamp lands: "New stamp on your plan". Also the stamp row's label. */
+  /** The stamp row's label for a screen reader: "New stamp on your plan". */
   stampLabel?: string;
   rows?: readonly V3PlanCardRow[];
   style?: StyleProp<ViewStyle>;
@@ -59,8 +58,11 @@ export type V3PlanCardProps = {
  *
  * A stamp that is `landing` comes down from large and tilted, settles at 1.3
  * in a violet halo (kept until the screen is left) with one more halo that
- * grows once and fades, and fires the success haptic. Under Reduce Motion it
- * simply fades in at its size, with no halo.
+ * grows once and fades. Under Reduce Motion it simply fades in at its size,
+ * with no halo. The success haptic and the screen-reader announcement belong
+ * to the progress header's node (`V3Progress`), which lands the same stamp
+ * at the same moment: a stamp is a chapter earned, and the header is where
+ * that is counted.
  */
 export function V3PlanCard({ title, subtitle, earned = 0, landing, landingDelay = 0, stampLabel, rows = [], style }: V3PlanCardProps) {
   const slots = stampStates(earned, V3_STAMP_ICONS.length, landing);
@@ -79,7 +81,7 @@ export function V3PlanCard({ title, subtitle, earned = 0, landing, landingDelay 
         </View>
         <View style={styles.stamps} accessible accessibilityLabel={stampLabel}>
           {slots.map((state, i) => (
-            <Stamp key={i} state={state} icon={V3_STAMP_ICONS[i]} tilt={v3Stamp.tilts[i]} delay={landingDelay} label={stampLabel} />
+            <Stamp key={i} state={state} icon={V3_STAMP_ICONS[i]} tilt={v3Stamp.tilts[i]} delay={landingDelay} />
           ))}
         </View>
       </View>
@@ -123,19 +125,7 @@ function RowMark({ done }: { done: boolean }) {
   );
 }
 
-function Stamp({
-  state,
-  icon,
-  tilt,
-  delay,
-  label,
-}: {
-  state: StampState;
-  icon: FluentName;
-  tilt: number;
-  delay: number;
-  label?: string;
-}) {
+function Stamp({ state, icon, tilt, delay }: { state: StampState; icon: FluentName; tilt: number; delay: number }) {
   const reduceMotion = useReducedMotion();
   const landing = state === 'landing';
   const scale = useSharedValue(landing && !reduceMotion ? v3Stamp.from.scale : 1);
@@ -149,13 +139,9 @@ function Stamp({
       opacity.value = 1;
       return undefined;
     }
-    const timer = setTimeout(() => {
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      if (label != null) AccessibilityInfo.announceForAccessibility(label);
-    }, delay);
     if (reduceMotion) {
       opacity.value = withDelay(delay, withTiming(1, { duration: v3Motion.timing.stepFade, reduceMotion: ReduceMotion.Never }));
-      return () => clearTimeout(timer);
+      return undefined;
     }
     opacity.value = withDelay(delay, withTiming(1, { duration: 120, reduceMotion: ReduceMotion.Never }));
     scale.value = withDelay(delay, withSpring(v3Stamp.rest, { ...v3Motion.spring.pop, reduceMotion: ReduceMotion.Never }));
@@ -165,7 +151,7 @@ function Stamp({
       withTiming(1, { duration: v3Stamp.haloMs, easing: Easing.out(Easing.quad), reduceMotion: ReduceMotion.Never }),
     );
     halo.value = withDelay(delay, withTiming(1, { duration: 120, reduceMotion: ReduceMotion.Never }));
-    return () => clearTimeout(timer);
+    return undefined;
     // The stamp lands once, as its slot turns to `landing`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [landing]);
