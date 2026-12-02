@@ -6,8 +6,12 @@ import { v3MaxScale, v3Palette, v3Pastels, v3Radius, v3Shadow, v3Size, v3Space, 
 export type V3StatCardProps = {
   /** The drawing or photograph over the figure: a well `v3Size.statPicture` tall, clipped to the card. */
   picture?: ReactNode;
-  /** The figure the card is about, as written ("1 in 10"); to have it count up, hand over what `useV3NumberRoll` makes. */
-  figure: string;
+  /** The figure the card is about, as written ("1 in 10"); to have it count up, hand over what `useV3NumberRoll` makes. A card that is one claim has none. */
+  figure?: string;
+  /** The picture well's height, `v3Size.statPicture` by default. */
+  pictureHeight?: number;
+  /** The sentence in semibold, for a claim that is the card's whole point. */
+  strong?: boolean;
   /** What the figure is about, in a sentence or two. */
   body: string;
   /** Where it comes from, on a chip: "Journal of Foot and Ankle Research". */
@@ -24,15 +28,17 @@ export type V3StatCardProps = {
  * so it carries the card shadow and is white (the mascot never stands on it).
  * The link is a 44 pt target.
  */
-export function V3StatCard({ picture, figure, body, source, sourceLink, onSource, style }: V3StatCardProps) {
+export function V3StatCard({ picture, figure, pictureHeight, strong = false, body, source, sourceLink, onSource, style }: V3StatCardProps) {
   return (
     <View style={[styles.card, style]}>
-      {picture != null && <View style={styles.picture}>{picture}</View>}
+      {picture != null && <View style={[styles.picture, pictureHeight != null && { height: pictureHeight }]}>{picture}</View>}
       <View style={styles.copy}>
-        <Text style={styles.figure} maxFontSizeMultiplier={v3MaxScale.display}>
-          {figure}
-        </Text>
-        <Text style={styles.body} maxFontSizeMultiplier={v3MaxScale.body}>
+        {figure != null && (
+          <Text style={styles.figure} maxFontSizeMultiplier={v3MaxScale.display}>
+            {figure}
+          </Text>
+        )}
+        <Text style={[styles.body, strong && styles.strong]} maxFontSizeMultiplier={v3MaxScale.body}>
           {body}
         </Text>
         {(source != null || sourceLink != null) && (
@@ -70,6 +76,7 @@ const styles = StyleSheet.create({
   copy: { gap: v3Space.sm, padding: v3Space.xl },
   figure: { ...v3Type.cardNumber, color: v3Palette.ink },
   body: { ...v3Type.body, color: v3Palette.ink },
+  strong: { ...v3Type.bodyStrong },
   source: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: v3Space.md, marginTop: v3Space.xs },
   chip: { minHeight: v3Size.chipHeight - v3Space.md, justifyContent: 'center', paddingHorizontal: v3Space.md, borderRadius: v3Radius.pill, backgroundColor: v3Palette.violetSoft },
   chipText: { ...v3Type.label, color: v3Palette.violet },
