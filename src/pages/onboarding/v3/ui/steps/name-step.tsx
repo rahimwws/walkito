@@ -20,7 +20,6 @@ export function NameStep({ answer, setAnswer, next, busy }: V3StepProps) {
   const go = () => next({ name: typed });
   return (
     <V3Body
-      keyboard
       title={t('onboarding.name.title')}
       footer={
         <V3Button

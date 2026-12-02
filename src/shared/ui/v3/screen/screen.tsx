@@ -22,7 +22,11 @@ import { useV3StepMotion } from '../step-transition';
  *   </V3Screen>
  *
  * `V3Screen` is the page: its colour, the top safe area, dark status-bar
- * glyphs and an optional header that holds still. `V3Body` is everything
+ * glyphs, an optional header that holds still, and the room the keyboard
+ * takes: the page shortens by it, so a body's actions rise above the keys.
+ * (That has to be done here, by the view that fills the window: the
+ * keyboard's overlap is worked out from a view's place in its parent, and a
+ * body under the header would come up short by the header.) `V3Body` is everything
  * under it: a scrolling body, and the bottom action area as a sibling of the
  * scroll view, never over it. A flow keeps one `V3Screen` up and changes the
  * `V3Body` inside it (`V3StepTransition`); a single page uses both at once.
@@ -39,11 +43,14 @@ export type V3ScreenProps = {
 export function V3Screen({ header, children, background = v3Palette.page, style }: V3ScreenProps) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.screen, { backgroundColor: background, paddingTop: insets.top }, style]}>
+    <KeyboardAvoidingView
+      behavior="padding"
+      keyboardVerticalOffset={0}
+      style={[styles.screen, { backgroundColor: background, paddingTop: insets.top }, style]}>
       <StatusBar style="dark" />
       {header}
       <View style={styles.fill}>{children}</View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -95,8 +102,6 @@ export type V3BodyProps = {
   /** False for a body that fills the screen itself (a map, a wheel): a plain
    * view, with the title above it. */
   scroll?: boolean;
-  /** The actions rise with the keyboard (a text question). */
-  keyboard?: boolean;
   /** Kept out of session recordings: a question about the body. */
   masked?: boolean;
   /** The scroll view, for a screen that brings something into view itself. */
@@ -122,7 +127,6 @@ export function V3Body({
   children,
   footer,
   scroll = true,
-  keyboard = false,
   masked = false,
   scrollRef,
   contentStyle,
@@ -146,8 +150,8 @@ export function V3Body({
     </View>
   );
 
-  const body = (
-    <>
+  return (
+    <View style={styles.fill}>
       <Animated.View style={[styles.fill, motion]} {...(masked ? REPLAY_MASK : { collapsable: false })}>
         {scroll ? (
           <ScrollView
@@ -168,14 +172,7 @@ export function V3Body({
         {scroll && <View pointerEvents="none" style={styles.fade} />}
       </Animated.View>
       {footer != null && <View style={[styles.footer, { paddingBottom: bottom }]}>{footer}</View>}
-    </>
-  );
-
-  if (!keyboard) return <View style={styles.fill}>{body}</View>;
-  return (
-    <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={0} style={styles.fill}>
-      {body}
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
