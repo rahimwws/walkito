@@ -54,13 +54,10 @@ export function StartingPointStep({ answers, next, busy }: V3StepProps) {
     { label: t('v3.card.where'), value: sore && place != null ? t(place) : t('v3.card.noPain') },
     ...(sore ? [{ label: t('v3.card.firstSteps'), value: t('v3.card.firstStepsValue', { score }) }] : []),
   ];
-  const insight = !sore
-    ? { icon: 'seedling' as const, title: t('v3.start.whyNoneTitle'), text: t('v3.start.whyNone') }
-    : {
-        icon: 'sunrise' as const,
-        title: t('v3.start.whyTitle'),
-        text: area === 'heel' || area === 'foot' ? t('v3.start.whyHeel') : t('v3.start.whyOther'),
-      };
+  // Hurting: one sentence beside the icon, no heading (the screen is one idea).
+  const insight: { icon: 'seedling' | 'sunrise'; title?: string; text: string } = !sore
+    ? { icon: 'seedling', title: t('v3.start.whyNoneTitle'), text: t('v3.start.whyNone') }
+    : { icon: 'sunrise', text: area === 'heel' || area === 'foot' ? t('v3.start.whyHeel') : t('v3.start.whyOther') };
 
   return (
     <V3Body masked contentStyle={styles.content} footer={<V3Button label={t('v3.chrome.next')} onPress={() => next()} loading={busy} />}>
@@ -77,15 +74,26 @@ export function StartingPointStep({ answers, next, busy }: V3StepProps) {
         />
       </Animated.View>
       <Animated.View entering={rise(520)} style={styles.insight}>
-        <View style={styles.insightHead}>
-          <FluentIcon name={insight.icon} size={26} />
-          <Text style={styles.insightTitle} accessibilityRole="header" maxFontSizeMultiplier={v3MaxScale.body}>
-            {insight.title}
-          </Text>
-        </View>
-        <Text style={styles.insightText} maxFontSizeMultiplier={v3MaxScale.body}>
-          {insight.text}
-        </Text>
+        {insight.title != null ? (
+          <>
+            <View style={styles.insightHead}>
+              <FluentIcon name={insight.icon} size={26} />
+              <Text style={styles.insightTitle} accessibilityRole="header" maxFontSizeMultiplier={v3MaxScale.body}>
+                {insight.title}
+              </Text>
+            </View>
+            <Text style={styles.insightText} maxFontSizeMultiplier={v3MaxScale.body}>
+              {insight.text}
+            </Text>
+          </>
+        ) : (
+          <View style={styles.insightHead}>
+            <FluentIcon name={insight.icon} size={26} />
+            <Text style={[styles.insightText, styles.insightInline]} maxFontSizeMultiplier={v3MaxScale.body}>
+              {insight.text}
+            </Text>
+          </View>
+        )}
       </Animated.View>
       <Animated.View entering={rise(620)}>
         <V3MascotStage
@@ -118,5 +126,6 @@ const styles = StyleSheet.create({
   insightHead: { flexDirection: 'row', alignItems: 'center', gap: v3Space.sm + 2, minHeight: v3Size.optionLead },
   insightTitle: { ...v3Type.bodyStrong, color: v3Palette.ink, flex: 1 },
   insightText: { ...v3Type.body, color: v3Palette.ink },
+  insightInline: { flex: 1 },
   fine: { ...v3Type.caption, color: v3Palette.inkMuted, textAlign: 'center', marginTop: v3Space.sm },
 });
