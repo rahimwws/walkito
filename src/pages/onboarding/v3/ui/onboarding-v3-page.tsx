@@ -32,10 +32,11 @@ import { V3_STEP_VIEWS } from './registry';
 
 /**
  * App Tracking Transparency, asked once: the system sheet alone, with
- * nothing of ours in front of it and nothing offered for the answer, exactly
- * as the classic flow asks it (see `askTracking` there for why it is asked
- * on the first tap and not before the price). AppsFlyer does not start until
- * it is answered; allowed, RevenueCat gets the IDFA too.
+ * nothing of ours in front of it and nothing offered for the answer. Asked
+ * on the last tap of the flow, not the first: a system sheet on the welcome's
+ * tap stood between a new install and its first question. AppsFlyer does not
+ * start until it is answered (`trackingGate`); allowed, RevenueCat gets the
+ * IDFA too.
  */
 async function askTracking(): Promise<void> {
   const asking = (await trackingStatus()) === 'undetermined';
@@ -79,8 +80,8 @@ function reportAnswer(step: V3Step, answers: V3Answers): void {
  *   `onboarding_answered` for `role`, `runner` and `source` only, and
  *   `onboarding_completed` at the end (`finishOnboardingV3`). Never an answer
  *   about a body.
- * - **Tracking permission.** Asked on the way out of the welcome, and the
- *   flow moves on once it is answered, whatever the answer.
+ * - **Tracking permission.** Asked once, on the last tap, and the plan starts
+ *   once it is answered, whatever the answer.
  * - **The end.** `finishOnboardingV3`, which starts the plan and flips the
  *   root's guard: the paywall takes this screen's place.
  *
@@ -116,8 +117,7 @@ export function OnboardingV3Page() {
   const answersRef = useRef(answers);
   answersRef.current = answers;
   const shownRef = useRef(shownKey);
-  /** Set from the welcome's tap until the tracking sheet is answered, and
-   * from the last tap for good: nothing moves the flow meanwhile. */
+  /** Set from the last tap for good: nothing moves the flow after it. */
   const leaving = useRef(false);
 
   const step = V3_STEPS[index];
@@ -160,18 +160,8 @@ export function OnboardingV3Page() {
         if (to != null) go(to, true);
       };
 
-      // The tracking question, on the way out of the welcome.
-      if (current.key === 'welcome') {
-        leaving.current = true;
-        void askTracking().finally(() => {
-          leaving.current = false;
-          move();
-        });
-        return;
-      }
-      // The end. Once: a second tap would start the plan twice. Tracking is
-      // asked for again only for an install that got past the welcome
-      // without being asked (a link straight to a later step).
+      // The end. Once: a second tap would start the plan twice. The tracking
+      // question is asked here, on the way out, and nowhere earlier.
       if (to == null) {
         leaving.current = true;
         setBusy(true);
