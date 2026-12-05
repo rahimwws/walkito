@@ -33,7 +33,7 @@ export function AppErrorBoundary({ error, retry }: ErrorBoundaryProps) {
       <Text style={styles.title}>{t('error.title')}</Text>
       <Text style={styles.body}>{t('error.body')}</Text>
       <View style={styles.button}>
-        <PrimaryButton label={t('error.retry')} onPress={() => void retry()} />
+        <PrimaryButton testID="error-retry" label={t('error.retry')} onPress={() => void retry()} />
       </View>
     </View>
   );

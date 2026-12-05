@@ -452,7 +452,7 @@ export function LiquidGlassScreen({ theme, copy, initialState = 'gate', onAction
           pointerEvents={pillLive ? 'auto' : 'none'}
           style={[st.pillWrap, { top: height * 0.8848, left: 50 * sx, right: 50 * sx, height: PRIMARY_BUTTON_HEIGHT }, pillStyle]}
         >
-          <PrimaryButton label={copy.cta} onPress={onPress} />
+          <PrimaryButton testID="welcome-cta" label={copy.cta} onPress={onPress} />
         </Animated.View>
       </View>
     </GestureDetector>

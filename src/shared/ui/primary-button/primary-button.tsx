@@ -34,6 +34,8 @@ const PRESS_SCALE = 0.975;
 
 export type PrimaryButtonProps = {
   label: string;
+  /** Stable, untranslated id so analytics count taps per button in every language. */
+  testID?: string;
   onPress: () => void;
   /** Trailing glyph, e.g. an arrow. */
   icon?: IconSvgElement;
@@ -66,6 +68,7 @@ export type PrimaryButtonProps = {
  */
 export function PrimaryButton({
   label,
+  testID,
   onPress,
   icon,
   leading,
@@ -85,6 +88,7 @@ export function PrimaryButton({
   return (
     <Animated.View style={[style, faceStyle]}>
       <Pressable
+        testID={testID}
         accessibilityRole="button"
         accessibilityState={{ disabled }}
         disabled={disabled}

@@ -158,7 +158,7 @@ export function DayOneCard({ visible, sessionOpen, onStart, onLater }: DayOneCar
             </Text>
             <Text style={[styles.body, { color: meter.caption }]}>{t('home.day1.body')}</Text>
             <Chip icon={Clock01Icon} label={t('session.minutes', { count: DAY_ONE_MINUTES })} style={styles.chip} />
-            <PrimaryButton label={t('home.day1.start')} onPress={start} disabled={launching} style={styles.cta} />
+            <PrimaryButton testID="day-one-start" label={t('home.day1.start')} onPress={start} disabled={launching} style={styles.cta} />
             <Pressable
               accessibilityRole="button"
               hitSlop={8}

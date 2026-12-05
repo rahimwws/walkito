@@ -454,7 +454,7 @@ export function SetupPage() {
 
       {step === 'watch-sync' && (
         <View style={styles.bar}>
-          <PrimaryButton label={t('onboarding.cta.done')} onPress={next} />
+          <PrimaryButton testID="setup-done" label={t('onboarding.cta.done')} onPress={next} />
         </View>
       )}
 
