@@ -11,6 +11,7 @@ import { getLanguage, useLanguage } from '@/shared/lib/i18n';
 import { PaywallApiProvider, type PaywallApi } from '@/shared/lib/paywall';
 
 import { paywallPersonalisation } from './superwall-personalisation';
+import { ShotikAnalytics } from '@shotik/react-native/analytics';
 
 /** The personalisation against the live plan, read at the moment of asking. */
 function personalisation(name: string) {
@@ -200,6 +201,7 @@ function Bridge({ sdk, children }: { sdk: Sdk; children: ReactNode }) {
       if (!FORWARDED.has(name)) return;
       const paywall = (info.event as { paywallInfo?: { identifier?: string } }).paywallInfo?.identifier;
       track('superwall_event', { event: name, ...(paywall != null ? { paywall } : {}) });
+      if (name === 'paywallOpen') ShotikAnalytics.paywall(paywall ?? 'superwall');
     },
   });
 

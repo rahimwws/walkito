@@ -308,6 +308,7 @@ function Routine({ protocol, from }: { protocol: Protocol; from?: string }) {
           },
         ]}>
         <PrimaryButton
+          testID="routine-start"
           label={t('quick.startMinutes', { count: protocol.minutes })}
           icon={locked ? SquareLock02Icon : undefined}
           onPress={start}
