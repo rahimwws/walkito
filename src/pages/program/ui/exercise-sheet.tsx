@@ -1,32 +1,31 @@
 import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EXERCISES_BY_ID, exerciseById, markCantDo, planMeta, type CantDoReason } from '@/entities/program';
-import { bitepal, clipShape, colors, fonts, target } from '@/shared/config';
+import { bitepal, colors, fonts, target } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import {
   CardLabel,
   CantDoReasons,
-  ExercisePreview,
   RoundButton,
   StepList,
   TITLE_SCALE,
   cardStyle,
-  moveColor,
-  pastel,
+  mirroredFor,
   stepsOf,
 } from '@/widgets/session-player';
+import { useIntake } from '@/entities/profile';
+import { StepStrip } from '@/shared/ui/step-photos';
 
 const SIDE = 16;
-const STUDIO = '#ECF0F1';
 
 /**
- * One move, as a native form sheet, in BitePal's card language: the clip
- * looping in a circle on the disc of the part it works, its name, "How to do
+ * One move, as a native form sheet, in BitePal's card language: its name, the
+ * numbered step photographs side by side with a line under each, "How to do
  * it" as the grey label of a white card of numbered steps, why it is in the
  * plan on another, and
  * "Can't do this" in words, which takes it out of the plan with the player's
@@ -36,16 +35,13 @@ export function ExerciseSheetPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const t = useT();
+  const mirrored = mirroredFor(useIntake()?.side);
   const [asking, setAsking] = useState(false);
   const [saved, setSaved] = useState(false);
 
   if (id == null || EXERCISES_BY_ID[id] == null) return null;
   const exercise = exerciseById(id);
-  const wide = clipShape(id) > 1;
-  const disc = Math.round(Math.min(width - 96, 300));
-  const inner = Math.round(disc * 0.9);
 
   const pick = (reason: CantDoReason) => {
     markCantDo(id, reason);
@@ -64,19 +60,12 @@ export function ExerciseSheetPage() {
       </View>
 
       <View style={styles.top}>
-        <View style={[styles.disc, { width: disc, height: disc, borderRadius: disc / 2, backgroundColor: pastel(moveColor(id)) }]}>
-          <View style={[styles.inner, { width: inner, height: inner, borderRadius: inner / 2 }]}>
-            <ExercisePreview
-              exerciseId={id}
-              aspectRatio={wide ? 16 / 9 : 9 / 16}
-              style={wide ? { height: inner, aspectRatio: 16 / 9 } : { height: inner, aspectRatio: 9 / 16 }}
-            />
-          </View>
-        </View>
         <Text maxFontSizeMultiplier={TITLE_SCALE} accessibilityRole="header" style={styles.title}>
           {exercise.title}
         </Text>
       </View>
+
+      <StepStrip exerciseId={id} mirrored={mirrored} gutter={SIDE} style={styles.strip} />
 
       <View style={styles.body}>
         <View style={styles.card}>
@@ -125,8 +114,7 @@ const styles = StyleSheet.create({
   root: { backgroundColor: bitepal.page },
   bar: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 16, paddingTop: 14 },
   top: { alignItems: 'center', paddingHorizontal: SIDE, gap: 16 },
-  disc: { alignItems: 'center', justifyContent: 'center' },
-  inner: { overflow: 'hidden', backgroundColor: STUDIO, alignItems: 'center', justifyContent: 'center' },
+  strip: { flexGrow: 0, marginTop: 16 },
   title: { ...fonts.heavy(30, -0.6), color: colors.text, textAlign: 'center' },
   body: { paddingHorizontal: SIDE, paddingTop: 20, gap: 12 },
   card: { ...cardStyle, padding: 20, gap: 12 },

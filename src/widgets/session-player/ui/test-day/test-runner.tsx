@@ -1,8 +1,6 @@
 import Clock01Icon from '@hugeicons/core-free-icons/Clock01Icon';
-import PlayIcon from '@hugeicons/core-free-icons/PlayIcon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
-import { useVideoPlayer, VideoView } from 'expo-video';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AppState,
@@ -25,12 +23,11 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { planSettings } from '@/entities/program';
-import { bitepal, fonts } from '@/shared/config';
+import { bitepal, fonts, radius, stepsFor } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
+import { StepImage, StepPhotosModal, StepStrip } from '@/shared/ui/step-photos';
 
-import { clipFor } from '../../config/exercise-clips';
 import { TEST_PICTURES } from '../../config/test-pictures';
-import { ClipViewer } from '../clip-viewer';
 import { playCountInCue } from '../../model/count-in-sound';
 import {
   CALF_PACE_MS,
@@ -45,7 +42,7 @@ import {
   type Station,
 } from '../../model/test-day';
 import { CountIn } from '../player/count-in';
-import { Capsule, NUMERAL_SCALE, RoundButton, SIDE, TITLE_SCALE, TextButton as KitTextButton, cardStyle, ink, pastel } from '../player/kit';
+import { Capsule, NUMERAL_SCALE, SIDE, TITLE_SCALE, TextButton as KitTextButton, cardStyle, ink, pastel } from '../player/kit';
 import { StepList } from '../player/sheets';
 import { CountdownRing } from './countdown-ring';
 import { Stepper } from './stepper';
@@ -133,8 +130,7 @@ export function TestRunner({
   const [elapsed, setElapsed] = useState(0);
   /** The figure on the confirmation, as corrected. */
   const [value, setValue] = useState(0);
-  const [clipFailed, setClipFailed] = useState(false);
-  /** The demonstration at full size, opened from either card. */
+  /** The step photographs at full size, opened from the corner picture. */
   const [viewing, setViewing] = useState(false);
 
   /** What the ring shows is left, 1 → 0. */
@@ -154,40 +150,6 @@ export function TestRunner({
   const shownSecond = useRef(0);
   const onBeganRef = useRef(onBegan);
   onBeganRef.current = onBegan;
-
-  const player = useVideoPlayer(clipFor(meta.clip), (instance) => {
-    instance.loop = true;
-    // A diagram that moves. Muted, and mixing, so it neither makes a sound
-    // nor takes the audio session from the user's music or the count's cues.
-    instance.muted = true;
-    instance.audioMixingMode = 'mixWithOthers';
-  });
-
-  useEffect(() => {
-    const subscription = player.addListener('statusChange', ({ status }) => {
-      setClipFailed(status === 'error');
-    });
-    return () => subscription.remove();
-  }, [player]);
-
-  /**
-   * The demonstration plays while the test runs, in the corner, and is held
-   * on its first frame for the count, so it begins with the test. Playing, it
-   * also keeps the screen awake, which is exactly when a screen that dimmed
-   * would lose somebody their place. Before the test the picture stands in
-   * for it, and the full-size viewer plays its own copy.
-   */
-  useEffect(() => {
-    player.loop = true;
-    player.muted = true;
-    player.audioMixingMode = 'mixWithOthers';
-    if (active && stage === 'measuring') {
-      player.play();
-      return;
-    }
-    player.pause();
-    if (stage === 'counting') player.currentTime = 0;
-  }, [player, stage, active]);
 
   /** The figure is in: to the confirmation, with the clock stopped. */
   const settle = useCallback(
@@ -319,39 +281,34 @@ export function TestRunner({
   };
 
   const color = testColor(kind);
+  const photoSteps = stepsFor(meta.clip);
+  const photos = photoSteps != null && photoSteps.length > 0;
   const disc = Math.min(width - 96, height * 0.34, 300);
   const name = t(meta.name);
 
   if (stage === 'ready' || stage === 'confirm') {
     return (
       <View style={styles.root}>
-        <ClipViewer clip={meta.clip} mirrored={mirrored} visible={viewing} onClose={() => setViewing(false)} />
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <Heading title={name} leg={legLabel} />
 
           {stage === 'ready' ? (
             <>
-              <View style={styles.pictureRow}>
-                <View
-                  style={[styles.disc, { width: disc, height: disc, borderRadius: disc / 2, backgroundColor: pastel(color) }]}>
-                  <Image
-                    source={TEST_PICTURES[kind].full}
-                    style={[styles.picture, mirrored && styles.mirrored]}
-                    resizeMode="contain"
-                    accessibilityIgnoresInvertColors
-                  />
+              {photos ? (
+                <StepStrip exerciseId={meta.clip} mirrored={mirrored} gutter={SIDE - 4} style={styles.strip} />
+              ) : (
+                <View style={styles.pictureRow}>
+                  <View
+                    style={[styles.disc, { width: disc, height: disc, borderRadius: disc / 2, backgroundColor: pastel(color) }]}>
+                    <Image
+                      source={TEST_PICTURES[kind].full}
+                      style={[styles.picture, mirrored && styles.mirrored]}
+                      resizeMode="contain"
+                      accessibilityIgnoresInvertColors
+                    />
+                  </View>
                 </View>
-                {!clipFailed && (
-                  <RoundButton
-                    icon={PlayIcon}
-                    size={56}
-                    iconSize={24}
-                    label={t('testday.watch')}
-                    onPress={() => setViewing(true)}
-                    style={[styles.watch, { left: (width - 2 * (SIDE - 4)) / 2 + disc / 2 - 56 }]}
-                  />
-                )}
-              </View>
+              )}
               <View style={[styles.card, styles.steps]}>
                 <StepList steps={steps.map((key) => t(key))} />
               </View>
@@ -423,7 +380,7 @@ export function TestRunner({
 
   return (
     <View style={styles.root}>
-      <ClipViewer clip={meta.clip} mirrored={mirrored} visible={viewing} onClose={() => setViewing(false)} />
+      {photos && <StepPhotosModal exerciseId={meta.clip} mirrored={mirrored} visible={viewing} onClose={() => setViewing(false)} />}
       <ScrollView style={styles.flex} contentContainerStyle={styles.measure} showsVerticalScrollIndicator={false} bounces={false}>
         <View style={styles.measureHead}>
           <View style={styles.flex}>
@@ -432,11 +389,15 @@ export function TestRunner({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('widgets.expandDemo')}
-            disabled={clipFailed}
+            disabled={!photos}
             onPress={() => setViewing(true)}
             style={styles.thumb}>
             <View style={styles.video} pointerEvents="none">
-              <VideoView style={[styles.video, mirrored && styles.mirrored]} player={player} nativeControls={false} contentFit="cover" />
+              {photos ? (
+                <StepImage step={photoSteps![0]} width={THUMB_W} height={THUMB_H} mirrored={mirrored} />
+              ) : (
+                <Image source={TEST_PICTURES[kind].thumb} style={styles.video} resizeMode="cover" accessibilityIgnoresInvertColors />
+              )}
             </View>
           </Pressable>
         </View>
@@ -511,7 +472,8 @@ function Heading({ title, leg }: { title: string; leg: string | null }) {
   );
 }
 
-const THUMB = 88;
+const THUMB_W = 104;
+const THUMB_H = 78;
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: ink.canvas },
@@ -524,7 +486,7 @@ const styles = StyleSheet.create({
   disc: { overflow: 'hidden', alignItems: 'center', justifyContent: 'flex-end' },
   picture: { width: '88%', height: '88%' },
   mirrored: { transform: [{ scaleX: -1 }] },
-  watch: { position: 'absolute', bottom: 0 },
+  strip: { flexGrow: 0, marginHorizontal: -(SIDE - 4), marginTop: 20, marginBottom: 16 },
   steps: { gap: 12 },
   question: { ...fonts.bold(26, -0.4), color: ink.text },
   confirm: { marginTop: 24 },
@@ -535,7 +497,7 @@ const styles = StyleSheet.create({
   nextLeg: { ...fonts.regular(19), color: ink.text },
   measure: { flexGrow: 1, paddingHorizontal: SIDE - 4, paddingTop: 12 },
   measureHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 16 },
-  thumb: { width: THUMB, height: THUMB, borderRadius: THUMB / 2, overflow: 'hidden', backgroundColor: ink.studio, borderWidth: 3, borderColor: bitepal.card },
+  thumb: { width: THUMB_W, height: THUMB_H, borderRadius: radius.photo, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: ink.studio },
   video: { flex: 1 },
   ringArea: { ...cardStyle, flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 16, marginVertical: 16, padding: 20 },
   /** Read from a couple of metres off, with the phone on the floor or a wall. */

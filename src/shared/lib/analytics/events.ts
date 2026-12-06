@@ -140,7 +140,7 @@ export type AnalyticsEvents = {
    * cards, so a place says nothing, while which moves fill it follows the
    * pain answers. */
   first_week_move_viewed: { index: number; auto: boolean };
-  /** A card's clip opened full screen. */
+  /** A card's step photographs opened large. */
   first_week_expanded: { index: number };
   /** The deck's last card was reached, by a swipe or by itself. */
   first_week_deck_completed: { auto: boolean };

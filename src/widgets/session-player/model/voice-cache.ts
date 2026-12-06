@@ -1,13 +1,12 @@
 import { Directory, File, Paths } from 'expo-file-system';
 
-import { CLIP_BUCKET, VOICE, voiceEntry } from '@/shared/config';
+import { VOICE_BUCKET, VOICE, voiceEntry } from '@/shared/config';
 import { supabase } from '@/shared/lib/supabase';
 
 /**
  * The spoken instructions, cached on the device.
  *
- * The same scheme as the clips (`clip-cache.ts`): public files in the clip
- * bucket under `voice/`, downloaded once into the app's documents and played
+ * Public files in the `exercise-clips` bucket under `voice/`, downloaded once into the app's documents and played
  * from there. Only the current language is fetched — a phone in Spanish has no
  * use for the English or German recordings — and a language switch fetches
  * the new one on the next prefetch.
@@ -26,11 +25,19 @@ function fileFor(name: string): File {
   return new File(voiceDir(), name.replace(/^voice\//, ''));
 }
 
+/** Where the exercise videos were cached before they were photographs. Nothing
+ * reads it any more; it is deleted the next time the cache is surveyed. */
+function legacyClipsDir(): Directory {
+  return new Directory(Paths.document, 'exercise-clips');
+}
+
 /** Names of the files already on disk and whole. */
 const ready = new Set<string>();
 
 /** Read what is on disk. Synchronous and cheap: one stat per file. */
 export function surveyVoice(): void {
+  const legacy = legacyClipsDir();
+  if (legacy.exists) legacy.delete();
   const dir = voiceDir();
   if (!dir.exists) {
     dir.create({ intermediates: true });
@@ -53,7 +60,7 @@ export function surveyVoice(): void {
 function remoteUrl(name: string): string | null {
   const client = supabase;
   if (client == null) return null;
-  return client.storage.from(CLIP_BUCKET).getPublicUrl(name).data.publicUrl;
+  return client.storage.from(VOICE_BUCKET).getPublicUrl(name).data.publicUrl;
 }
 
 /** Where to play an instruction from: the cached file, else the bucket. */
@@ -99,4 +106,14 @@ export function prefetchVoice(language: string, order: readonly string[] = []): 
     inFlight = null;
   })();
   return inFlight;
+}
+
+/** Everything, gone. For account deletion and for a reset that has to be
+ * believable — a cache the user was told was cleared must actually be. */
+export function clearVoice(): void {
+  const dir = voiceDir();
+  if (dir.exists) dir.delete();
+  const legacy = legacyClipsDir();
+  if (legacy.exists) legacy.delete();
+  ready.clear();
 }

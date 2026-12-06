@@ -1,22 +1,20 @@
 import Calendar03Icon from '@hugeicons/core-free-icons/Calendar03Icon';
-import PlayIcon from '@hugeicons/core-free-icons/PlayIcon';
 import SunriseIcon from '@hugeicons/core-free-icons/SunriseIcon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
-import { useEffect, useState, type Ref } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import type { Ref } from 'react';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
-import { CLIP_BACKDROP, ExercisePreview, type ExercisePreviewHandle } from '@/widgets/session-player';
-import { classicFonts as fonts, classicPalette as palette } from '@/shared/config';
-import { useT } from '@/shared/lib/i18n';
+import { CLIP_BACKDROP, ExercisePreview, posterFor, type ExercisePreviewHandle } from '@/widgets/session-player';
+import { classicFonts as fonts } from '@/shared/config';
 import { useColorScheme } from '@/shared/lib/theme';
 import { Raised, faceFor } from '@/shared/ui/raised';
 
 import type { DeckWhen } from '../model/first-week-deck';
 
-/** The clips' own shape, width over height. A card of exactly this shape can
- * fill with the clip (`cover`) and crop under 1%, so it has no bands. */
-export const CLIP_SHAPE = 9 / 16;
+/** The photographs' own shape, width over height: a card of exactly this shape
+ * shows its photograph whole, with no bands. */
+export const CLIP_SHAPE = 4 / 3;
 
 /** One card of the deck, its copy resolved. */
 export type DeckCard = {
@@ -30,7 +28,7 @@ export type DeckCard = {
   dose: string;
   /** Why this move, in the coach's bubble. */
   rationale: string;
-  /** The technique point: what a screen reader hears in place of the clip. */
+  /** The technique point: what a screen reader hears in place of the photographs. */
   cue: string;
 };
 
@@ -42,7 +40,7 @@ export type MoveCardProps = {
   height: number;
   /** Room to the next card. */
   gap: number;
-  /** The card in front. Only it mounts a player; the others are covers. */
+  /** The card in front. Only it runs its photographs; the others are stills. */
   active: boolean;
   /** The deck's scroll position, in cards. */
   position: SharedValue<number>;
@@ -50,7 +48,7 @@ export type MoveCardProps = {
   peekIn: SharedValue<number>;
   /** Scale stays at 1 under Reduce Motion; only opacity tells cards apart. */
   reduceMotion: boolean;
-  /** The clip runs: the screen is in focus and the app in front. */
+  /** The photographs change by themselves: the screen is in focus and the app in front. */
   playing: boolean;
   mirrored: boolean;
   /** Reaches the active card's preview, so the deck can open it full screen. */
@@ -58,7 +56,6 @@ export type MoveCardProps = {
   /** A cover was tapped: bring it to the front. Absent on cards already passed. */
   onPress?: () => void;
   onFirstFrame: () => void;
-  onDuration: (seconds: number) => void;
   onViewerChange: (open: boolean) => void;
 };
 
@@ -100,17 +97,10 @@ export function MoveCard({
   previewRef,
   onPress,
   onFirstFrame,
-  onDuration,
   onViewerChange,
 }: MoveCardProps) {
   const scheme = useColorScheme();
-  const t = useT();
-  const [failed, setFailed] = useState(false);
-  // A card that leaves the front drops its player, and with it whatever the
-  // player said; the next time it plays is a new load.
-  useEffect(() => {
-    if (!active) setFailed(false);
-  }, [active]);
+  const poster = posterFor(card.id);
 
   // White cards behind the front one dim further on the dark page, where
   // white at 70% still reads as a lit card competing with the one playing.
@@ -144,24 +134,13 @@ export function MoveCard({
             ref={previewRef}
             exerciseId={card.id}
             aspectRatio={CLIP_SHAPE}
-            fit="cover"
             mirrored={mirrored}
             playing={playing}
             expandable
             expandPlacement="top-right"
-            moving
             onFirstFrame={onFirstFrame}
-            onDuration={onDuration}
-            onFailedChange={setFailed}
             onViewerChange={onViewerChange}
             style={[styles.face, { width, height }]}>
-            {failed && (
-              <View style={styles.failed} pointerEvents="none">
-                <Text style={styles.failedText} maxFontSizeMultiplier={1.3}>
-                  {t('widgets.clipFailed')}
-                </Text>
-              </View>
-            )}
             {top}
           </ExercisePreview>
         ) : (
@@ -169,7 +148,14 @@ export function MoveCard({
             disabled={onPress == null}
             onPress={onPress}
             style={[styles.face, styles.cover, { width, height }]}>
-            <HugeiconsIcon icon={PlayIcon} size={28} color={COVER_MARK} strokeWidth={2} />
+            {poster != null && (
+              <Image
+                source={poster}
+                resizeMode="contain"
+                style={[StyleSheet.absoluteFill, mirrored && styles.mirrored]}
+                accessibilityIgnoresInvertColors
+              />
+            )}
             {top}
           </Pressable>
         )}
@@ -199,9 +185,6 @@ function WhenChip({ when, label }: { when: DeckWhen; label: string }) {
   );
 }
 
-/** The cover's play mark: the clip's ink, faint. */
-const COVER_MARK = 'rgba(17,17,20,0.4)';
-const INK = palette.light.foreground;
 
 const styles = StyleSheet.create({
   slot: {
@@ -252,16 +235,5 @@ const styles = StyleSheet.create({
     ...fonts.heavy(13, 0.1),
     lineHeight: 16,
   },
-  failed: {
-    ...StyleSheet.absoluteFill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 20,
-  },
-  failedText: {
-    ...fonts.semibold(14),
-    lineHeight: 19,
-    color: INK,
-    textAlign: 'center',
-  },
+  mirrored: { transform: [{ scaleX: -1 }] },
 });

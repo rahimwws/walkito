@@ -7,7 +7,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 
 import { ExercisePreview } from '@/widgets/session-player';
 import { FootCheckCard } from '@/entities/foot-check';
-import { CLASSIC_PRIMARY as PRIMARY, clipShape, classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
+import { CLASSIC_PRIMARY as PRIMARY, classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
 
@@ -33,23 +33,19 @@ const PAGE_GUTTER = 24;
  * frame, and there is still room for the question under it. */
 const CLIP_SHARE = 0.46;
 
+/** The photographs' own shape, width over height. */
+const PHOTO_SHAPE = 4 / 3;
+
 /**
- * The clip's box, in the film's own shape, so `cover` crops under one
- * percent and the feet stay in frame. A wide film lies across the page under
- * the heading and the coach. An upright one stands beside him, as tall as the
- * share allows and narrow enough to clear him on both sides, so it stays
- * centred.
- *
- * The check's films were upright when this was drawn and wide ones were
- * fitted into the same upright box: a strip of film between two black bands,
- * with the question pushed under the fold.
+ * The photograph's box, 4:3 like the photographs, lying across the page under
+ * the heading and the coach and no taller than its share of the window, so the
+ * question stays above the fold.
  */
-function useClipBox(exerciseId: string, clear: number) {
+function useClipBox() {
   const { width, height } = useWindowDimensions();
-  const shape = clipShape(exerciseId);
   const page = width - PAGE_GUTTER * 2;
-  const wide = Math.round(Math.min(shape > 1 ? page : page - clear * 2, height * CLIP_SHARE * shape));
-  return { width: wide, height: Math.round(wide / shape) };
+  const wide = Math.round(Math.min(page, height * CLIP_SHARE * PHOTO_SHAPE));
+  return { width: wide, height: Math.round(wide / PHOTO_SHAPE) };
 }
 
 /** "Foot Check · 1 of 2" over each check, or the name alone when there is one. */
@@ -199,7 +195,7 @@ export function TestToe({
   const colors = palette[scheme];
   const meter = meterColors[scheme];
   const t = useT();
-  const clip = useClipBox('big_toe_lift', speakerInset);
+  const clip = useClipBox();
 
   return (
     <ScrollView style={styles.fill} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
@@ -225,10 +221,8 @@ export function TestToe({
 }
 
 /**
- * One check's film, centred in its column. Cropped to fill rather than
- * letterboxed, which only works because the box is the film's own shape; the
- * expand chip sits at the top, since at the bottom it covered the toes being
- * watched.
+ * One check's photographs, centred in its column, whole; the expand chip sits
+ * at the top, since at the bottom it covered the toes being watched.
  */
 function CheckClip({
   exerciseId,
@@ -244,8 +238,7 @@ function CheckClip({
       <ExercisePreview
         exerciseId={exerciseId}
         style={box}
-        aspectRatio={clipShape(exerciseId)}
-        fit="cover"
+        aspectRatio={PHOTO_SHAPE}
         expandPlacement="top-right"
         expandable
         onViewerChange={onViewerChange}

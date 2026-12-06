@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 // The manifest module itself rather than the `@/shared/config` barrel: the
 // barrel also loads the font files, which the unit tests cannot evaluate.
-import { CLIPS } from '@/shared/config/clip-manifest';
+import { PHOTOGRAPHED } from '@/shared/config/photos';
 import { track, type SessionFeel } from '@/shared/lib/analytics';
 import { kv } from '@/shared/lib/storage';
 
@@ -760,7 +760,7 @@ export function eligibilityFor(dateKey: string): Omit<EligibilityContext, 'settl
   const cantDo = new Set(Object.entries(prefs).filter(([, p]) => p.cantDo != null).map(([id]) => id));
   const standing = sessions().filter((s) => s.exercises.some((e) => e.id === 'short_foot_double' && e.status === 'done')).length;
   return {
-    clips: new Set(Object.keys(CLIPS)),
+    clips: PHOTOGRAPHED,
     equipmentMissing: settings.equipmentMissing,
     cantDo,
     painLast14: painSeries(dateKey, 14),
