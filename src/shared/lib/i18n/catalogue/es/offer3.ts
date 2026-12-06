@@ -47,7 +47,7 @@ export const OFFER3_ES = {
   'offer3.get.title': 'Qué incluye tu plan',
   'offer3.get.plan': 'Tu plan completo, en sesiones cortas',
   'offer3.get.morning': 'La rutina de 2 minutos antes de tu primer paso',
-  'offer3.get.checks': 'Una revisión cada dos semanas para ver qué ha cambiado',
+  'offer3.get.checks': 'Una primera revisión la primera semana y luego cada dos semanas',
   'offer3.get.flare': 'Rutinas cortas para los días de molestias',
   'offer3.legal.terms': 'Términos',
   'offer3.legal.privacy': 'Privacidad',

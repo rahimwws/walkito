@@ -48,7 +48,7 @@ export const OFFER3_DE = {
   'offer3.get.title': 'Das steckt in deinem Plan',
   'offer3.get.plan': 'Dein kompletter Plan in kurzen Einheiten',
   'offer3.get.morning': 'Die 2-Minuten-Routine vor deinem ersten Schritt',
-  'offer3.get.checks': 'Alle zwei Wochen ein Check, was sich verändert hat',
+  'offer3.get.checks': 'Ein erster Check in der ersten Woche, danach alle zwei Wochen',
   'offer3.get.flare': 'Kurze Routinen für Tage mit Schmerzschüben',
   'offer3.legal.terms': 'Nutzungsbedingungen',
   'offer3.legal.privacy': 'Datenschutz',

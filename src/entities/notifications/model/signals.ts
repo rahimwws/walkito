@@ -226,6 +226,8 @@ export function trialWeekFor(now: number, today: number, skipDates: ReadonlySet<
     const dateKey = dateKeyForDay(dayNumber);
     const day = planDayOn(dateKey);
     const moves = day == null ? [] : moveNamesOf(day);
+    const tagged = day?.exercises.find((e) => e.isNew === true);
+    const taggedName = tagged == null ? null : (moves.find((move) => move.id === tagged.id)?.name ?? null);
     const fresh = moves.filter((move) => !everDone.has(move.id));
     return {
       dayNumber,
@@ -235,7 +237,9 @@ export function trialWeekFor(now: number, today: number, skipDates: ReadonlySet<
       moveName: moves[0]?.name ?? null,
       // Only a move among some she knows is news: when every one is new,
       // there is nothing to set it against.
-      newMove: fresh.length > 0 && fresh.length < moves.length ? fresh[0].name : null,
+      // The move the plan itself tags "New today" when it has one, so the push
+      // and the session card name the same move.
+      newMove: taggedName ?? (fresh.length > 0 && fresh.length < moves.length ? fresh[0].name : null),
       checkInDays: firstTest == null ? null : Math.max(0, firstTest - dayNumber),
     };
   });

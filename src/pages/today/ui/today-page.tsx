@@ -18,6 +18,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useHealthSignals } from "@/entities/health";
+import { RemindersOffBanner } from "@/entities/notifications";
 import { firstName, useProfileName } from "@/entities/profile";
 import {
   currentDay,
@@ -332,6 +333,8 @@ export function TodayPage() {
           </View>
 
           {work.done && <TomorrowCard next={next} />}
+
+          <RemindersOffBanner />
 
           <View ref={checkAnchor} collapsable={false}>
             <CheckIn />

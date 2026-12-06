@@ -58,10 +58,10 @@ const SPORTS = {
   hiking: 'onboarding.sport.hiking',
 } as const satisfies Record<string, Key>;
 
-/** Days from today to the second test: the first is tomorrow (today is the
- * two-minute first session), the next a fortnight after it, as `testDue`
- * counts them. */
-const FIRST_RETEST_DAYS = 1 + 14;
+/** Days from today to the second test: the first is on programme day 5
+ * (`FIRST_TEST_DAY`, four days after today's two-minute first session), the
+ * next a fortnight after it, as `testDue` counts them. */
+const FIRST_RETEST_DAYS = 4 + 14;
 
 export type Personalisation = Record<string, string>;
 
