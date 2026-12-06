@@ -5,7 +5,7 @@ import { Linking, Platform, StyleSheet, Text } from 'react-native';
 
 import { usePassWindow, useSubscription } from '@/entities/purchase';
 import { deleteAccount, resetOnboarding } from '@/entities/session';
-import { clearClips } from '@/widgets/session-player';
+import { clearVoice } from '@/widgets/session-player';
 import { accents, colors, fonts, target, themes } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { useSheetHandlers, useSheetRoute } from '@/shared/lib/sheet-route';
@@ -89,10 +89,10 @@ export function DeleteAccountSheetScreen() {
     setBusy(true);
     setProblem(null);
     const result = await deleteAccount();
-    // The cached clips are files, not storage keys, so the entity's `clearAll`
+    // The cached recordings are files, not storage keys, so the entity's `clearAll`
     // cannot reach them, and an entity may not import the widget that owns
     // them. "Delete everything" has to mean it.
-    clearClips();
+    clearVoice();
     setBusy(false);
 
     if (result.status === 'local-only') {

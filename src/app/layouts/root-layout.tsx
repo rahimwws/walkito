@@ -22,7 +22,7 @@ import {
   useReviewAtWin,
   useReviewOnThirdOpen,
   useProgramClock,
-  useClipPrefetch,
+  useVoicePrefetch,
   useLiveActivityCleanup,
   usePurchases,
   useScreenTracking,
@@ -263,9 +263,9 @@ function RootLayoutInner() {
   // root because the earliest moment is the point — the player swept these too,
   // but only when a new session began.
   useLiveActivityCleanup();
-  // Pulls the demonstration clips down before anybody reaches a session. They
-  // are not in the bundle any more — see `widgets/session-player/model/clip-cache`.
-  useClipPrefetch();
+  // Pulls the spoken instructions down before anybody reaches a session. They
+  // are not in the bundle — see `widgets/session-player/model/voice-cache`.
+  useVoicePrefetch();
   // Reads the invite status on launch and listens for the push that says
   // someone used your code. At the root because that push can be what launches
   // the app — see the note inside.

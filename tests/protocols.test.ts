@@ -5,6 +5,7 @@ import {
   FREE_PROTOCOL,
   PROTOCOLS,
   PROTOCOLS_ADVANCE_PROGRAM,
+  ROUTINE_STEPS_WITHOUT_PHOTOS,
   protocolById,
   protocolSeconds,
 } from '../src/entities/protocols/model/protocols';
@@ -14,12 +15,12 @@ import {
   recommendProtocol,
   type NowFacts,
 } from '../src/entities/protocols/model/recommend';
-import { CLIPS } from '../src/shared/config/clip-manifest';
+import { PHOTOGRAPHED } from '../src/shared/config/photos';
 
 /**
  * The five protocols, and what must stay true about them.
  *
- * The spec's own constraint was that this feature adds no exercises, no clips
+ * The spec's own constraint was that this feature adds no exercises, no footage
  * and no colours — so the first thing worth testing is that it did not. The
  * rest is about the flare protocol, which is the one offered to somebody whose
  * foot already hurts and therefore the one where a plausible-looking edit does
@@ -36,7 +37,7 @@ describe('built from what already exists', () => {
     expect(PROTOCOLS.length).toBe(5);
     expect(steps.length).toBeGreaterThan(10);
     expect(Object.keys(EXERCISES_BY_ID).length).toBeGreaterThan(10);
-    expect(Object.keys(CLIPS).length).toBeGreaterThan(10);
+    expect(PHOTOGRAPHED.size).toBeGreaterThan(10);
   });
 
   test('every exercise is in the catalogue', () => {
@@ -44,11 +45,18 @@ describe('built from what already exists', () => {
     expect(unknown.map((s) => s.exerciseId)).toEqual([]);
   });
 
-  test('every exercise has a clip already in the bucket', () => {
-    // No new footage. An exercise without one would put a protocol on screen
-    // with a title and a blank frame where the demonstration should be.
-    const silent = steps.filter((step) => CLIPS[step.exerciseId] == null);
+  test('every exercise has step photos, and no routine quietly loses a move', () => {
+    // An exercise without photos would put a protocol on screen with a title
+    // and a blank frame where the demonstration should be. The protocols are
+    // offered with such a move left out, so the written routines are what is
+    // held to the photographed set here.
+    expect(ROUTINE_STEPS_WITHOUT_PHOTOS).toEqual([]);
+    const silent = steps.filter((step) => !PHOTOGRAPHED.has(step.exerciseId));
     expect(silent.map((s) => s.exerciseId)).toEqual([]);
+  });
+
+  test('the at-work routine starts with the ankle rocks', () => {
+    expect(protocolById('at_work').steps[0].exerciseId).toBe('ankle_rocks');
   });
 
   test('every step has a positive length', () => {

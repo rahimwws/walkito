@@ -6,14 +6,15 @@ import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { EXERCISE_LIST, currentDay, doseFor, doseSeconds, painOn, useProgramState } from '@/entities/program';
+import { EXERCISE_LIST, currentDay, doseFor, doseSeconds, painOn, useProgramState, weekPlan } from '@/entities/program';
 import { useHealthSignals } from '@/entities/health';
 import { askForPlans, browsingLapsed, clearBrowsingLapsed, useEntitled, useLookingAround } from '@/entities/purchase';
 import {
   PROTOCOLS,
+  PROTOCOL_ART,
   PROTOCOL_ICONS,
   clearProtocolRequest,
   protocolById,
@@ -28,7 +29,9 @@ import {
   bodyColors,
   colors,
   fonts,
+  hasPhotos,
   parts,
+  radius,
   space,
   target,
   type BodyPart,
@@ -121,9 +124,17 @@ export function QuickPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [asked]);
 
+  // Only moves that have step photographs: a move that would show nothing is
+  // not offered. Her plan's own moves come first.
+  const inPlan = useMemo(
+    () => new Set(weekPlan().days.flatMap((day) => day.exercises.map((exercise) => exercise.id))),
+    // The plan moves with her log.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [currentDay()],
+  );
   const moves = useMemo<Move[]>(
     () =>
-      EXERCISE_LIST.map((e) => ({
+      EXERCISE_LIST.filter((e) => hasPhotos(e.id)).map((e) => ({
         id: e.id,
         part: bodyPartOf(e.id),
         seconds: doseSeconds(doseFor(e.id)),
@@ -135,6 +146,9 @@ export function QuickPage() {
     {} as Record<BodyPart, number>,
   );
   const shown = part == null ? moves : moves.filter((m) => m.part === part);
+  const planned = shown.filter((m) => inPlan.has(m.id));
+  const others = shown.filter((m) => !inPlan.has(m.id));
+  const openMove = (move: Move) => router.push({ pathname: '/move/[id]', params: { id: move.id } });
 
   // Inside the page's gutter and the card's padding.
   const inner = width - 2 * space.screen - 2 * PAD;
@@ -231,13 +245,27 @@ export function QuickPage() {
           </View>
         </View>
 
+        {planned.length > 0 && (
+          <View style={styles.card}>
+            <View style={styles.listTitle}>
+              <Text style={styles.section} accessibilityRole="header" maxFontSizeMultiplier={BIG_SCALE}>
+                {t('quick.fromPlan')}
+              </Text>
+              <Text style={styles.count}>{t('quick.moves', { count: planned.length })}</Text>
+            </View>
+            {planned.map((move) => (
+              <MoveRow key={move.id} move={move} onPress={() => openMove(move)} />
+            ))}
+          </View>
+        )}
+
         <View style={styles.card}>
           <View style={[styles.listHead, huge && styles.listHeadHuge]}>
             <View style={styles.listTitle}>
               <Text style={styles.section} accessibilityRole="header" maxFontSizeMultiplier={BIG_SCALE}>
-                {part == null ? t('quick.allMoves') : t(`home.today.part.${part}`)}
+                {part != null ? t(`home.today.part.${part}`) : planned.length > 0 ? t('quick.otherMoves') : t('quick.allMoves')}
               </Text>
-              <Text style={styles.count}>{t('quick.moves', { count: shown.length })}</Text>
+              <Text style={styles.count}>{t('quick.moves', { count: others.length })}</Text>
             </View>
             {part != null && (
               <Pressable
@@ -249,12 +277,8 @@ export function QuickPage() {
               </Pressable>
             )}
           </View>
-          {shown.map((move) => (
-            <MoveRow
-              key={move.id}
-              move={move}
-              onPress={() => router.push({ pathname: '/move/[id]', params: { id: move.id } })}
-            />
+          {others.map((move) => (
+            <MoveRow key={move.id} move={move} onPress={() => openMove(move)} />
           ))}
         </View>
       </ScrollView>
@@ -295,6 +319,12 @@ function Featured({
         onPress();
       }}
       style={({ pressed }) => [styles.card, pressed && styles.pressedCard]}>
+      <Image
+        source={PROTOCOL_ART[protocol.id]}
+        resizeMode="cover"
+        style={styles.featuredStill}
+        accessibilityIgnoresInvertColors
+      />
       <View style={[styles.featuredHead, large && styles.featuredHeadLarge]}>
         <View style={styles.featuredText}>
           <Text style={styles.featuredTitle} maxFontSizeMultiplier={BIG_SCALE}>
@@ -375,6 +405,7 @@ const styles = StyleSheet.create({
   card: { ...cardStyle, padding: PAD, gap: 14 },
   pressedCard: { opacity: 0.8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: GAP, rowGap: 14 },
+  featuredStill: { width: '100%', aspectRatio: 16 / 9, borderRadius: radius.photo, borderCurve: 'continuous' },
   featuredHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   featuredHeadLarge: {
     flexDirection: 'column-reverse',

@@ -11,7 +11,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { exerciseById } from '@/entities/program';
 import { GoalChips } from '@/entities/profile';
-import { CLASSIC_PRIMARY as PRIMARY, classicAccents as accents, clipShape, classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
+import { CLASSIC_PRIMARY as PRIMARY, classicAccents as accents, classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
 import { useT, type Key } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
 import { Button3D } from '@/shared/ui/button-3d';
@@ -251,7 +251,7 @@ export function FirstMoveStep({
   const completed = useRef(false);
   const id = run.step.exerciseId;
   const exercise = exerciseById(id);
-  const shape = clipShape(id);
+  const shape = 4 / 3;
   const clipWidth = Math.round(Math.min(width - 48, height * 0.32 * shape));
   const clip = { width: clipWidth, height: Math.round(clipWidth / shape) };
   const finish = () => {
@@ -266,7 +266,7 @@ export function FirstMoveStep({
           {t(exercise.titleKey)}
         </Text>
         <View style={[styles.clip, clip, { backgroundColor: CLIP_BACKDROP }]}>
-          <ExercisePreview exerciseId={id} style={clip} aspectRatio={shape} fit="cover" playing={focused && !playing} />
+          <ExercisePreview exerciseId={id} style={clip} aspectRatio={shape} playing={focused && !playing} />
         </View>
         <View style={[styles.cue, { backgroundColor: colors.card }]}>
           <Text style={[styles.cueText, { color: colors.foreground }]} maxFontSizeMultiplier={1.4}>

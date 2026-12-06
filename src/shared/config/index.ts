@@ -20,15 +20,16 @@ export { PLAY_PACKAGE, RETENTION_OFFERS, SUBSCRIPTIONS_URL, playSubscriptionUrl 
 export { SUPERWALL_KEYS, SUPERWALL_ON } from './superwall';
 export { APPSFLYER } from './appsflyer';
 export {
-  CLIPS,
-  CLIPS_TOTAL_BYTES,
-  CLIP_BUCKET,
-  clipEntry,
-  clipShape,
-  WIDE_CLIPS,
-  type ClipEntry,
-} from './clip-manifest';
-export { VOICE, VOICE_TOTAL_BYTES, voiceEntry, type VoiceEntry } from './voice-manifest';
+  EXERCISE_PHOTOS,
+  ROUTINE_STILLS,
+  stepsFor,
+  type ExerciseStep,
+  type ExerciseStepKey,
+  type StepOverlay,
+  type StepRole,
+} from './exercise-photos';
+export { PHOTOGRAPHED, hasPhotos } from './photos';
+export { VOICE, VOICE_BUCKET, VOICE_TOTAL_BYTES, voiceEntry, type VoiceEntry } from './voice-manifest';
 export {
   space,
   radius,

@@ -1,19 +1,19 @@
 import { describe, expect, test } from 'bun:test';
 
-import { CLIPS } from '@/shared/config/clip-manifest';
+import { PHOTOGRAPHED } from '@/shared/config/photos';
 
 import { DECK_SIZE, MORNING_MOVE, firstWeekDeck, painMove } from './first-week-deck';
 
 const AREAS = [null, 'heel', 'foot', 'arch', 'achilles', 'calf', 'shin', 'knee', 'hip'] as const;
 
 describe('firstWeekDeck', () => {
-  test('is always three cards, each a different move with a clip', () => {
+  test('is always three cards, each a different move with photos', () => {
     for (const area of AREAS) {
       for (const toeWork of [false, true]) {
         const deck = firstWeekDeck(area, toeWork);
         expect(deck).toHaveLength(DECK_SIZE);
         expect(new Set(deck.map((move) => move.id)).size).toBe(DECK_SIZE);
-        for (const move of deck) expect(CLIPS[move.id]).toBeDefined();
+        for (const move of deck) expect(PHOTOGRAPHED.has(move.id)).toBe(true);
       }
     }
   });
@@ -28,7 +28,7 @@ describe('firstWeekDeck', () => {
   test('the move shown after the pain map is one the deck shows again, whatever the toe answers', () => {
     for (const area of AREAS) {
       const move = painMove(area);
-      expect(CLIPS[move]).toBeDefined();
+      expect(PHOTOGRAPHED.has(move)).toBe(true);
       for (const toeWork of [false, true]) {
         expect(firstWeekDeck(area, toeWork).map((card) => card.id)).toContain(move);
       }

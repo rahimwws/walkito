@@ -6,6 +6,8 @@ export const QUICK_IT = {
   'quick.situations': 'Situazioni',
   'quick.bodyParts': 'Zone',
   'quick.allMoves': 'Tutti gli esercizi',
+  'quick.fromPlan': 'Dal tuo piano',
+  'quick.otherMoves': 'Altri esercizi',
   'quick.showAll': 'Mostra tutto',
 
   'quick.flare.title': 'Fa male adesso',

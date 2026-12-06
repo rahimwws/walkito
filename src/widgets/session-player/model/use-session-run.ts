@@ -1,5 +1,4 @@
 import * as Haptics from 'expo-haptics';
-import { useVideoPlayer } from 'expo-video';
 import { after, type LiveActivity } from 'expo-widgets';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Alert, AppState, Platform } from 'react-native';
@@ -36,14 +35,14 @@ import {
   type TimelineReading,
 } from '@/entities/program';
 import { useIntake } from '@/entities/profile';
-import { WIDE_CLIPS } from '@/shared/config';
+import { stepsFor } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useLanguage, useT, type Key } from '@/shared/lib/i18n';
 import { useSoundPrefs } from '@/shared/lib/sound';
 import { kv } from '@/shared/lib/storage';
+import { useStepCycle } from '@/shared/ui/step-photos';
 
-import { clipFor } from '../config/exercise-clips';
-import { illustrationFor, thumbFor } from '../config/exercise-posters';
+import { thumbFor } from '../config/exercise-posters';
 import { SessionTimerActivity, type SessionActivityProps } from '../ui/session-activity';
 import { playCountInCue } from './count-in-sound';
 import { hasInstruction, instructionSpeaking, playInstruction, stopInstruction } from './exercise-voice';
@@ -557,14 +556,6 @@ export function useSessionRun({
   const planRef = useRef(plan);
   planRef.current = plan;
 
-  /**
-   * Whether the clip for this move failed to load.
-   *
-   * Worth saying out loud rather than leaving a blank card: the demonstration
-   * is the screen, and a card that silently stays empty reads as the app being
-   * broken when the session behind it is perfectly runnable. Reset per move,
-   * because the next clip is a different file.
-   */
   /** Whether the end-of-session sheet is up. Separate from `finished`, which
    * is about the transport: the clock can be at zero while the sheet has been
    * dismissed, and re-showing it every render would trap the user behind it. */
@@ -577,46 +568,8 @@ export function useSessionRun({
    * that grew with them would reward taking longer. */
   const doseMinutes = Math.max(1, Math.round(plan.reduce((sum, entry) => sum + entry.seconds, 0) / 60));
 
-  const [clipFailed, setClipFailed] = useState(false);
-  useEffect(() => setClipFailed(false), [move]);
-
-  /** By catalogue id, never by title: a title is copy and will be reworded,
-   * and a renamed exercise quietly losing its demonstration is a bug that looks
-   * like nothing at all. Null for the six moves that have no clip yet, which
-   * the card below states rather than showing another exercise's video. */
-  const clip = clipFor(current?.exercise?.id ?? '');
-  /** A wide clip, framed on the feet, is fitted whole on a dark panel rather
-   * than on the grey studio the upright clips were filmed in. */
-  const wideClip = WIDE_CLIPS.has(current?.exercise?.id ?? '');
-  /** The move drawn: the shape to hold and where it is felt. */
-  const drawing = illustrationFor(current?.exercise?.id ?? '');
-  /**
-   * What the stage shows: the clip of the motion, or the drawing of the
-   * position. One picture of the move at a time. Both on screen at once, one
-   * over the clock and one under it, split the eye between two pictures of the
-   * same move. Null until somebody picks: then a clip that cannot load gives
-   * way to the drawing, which is bundled and always there. Kept for the whole
-   * session, so whoever prefers the drawing keeps it on the next move.
-   */
-  const [media, setMedia] = useState<'video' | 'pose' | null>(null);
-  const showPose = wideClip && drawing != null && (media === 'pose' || (media == null && clipFailed));
   const nextMove = swaps[step + 1] != null ? (plan[step + 1]?.exercise?.title ?? moves[step + 1]) : moves[step + 1];
   const nextThumb = thumbFor(plan[step + 1]?.exercise?.id ?? '');
-
-  const player = useVideoPlayer(clip, (instance) => {
-    instance.loop = true;
-    // Silent by design: the clip is a diagram that moves. Sound would take the
-    // audio session from whatever the user is actually listening to.
-    instance.muted = true;
-    // And said to the audio session as well as to the player. expo-video
-    // settles the session from every player that is playing, and the default
-    // mode on iOS does not mix — so a muted clip was still enough to stop the
-    // user's music, and enough to override the count-in's own sounds, which
-    // are set to mix. See `count-in-sound.ts`.
-    instance.audioMixingMode = 'mixWithOthers';
-    // Not played here: every session opens on the count-in, and the effect
-    // below starts the clip when it says go.
-  });
 
   /**
    * When the current move runs out, in wall-clock milliseconds. `0` means the
@@ -697,46 +650,6 @@ export function useSessionRun({
     return () => clearInterval(id);
   }, [running, deadline, moveMs, progress]);
 
-  // A listener, not a read of `player.status`: the player is a native object
-  // and its status is not React state, so a failure arriving after mount would
-  // never re-render anything.
-  useEffect(() => {
-    const subscription = player.addListener('statusChange', ({ status }) => {
-      setClipFailed(status === 'error');
-    });
-    return () => subscription.remove();
-  }, [player]);
-
-  /**
-   * The transport, re-asserted on every clip rather than only on the first.
-   *
-   * `useVideoPlayer`'s setup callback runs once, when the player is created.
-   * The session then replaces the source in place as it moves from one exercise
-   * to the next, and a replaced item does not carry the state that callback set
-   * — so the loop held for the first demonstration and every one after it
-   * played through once and froze on its last frame.
-   *
-   * Cheap to repeat and safe to repeat: all of it is idempotent, and keying
-   * the effect on the clip is what makes it run at the only moment it matters.
-   *
-   * Held on its first frame for the count-in. The demonstration begins with
-   * the move rather than three seconds into it, so the loop the user follows
-   * and the clock they are timed on start together.
-   */
-  useEffect(() => {
-    player.loop = true;
-    // Silent by design: the clip is a diagram that moves. Sound would take the
-    // audio session from whatever the user is actually listening to.
-    player.muted = true;
-    player.audioMixingMode = 'mixWithOthers';
-    if (running) {
-      player.play();
-      return;
-    }
-    player.pause();
-    if (counting) player.currentTime = 0;
-  }, [player, running, counting, clip]);
-
   /**
    * Whole seconds only. The playhead moves every frame; the readout must not,
    * or the digits shimmer.
@@ -778,6 +691,21 @@ export function useSessionRun({
       : current?.cadence != null
         ? phaseAt(elapsed, current.cadence.tempo, current.cadence.reps, current.cadence.sets)
         : null;
+
+  /**
+   * The step photographs of this move, and which one is in front: the start
+   * and the end in turn while the clock runs, and for a move with a tempo the
+   * photograph of the phase the rep is in — the end position while it goes up
+   * and is held, the start while it comes down. The count-in holds the first.
+   */
+  const steps = stepsFor(current?.exercise?.id ?? '') ?? [];
+  const phaseStep =
+    counting ? 0 : phase == null || steps.length < 2 ? null : phase.phase === 'down' ? 0 : phase.phase === 'up' ? 1 : steps.length - 1;
+  const { index: stepIndex, select: selectStep } = useStepCycle(steps.length, {
+    running,
+    forced: phaseStep,
+    resetKey: move,
+  });
 
   /**
    * Which foot, and how long is left on it.
@@ -969,15 +897,12 @@ export function useSessionRun({
       // The readout opens the next move on its first phase, rather than holding
       // the last one's final number until a frame arrives to correct it.
       setElapsed(0);
-      // The loop starts over with the move it is illustrating, rather than
-      // being picked up wherever the previous minute happened to leave it.
-      player.currentTime = 0;
       // And the move itself waits for three-two-one. Its tick is also the
       // buzz that used to mark the change of move — one signal, not two.
       countIn(true);
       return true;
     },
-    [player, progress, deadline, moveMs, countIn],
+    [progress, deadline, moveMs, countIn],
   );
 
   /**
@@ -1136,11 +1061,10 @@ export function useSessionRun({
       progress.value = 0;
       deadline.value = 0;
       setElapsed(0);
-      player.currentTime = 0;
       countIn(false);
       setPlaying(true);
     },
-    [current, step, t, advance, resumeAfterPain, progress, deadline, player, countIn],
+    [current, step, t, advance, resumeAfterPain, progress, deadline, countIn],
   );
 
   const closeRule = useCallback(() => {
@@ -1557,9 +1481,8 @@ export function useSessionRun({
     progress.value = 0;
     deadline.value = 0;
     setElapsed(0);
-    player.currentTime = 0;
     countIn(false);
-  }, [goTo, step, progress, deadline, player, countIn]);
+  }, [goTo, step, progress, deadline, countIn]);
 
   /** The move is done before its clock: on to the next one; past the last
    * one the session is over. Filed as done, like a move that ran out. */
@@ -1671,12 +1594,9 @@ export function useSessionRun({
     setPlaying,
     progress,
     moveMs,
-    player,
-    clipFailed,
-    wideClip,
-    drawing,
-    setMedia,
-    showPose,
+    steps,
+    stepIndex,
+    selectStep,
     nextMove,
     nextThumb,
     reading,

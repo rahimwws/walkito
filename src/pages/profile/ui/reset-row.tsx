@@ -7,7 +7,7 @@ import { accents } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { kv } from '@/shared/lib/storage';
 import { GroupedRow } from '@/shared/ui/grouped-list';
-import { clearClips } from '@/widgets/session-player';
+import { clearVoice } from '@/widgets/session-player';
 
 /**
  * Start again from the first screen. Development builds only.
@@ -50,7 +50,7 @@ export function ResetRow() {
             kv.clearAll();
             // The answers are also held in memory, which `clearAll` cannot reach.
             resetIntake();
-            clearClips();
+            clearVoice();
             resetOnboarding();
           },
         },
