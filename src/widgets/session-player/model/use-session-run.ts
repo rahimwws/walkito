@@ -695,10 +695,11 @@ export function useSessionRun({
         : null;
 
   /**
-   * The step photographs of this move, and which one is in front: the start
-   * and the end in turn while the clock runs, and for a move with a tempo the
-   * photograph of the phase the rep is in — the end position while it goes up
-   * and is held, the start while it comes down. The count-in holds the first.
+   * The step photographs of this move, and which one is in front: start,
+   * movement and end in turn while the clock runs, and for a move with a tempo
+   * the photograph of the phase the rep is in — the movement while it goes up,
+   * the last (the top, held) while it is held, the start while it comes down.
+   * The count-in holds the first.
    */
   const steps = stepsFor(current?.exercise?.id ?? '') ?? [];
   const phaseStep =
