@@ -20,6 +20,15 @@ function goal(type: Goal['type'], current: number | null = null, status: Goal['s
   return { type, status, baseline: current, current, since: MONDAY };
 }
 
+/**
+ * A world in which every move the plan can name has photos. The engine's own
+ * rules (the ladders, the doses, the fit to a day's minutes) are held in it, so
+ * they do not depend on which moves the photographer could shoot. What happens
+ * with the photographed set as it really is, is held by the tests of the
+ * manifest below.
+ */
+const EVERY_MOVE_PHOTOGRAPHED = new Set([...PHOTOGRAPHED, ...PLAN_META.map((row) => row.id)]);
+
 function input(patch: Partial<WeekInput> = {}): WeekInput {
   return {
     weekStart: MONDAY,
@@ -30,7 +39,7 @@ function input(patch: Partial<WeekInput> = {}): WeekInput {
     daysPerWeek: 5,
     defaultMinutes: 5,
     eligibility: {
-      clips: new Set([...PHOTOGRAPHED]),
+      clips: EVERY_MOVE_PHOTOGRAPHED,
       equipmentMissing: [],
       cantDo: new Set(),
       painLast14: Array(14).fill(3),
@@ -71,9 +80,12 @@ function everyWeek(check: (plan: WeekPlan) => void, patch: Partial<WeekInput> = 
 
 describe('the catalogue and the manifest', () => {
   test('1 · only exercises with step photos are ever scheduled', () => {
-    everyWeek((plan) => {
-      for (const id of ids(plan)) expect(PHOTOGRAPHED.has(id)).toBe(true);
-    });
+    everyWeek(
+      (plan) => {
+        for (const id of ids(plan)) expect(PHOTOGRAPHED.has(id)).toBe(true);
+      },
+      { eligibility: { ...input().eligibility, clips: PHOTOGRAPHED } },
+    );
     // And with most of the manifest gone, still nothing without photos.
     const few = new Set(['heel_raise_double', 'short_foot_seated', 'fascia_stretch']);
     const plan = buildWeek(input({ eligibility: { ...input().eligibility, clips: few } }));
@@ -81,16 +93,26 @@ describe('the catalogue and the manifest', () => {
   });
 
   test('2 · missing photos (heel_raise_plain) resolves to heel_raise_double, never to nothing', () => {
-    const ctx = { clips: new Set([...PHOTOGRAPHED]), equipmentMissing: [] as Equipment[] };
-    const without = { ...ctx, clips: new Set([...PHOTOGRAPHED].filter((id) => id !== 'heel_raise_plain')) };
+    const ctx = { clips: EVERY_MOVE_PHOTOGRAPHED, equipmentMissing: [] as Equipment[] };
+    const without = { ...ctx, clips: new Set([...EVERY_MOVE_PHOTOGRAPHED].filter((id) => id !== 'heel_raise_plain')) };
     expect(playableId('heel_raise_plain', ctx)).toBe('heel_raise_plain');
     expect(playableId('heel_raise_plain', without)).toBe('heel_raise_double');
     expect(playableId('single_leg_mini_squat', { ...ctx, equipmentMissing: ['step'] })).toBe('hip_abduction');
     expect(playableId('single_leg_mini_squat', ctx)).toBe('step_down');
   });
 
-  test('every plannable exercise has photos today', () => {
-    for (const row of PLAN_META) expect(PHOTOGRAPHED.has(row.id)).toBe(true);
+  test('the plannable exercises without photos today are known, and none is offered in its own name', () => {
+    // The photographer left these two out (one unreadable, one a heel that
+    // would not render below the step): the plain single-leg raise stands in
+    // as the two-foot raise, and the heel drop has nothing to stand in for it,
+    // so the calf chain steps over it. A new name here is a move that lost its
+    // photos, and has to be a decision.
+    const real = { clips: PHOTOGRAPHED, equipmentMissing: [] as Equipment[] };
+    const bare = PLAN_META.filter((row) => !PHOTOGRAPHED.has(row.id));
+    expect(bare.map((row) => [row.id, playableId(row.id, real)])).toEqual([
+      ['heel_raise_plain', 'heel_raise_double'],
+      ['heel_drop_straight', null],
+    ]);
   });
 });
 

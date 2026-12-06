@@ -25,8 +25,8 @@ export const PROTOCOL_ART: Readonly<Record<ProtocolId, ImageSourcePropType>> = {
   post_run: still('post_run'),
   at_work: still('at_work'),
   morning: still('morning'),
-  // The same first light: it is the morning's other routine.
-  first_steps: still('morning'),
+  // The morning's other routine has its own still; the morning's until it does.
+  first_steps: ROUTINE_STILLS.first_steps ?? still('morning'),
 };
 
 /**

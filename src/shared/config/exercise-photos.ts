@@ -33,92 +33,116 @@ export type ExerciseStep = {
 
 export const EXERCISE_PHOTOS: Readonly<Record<string, readonly ExerciseStep[]>> = {
   ankle_rocks: [
-    { image: require('@assets/exercise-photos/ankle_rocks-1.webp'), role: 'start', overlay: { type: 'glow', x: 0.5, y: 0.6, r: 0.14 }, cueKey: 'exercises.ankleRocks.step1' },
-    { image: require('@assets/exercise-photos/ankle_rocks-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.35, y: 0.6, angle: -60, length: 0.22 }, cueKey: 'exercises.ankleRocks.step2' },
+    { image: require('@assets/exercise-photos/ankle_rocks-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.ankleRocks.step1' },
+    { image: require('@assets/exercise-photos/ankle_rocks-2.webp'), role: 'move', overlay: { type: 'arrow', x: 0.4, y: 0.42, angle: 180, length: 0.12 }, cueKey: 'exercises.ankleRocks.step2' },
   ],
   balance_pillow: [
-    { image: require('@assets/exercise-photos/balance_pillow-1.webp'), role: 'start', overlay: { type: 'glow', x: 0.5, y: 0.6, r: 0.14 }, cueKey: 'exercises.balancePillow.step1' },
-    { image: require('@assets/exercise-photos/balance_pillow-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.35, y: 0.6, angle: -60, length: 0.22 }, cueKey: 'exercises.balancePillow.step2' },
+    { image: require('@assets/exercise-photos/balance_pillow-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.balancePillow.step1' },
+    { image: require('@assets/exercise-photos/balance_pillow-2.webp'), role: 'hold', overlay: null, cueKey: 'exercises.balancePillow.step2' },
   ],
   band_inversion: [
-    { image: require('@assets/exercise-photos/band_inversion-1.webp'), role: 'start', overlay: { type: 'glow', x: 0.5, y: 0.6, r: 0.14 }, cueKey: 'exercises.bandInversion.step1' },
-    { image: require('@assets/exercise-photos/band_inversion-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.35, y: 0.6, angle: -60, length: 0.22 }, cueKey: 'exercises.bandInversion.step2' },
+    { image: require('@assets/exercise-photos/band_inversion-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.bandInversion.step1' },
+    { image: require('@assets/exercise-photos/band_inversion-2.webp'), role: 'move', overlay: null, cueKey: 'exercises.bandInversion.step2' },
+  ],
+  barefoot_home: [
+    { image: require('@assets/exercise-photos/barefoot_home-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.barefootHome.step1' },
+    { image: require('@assets/exercise-photos/barefoot_home-2.webp'), role: 'move', overlay: null, cueKey: 'exercises.barefootHome.step2' },
   ],
   big_toe_lift: [
-    { image: require('@assets/exercise-photos/big_toe_lift-1.webp'), role: 'start', overlay: { type: 'glow', x: 0.5, y: 0.6, r: 0.14 }, cueKey: 'exercises.bigToeLift.step1' },
-    { image: require('@assets/exercise-photos/big_toe_lift-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.35, y: 0.6, angle: -60, length: 0.22 }, cueKey: 'exercises.bigToeLift.step2' },
+    { image: require('@assets/exercise-photos/big_toe_lift-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.bigToeLift.step1' },
+    { image: require('@assets/exercise-photos/big_toe_lift-2.webp'), role: 'move', overlay: { type: 'arrow', x: 0.2, y: 0.46, angle: -90, length: 0.1 }, cueKey: 'exercises.bigToeLift.step2' },
+  ],
+  breathing_reset: [
+    { image: require('@assets/exercise-photos/breathing_reset-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.breathingReset.step1' },
+    { image: require('@assets/exercise-photos/breathing_reset-2.webp'), role: 'end', overlay: null, cueKey: 'exercises.breathingReset.step2' },
   ],
   calf_stretch_bent: [
-    { image: require('@assets/exercise-photos/calf_stretch_bent-1.webp'), role: 'start', overlay: { type: 'glow', x: 0.5, y: 0.6, r: 0.14 }, cueKey: 'exercises.calfStretchBent.step1' },
-    { image: require('@assets/exercise-photos/calf_stretch_bent-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.35, y: 0.6, angle: -60, length: 0.22 }, cueKey: 'exercises.calfStretchBent.step2' },
+    { image: require('@assets/exercise-photos/calf_stretch_bent-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.calfStretchBent.step1' },
+    { image: require('@assets/exercise-photos/calf_stretch_bent-2.webp'), role: 'hold', overlay: null, cueKey: 'exercises.calfStretchBent.step2' },
   ],
   calf_stretch_straight: [
-    { image: require('@assets/exercise-photos/calf_stretch_straight-1.webp'), role: 'start', overlay: { type: 'glow', x: 0.5, y: 0.6, r: 0.14 }, cueKey: 'exercises.calfStretchStraight.step1' },
-    { image: require('@assets/exercise-photos/calf_stretch_straight-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.35, y: 0.6, angle: -60, length: 0.22 }, cueKey: 'exercises.calfStretchStraight.step2' },
+    { image: require('@assets/exercise-photos/calf_stretch_straight-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.calfStretchStraight.step1' },
+    { image: require('@assets/exercise-photos/calf_stretch_straight-2.webp'), role: 'hold', overlay: { type: 'glow', x: 0.69, y: 0.74, r: 0.09 }, cueKey: 'exercises.calfStretchStraight.step2' },
   ],
   eyes_closed_stand: [
-    { image: require('@assets/exercise-photos/eyes_closed_stand-1.webp'), role: 'start', overlay: { type: 'glow', x: 0.5, y: 0.6, r: 0.14 }, cueKey: 'exercises.eyesClosedStand.step1' },
-    { image: require('@assets/exercise-photos/eyes_closed_stand-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.35, y: 0.6, angle: -60, length: 0.22 }, cueKey: 'exercises.eyesClosedStand.step2' },
+    { image: require('@assets/exercise-photos/eyes_closed_stand-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.eyesClosedStand.step1' },
+    { image: require('@assets/exercise-photos/eyes_closed_stand-2.webp'), role: 'hold', overlay: null, cueKey: 'exercises.eyesClosedStand.step2' },
   ],
   fascia_stretch: [
-    { image: require('@assets/exercise-photos/fascia_stretch-1.webp'), role: 'start', overlay: { type: 'glow', x: 0.5, y: 0.6, r: 0.14 }, cueKey: 'exercises.fasciaStretch.step1' },
-    { image: require('@assets/exercise-photos/fascia_stretch-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.35, y: 0.6, angle: -60, length: 0.22 }, cueKey: 'exercises.fasciaStretch.step2' },
+    { image: require('@assets/exercise-photos/fascia_stretch-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.fasciaStretch.step1' },
+    { image: require('@assets/exercise-photos/fascia_stretch-2.webp'), role: 'hold', overlay: null, cueKey: 'exercises.fasciaStretch.step2' },
   ],
   foot_roll: [
-    { image: require('@assets/exercise-photos/foot_roll-1.webp'), role: 'start', overlay: { type: 'glow', x: 0.5, y: 0.6, r: 0.14 }, cueKey: 'exercises.footRoll.step1' },
-    { image: require('@assets/exercise-photos/foot_roll-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.35, y: 0.6, angle: -60, length: 0.22 }, cueKey: 'exercises.footRoll.step2' },
-  ],
-  heel_drop_straight: [
-    { image: require('@assets/exercise-photos/heel_drop_straight-1.webp'), role: 'start', overlay: { type: 'glow', x: 0.5, y: 0.6, r: 0.14 }, cueKey: 'exercises.heelDropStraight.step1' },
-    { image: require('@assets/exercise-photos/heel_drop_straight-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.35, y: 0.6, angle: -60, length: 0.22 }, cueKey: 'exercises.heelDropStraight.step2' },
+    { image: require('@assets/exercise-photos/foot_roll-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.footRoll.step1' },
+    { image: require('@assets/exercise-photos/foot_roll-2.webp'), role: 'move', overlay: null, cueKey: 'exercises.footRoll.step2' },
   ],
   heel_raise_double: [
-    { image: require('@assets/exercise-photos/heel_raise_double-1.webp'), role: 'start', overlay: { type: 'glow', x: 0.5, y: 0.6, r: 0.14 }, cueKey: 'exercises.heelRaiseDouble.step1' },
-    { image: require('@assets/exercise-photos/heel_raise_double-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.35, y: 0.6, angle: -60, length: 0.22 }, cueKey: 'exercises.heelRaiseDouble.step2' },
+    { image: require('@assets/exercise-photos/heel_raise_double-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.heelRaiseDouble.step1' },
+    { image: require('@assets/exercise-photos/heel_raise_double-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.47, y: 0.78, angle: -90, length: 0.08 }, cueKey: 'exercises.heelRaiseDouble.step2' },
   ],
   heel_raise_hold: [
-    { image: require('@assets/exercise-photos/heel_raise_hold-1.webp'), role: 'start', overlay: { type: 'glow', x: 0.5, y: 0.6, r: 0.14 }, cueKey: 'exercises.heelRaiseHold.step1' },
-    { image: require('@assets/exercise-photos/heel_raise_hold-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.35, y: 0.6, angle: -60, length: 0.22 }, cueKey: 'exercises.heelRaiseHold.step2' },
+    { image: require('@assets/exercise-photos/heel_raise_hold-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.heelRaiseHold.step1' },
+    { image: require('@assets/exercise-photos/heel_raise_hold-2.webp'), role: 'hold', overlay: { type: 'arrow', x: 0.4, y: 0.86, angle: -90, length: 0.1 }, cueKey: 'exercises.heelRaiseHold.step2' },
   ],
-  heel_raise_plain: [
-    { image: require('@assets/exercise-photos/heel_raise_plain-1.webp'), role: 'start', overlay: { type: 'glow', x: 0.5, y: 0.6, r: 0.14 }, cueKey: 'exercises.heelRaisePlain.step1' },
-    { image: require('@assets/exercise-photos/heel_raise_plain-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.35, y: 0.6, angle: -60, length: 0.22 }, cueKey: 'exercises.heelRaisePlain.step2' },
+  heel_raise_seated: [
+    { image: require('@assets/exercise-photos/heel_raise_seated-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.heelRaiseSeated.step1' },
+    { image: require('@assets/exercise-photos/heel_raise_seated-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.38, y: 0.84, angle: -90, length: 0.08 }, cueKey: 'exercises.heelRaiseSeated.step2' },
   ],
   heel_raise_towel: [
-    { image: require('@assets/exercise-photos/heel_raise_towel-1.webp'), role: 'start', overlay: { type: 'glow', x: 0.5, y: 0.6, r: 0.14 }, cueKey: 'exercises.heelRaiseTowel.step1' },
-    { image: require('@assets/exercise-photos/heel_raise_towel-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.35, y: 0.6, angle: -60, length: 0.22 }, cueKey: 'exercises.heelRaiseTowel.step2' },
+    { image: require('@assets/exercise-photos/heel_raise_towel-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.heelRaiseTowel.step1' },
+    { image: require('@assets/exercise-photos/heel_raise_towel-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.64, y: 0.5, angle: -90, length: 0.1 }, cueKey: 'exercises.heelRaiseTowel.step2' },
+  ],
+  heel_toe_walk: [
+    { image: require('@assets/exercise-photos/heel_toe_walk-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.heelToeWalk.step1' },
+    { image: require('@assets/exercise-photos/heel_toe_walk-2.webp'), role: 'move', overlay: null, cueKey: 'exercises.heelToeWalk.step2' },
   ],
   hip_abduction: [
-    { image: require('@assets/exercise-photos/hip_abduction-1.webp'), role: 'start', overlay: { type: 'glow', x: 0.5, y: 0.6, r: 0.14 }, cueKey: 'exercises.hipAbduction.step1' },
-    { image: require('@assets/exercise-photos/hip_abduction-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.35, y: 0.6, angle: -60, length: 0.22 }, cueKey: 'exercises.hipAbduction.step2' },
+    { image: require('@assets/exercise-photos/hip_abduction-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.hipAbduction.step1' },
+    { image: require('@assets/exercise-photos/hip_abduction-2.webp'), role: 'end', overlay: null, cueKey: 'exercises.hipAbduction.step2' },
   ],
   knee_to_wall: [
-    { image: require('@assets/exercise-photos/knee_to_wall-1.webp'), role: 'start', overlay: { type: 'glow', x: 0.5, y: 0.6, r: 0.14 }, cueKey: 'exercises.kneeToWall.step1' },
-    { image: require('@assets/exercise-photos/knee_to_wall-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.35, y: 0.6, angle: -60, length: 0.22 }, cueKey: 'exercises.kneeToWall.step2' },
+    { image: require('@assets/exercise-photos/knee_to_wall-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.kneeToWall.step1' },
+    { image: require('@assets/exercise-photos/knee_to_wall-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.6, y: 0.46, angle: 0, length: 0.1 }, cueKey: 'exercises.kneeToWall.step2' },
   ],
   pogo_hops: [
-    { image: require('@assets/exercise-photos/pogo_hops-1.webp'), role: 'start', overlay: { type: 'glow', x: 0.5, y: 0.6, r: 0.14 }, cueKey: 'exercises.pogoHops.step1' },
-    { image: require('@assets/exercise-photos/pogo_hops-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.35, y: 0.6, angle: -60, length: 0.22 }, cueKey: 'exercises.pogoHops.step2' },
+    { image: require('@assets/exercise-photos/pogo_hops-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.pogoHops.step1' },
+    { image: require('@assets/exercise-photos/pogo_hops-2.webp'), role: 'move', overlay: null, cueKey: 'exercises.pogoHops.step2' },
   ],
   short_foot_double: [
-    { image: require('@assets/exercise-photos/short_foot_double-1.webp'), role: 'start', overlay: { type: 'glow', x: 0.5, y: 0.6, r: 0.14 }, cueKey: 'exercises.shortFootDouble.step1' },
-    { image: require('@assets/exercise-photos/short_foot_double-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.35, y: 0.6, angle: -60, length: 0.22 }, cueKey: 'exercises.shortFootDouble.step2' },
+    { image: require('@assets/exercise-photos/short_foot_double-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.shortFootDouble.step1' },
+    { image: require('@assets/exercise-photos/short_foot_double-2.webp'), role: 'hold', overlay: { type: 'glow', x: 0.55, y: 0.68, r: 0.12 }, cueKey: 'exercises.shortFootDouble.step2' },
   ],
   short_foot_seated: [
-    { image: require('@assets/exercise-photos/short_foot_seated-1.webp'), role: 'start', overlay: { type: 'glow', x: 0.5, y: 0.6, r: 0.14 }, cueKey: 'exercises.shortFootSeated.step1' },
-    { image: require('@assets/exercise-photos/short_foot_seated-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.35, y: 0.6, angle: -60, length: 0.22 }, cueKey: 'exercises.shortFootSeated.step2' },
+    { image: require('@assets/exercise-photos/short_foot_seated-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.shortFootSeated.step1' },
+    { image: require('@assets/exercise-photos/short_foot_seated-2.webp'), role: 'hold', overlay: { type: 'glow', x: 0.42, y: 0.6, r: 0.1 }, cueKey: 'exercises.shortFootSeated.step2' },
   ],
   short_foot_single: [
-    { image: require('@assets/exercise-photos/short_foot_single-1.webp'), role: 'start', overlay: { type: 'glow', x: 0.5, y: 0.6, r: 0.14 }, cueKey: 'exercises.shortFootSingle.step1' },
-    { image: require('@assets/exercise-photos/short_foot_single-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.35, y: 0.6, angle: -60, length: 0.22 }, cueKey: 'exercises.shortFootSingle.step2' },
+    { image: require('@assets/exercise-photos/short_foot_single-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.shortFootSingle.step1' },
+    { image: require('@assets/exercise-photos/short_foot_single-2.webp'), role: 'hold', overlay: { type: 'glow', x: 0.42, y: 0.7, r: 0.12 }, cueKey: 'exercises.shortFootSingle.step2' },
   ],
   single_leg_hold: [
-    { image: require('@assets/exercise-photos/single_leg_hold-1.webp'), role: 'start', overlay: { type: 'glow', x: 0.5, y: 0.6, r: 0.14 }, cueKey: 'exercises.singleLegHold.step1' },
-    { image: require('@assets/exercise-photos/single_leg_hold-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.35, y: 0.6, angle: -60, length: 0.22 }, cueKey: 'exercises.singleLegHold.step2' },
+    { image: require('@assets/exercise-photos/single_leg_hold-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.singleLegHold.step1' },
+    { image: require('@assets/exercise-photos/single_leg_hold-2.webp'), role: 'hold', overlay: null, cueKey: 'exercises.singleLegHold.step2' },
+  ],
+  sole_massage: [
+    { image: require('@assets/exercise-photos/sole_massage-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.soleMassage.step1' },
+    { image: require('@assets/exercise-photos/sole_massage-2.webp'), role: 'end', overlay: null, cueKey: 'exercises.soleMassage.step2' },
   ],
   step_down: [
-    { image: require('@assets/exercise-photos/step_down-1.webp'), role: 'start', overlay: { type: 'glow', x: 0.5, y: 0.6, r: 0.14 }, cueKey: 'exercises.stepDown.step1' },
-    { image: require('@assets/exercise-photos/step_down-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.35, y: 0.6, angle: -60, length: 0.22 }, cueKey: 'exercises.stepDown.step2' },
+    { image: require('@assets/exercise-photos/step_down-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.stepDown.step1' },
+    { image: require('@assets/exercise-photos/step_down-2.webp'), role: 'move', overlay: null, cueKey: 'exercises.stepDown.step2' },
+  ],
+  tibialis_raise: [
+    { image: require('@assets/exercise-photos/tibialis_raise-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.tibialisRaise.step1' },
+    { image: require('@assets/exercise-photos/tibialis_raise-2.webp'), role: 'end', overlay: { type: 'arrow', x: 0.45, y: 0.84, angle: -90, length: 0.08 }, cueKey: 'exercises.tibialisRaise.step2' },
+  ],
+  toe_spread: [
+    { image: require('@assets/exercise-photos/toe_spread-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.toeSpread.step1' },
+    { image: require('@assets/exercise-photos/toe_spread-2.webp'), role: 'end', overlay: null, cueKey: 'exercises.toeSpread.step2' },
+  ],
+  towel_scrunch: [
+    { image: require('@assets/exercise-photos/towel_scrunch-1.webp'), role: 'start', overlay: null, cueKey: 'exercises.towelScrunch.step1' },
+    { image: require('@assets/exercise-photos/towel_scrunch-2.webp'), role: 'end', overlay: null, cueKey: 'exercises.towelScrunch.step2' },
   ],
 };
 
@@ -130,6 +154,7 @@ export function stepsFor(exerciseId: string): readonly ExerciseStep[] | null {
 /** The bright still on each routine's card, by routine id. A routine without one keeps its photograph. */
 export const ROUTINE_STILLS: Readonly<Record<string, ImageSourcePropType>> = {
   at_work: require('@assets/quick/at_work.webp'),
+  first_steps: require('@assets/quick/first_steps.webp'),
   flare: require('@assets/quick/flare.webp'),
   morning: require('@assets/quick/morning.webp'),
   post_run: require('@assets/quick/post_run.webp'),
