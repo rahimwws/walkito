@@ -33,7 +33,8 @@ export type NotificationKind =
   | 'session'
   | 'checkin'
   | 'streak'
-  | 'winback';
+  | 'winback'
+  | 'trial';
 
 /** Position on the ladder. Lower speaks first, and `ESSENTIAL_THROUGH` is the
  * line below which a full week goes quiet. */
@@ -48,6 +49,10 @@ export const PRIORITY: Readonly<Record<NotificationKind, number>> = {
   checkin: 8,
   streak: 9,
   winback: 10,
+  // The first week's own push (`trial-week.ts`): never a candidate of the
+  // ladder, which does not choose it; named here so it can be stored and
+  // counted like the rest. Essential, so a full week never holds it back.
+  trial: 4,
 };
 
 /** Pain at or above this yesterday makes today a flare day. Matches the

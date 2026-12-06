@@ -561,8 +561,8 @@ export type AnalyticsEvents = {
    * the trial's first), whatever brought her. */
   trial_day_opened: { trial_day: number };
   /** Somebody left the Foot Check's intro without starting it. `from` is how:
-   * the close button, the system back, or the screen going away under it. */
-  test_intro_left: { from: 'close' | 'back' | 'away' };
+   * the close button, "Test tomorrow", or the screen going away under it. */
+  test_intro_left: { from: 'close' | 'tomorrow' | 'away' };
 
   // ── Instagram ────────────────────────────────────────────────────────────
   /** The "follow Walkito on Instagram" sheet came up: by itself on the third

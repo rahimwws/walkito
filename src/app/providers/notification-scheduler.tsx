@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
 import {
@@ -7,12 +7,20 @@ import {
   ON_FEET_KIND,
   PLAN_KIND,
   markDelivered,
+  notificationTimeMs,
   onAppOpen,
+  refresh,
   reportNotificationPermission,
   setAudience,
+  trialWeekWhen,
 } from '@/entities/notifications';
 import { useIntake } from '@/entities/profile';
+import { useLogsVersion } from '@/entities/program';
+import { purchases } from '@/entities/purchase';
 import { subscribeToLanguage } from '@/shared/lib/i18n';
+
+// The first week's own pushes (`trial-week.ts`) are for everybody with a plan.
+trialWeekWhen(() => purchases.entitled());
 
 /**
  * Keeps the notification window current, and records that the user was here.
@@ -40,6 +48,16 @@ export function useNotificationScheduler(): void {
   useEffect(() => {
     if (intake != null && AppState.currentState !== 'background') void onAppOpen();
   }, [intake]);
+
+  // A session finished (or a log written) while the app is open: the window is
+  // laid again, since the first week's pushes are timed from the last session
+  // (23.5 hours on) and the reasons they name depend on what was done.
+  const logs = useLogsVersion();
+  const firstLogs = useRef(logs);
+  useEffect(() => {
+    if (logs === firstLogs.current) return;
+    if (AppState.currentState === 'active') void refresh();
+  }, [logs]);
 
   useEffect(() => {
     // Only when someone is actually looking. HealthKit now relaunches the app
@@ -100,13 +118,19 @@ export function useNotificationScheduler(): void {
      * routine, straight away. From a cold start too, once the router exists.
      */
     const openOnFeet = (response: Notifications.NotificationResponse | null) => {
-      const data = response?.notification.request.content.data as { kind?: string } | undefined;
+      const data = response?.notification.request.content.data as { kind?: string; open?: string } | undefined;
+      // The first week's morning score opens Home on it (`?morningScore`, which
+      // Home answers). Once per tap, like every other.
+      if (data?.kind === PLAN_KIND && data.open === 'morning-score') {
+        setTimeout(() => router.navigate({ pathname: '/', params: { morningScore: '1' } }), 400);
+        return;
+      }
       if (data?.kind !== ON_FEET_KIND) return;
       setTimeout(() => router.push({ pathname: '/routine/[id]', params: { id: 'at_work' } }), 400);
     };
     const tapped = Notifications.addNotificationResponseReceivedListener(openOnFeet);
     void Notifications.getLastNotificationResponseAsync().then((last) => {
-      if (last != null && Date.now() - last.notification.date < 60_000) openOnFeet(last);
+      if (last != null && Date.now() - notificationTimeMs(last.notification.date) < 60_000) openOnFeet(last);
     });
 
     return () => {

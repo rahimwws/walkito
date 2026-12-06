@@ -42,7 +42,7 @@ export function NotifyStep({ answers, next }: V3StepProps) {
   const ask = async () => {
     if (asking) return;
     setAsking(true);
-    const granted = await requestNotificationAccess();
+    const granted = await requestNotificationAccess('onboarding');
     queueNotifyToast(granted ? 'granted' : 'declined');
     next();
     setAsking(false);

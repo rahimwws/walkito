@@ -138,6 +138,14 @@ export const HOME_OFFER_EN = {
     one: 'Your free trial ends in {count} day',
     other: 'Your free trial ends in {count} days',
   },
-  'homeOffer.push.trialEndsBody':
-    'After that, Walkito renews at {price} a year. If it isn’t for you, cancel before then in your subscription settings.',
+
+  // ── The trial-ending push: value first, the plan's own period ────────────
+  // `{period}` is one of the three phrases below, from the product the trial
+  // turns into; `{sessions}` and `{minutes}` are `notifications.countSessions`
+  // and `notifications.countMinutes`.
+  'homeOffer.push.periodMonth': 'a month',
+  'homeOffer.push.periodYear': 'a year',
+  'homeOffer.push.periodWeek': 'a week',
+  'homeOffer.push.trialEndsSoFar': 'So far: {sessions}, {minutes}. Then {price} {period}; cancel any time.',
+  'homeOffer.push.trialEndsNone': 'Your plan is set up and waiting. Then {price} {period}; cancel any time.',
 } as const satisfies Record<string, SourceEntry>;

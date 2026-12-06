@@ -7,6 +7,7 @@ import {
   firstStepDueNow,
   isFirstStepTap,
   markFirstStepHandled,
+  notificationTimeMs,
   setFirstStepReady,
 } from '@/entities/notifications';
 import { askForPlans, lookingAround, purchases } from '@/entities/purchase';
@@ -62,7 +63,7 @@ export function useFirstStep(onboarded: boolean, tabsReachable: boolean): void {
       if (isFirstStepTap(response)) openRef.current('notification');
     });
     void Notifications.getLastNotificationResponseAsync().then((last) => {
-      if (last != null && isFirstStepTap(last) && Date.now() - last.notification.date < 60_000) openRef.current('notification');
+      if (last != null && isFirstStepTap(last) && Date.now() - notificationTimeMs(last.notification.date) < 60_000) openRef.current('notification');
     });
     return () => tapped.remove();
   }, []);

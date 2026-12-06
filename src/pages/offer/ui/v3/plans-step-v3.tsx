@@ -5,6 +5,7 @@ import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, ScrollView, 
 import Animated, { Easing, FadeIn, FadeInDown, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useRemindersReachable } from '@/entities/notifications';
 import type { PaywallPeriod } from '@/entities/purchase';
 import { TRIAL_REMINDER_DAYS } from '@/features/home-offer';
 import { useT } from '@/shared/lib/i18n';
@@ -84,10 +85,11 @@ export function PlansStepV3({
   const free = chosen != null && chosen.plan != null && offerOn(chosen.kind, chosen.plan)?.kind === 'free-trial';
   const trialDays = chosen == null ? null : freeDaysOf(chosen.kind, chosen.plan);
   const now = Date.now();
+  const reminds = useRemindersReachable();
 
   // The rail: the chosen plan's dates, in a card as tall as the longest rail any plan on the page has.
   const railOf = (kind: PaywallPeriod, plan: (typeof rows)[number]['plan']) =>
-    railStopsV3(kind, plan, kind === chosen?.kind ? stops : chargeTimeline(kind, plan, now, TRIAL_REMINDER_DAYS, t), now, t);
+    railStopsV3(kind, plan, kind === chosen?.kind ? stops : chargeTimeline(kind, plan, now, TRIAL_REMINDER_DAYS, t, reminds), now, t, reminds);
   const railStops = state === 'ready' && chosen != null ? railOf(chosen.kind, chosen.plan) : [];
   const railLength = state === 'ready' ? Math.max(1, ...rows.map((row) => railOf(row.kind, row.plan).length)) : 3;
   const growRail = useRef(true);

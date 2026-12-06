@@ -9,6 +9,7 @@ import {
   notificationsAllowed,
   scheduleNextDayPush,
   scheduleWinback,
+  useRemindersReachable,
   wakeLabel,
   wakeMinutes,
 } from '@/entities/notifications';
@@ -33,7 +34,7 @@ import {
   markWelcomeOwed,
 } from '@/entities/purchase';
 import { armHomeTour, firstSession, firstSessionAgain, firstSessionOfferedAgain, setHomeTourStage, useFirstSessionAgain } from '@/entities/session';
-import { freeTrialOf, remindBeforeTrialEnds, TRIAL_REMINDER_DAYS } from '@/features/home-offer';
+import { freeTrialOf, remindBeforeTrialEnds, renewalOf, TRIAL_REMINDER_DAYS } from '@/features/home-offer';
 import { register, track, type PaywallPlacement, type PlanShown } from '@/shared/lib/analytics';
 import { logAppsFlyerEvent } from '@/shared/lib/appsflyer';
 import { useLanguage, useT, type Key } from '@/shared/lib/i18n';
@@ -170,6 +171,7 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
   useHoldAppearance(v3 ? 'light' : 'dark');
   const router = useRouter();
   const t = useT();
+  const reminds = useRemindersReachable();
   const language = useLanguage();
   const { name } = useLocalSearchParams<{ name?: string }>();
 
@@ -677,7 +679,7 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
       converted.current = true;
       // The reminder the rail promised, from the trial's own length.
       const trial = freeTrialOf(plan);
-      if (trial != null) void remindBeforeTrialEnds(trial, plan.priceString);
+      if (trial != null) void remindBeforeTrialEnds(trial, plan.priceString, renewalOf(plan));
       finish();
       return;
     }
@@ -755,7 +757,7 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
    * each render, so a page left open past midnight dates from the day the
    * sheet opens. */
   const now = Date.now();
-  const stops = chargeTimeline(tier, plans[tier], now, TRIAL_REMINDER_DAYS, t);
+  const stops = chargeTimeline(tier, plans[tier], now, TRIAL_REMINDER_DAYS, t, reminds);
   const day = new Intl.DateTimeFormat(language, { month: 'long', day: 'numeric' });
   const dayInYear = new Intl.DateTimeFormat(language, { month: 'long', day: 'numeric', year: 'numeric' });
   const confirm = sheetLine(

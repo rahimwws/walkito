@@ -148,4 +148,47 @@ export const NOTIFICATIONS_PT = {
   // ── Programme expiry ─────────────────────────────────────────────────────
   'notifications.expiryTitle': 'Seu passe de 3 meses termina em uma semana',
   'notifications.expiryBody': 'Seu progresso fica salvo de qualquer jeito.',
+
+  // ── The first week: one push a day, each with its own reason ──────────────
+  // See `trial-week.ts`. `{move}` is a move's name as the plan gives it, `{email}`
+  // the support address. The plain note is the only one that speaks as people.
+  'notifications.trialReadyTitle': 'O dia {day} está pronto',
+  'notifications.trialReadyBody': {
+    one: '{count} minuto, começando por {move}.',
+    other: '{count} minutos, começando por {move}.',
+  },
+  'notifications.trialNewTitle': 'Novo hoje: {move}',
+  'notifications.trialNewBody': {
+    one: 'Um movimento novo. {count} minuto no total.',
+    other: 'Um movimento novo. {count} minutos no total.',
+  },
+  'notifications.trialCheckTitle': {
+    one: 'Sua primeira checagem dos pés é em {count} dia',
+    other: 'Sua primeira checagem dos pés é em {count} dias',
+  },
+  'notifications.trialCheckTodayTitle': 'Sua primeira checagem dos pés é hoje',
+  'notifications.trialCheckBody': 'Três testes curtos, uns quatro minutos. Não precisa preparar nada.',
+  'notifications.trialNoteTitle': 'Um recado de Rahim e Rahman',
+  'notifications.trialNoteBody': 'Nós fazemos o Walkito. Se algo nestes primeiros dias não estiver claro ou doer, escreva para {email}. Lemos todas as mensagens.',
+  'notifications.trialScoreTitle': 'Como foram seus primeiros passos hoje?',
+  'notifications.trialScoreBody': 'Um toque, de 0 a 10. Ajuda a ajustar o amanhã.',
+  'notifications.trialProgressTitle': 'Sua primeira semana até agora',
+  'notifications.trialProgressBody': 'Até agora: {sessions}, {minutes}.',
+  'notifications.trialWeekInTitle': 'Dia {day}: já faz uma semana',
+  'notifications.trialRestTitle': 'O dia {day} é de descanso',
+  'notifications.trialRestBody': 'Hoje não há nada para fazer. Sua próxima sessão estará pronta quando você quiser.',
+  'notifications.trialPlainBody': 'Alguns minutos, quando for melhor para você.',
+  'notifications.countSessions': {
+    one: '{count} sessão',
+    other: '{count} sessões',
+  },
+  'notifications.countMinutes': {
+    one: '{count} minuto',
+    other: '{count} minutos',
+  },
+
+  // ── Reminders refused at the system: Home's one-line banner ───────────────
+  'notifications.offBanner': 'Os lembretes estão desativados',
+  'notifications.offBannerTurnOn': 'Ativar',
+  'notifications.offBannerDismiss': 'Fechar',
 };

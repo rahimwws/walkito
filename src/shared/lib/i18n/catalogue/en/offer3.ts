@@ -73,4 +73,8 @@ export const OFFER3_EN = {
   'offer3.state.noPlansBody': 'Try again in a moment, or go on with Day 1 for free.',
   'offer3.state.retry': 'Try again',
   'offer3.cancelSheet.hint': 'One tap. It helps us fix what’s unclear.',
+
+  // The rail's middle row when no reminder can reach her (notifications
+  // refused): the reminder is not promised, the way out still is.
+  'offer3.rail.noReminder': 'Cancel any time before the first payment',
 } as const satisfies Record<string, SourceEntry>;

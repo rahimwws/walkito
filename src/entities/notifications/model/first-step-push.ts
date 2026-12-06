@@ -1,9 +1,11 @@
 import * as Notifications from 'expo-notifications';
 import { useSyncExternalStore } from 'react';
 
+import { toDateKey } from '@/entities/program';
 import { kv } from '@/shared/lib/storage';
 
-import { FIRST_STEP_KIND, firstStepAt, firstStepDueInApp, firstStepMessage } from './first-step';
+import { announceReminders } from './announce';
+import { FIRST_STEP_KIND, firstStepAt, firstStepDueInApp, firstStepMessage, firstStepOwed } from './first-step';
 import { CHANNEL_ID, ensureNotificationChannel, notificationsAllowed } from './notifications';
 
 /**
@@ -41,6 +43,10 @@ export async function scheduleFirstStep(wakeMinutes: number, now: number = Date.
   kv.set(AT_KEY, at);
   kv.remove(HANDLED_KEY);
   if (!(await notificationsAllowed())) return false;
+  return layFirstStep(at);
+}
+
+async function layFirstStep(at: number): Promise<boolean> {
   await ensureNotificationChannel();
   const message = firstStepMessage();
   try {
@@ -50,11 +56,28 @@ export async function scheduleFirstStep(wakeMinutes: number, now: number = Date.
       content: { title: message.title, body: message.body, sound: true, data: { kind: FIRST_STEP_KIND } },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(at), channelId: CHANNEL_ID },
     });
+    announceReminders('first-step', [{ dateKey: toDateKey(new Date(at)), kind: 'first_step' }]);
     return true;
   } catch (error) {
     console.warn('[notifications] first-step push did not schedule:', error);
     return false;
   }
+}
+
+/**
+ * Lays the first-step notification when it is owed and none is waiting: the
+ * permission came after the onboarding, so the one laid as it ended was
+ * refused. Keeps the morning it was due (never moves it), and does nothing
+ * once that morning is near or past. Returns whether one is now waiting.
+ */
+export async function layFirstStepIfOwed(now: number = Date.now()): Promise<boolean> {
+  const at = firstStepDueAt();
+  if (at == null || firstStepHandled()) return false;
+  if (!(await notificationsAllowed())) return false;
+  const pending = (await firstStepPendingAt()) != null;
+  if (pending) return true;
+  if (!firstStepOwed(now, at, false, false)) return false;
+  return layFirstStep(at);
 }
 
 /**

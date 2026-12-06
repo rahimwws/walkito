@@ -20,6 +20,7 @@ import {
   type TestDayOutcome,
 } from '@/entities/program';
 import { colors } from '@/shared/config';
+import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 
 import { mirroredFor } from '../../model/mirror';
@@ -115,12 +116,23 @@ export function TestDayFlow({ onClose, onSaved, review = false }: TestDayFlowPro
   /** Only a leg the user named is "the sore one". */
   const soreKnown = side === 'left' || side === 'right';
 
+  /** `test_intro_left`: once, and only for an intro left without starting. */
+  const introState = useRef({ at: screen.at, sent: false });
+  introState.current.at = screen.at;
+  const leftIntro = (from: 'close' | 'tomorrow' | 'away') => {
+    if (introState.current.at !== 'intro' || introState.current.sent) return;
+    introState.current.sent = true;
+    track('test_intro_left', { from });
+  };
+  useEffect(() => () => leftIntro('away'), []);
+
   const close = () => {
     setLeaving(true);
     onClose();
   };
 
   const requestClose = () => {
+    leftIntro('close');
     if (screen.at !== 'test' || !begun) {
       close();
       return;
@@ -200,6 +212,7 @@ export function TestDayFlow({ onClose, onSaved, review = false }: TestDayFlowPro
           // What the button says: the test moves to tomorrow, and today gets
           // back the day the week had there. Closing alone left the test on
           // today, and tomorrow never offered it.
+          leftIntro('tomorrow');
           try {
             postponeTest();
           } catch (error) {

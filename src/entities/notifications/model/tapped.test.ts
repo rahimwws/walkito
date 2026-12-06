@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { notificationOpenOf } from './tapped';
+import { notificationOpenOf, notificationTimeMs } from './tapped';
 
 describe('notificationOpenOf', () => {
   test('names the first-week reminders by their kind', () => {
@@ -22,5 +22,28 @@ describe('notificationOpenOf', () => {
     expect(notificationOpenOf({ kind: 'something-new' })).toEqual({ type: 'other' });
     expect(notificationOpenOf({})).toEqual({ type: 'other' });
     expect(notificationOpenOf({ kind: 'dev-preview', notification: 'session' })).toBeNull();
+  });
+});
+
+describe('the first week\'s push', () => {
+  test('says which reason it was', () => {
+    expect(
+      notificationOpenOf({ kind: 'plan-notification', notification: 'trial', date: '2026-12-07', reason: 'score' }),
+    ).toEqual({ type: 'plan-notification', plan: 'trial', reason: 'score' });
+  });
+});
+
+describe('notificationTimeMs', () => {
+  test('iOS gives seconds and Android milliseconds; both read as ms', () => {
+    const now = Date.UTC(2026, 11, 6, 8, 0, 0);
+    expect(notificationTimeMs(now / 1000)).toBeCloseTo(now, -1);
+    expect(notificationTimeMs(now)).toBe(now);
+  });
+
+  test('a tap a few seconds old is fresh on either platform', () => {
+    const now = Date.now();
+    for (const date of [now / 1000 - 5, now - 5000]) {
+      expect(Math.abs(now - notificationTimeMs(date))).toBeLessThan(60_000);
+    }
   });
 });

@@ -162,4 +162,52 @@ export const NOTIFICATIONS_RU = {
   // ── Programme expiry ─────────────────────────────────────────────────────
   'notifications.expiryTitle': 'Пропуск на 3 месяца закончится через неделю',
   'notifications.expiryBody': 'Ваш прогресс останется в любом случае.',
+
+  // ── The first week: one push a day, each with its own reason ──────────────
+  // See `trial-week.ts`. `{move}` is a move's name as the plan gives it, `{email}`
+  // the support address. The plain note is the only one that speaks as people.
+  'notifications.trialReadyTitle': 'День {day} готов',
+  'notifications.trialReadyBody': {
+    one: '{count} минута, начнём с «{move}».',
+    few: '{count} минуты, начнём с «{move}».',
+    many: '{count} минут, начнём с «{move}».',
+  },
+  'notifications.trialNewTitle': 'Новое сегодня: {move}',
+  'notifications.trialNewBody': {
+    one: 'Одно новое упражнение. Всего {count} минута.',
+    few: 'Одно новое упражнение. Всего {count} минуты.',
+    many: 'Одно новое упражнение. Всего {count} минут.',
+  },
+  'notifications.trialCheckTitle': {
+    one: 'Ваша первая проверка стоп через {count} день',
+    few: 'Ваша первая проверка стоп через {count} дня',
+    many: 'Ваша первая проверка стоп через {count} дней',
+  },
+  'notifications.trialCheckTodayTitle': 'Ваша первая проверка стоп сегодня',
+  'notifications.trialCheckBody': 'Три коротких теста, около четырёх минут. Готовиться не нужно.',
+  'notifications.trialNoteTitle': 'Записка от Rahim и Rahman',
+  'notifications.trialNoteBody': 'Мы делаем Walkito. Если что-то в первые дни непонятно или болит, напишите на {email}. Мы читаем каждое письмо.',
+  'notifications.trialScoreTitle': 'Как первые шаги сегодня?',
+  'notifications.trialScoreBody': 'Одно нажатие, от 0 до 10. Это поможет подобрать завтрашний день.',
+  'notifications.trialProgressTitle': 'Ваша первая неделя',
+  'notifications.trialProgressBody': 'Пока: {sessions}, {minutes}.',
+  'notifications.trialWeekInTitle': 'День {day}: прошла неделя',
+  'notifications.trialRestTitle': 'День {day} - день отдыха',
+  'notifications.trialRestBody': 'Сегодня ничего делать не нужно. Следующее занятие будет готово, когда вы захотите.',
+  'notifications.trialPlainBody': 'Несколько минут, когда вам удобно.',
+  'notifications.countSessions': {
+    one: '{count} занятие',
+    few: '{count} занятия',
+    many: '{count} занятий',
+  },
+  'notifications.countMinutes': {
+    one: '{count} минута',
+    few: '{count} минуты',
+    many: '{count} минут',
+  },
+
+  // ── Reminders refused at the system: Home's one-line banner ───────────────
+  'notifications.offBanner': 'Напоминания выключены',
+  'notifications.offBannerTurnOn': 'Включить',
+  'notifications.offBannerDismiss': 'Закрыть',
 };
