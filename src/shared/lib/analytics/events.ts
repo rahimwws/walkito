@@ -34,6 +34,13 @@ export type NotificationOpenType =
   | 'referral-redeemed'
   | 'other';
 
+/** Where the notification permission was asked from: the onboarding's notify
+ * step, the free trial's reminder, the Day 1 done screen, or Settings. */
+export type NotificationPlacement = 'onboarding' | 'trial_reminder' | 'day1_done' | 'settings';
+
+/** What brought the app to the front. */
+export type AppSource = 'icon' | 'notification' | 'widget' | 'deeplink';
+
 /** The after-session check-in's four answers: "Easy", "About right", "Hard",
  * "It hurt". */
 export type SessionFeel = 'easy' | 'right' | 'hard' | 'hurt';
@@ -412,7 +419,15 @@ export type AnalyticsEvents = {
    * Day 1 reminder, `plan` which of the plan's own nudges. `trial_day` is the
    * day of a running free trial the tap fell on (1 is the trial's first),
    * absent outside a trial. */
-  notification_opened: { type: NotificationOpenType; reminder?: 1 | 2; plan?: string; trial_day?: number };
+  notification_opened: {
+    type: NotificationOpenType;
+    reminder?: 1 | 2;
+    plan?: string;
+    /** For a trial-week push, which of its reasons it was (`ready`, `note`,
+     * `new`, `check`, `score`, `progress`, `week2`…). */
+    reason?: string;
+    trial_day?: number;
+  };
 
   // ── Home tour ────────────────────────────────────────────────────────────
   /** "Start" on the "Day 1" card over Home, after the purchase or the skip:
@@ -526,10 +541,28 @@ export type AnalyticsEvents = {
    * `notify` step, or from the trial reminder for somebody not yet asked.
    * Only whether it was allowed, and only when the system really asked: a
    * permission already given or already refused sends nothing. */
-  notifications_answered: { granted: boolean };
+  notifications_answered: { granted: boolean; placement?: NotificationPlacement };
   // The same answer is kept on the person as `notifications_permission`
   // (`NotificationsPermission`), read again from the system at every return
   // to the foreground, since it can be changed in iOS Settings at any time.
+
+  /** One push of the first week's ladder (or the trial reminder) was laid on
+   * the phone's calendar: `day_index` is how many days after the first day it
+   * is for (1 is the morning after Day 1), `kind` its reason. Sent in one
+   * batch per laying, only for a push that was not laid before, and never with
+   * anything about her body. */
+  reminder_scheduled: { day_index: number; kind: string };
+  /** The app came to the front. `source` says what brought it: the icon, a
+   * notification tap, the widget or a link; `cold` is true when the process
+   * was started for it. Counted once per coming forward, not for background
+   * wake-ups. */
+  app_foregrounded: { source: AppSource; cold: boolean };
+  /** The app was opened on a day of the free trial: once per trial day (1 is
+   * the trial's first), whatever brought her. */
+  trial_day_opened: { trial_day: number };
+  /** Somebody left the Foot Check's intro without starting it. `from` is how:
+   * the close button, the system back, or the screen going away under it. */
+  test_intro_left: { from: 'close' | 'back' | 'away' };
 
   // ── Instagram ────────────────────────────────────────────────────────────
   /** The "follow Walkito on Instagram" sheet came up: by itself on the third
