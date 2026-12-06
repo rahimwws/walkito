@@ -140,6 +140,8 @@ export {
   logPain,
   logFlare,
   checkInOn,
+  checkInBefore,
+  firstCheckIn,
   devClearCheckIn,
   lastFlareOn,
   FIRST_STEP_CUTOFF_HOUR,
@@ -292,6 +294,9 @@ export {
 } from './model/plan/today';
 export { planReasonLine } from './model/plan/reason-line';
 export {
+  DAY_TWO_MINUTES,
+  FIRST_TEST_DAY,
+  FIRST_WEEK_DAYS,
   WEEK_SHAPES,
   addDays,
   buildWeek,
@@ -318,6 +323,7 @@ export {
   exercisePrefs,
   goals,
   keepTestOffToday,
+  lightenNextSession,
   libraryFavourites,
   markCantDo,
   nextWeekPreview,

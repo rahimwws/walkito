@@ -7,6 +7,7 @@ export {
   cancelWinback,
   notificationsAllowed,
   onNotificationsGranted,
+  notificationsAskable,
   registerPushToken,
   reportNotificationPermission,
   requestNotificationAccess,

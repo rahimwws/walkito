@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { retestResults, sessions } from '@/entities/program';
-import { useReviewMode } from '@/entities/purchase';
+import { useEntitled, useReviewMode } from '@/entities/purchase';
 import {
   homeTourForced,
   homeTourState,
@@ -28,6 +28,7 @@ import {
   useHomeTourStage,
   useHomeTourState,
   useHomeTourStep,
+  useSetupPending,
 } from '@/entities/session';
 import { fonts } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
@@ -140,6 +141,8 @@ export function HomeTour({ visible, sessionOpen, onStartDayOne }: HomeTourProps)
 
   const gone = useGoneAfter(sessionOpen, SHEET_GONE_MS);
   const clear = visible && armed && gone;
+  // A buyer's setup comes between Day 1 and the tour: the stops wait for it.
+  const setupOwed = useSetupPending() && useEntitled();
   const asked = useDayOneAsked() && !armed;
 
   const later = () => {
@@ -156,7 +159,7 @@ export function HomeTour({ visible, sessionOpen, onStartDayOne }: HomeTourProps)
         onStart={onStartDayOne}
         onLater={later}
       />
-      <TourStops visible={clear && stage === 'tour'} />
+      <TourStops visible={clear && stage === 'tour' && !setupOwed} />
     </>
   );
 }

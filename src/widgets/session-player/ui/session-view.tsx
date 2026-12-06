@@ -237,6 +237,11 @@ function SessionRun(props: SessionViewProps) {
               {run.carryOn ? t('widgets.painCarryOn') : run.swapNote}
             </Text>
           )}
+          {!finished && props.playlist?.[step]?.isNew === true && (
+            <View style={styles.newTag}>
+              <Text style={styles.newTagText}>{t('player.newToday')}</Text>
+            </View>
+          )}
           <View style={styles.nameRow}>
             <Text maxFontSizeMultiplier={TITLE_SCALE} accessibilityLabel={run.spokenMove} style={styles.name}>
               {move}
@@ -442,8 +447,9 @@ function SessionRun(props: SessionViewProps) {
         moves={moveCount}
         sets={run.plan.reduce((sum, entry) => sum + (entry.timeline?.find((segment) => segment.kind === 'work')?.sets ?? 1), 0)}
         minutes={run.doseMinutes}
-        dayNumber={override == null && title == null ? day.day : null}
+        dayNumber={override == null && (title == null || props.dayOne === true) ? day.day : null}
         feedback={feedback}
+        dayOne={props.dayOne === true}
         startedAt={run.startedAt.current.getTime()}
         onClose={() => {
           // Once: Close can land twice while the screen fades.
@@ -493,6 +499,8 @@ const styles = StyleSheet.create({
     backgroundColor: bitepal.selectedSoft,
   },
   pillText: { ...fonts.semibold(17), color: bitepal.selected, textAlign: 'center' },
+  newTag: { alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, backgroundColor: bitepal.selectedSoft },
+  newTagText: { ...fonts.semibold(17), color: bitepal.selected },
   timerCard: { ...cardStyle, padding: 20, gap: 12 },
   timerTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   timerTopStacked: { flexDirection: 'column', alignItems: 'flex-start' },

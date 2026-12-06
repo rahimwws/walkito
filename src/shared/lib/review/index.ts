@@ -19,10 +19,9 @@ import { kv } from '@/shared/lib/storage';
 const LAST_KEY = 'review/last-asked';
 const GAP_MS = 120 * 24 * 60 * 60 * 1000;
 
-/** What the prompt is asked at. `third-open` is not a win in the plan's
- * sense: the third time the app is opened, by which point somebody has come
- * back to it twice of their own accord (see `countAppOpens`). */
-export type ReviewWin = 'test-improved' | 'pain-down' | 'streak-7' | 'third-open';
+/** What the prompt is asked at. `third-session` is the third finished
+ * session, whatever it was: by then she has done the thing three times. */
+export type ReviewWin = 'test-improved' | 'pain-down' | 'streak-7' | 'third-session';
 
 export async function askForReview(_win: ReviewWin, now: number = Date.now()): Promise<boolean> {
   const last = Number(kv.getString(LAST_KEY) ?? 0);
@@ -109,6 +108,8 @@ const THIRD_OPEN_KEY = 'review/third-open-asked';
 /** Away at least this long and the return counts as an open. */
 const AWAY_MS = 30 * 60 * 1000;
 export const THIRD_OPEN = 3;
+/** Sessions finished before the prompt is asked: the win it is asked at. */
+export const THIRD_SESSION = 3;
 
 let opens = kv.getNumber(OPENS_KEY) ?? 0;
 /** This process has counted its own cold start. Module scope, so a remount of
@@ -168,7 +169,7 @@ export function thirdOpenAsked(): boolean {
 }
 
 /**
- * The prompt at the third open, once in the life of the install, passed
+ * The prompt after the third finished session, once in the life of the install, passed
  * through `askForReview`, whose 120-day gap still stands: a rating given from
  * the founders' note a day earlier is not followed by this one.
  *
@@ -178,15 +179,15 @@ export function thirdOpenAsked(): boolean {
  * for a later open, and only an app in front asks at all: a request from the
  * background shows nothing and would spend it.
  */
-export async function askAtThirdOpen(now: number = Date.now()): Promise<boolean> {
-  if (thirdOpenAsked() || opens < THIRD_OPEN) return false;
+export async function askAtThirdSession(completed: number, now: number = Date.now()): Promise<boolean> {
+  if (thirdOpenAsked() || completed < THIRD_SESSION) return false;
   if (AppState.currentState !== 'active') return false;
   const last = Number(kv.getString(LAST_KEY) ?? 0);
   if (now - last < GAP_MS) {
     kv.set(THIRD_OPEN_KEY, true);
     return false;
   }
-  const shown = await askForReview('third-open', now);
+  const shown = await askForReview('third-session', now);
   if (shown) kv.set(THIRD_OPEN_KEY, true);
   return shown;
 }

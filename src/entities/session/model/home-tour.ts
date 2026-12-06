@@ -15,8 +15,9 @@ const STAGE_KEY = 'session/home-tour-stage';
  * paywall is skipped (`armHomeTour` from the offer page); `done` once the
  * tour's last stop is tapped. While `armed`, Home is covered: by the "Day 1"
  * card until its session is finished (stage `day1`), then by the tour (stage
- * `tour`). The first test is not part of it any more: it is due the day after
- * (see `keepTestOffToday` in `entities/program`).
+ * `tour`), with the purchase's setup between the two (`useDayOneAhead`). The
+ * first test is not part of it: it is due on programme day 5 (see `testDue` in
+ * `entities/program`).
  *
  * Read at module scope from MMKV, like `onboarded`, so the first paint knows.
  */
@@ -130,6 +131,31 @@ export function dayOneAsked(): boolean {
 
 export function useDayOneAsked(): boolean {
   return useSyncExternalStore(subscribe, dayOneAsked, dayOneAsked);
+}
+
+/**
+ * Day 1 started now: "You're in"'s big button, which hands Home the session
+ * to run straight away rather than a card to tap. This launch only, taken by
+ * Home once it is in front.
+ */
+let dayOneStart = false;
+
+export function requestDayOneStart(): void {
+  if (dayOneStart) return;
+  dayOneStart = true;
+  emit();
+}
+
+/** Whether it was asked for; from this call on it is not. */
+export function takeDayOneStart(): boolean {
+  if (!dayOneStart) return false;
+  dayOneStart = false;
+  emit();
+  return true;
+}
+
+export function useDayOneStartRequested(): boolean {
+  return useSyncExternalStore(subscribe, () => dayOneStart, () => dayOneStart);
 }
 
 /** Set by `?previewTour` in development: the card is shown even on a phone

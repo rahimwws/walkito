@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { LockSimpleIcon } from 'phosphor-react-native/src/icons/LockSimple';
 import { useEffect, useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
   FadeIn,
@@ -44,6 +44,8 @@ export type HealthStepProps = {
   /** Leaving the screen. The page keeps its shared button bar off this screen
    * entirely, so the forward action has to live here. */
   onNext: () => void;
+  /** "Skip", under the button: on to the next screen without asking the system. */
+  onSkip: () => void;
 };
 
 /**
@@ -64,7 +66,7 @@ export type HealthStepProps = {
  * this turns on". The *values* beside them stay blank until Health actually
  * answers, so nothing here ever claims a reading we have not taken.
  */
-export function HealthStep({ name, summary, onConnected, onNext }: HealthStepProps) {
+export function HealthStep({ name, summary, onConnected, onNext, onSkip }: HealthStepProps) {
   const scheme = useColorScheme();
   const colors = palette[scheme];
   const meter = meterColors[scheme];
@@ -175,6 +177,19 @@ export function HealthStep({ name, summary, onConnected, onNext }: HealthStepPro
           onPress={connected || outcome != null || !available ? onNext : connect}
           disabled={busy}
         />
+        {!connected && outcome == null && available && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              Haptics.selectionAsync();
+              onSkip();
+            }}
+            disabled={busy}
+            hitSlop={8}
+            style={({ pressed }) => [styles.skip, pressed && { opacity: 0.6 }]}>
+            <Text style={[styles.skipText, { color: meter.caption }]}>{t('setup.skip')}</Text>
+          </Pressable>
+        )}
         <View style={styles.promise}>
           <LockSimpleIcon size={14} color={meter.caption} weight="fill" />
           <Text style={[styles.promiseText, { color: meter.caption }]}>
@@ -290,6 +305,8 @@ const styles = StyleSheet.create({
     marginBottom: 28,
     gap: 14,
   },
+  skip: { alignItems: 'center', paddingVertical: 10 },
+  skipText: fonts.semibold(15, -0.2),
   promise: {
     flexDirection: 'row',
     alignItems: 'center',

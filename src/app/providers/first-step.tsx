@@ -11,6 +11,7 @@ import {
   setFirstStepReady,
 } from '@/entities/notifications';
 import { askForPlans, lookingAround, purchases } from '@/entities/purchase';
+import { morningScoreDue } from '@/pages/today';
 
 type From = 'notification' | 'app_open';
 
@@ -43,6 +44,12 @@ export function useFirstStep(onboarded: boolean, tabsReachable: boolean): void {
     }
     if (!reachable.current) {
       waiting.current = from;
+      return;
+    }
+    // From the morning after Day 1 the first thing asked is how the first
+    // steps were: Home, on the score row. The routine is one tap away there.
+    if (morningScoreDue()) {
+      setTimeout(() => router.navigate({ pathname: '/', params: { morningScore: '1' } }), 400);
       return;
     }
     setTimeout(() => router.push({ pathname: '/routine/[id]', params: { id: 'first_steps', from } }), 400);

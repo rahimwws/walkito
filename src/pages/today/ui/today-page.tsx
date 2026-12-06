@@ -3,7 +3,7 @@ import SquareLock02Icon from "@hugeicons/core-free-icons/SquareLock02Icon";
 import UserIcon from "@hugeicons/core-free-icons/UserIcon";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import * as Haptics from "expo-haptics";
-import { useIsFocused, useRouter } from "expo-router";
+import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import {
@@ -30,11 +30,13 @@ import {
   useEntitled,
   useLookingAround,
   usePaywallSkipped,
+  useWelcomeOwed,
 } from "@/entities/purchase";
-import { useHomeTourState } from "@/entities/session";
+import { takeDayOneStart, useDayOneStartRequested, useHomeTourState } from "@/entities/session";
 import { FollowSheet, useFollowOffer } from "@/features/follow";
 import {
   HomeTour,
+  dayOneRun,
   usePlanSessionsLocked,
   type DayOneRun,
 } from "@/features/home-tour";
@@ -46,9 +48,11 @@ import {
   space,
   target,
 } from "@/shared/config";
+import { track } from "@/shared/lib/analytics";
 import { useT } from "@/shared/lib/i18n";
 import { requestProgram, usePlanOver, useProgram } from "@/shared/lib/program";
 import {
+  measureSpotlight,
   useSpotlightAnchor,
   useSpotlightScroller,
 } from "@/shared/lib/spotlight";
@@ -69,6 +73,7 @@ import { RoutineCard } from "./routine-card";
 import { RoutineGrid } from "./routine-grid";
 import { SessionCard } from "./session-card";
 import { TodayMascot } from "./today-mascot";
+import { TomorrowCard } from "./tomorrow-card";
 import { ThisWeekCard, YourWeekCard } from "./week-card";
 
 /** The scene's height under the status bar. */
@@ -76,6 +81,10 @@ const SCENE = 320;
 /** Where the mascot's feet are, up from the scene's foot: on the near hill or the desk. */
 const FEET_UP = 44;
 const FAB = 64;
+/** The page lays out before it scrolls to the score row. */
+const MORNING_SCORE_SCROLL_MS = 500;
+/** Home settles, and "You're in" finishes leaving, before the first session's sheet comes up. */
+const DAY_ONE_START_MS = 650;
 
 /**
  * Today, copied from BitePal's home (#97, #99, #98): a flat illustrated scene
@@ -103,6 +112,23 @@ export function TodayPage() {
   const checkAnchor = useSpotlightAnchor("home.pain");
   const startAnchor = useSpotlightAnchor("dock.start");
 
+  // `?morningScore`: the first-step push, or a link, lands on the score row
+  // (Home's check-in card) rather than the top of the page.
+  const { morningScore } = useLocalSearchParams<{ morningScore?: string }>();
+  const scrolled = useRef(0);
+  useEffect(() => {
+    if (morningScore == null || !revealed) return undefined;
+    router.setParams({ morningScore: undefined });
+    const timer = setTimeout(() => {
+      void measureSpotlight("home.pain").then((rect) => {
+        if (rect != null) scroll.current?.scrollTo({ y: Math.max(0, scrolled.current + rect.y - insets.top - 96), animated: true });
+      });
+    }, MORNING_SCORE_SCROLL_MS);
+    return () => clearTimeout(timer);
+    // Keyed on the request alone.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [morningScore, revealed]);
+
   const work = useTodayWork();
   const next = useNextSession();
   const health = useHealthSignals();
@@ -124,6 +150,20 @@ export function TodayPage() {
   /** The day-one session the "Day 1" card started, playing in its sheet. */
   const [dayOne, setDayOne] = useState<DayOneRun | null>(null);
   const tourState = useHomeTourState();
+  // "You're in"'s button, or the plan's start with no session on record: the
+  // two minutes run now, once Home is in front and "You're in" has gone.
+  const dayOneRequested = useDayOneStartRequested();
+  // "You're in" is about to rise over Home: the card waits for it.
+  const welcomeOwed = useWelcomeOwed();
+  useEffect(() => {
+    if (!dayOneRequested || !focused || !revealed || dayOne != null) return undefined;
+    const timer = setTimeout(() => {
+      if (!takeDayOneStart()) return;
+      track("day1_session_started");
+      setDayOne(dayOneRun());
+    }, DAY_ONE_START_MS);
+    return () => clearTimeout(timer);
+  }, [dayOneRequested, focused, revealed, dayOne]);
   const skipped = usePaywallSkipped();
   const entitled = useEntitled();
   const lapsed = useAccessLapsed();
@@ -193,9 +233,10 @@ export function TodayPage() {
       )}
       <ScrollView
         ref={scroll}
-        onScroll={(event) =>
-          setPastScene(event.nativeEvent.contentOffset.y > SCENE - 28)
-        }
+        onScroll={(event) => {
+          scrolled.current = event.nativeEvent.contentOffset.y;
+          setPastScene(event.nativeEvent.contentOffset.y > SCENE - 28);
+        }}
         scrollEventThrottle={32}
         contentInsetAdjustmentBehavior="never"
         showsVerticalScrollIndicator={false}
@@ -283,14 +324,14 @@ export function TodayPage() {
               work={work}
               kind={kind}
               ranToday={ranToday}
-              next={next}
-              active={focused}
               startLabel={startA11y}
               locked={startLocked}
               onStart={onStart}
               onWhy={() => router.push("/why")}
             />
           </View>
+
+          {work.done && <TomorrowCard next={next} />}
 
           <View ref={checkAnchor} collapsable={false}>
             <CheckIn />
@@ -339,7 +380,7 @@ export function TodayPage() {
       {/* The first run, after the purchase or the skip: the "Day 1" card and
           then the tour, over Today while it is in front. */}
       <HomeTour
-        visible={focused && revealed && !planOver}
+        visible={focused && revealed && !planOver && !dayOneRequested && !welcomeOwed}
         sessionOpen={dayOne != null}
         onStartDayOne={setDayOne}
       />

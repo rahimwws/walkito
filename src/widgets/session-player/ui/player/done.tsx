@@ -19,6 +19,7 @@ import {
   addDays,
   attendedLevel,
   dayNumberFor,
+  exerciseById,
   noteInSessionPain,
   planSettings,
   programState,
@@ -33,11 +34,13 @@ import { wakeLabel, wakeMinutes } from '@/entities/notifications';
 import { bitepal, bodyColors, colors, fonts } from '@/shared/config';
 import { useLanguage, useT, type Key } from '@/shared/lib/i18n';
 import { FluentIcon, type FluentName } from '@/shared/ui/fluent-icon';
+import { holdReview } from '@/shared/lib/review';
 import { celebrateRig, idleRig } from '@/shared/ui/mascot';
 
 import type { Feel } from '../../model/feel';
 import { alreadyRecorded, rememberFeedback } from '../../model/session-done';
 import { BigNumber, Capsule, Ring, SIDE, SessionMascot, TITLE_SCALE, TextButton, cardStyle, ink, sceneStyle, soft } from './kit';
+import { NotifyAsk } from './notify-ask';
 import { PainSheet } from './sheets';
 
 export type DoneProps = {
@@ -55,6 +58,8 @@ export type DoneProps = {
   early?: boolean;
   /** Ask how it felt. */
   feedback?: boolean;
+  /** The two-minute Day 1: it asks about tomorrow's reminder, where the system can still be asked. */
+  dayOne?: boolean;
   /** When the session began, epoch ms. See alreadyRecorded. */
   startedAt: number;
   onClose: () => void;
@@ -122,6 +127,7 @@ export function Done({
   preview = false,
   early = false,
   feedback = false,
+  dayOne = false,
   startedAt,
   onClose,
 }: DoneProps) {
@@ -160,6 +166,9 @@ export function Done({
     });
   }, [visible, fade]);
 
+  // Apple's prompt waits while this screen is up, and comes once it has gone.
+  useEffect(() => (visible ? holdReview() : undefined), [visible]);
+
   const hostStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
   if (!mounted) return null;
 
@@ -197,6 +206,8 @@ export function Done({
             })
           : null;
   const nextKind = next == null ? undefined : KIND_LABEL[next.day.type];
+  /** The one move tomorrow's session brings that she has not done, named. */
+  const nextNew = next?.day.exercises.find((e) => e.isNew === true);
   const nextDay =
     dayNumber == null || next == null || next.date <= today
       ? null
@@ -315,6 +326,8 @@ export function Done({
           </View>
         )}
 
+        {dayOne && !early && <NotifyAsk visible={visible} preview={preview} />}
+
         <View style={[styles.card, styles.month]}>
           <View
             style={[styles.stat, styles.monthHead, large && styles.statStacked]}
@@ -367,8 +380,9 @@ export function Done({
             <View style={styles.nextText}>
               {nextDay != null && (
                 <Text style={styles.nextTitle}>
-                  {t('sessionDone.path.day', { day: nextDay })}
-                  {nextKind != null ? ' · ' + t(nextKind) : ''}
+                  {nextNew != null
+                    ? t('sessionDone.path.newMove', { day: nextDay, move: exerciseById(nextNew.id).title })
+                    : t('sessionDone.path.day', { day: nextDay }) + (nextKind != null ? ' · ' + t(nextKind) : '')}
                 </Text>
               )}
               {nextLine != null && (

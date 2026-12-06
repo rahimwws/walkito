@@ -15,7 +15,7 @@ export { useNotificationOpens } from './notification-opens';
 export { useProgramClock } from './program-clock';
 export { useScreenTracking } from './screen-tracking';
 export { usePlanGoals } from './plan-goals';
-export { useQueuedReview, useReviewAtWin, useReviewOnThirdOpen } from './review-at-win';
+export { useQueuedReview, useReviewAtWin, useReviewOnThirdSession } from './review-at-win';
 export { usePlanSync } from './plan-sync';
 export { useAppUsage } from './app-usage';
 export { PaywallRoot } from './superwall';

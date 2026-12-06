@@ -1,3 +1,4 @@
+import { track } from '@/shared/lib/analytics';
 import { kv } from '@/shared/lib/storage';
 
 import { RETESTS, RETEST_MINUTES, recordRetest, retestResults, type Retest, type RetestMeasurements } from '../program';
@@ -16,7 +17,7 @@ import {
   type ExerciseOutcome,
   type SessionRecord,
 } from './store';
-import { addDays } from './week';
+import { addDays, FIRST_WEEK_DAYS } from './week';
 
 /**
  * Finishing things: the one way a plan session ends, and the one way a test
@@ -71,6 +72,10 @@ export function completePlanSession(input: CompletePlanSessionInput): SessionRec
     inSessionPain: null,
     completedAt: input.now ?? Date.now(),
   });
+  // The first week names a new move a day (`introduceNewMoves`) from what she
+  // has done, so the days after this one are planned again with it on file.
+  if (input.source === 'plan' && dayNumberFor(programState(), input.date) < FIRST_WEEK_DAYS) rebuildRestOfWeek(input.now ?? Date.now());
+  if (input.source === 'plan' && dayNumberFor(programState(), input.date) === 2) track('day2_session_completed');
   requestPlanPush();
   return saved;
 }
