@@ -1,14 +1,11 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 
-import {
-  cancelComebackPushes,
-  requestNotificationAccess,
-  scheduleTrialReminder,
-} from '@/entities/notifications';
+import { cancelComebackPushes, notificationsAllowed, scheduleTrialReminder } from '@/entities/notifications';
 import { purchases, type Plan, type PurchaseResult } from '@/entities/purchase';
 import { accountSaved, armSetup } from '@/entities/session';
 import { useT } from '@/shared/lib/i18n';
+import { kv } from '@/shared/lib/storage';
 
 import { priceOf, trialEndsAt, type FreeTrial } from './plan-terms';
 
@@ -179,10 +176,38 @@ export function useOfferPurchase(guard: MutableRefObject<OfferGuard>, options: O
   return { busy, notice, buy, buyPass, restore };
 }
 
-/** The reminder the trial offer promised, `TRIAL_REMINDER_DAYS` before the
- * trial ends. */
+/** A trial's reminder that could not be laid for want of permission: the
+ * trial's end and the price, kept until the person says yes to notifications. */
+const PENDING_REMINDER_KEY = 'offer/trial-reminder-pending';
+
+/**
+ * The reminder the trial offer promised, `TRIAL_REMINDER_DAYS` before the
+ * trial ends. It never raises the system's dialog itself: right after a
+ * purchase that dialog landed over the sign-in screen, with nothing to say what
+ * it was for. With permission it is laid at once; without, it is kept
+ * (`remindPendingTrialEnd`) for the moment she says yes (the Day 1 done
+ * screen's ask, or any later one).
+ */
 export async function remindBeforeTrialEnds(trial: FreeTrial, price: string): Promise<void> {
   const endsAt = trialEndsAt(trial, Date.now());
-  if (!(await requestNotificationAccess())) return;
+  if (!(await notificationsAllowed())) {
+    kv.set(PENDING_REMINDER_KEY, JSON.stringify({ endsAt, price }));
+    return;
+  }
   await scheduleTrialReminder({ trialEndsAt: endsAt, price, daysBefore: TRIAL_REMINDER_DAYS });
+}
+
+/** Lays the reminder `remindBeforeTrialEnds` kept, now that notifications are
+ * allowed. Once, and not for a trial that is over. */
+export async function remindPendingTrialEnd(): Promise<void> {
+  const raw = kv.getString(PENDING_REMINDER_KEY);
+  if (raw == null) return;
+  kv.remove(PENDING_REMINDER_KEY);
+  try {
+    const { endsAt, price } = JSON.parse(raw) as { endsAt: number; price: string };
+    if (endsAt <= Date.now() || !(await notificationsAllowed())) return;
+    await scheduleTrialReminder({ trialEndsAt: endsAt, price, daysBefore: TRIAL_REMINDER_DAYS });
+  } catch {
+    // A reminder that cannot be read is not worth a failure on the way to Home.
+  }
 }

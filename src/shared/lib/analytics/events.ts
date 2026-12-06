@@ -507,6 +507,8 @@ export type AnalyticsEvents = {
   /** The email screen after the first purchase: an address given, or passed. */
   setup_email_saved: Record<string, never>;
   setup_email_skipped: Record<string, never>;
+  /** "Skip" under the Health screen's button, after the purchase. */
+  setup_health_skipped: Record<string, never>;
   /** Settings → Email changed. The toggles' new state, nothing else. */
   email_prefs_changed: { tips: boolean; weekly: boolean };
   /** Settings → Email → Unsubscribe from all. */

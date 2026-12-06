@@ -31,6 +31,7 @@ import { V3_B_RU } from './v3-b';
 import { V3_C_RU } from './v3-c';
 import { V3_D_RU } from './v3-d';
 import { OFFER3_RU } from './offer3';
+import { FIRST72_RU } from './first72';
 
 /**
  * Assembled from its domain files, then checked against English as a whole.
@@ -72,4 +73,5 @@ export const ru: CatalogueFor<'ru'> = {
   ...V3_C_RU,
   ...V3_D_RU,
   ...OFFER3_RU,
+  ...FIRST72_RU,
 };

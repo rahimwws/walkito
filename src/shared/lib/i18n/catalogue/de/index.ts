@@ -31,6 +31,7 @@ import { V3_B_DE } from './v3-b';
 import { V3_C_DE } from './v3-c';
 import { V3_D_DE } from './v3-d';
 import { OFFER3_DE } from './offer3';
+import { FIRST72_DE } from './first72';
 
 /**
  * Assembled from its domain files, then checked against English as a whole.
@@ -72,4 +73,5 @@ export const de: CatalogueFor<'de'> = {
   ...V3_C_DE,
   ...V3_D_DE,
   ...OFFER3_DE,
+  ...FIRST72_DE,
 };

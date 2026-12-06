@@ -1,5 +1,4 @@
 import Chair01Icon from '@hugeicons/core-free-icons/Chair01Icon';
-import Clock01Icon from '@hugeicons/core-free-icons/Clock01Icon';
 import InformationCircleIcon from '@hugeicons/core-free-icons/InformationCircleIcon';
 import ManIcon from '@hugeicons/core-free-icons/ManIcon';
 import PlayIcon from '@hugeicons/core-free-icons/PlayIcon';
@@ -9,11 +8,9 @@ import WorkoutRunIcon from '@hugeicons/core-free-icons/WorkoutRunIcon';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import type { PlanKind } from '@/entities/profile';
-import { doseSeconds, exerciseById, type NextSession } from '@/entities/program';
+import { doseSeconds, exerciseById } from '@/entities/program';
 import { colors, fonts } from '@/shared/config';
-import { useCountdown } from '@/shared/lib/clock';
-import { useLanguage, useT, type Translate } from '@/shared/lib/i18n';
-import { waitPhrase } from '@/shared/lib/wait';
+import { useT, type Translate } from '@/shared/lib/i18n';
 import { FactChip } from '@/shared/ui/fact-chip';
 import { FluentIcon, type FluentName } from '@/shared/ui/fluent-icon';
 import { MoveCircle, moveColor } from '@/widgets/session-player';
@@ -26,9 +23,6 @@ export type SessionCardProps = {
   work: TodayWork;
   kind: PlanKind;
   ranToday: boolean;
-  next: NextSession | null;
-  /** Today is in front: the next-session countdown ticks only then. */
-  active: boolean;
   startLabel: string;
   /** Start raises the plans rather than starting: the round action is a lock. */
   locked: boolean;
@@ -47,7 +41,7 @@ const BIG_MAX_SCALE = 1.7;
  * with its minutes under it, and the facts as chips (where it is done, the
  * tests, around a run) beside "Why today".
  */
-export function SessionCard({ work, kind, ranToday, next, active, startLabel, locked, onStart, onWhy }: SessionCardProps) {
+export function SessionCard({ work, kind, ranToday, startLabel, locked, onStart, onWhy }: SessionCardProps) {
   const t = useT();
   const large = useWindowDimensions().fontScale >= 1.35;
   const total = work.exerciseIds.length;
@@ -114,7 +108,6 @@ export function SessionCard({ work, kind, ranToday, next, active, startLabel, lo
       )}
 
       <View style={styles.chips}>
-        {work.done && <NextChip next={next} active={active} />}
         {fact != null && <FactChip icon={fact.icon} label={fact.label} />}
         <FactChip icon={InformationCircleIcon} label={t('player.detail.whyTitle')} accessibilityLabel={t('home.why.title')} onPress={onWhy} />
       </View>
@@ -148,24 +141,6 @@ function factOf(t: Translate, work: TodayWork, kind: PlanKind, ranToday: boolean
   return { icon: work.where === 'standing' ? ManIcon : Chair01Icon, label };
 }
 
-/** When the next session opens: counted within a day, named beyond it. */
-function NextChip({ next, active }: { next: NextSession | null; active: boolean }) {
-  const t = useT();
-  const language = useLanguage();
-  const waiting = next != null && !next.open;
-  const left = useCountdown(waiting ? next.at : null, active);
-  if (next == null || !waiting || left == null || left <= 0) {
-    return <Text style={styles.meta}>{t('home.allDoneBlurb')}</Text>;
-  }
-  const phrase = waitPhrase(t, language, next.at, left);
-  return (
-    <FactChip
-      icon={Clock01Icon}
-      label={phrase.kind === 'in' ? t('nextSession.in', { time: phrase.time }) : t('nextSession.on', { day: phrase.day })}
-    />
-  );
-}
-
 const styles = StyleSheet.create({
   card: { gap: 16 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -173,7 +148,6 @@ const styles = StyleSheet.create({
   headText: { flexShrink: 1, flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
   big: { ...fonts.heavy(44, -1), color: colors.text, fontVariant: ['tabular-nums'], flexShrink: 1 },
   bigWord: fonts.heavy(30, -0.6),
-  meta: { ...fonts.medium(17), color: colors.text2 },
   moves: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
   move: { alignItems: 'center', gap: 6, minWidth: MOVE },
   moveArt: { borderWidth: 2.5 },

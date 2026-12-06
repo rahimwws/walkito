@@ -3,7 +3,7 @@ import SquareLock02Icon from "@hugeicons/core-free-icons/SquareLock02Icon";
 import UserIcon from "@hugeicons/core-free-icons/UserIcon";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import * as Haptics from "expo-haptics";
-import { useIsFocused, useRouter } from "expo-router";
+import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import {
@@ -52,6 +52,7 @@ import { track } from "@/shared/lib/analytics";
 import { useT } from "@/shared/lib/i18n";
 import { requestProgram, usePlanOver, useProgram } from "@/shared/lib/program";
 import {
+  measureSpotlight,
   useSpotlightAnchor,
   useSpotlightScroller,
 } from "@/shared/lib/spotlight";
@@ -72,6 +73,7 @@ import { RoutineCard } from "./routine-card";
 import { RoutineGrid } from "./routine-grid";
 import { SessionCard } from "./session-card";
 import { TodayMascot } from "./today-mascot";
+import { TomorrowCard } from "./tomorrow-card";
 import { ThisWeekCard, YourWeekCard } from "./week-card";
 
 /** The scene's height under the status bar. */
@@ -79,6 +81,8 @@ const SCENE = 320;
 /** Where the mascot's feet are, up from the scene's foot: on the near hill or the desk. */
 const FEET_UP = 44;
 const FAB = 64;
+/** The page lays out before it scrolls to the score row. */
+const MORNING_SCORE_SCROLL_MS = 500;
 /** Home settles, and "You're in" finishes leaving, before the first session's sheet comes up. */
 const DAY_ONE_START_MS = 650;
 
@@ -107,6 +111,23 @@ export function TodayPage() {
   const overviewAnchor = useSpotlightAnchor("home.overview");
   const checkAnchor = useSpotlightAnchor("home.pain");
   const startAnchor = useSpotlightAnchor("dock.start");
+
+  // `?morningScore`: the first-step push, or a link, lands on the score row
+  // (Home's check-in card) rather than the top of the page.
+  const { morningScore } = useLocalSearchParams<{ morningScore?: string }>();
+  const scrolled = useRef(0);
+  useEffect(() => {
+    if (morningScore == null || !revealed) return undefined;
+    router.setParams({ morningScore: undefined });
+    const timer = setTimeout(() => {
+      void measureSpotlight("home.pain").then((rect) => {
+        if (rect != null) scroll.current?.scrollTo({ y: Math.max(0, scrolled.current + rect.y - insets.top - 96), animated: true });
+      });
+    }, MORNING_SCORE_SCROLL_MS);
+    return () => clearTimeout(timer);
+    // Keyed on the request alone.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [morningScore, revealed]);
 
   const work = useTodayWork();
   const next = useNextSession();
@@ -212,9 +233,10 @@ export function TodayPage() {
       )}
       <ScrollView
         ref={scroll}
-        onScroll={(event) =>
-          setPastScene(event.nativeEvent.contentOffset.y > SCENE - 28)
-        }
+        onScroll={(event) => {
+          scrolled.current = event.nativeEvent.contentOffset.y;
+          setPastScene(event.nativeEvent.contentOffset.y > SCENE - 28);
+        }}
         scrollEventThrottle={32}
         contentInsetAdjustmentBehavior="never"
         showsVerticalScrollIndicator={false}
@@ -302,14 +324,14 @@ export function TodayPage() {
               work={work}
               kind={kind}
               ranToday={ranToday}
-              next={next}
-              active={focused}
               startLabel={startA11y}
               locked={startLocked}
               onStart={onStart}
               onWhy={() => router.push("/why")}
             />
           </View>
+
+          {work.done && <TomorrowCard next={next} />}
 
           <View ref={checkAnchor} collapsable={false}>
             <CheckIn />

@@ -69,7 +69,7 @@ const GUIDE: Readonly<Record<GuideStep, { title: Key; body: Key; n: number }>> =
  * been made, so keep an eye on the review notes.
  *
  * The email address step stays optional (5.1.1(x)), and is skipped for
-anyone whose real address came with signing in.
+ * anyone whose real address came with signing in.
  *
  * **The widget is checked, not assumed.** Where the system can say whether it
  * is on the Home Screen (`checkWidgetPresence`), the walkthrough's "Finish",

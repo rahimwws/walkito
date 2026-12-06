@@ -15,8 +15,9 @@ const STAGE_KEY = 'session/home-tour-stage';
  * paywall is skipped (`armHomeTour` from the offer page); `done` once the
  * tour's last stop is tapped. While `armed`, Home is covered: by the "Day 1"
  * card until its session is finished (stage `day1`), then by the tour (stage
- * `tour`). The first test is not part of it any more: it is due the day after
- * (see `keepTestOffToday` in `entities/program`).
+ * `tour`), with the purchase's setup between the two (`useDayOneAhead`). The
+ * first test is not part of it: it is due on programme day 5 (see `testDue` in
+ * `entities/program`).
  *
  * Read at module scope from MMKV, like `onboarded`, so the first paint knows.
  */

@@ -9,6 +9,7 @@ import {
   wakeLabel,
   wakeMinutes,
 } from '@/entities/notifications';
+import { remindPendingTrialEnd } from '@/features/home-offer';
 import { fonts } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useLanguage, useT } from '@/shared/lib/i18n';
@@ -63,6 +64,7 @@ export function NotifyAsk({ visible, preview = false }: Props) {
     if (granted && !preview) {
       void scheduleFirstStep(wakeMinutes());
       void refreshNotifications();
+      void remindPendingTrialEnd();
     }
     setState(granted ? 'granted' : 'passed');
   };

@@ -37,7 +37,8 @@ import { offerAfterDayOneSoon } from './after-day-one';
  * measured), which is the right second day and the wrong first one: the
  * first thing the app asked of a person who had just paid, or had just said
  * "Not now" and come in anyway, was to find out how weak their foot was. Now
- * it is two gentle moves anybody can do, and the test is tomorrow.
+ * it is two gentle moves anybody can do, Day 2 a real session with one new
+ * move, and the first test waits until Day 5 or the first training day after it.
  */
 
 /** Two moves of a minute: two minutes, the figure on the card. A move done
@@ -125,9 +126,12 @@ export function dayOneRun(): DayOneRun {
  * Filed the way Home's own two-minute version is (`completePlanSession`,
  * source `plan`, two minutes, the moves done), so the streak, Plan, the widget
  * and the server all hear that today is done. The test is kept off today
- * first (`keepTestOffToday`), while today is still open, so the week is
- * planned again with the test on tomorrow. Once only: a day whose session is
- * already on record is left alone, and the stage moves on either way.
+ * first (`keepTestOffToday`), while today is still open: the first test is due
+ * on programme day 5, and for somebody who gets to Day 1 later than that it
+ * still never follows the two minutes straight away. The plan is then planned
+ * again with Day 1 on file, so Day 2's new move is one she has not done. Once
+ * only: a day whose session is already on record is left alone, and the stage
+ * moves on either way.
  */
 export function finishDayOne(run: DayOneRun, skipped: readonly string[] = [], now: number = Date.now()): void {
   const today = todayKey(now);
