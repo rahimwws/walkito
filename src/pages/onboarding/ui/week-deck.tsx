@@ -68,9 +68,9 @@ const FEET_Y = (pointingRig.ground[1] - pointingRig.box.y) / pointingRig.box.siz
 /** Between his fingertip and the card's edge. */
 const POINT_GAP = 4;
 
-/** A card stands in front for about two turns of its photographs, three
+/** A card stands in front for one turn of its three photographs, three
  * seconds each, whatever the move. */
-const DWELL_S = 7;
+const DWELL_S = 9;
 /** How close to a whole card the scroll has to be to count as settled. */
 const SETTLE_EPS = 0.02;
 
