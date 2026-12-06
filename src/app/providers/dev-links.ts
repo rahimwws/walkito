@@ -14,8 +14,11 @@ import {
   devSetStreak,
   devSetWeekGoal,
   programState,
+  rebuildProgram,
+  rebuildRestOfWeek,
   startProgram,
 } from '@/entities/program';
+import { advanceDevDay, setDevDayOffset } from '@/shared/lib/dev-clock';
 import { devSeedAnkle, devSeedSelfCheck, setFootCheckMeasured } from '@/entities/foot-check';
 import { lockBoost } from '@/entities/offer';
 import {
@@ -48,7 +51,14 @@ import {
  * `?finishOnboarding` takes it away again, answers as they are. */
 const RESET_PARAM = /[?&]resetOnboarding\b/;
 const FINISH_PARAM = /[?&]finishOnboarding\b/;
-/** `walkito.dev://?previewSetup` opens the screens after the first purchase,
+/** `walkito.dev://?advanceDay` moves the app's clock on by one day (the next
+ * morning: Day 2, the morning score, tomorrow's session); `?devDayOffset=<n>`
+ * sets it to n days ahead (`=0` the real day). The system date is untouched, and
+ * the offset survives a relaunch (`shared/lib/dev-clock`). */
+const ADVANCE_DAY_PARAM = /[?&]advanceDay\b/;
+const DAY_OFFSET_PARAM = /[?&]devDayOffset=(\d{1,3})\b/;
+/** `walkito.dev://?previewSetup` opens the screens after the first purchase
+ * and after the first session (the tour is put past it),
  * with the simulator's pretend purchase. The setup page answers
  * `?authPreview=<state>` from there. */
 const SETUP_PARAM = /[?&]previewSetup\b/;
@@ -322,6 +332,14 @@ export function useDevLinks(): void {
         if (SETUP_PARAM.test(url)) {
           grantDevAccess();
           armSetup();
+          devRestartHomeTour('tour');
+        }
+        const dayOffset = DAY_OFFSET_PARAM.exec(url);
+        if (dayOffset != null || ADVANCE_DAY_PARAM.test(url)) {
+          if (dayOffset != null) setDevDayOffset(Number(dayOffset[1]));
+          else advanceDevDay();
+          rebuildProgram();
+          rebuildRestOfWeek();
         }
         if (SKIP_SETUP_PARAM.test(url)) {
           grantDevAccess();

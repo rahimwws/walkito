@@ -7,31 +7,22 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { checkWidgetPresence, requestWidgetPin } from '@/features/home-widget';
 import { SignInOptions, type EmailSheetPreview } from '@/features/sign-in';
 import { healthAvailable, type HealthSummary } from '@/entities/health';
-import { firstName, getIntake, profileEmail, saveIntake, setProfileEmail, useProfileName } from '@/entities/profile';
+import { firstName, profileEmail, setProfileEmail, useProfileName } from '@/entities/profile';
 import { accountSaved, deferAccount, finishSetup, settleAccount, useAccountOwed, useSetupPending } from '@/entities/session';
 import { PRIMARY, fonts, meterColors, palette } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT, type Key } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
-import { NoteSheet } from '@/shared/ui/note-sheet';
 import { PrimaryButton } from '@/shared/ui/primary-button';
 
 import { EmailStep } from './email-step';
 import { HealthStep } from './health-step';
-import { WatchSyncStep } from './watch-sync-step';
 import { WidgetGuideArt, WidgetPreview, type GuideStep } from './widget-guide';
 import { WidgetNudgeSheet } from './widget-nudge-sheet';
 
-type SetupStep = 'save' | 'email' | 'health' | 'watch' | 'watch-sync' | 'note' | 'widget' | GuideStep;
+type SetupStep = 'save' | 'email' | 'health' | 'widget' | GuideStep;
 
-const ORDER: readonly SetupStep[] = ['save', 'email', 'health', 'watch', 'watch-sync', 'note', 'widget', 'hold', 'edit', 'search'];
-
-const WATCH: readonly { value: string; label: Key; caption: Key }[] = [
-  { value: 'apple', label: 'onboarding.watch.apple', caption: 'onboarding.watch.appleCaption' },
-  { value: 'garmin', label: 'onboarding.watch.garmin', caption: 'onboarding.watch.switchCaption' },
-  { value: 'whoop', label: 'onboarding.watch.whoop', caption: 'onboarding.watch.switchCaption' },
-  { value: 'none', label: 'onboarding.watch.none', caption: 'onboarding.watch.noneCaption' },
-];
+const ORDER: readonly SetupStep[] = ['save', 'email', 'health', 'widget', 'hold', 'edit', 'search'];
 
 /** How often, and how far apart, a widget just added is looked for again. */
 const RECHECKS = 3;
@@ -53,17 +44,18 @@ const GUIDE: Readonly<Record<GuideStep, { title: Key; body: Key; n: number }>> =
 };
 
 /**
- * What comes after the first purchase, in order: save the plan to an account,
- * an email address for anyone without a real one on file, Health, the watch,
- * the note from the two of us and the widget, and then Home: setup ends there,
- * with nothing started for them (the first session is theirs to begin).
+ * What comes after the first purchase and the first session, in order: save
+ * the plan to an account, an email address for anyone without a real one on
+ * file, Health and the widget, and then Home: setup ends there, with nothing
+ * started for them. Day 1 came first (`useDayOneAhead` holds this back), so
+ * each screen is asked of somebody who has already felt the app work.
  *
- * All of it used to sit in front of the paywall, where each was a reason to
- * stop. After it, each has a reason: signing in keeps the plan on a new phone,
- * Health and the watch feed a plan that is now theirs, and the widget brings
- * them back tomorrow morning.
+ * Trimmed to what earns its place: no founders' note and no "Rate Walkito"
+ * (the rating is asked after the third finished session), and no watch
+ * questions (the watch's sync guide is not part of the first run). Email,
+ * Health and the widget are one screen each with a visible "Skip".
  *
- * **Signing in has no "Not now".** On Android it is required: only an account
+ * **Signing in has no "Skip".** On Android it is required: only an account
  * goes on, by Google or an emailed code. If it fails for a reason that is not
  * the person's (no network, a server or Google down) "Continue for now"
  * appears, and the screen comes back on its own at the next launch
@@ -71,13 +63,13 @@ const GUIDE: Readonly<Record<GuideStep, { title: Key; body: Key; n: number }>> =
  * requires an account to stay optional when what was bought is not tied to one
  * (5.1.1(v), 3.1.2(a)), and the subscription here belongs to the Apple ID.
  *
- * **Health has no "Not now" either**, and never needs one: its one button
- * opens the system's own sheet, and whatever is answered there goes on. App
- * Review rejected a skip beside it (5.1.1(iv)), iOS never says whether reading
- * was allowed, and asking for a grant is not allowed on either store.
+ * **Health's "Skip" is new** and sits under its button, which still opens the
+ * system's own sheet. App Review once rejected a skip beside the onboarding's
+ * Health ask (5.1.1(iv)); this one is a plain way past a request that has not
+ * been made, so keep an eye on the review notes.
  *
  * The email address step stays optional (5.1.1(x)), and is skipped for
- * anyone whose real address came with signing in.
+anyone whose real address came with signing in.
  *
  * **The widget is checked, not assumed.** Where the system can say whether it
  * is on the Home Screen (`checkWidgetPresence`), the walkthrough's "Finish",
@@ -96,7 +88,6 @@ export function SetupPage() {
 
   const [step, setStep] = useState<SetupStep | null>(null);
   const [health, setHealth] = useState<HealthSummary | null>(null);
-  const [watch, setWatch] = useState<string | null>(null);
   /** Google is not on this phone: email is the way in. */
   const [platformShown, setPlatformShown] = useState(true);
   /** Signing in failed for a reason that was not theirs: a way on appears. */
@@ -135,10 +126,6 @@ export function SetupPage() {
         return realEmail(profileEmail());
       case 'health':
         return !healthAvailable();
-      case 'watch':
-        return Platform.OS === 'android' || !healthAvailable();
-      case 'watch-sync':
-        return watch !== 'garmin' && watch !== 'whoop';
       default:
         return false;
     }
@@ -156,7 +143,7 @@ export function SetupPage() {
       // Signed in since, on this launch or another: nothing is owed. With
       // nothing else left, the guard takes them back to the app.
       if (answer) settleAccount();
-      setStep(order.find((candidate) => !skip(candidate, answer)) ?? (owedOnly ? null : 'note'));
+      setStep(order.find((candidate) => !skip(candidate, answer)) ?? (owedOnly ? null : 'widget'));
     });
     return () => {
       live = false;
@@ -345,39 +332,10 @@ export function SetupPage() {
         {step === 'email' && <EmailStep onDone={next} />}
 
         {step === 'health' && (
-          <HealthStep name={name} summary={health} onConnected={setHealth} onNext={next} />
-        )}
-
-        {step === 'watch' && (
-          <ScrollView contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
-            <Text style={[styles.title, { color: colors.foreground }]}>{t('onboarding.watch.title')}</Text>
-            <Text style={[styles.blurb, { color: meter.caption }]}>{t('onboarding.watch.blurb')}</Text>
-            {WATCH.map((option) => {
-              const on = watch === option.value;
-              return (
-                <Pressable
-                  key={option.value}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: on }}
-                  onPress={() => {
-                    Haptics.selectionAsync();
-                    setWatch(option.value);
-                  }}
-                  style={[styles.row, { backgroundColor: colors.card, borderColor: on ? PRIMARY : 'transparent' }]}>
-                  <Text style={[styles.rowTitle, { color: colors.foreground }]}>{t(option.label)}</Text>
-                  <Text style={[styles.rowCaption, { color: meter.caption }]}>{t(option.caption)}</Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-        )}
-
-        {step === 'watch-sync' && (
-          <View style={styles.fill}>
-            <Text style={[styles.title, { color: colors.foreground }]}>{t('onboarding.watchSync.title')}</Text>
-            <Text style={[styles.blurb, { color: meter.caption }]}>{t('onboarding.watchSync.blurb')}</Text>
-            <WatchSyncStep brand={watch === 'whoop' ? 'whoop' : 'garmin'} />
-          </View>
+          <HealthStep name={name} summary={health} onConnected={setHealth} onNext={next} onSkip={() => {
+            track('setup_health_skipped');
+            next();
+          }} />
         )}
 
         {step === 'widget' && (
@@ -398,7 +356,7 @@ export function SetupPage() {
         )}
       </Animated.View>
 
-      {/* The bar. Health carries its own button; the note is a sheet. */}
+      {/* The bar. Health carries its own button. */}
       {step === 'save' && (
         <View style={styles.bar}>
           {!platformShown && (
@@ -438,31 +396,11 @@ export function SetupPage() {
         </View>
       )}
 
-      {step === 'watch' && (
-        <View style={styles.bar}>
-          <PrimaryButton
-            label={t('setup.next')}
-            disabled={watch == null}
-            onPress={() => {
-              const intake = getIntake();
-              if (intake != null && watch != null) saveIntake({ ...intake, watch });
-              next();
-            }}
-          />
-        </View>
-      )}
-
-      {step === 'watch-sync' && (
-        <View style={styles.bar}>
-          <PrimaryButton label={t('onboarding.cta.done')} onPress={next} />
-        </View>
-      )}
-
       {step === 'widget' && (
         <View style={styles.bar}>
           <PrimaryButton label={t('setup.widget.add')} onPress={() => void addWidget()} />
           <Later
-            label={t('setup.widget.later')}
+            label={t('setup.skip')}
             onPress={() => {
               track('widget_add', { result: 'skipped' });
               done();
@@ -486,10 +424,6 @@ export function SetupPage() {
           />
         </View>
       )}
-
-      {/* The founders' note, now that there is a plan behind it. "Rate
-          Walkito" queues Apple's sheet for the next screen. */}
-      <NoteSheet visible={step === 'note'} onDone={next} />
 
       <WidgetNudgeSheet visible={nudge} onAgain={nudgeAgain} onLater={nudgeLater} />
     </View>

@@ -132,6 +132,31 @@ export function useDayOneAsked(): boolean {
   return useSyncExternalStore(subscribe, dayOneAsked, dayOneAsked);
 }
 
+/**
+ * Day 1 started now: "You're in"'s big button, which hands Home the session
+ * to run straight away rather than a card to tap. This launch only, taken by
+ * Home once it is in front.
+ */
+let dayOneStart = false;
+
+export function requestDayOneStart(): void {
+  if (dayOneStart) return;
+  dayOneStart = true;
+  emit();
+}
+
+/** Whether it was asked for; from this call on it is not. */
+export function takeDayOneStart(): boolean {
+  if (!dayOneStart) return false;
+  dayOneStart = false;
+  emit();
+  return true;
+}
+
+export function useDayOneStartRequested(): boolean {
+  return useSyncExternalStore(subscribe, () => dayOneStart, () => dayOneStart);
+}
+
 /** Set by `?previewTour` in development: the card is shown even on a phone
  * with history, which a real first run skips. This launch only. */
 let devForced = false;

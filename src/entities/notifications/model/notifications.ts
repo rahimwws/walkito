@@ -132,6 +132,20 @@ export async function notificationsAllowed(): Promise<boolean> {
 }
 
 /**
+ * Whether the system's dialog can still be shown: the question has not been
+ * answered. False once it is granted (nothing to ask) or refused for good (it
+ * cannot be asked again).
+ */
+export async function notificationsAskable(): Promise<boolean> {
+  try {
+    const { granted, canAskAgain, status } = await Notifications.getPermissionsAsync();
+    return !granted && canAskAgain && status === 'undetermined';
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Asks, and reports what came back.
  *
  * iOS only ever presents this dialog once per install, which is exactly why

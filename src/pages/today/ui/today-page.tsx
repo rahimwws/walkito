@@ -30,11 +30,13 @@ import {
   useEntitled,
   useLookingAround,
   usePaywallSkipped,
+  useWelcomeOwed,
 } from "@/entities/purchase";
-import { useHomeTourState } from "@/entities/session";
+import { takeDayOneStart, useDayOneStartRequested, useHomeTourState } from "@/entities/session";
 import { FollowSheet, useFollowOffer } from "@/features/follow";
 import {
   HomeTour,
+  dayOneRun,
   usePlanSessionsLocked,
   type DayOneRun,
 } from "@/features/home-tour";
@@ -46,6 +48,7 @@ import {
   space,
   target,
 } from "@/shared/config";
+import { track } from "@/shared/lib/analytics";
 import { useT } from "@/shared/lib/i18n";
 import { requestProgram, usePlanOver, useProgram } from "@/shared/lib/program";
 import {
@@ -76,6 +79,8 @@ const SCENE = 320;
 /** Where the mascot's feet are, up from the scene's foot: on the near hill or the desk. */
 const FEET_UP = 44;
 const FAB = 64;
+/** Home settles, and "You're in" finishes leaving, before the first session's sheet comes up. */
+const DAY_ONE_START_MS = 650;
 
 /**
  * Today, copied from BitePal's home (#97, #99, #98): a flat illustrated scene
@@ -124,6 +129,20 @@ export function TodayPage() {
   /** The day-one session the "Day 1" card started, playing in its sheet. */
   const [dayOne, setDayOne] = useState<DayOneRun | null>(null);
   const tourState = useHomeTourState();
+  // "You're in"'s button, or the plan's start with no session on record: the
+  // two minutes run now, once Home is in front and "You're in" has gone.
+  const dayOneRequested = useDayOneStartRequested();
+  // "You're in" is about to rise over Home: the card waits for it.
+  const welcomeOwed = useWelcomeOwed();
+  useEffect(() => {
+    if (!dayOneRequested || !focused || !revealed || dayOne != null) return undefined;
+    const timer = setTimeout(() => {
+      if (!takeDayOneStart()) return;
+      track("day1_session_started");
+      setDayOne(dayOneRun());
+    }, DAY_ONE_START_MS);
+    return () => clearTimeout(timer);
+  }, [dayOneRequested, focused, revealed, dayOne]);
   const skipped = usePaywallSkipped();
   const entitled = useEntitled();
   const lapsed = useAccessLapsed();
@@ -339,7 +358,7 @@ export function TodayPage() {
       {/* The first run, after the purchase or the skip: the "Day 1" card and
           then the tour, over Today while it is in front. */}
       <HomeTour
-        visible={focused && revealed && !planOver}
+        visible={focused && revealed && !planOver && !dayOneRequested && !welcomeOwed}
         sessionOpen={dayOne != null}
         onStartDayOne={setDayOne}
       />

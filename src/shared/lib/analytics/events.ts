@@ -576,6 +576,19 @@ export type AnalyticsEvents = {
   /** "Connect Health" on Progress's "Your week on your feet", and how the
    * system's request went, as the setup step names it. Never a reading. */
   on_feet_connect_tapped: { outcome: 'unavailable' | 'declined' | 'empty' | 'ready' };
+
+  // ── The first 72 hours ───────────────────────────────────────────────────
+  /** The plan's session of programme day 2 was started / finished. */
+  day2_session_started: Record<string, never>;
+  day2_session_completed: Record<string, never>;
+  /** The "How were your first steps today?" row on Home was answered. The
+   * day of the programme, never the score. */
+  morning_score_logged: { day: number };
+  /** The Day 1 done screen's "Tomorrow at 7:00. Remind you?" card was shown,
+   * and answered ("Remind me" asks the system; `granted` is its answer; "Not
+   * now" is false without asking). */
+  notif_ask_day1_shown: Record<string, never>;
+  notif_ask_day1_answered: { granted: boolean };
 };
 
 export type AppUpdateKind = 'ota' | 'store';

@@ -274,6 +274,8 @@ export type PlaylistStep = {
    * plan fitted the day with.
    */
   dose?: PlanDose;
+  /** The one move of a first-week session she has not done before: tagged "New today". */
+  isNew?: boolean;
 };
 
 export type SessionViewProps = {

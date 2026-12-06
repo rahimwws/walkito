@@ -6,6 +6,7 @@ export {
   syncExpiryNotice,
   cancelWinback,
   notificationsAllowed,
+  notificationsAskable,
   registerPushToken,
   reportNotificationPermission,
   requestNotificationAccess,

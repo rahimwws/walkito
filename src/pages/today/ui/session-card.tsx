@@ -93,11 +93,20 @@ export function SessionCard({ work, kind, ranToday, next, active, startLabel, lo
                 key={exercise.id}
                 style={styles.move}
                 accessible
-                accessibilityLabel={exerciseById(exercise.id).title + ', ' + dose}>
+                accessibilityLabel={
+                  exerciseById(exercise.id).title + ', ' + dose + (exercise.isNew === true ? ', ' + t('player.newToday') : '')
+                }>
                 <MoveCircle exerciseId={exercise.id} size={MOVE} style={[styles.moveArt, { borderColor: moveColor(exercise.id) }]} />
                 <Text style={styles.moveDose} numberOfLines={1} maxFontSizeMultiplier={1.4}>
                   {dose}
                 </Text>
+                {exercise.isNew === true && (
+                  <View style={styles.newTag}>
+                    <Text style={styles.newTagText} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+                      {t('player.newToday')}
+                    </Text>
+                  </View>
+                )}
               </View>
             );
           })}
@@ -169,5 +178,7 @@ const styles = StyleSheet.create({
   move: { alignItems: 'center', gap: 6, minWidth: MOVE },
   moveArt: { borderWidth: 2.5 },
   moveDose: { ...fonts.semibold(17), color: colors.text2, fontVariant: ['tabular-nums'] },
+  newTag: { paddingHorizontal: 10, paddingVertical: 2, borderRadius: 999, backgroundColor: colors.accentSoft },
+  newTagText: { ...fonts.semibold(17), color: colors.accent },
   chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
 });

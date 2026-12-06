@@ -20,7 +20,7 @@ import {
   useAppUsage,
   useQueuedReview,
   useReviewAtWin,
-  useReviewOnThirdOpen,
+  useReviewOnThirdSession,
   useProgramClock,
   useClipPrefetch,
   useLiveActivityCleanup,
@@ -34,7 +34,7 @@ import {
   usePendingLink,
 } from '@/app/providers';
 import { AppUpdateHost, updateRestartHoldMs } from '@/features/app-update';
-import { dayOneWentWell, devPreviewOfferWall, offerAfterDayOne, useDevOfferWall } from '@/features/home-tour';
+import { dayOneWentWell, devPreviewOfferWall, offerAfterDayOne, useDayOneAhead, useDevOfferWall } from '@/features/home-tour';
 import { HomeWidgetSync } from '@/features/home-widget';
 import { endResumeActivities } from '@/pages/onboarding';
 import { PassSetPreview } from '@/widgets/pass-checkout';
@@ -148,8 +148,8 @@ function RootLayoutInner() {
   const lapsed = useAccessLapsed();
   const browsing = useBrowsingLapsed();
   /**
-   * The screens owed after the first purchase: saving the plan, Health, the
-   * watch, the founders' note and the widget (`pages/setup`). Armed when the
+   * The screens owed after the first purchase and Day 1: saving the plan, email,
+   * Health and the widget (`pages/setup`). Armed when the
    * new onboarding finishes, so an install from before never sees them.
    */
   // The screens after the first purchase, or, on Android, an account still
@@ -157,7 +157,11 @@ function RootLayoutInner() {
   // the setup stack in front of the tabs.
   const setupArmed = useSetupPending();
   const accountOwed = useAccountOwed();
-  const setupPending = setupArmed || accountOwed;
+  // The first session comes before the setup: while Day 1 is ahead of somebody
+  // who has just bought, the tabs are open on it ("You're in", then the Day 1
+  // card), and the setup follows its done screen.
+  const dayOneAhead = useDayOneAhead();
+  const setupPending = (setupArmed && !dayOneAhead) || accountOwed;
   // Listens for the win-back notification being tapped, at the root rather
   // than on the sheet: the tap can be what launches the app, in which case no
   // screen has mounted yet to hear it.
@@ -258,7 +262,7 @@ function RootLayoutInner() {
   // customer, and "update first" there is a reason to leave.
   const homeIsTheirs = tabsReachable && entitled && tourState !== 'armed' && !offerWall;
   // And only after a good Day 1: done, and not answered "Hard".
-  useReviewOnThirdOpen(homeIsTheirs && dayOneWentWell());
+  useReviewOnThirdSession(homeIsTheirs && dayOneWentWell());
   // Clears a Live Activity left pinned to the Dynamic Island by a crash. At the
   // root because the earliest moment is the point — the player swept these too,
   // but only when a new session began.
