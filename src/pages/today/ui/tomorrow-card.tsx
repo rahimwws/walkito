@@ -1,12 +1,24 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
 
-import { addDays, exerciseById, planSettings, programState, todayKey, useWeeklyGoal, usualStartMinute, type NextSession } from '@/entities/program';
+import {
+  addDays,
+  daysBetween,
+  exerciseById,
+  planDayOn,
+  planSessionDone,
+  planSettings,
+  programState,
+  todayKey,
+  useWeeklyGoal,
+  usualStartMinute,
+  type NextSession,
+} from '@/entities/program';
 import { wakeLabel, wakeMinutes } from '@/entities/notifications';
 import { colors, fonts } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
 import { FluentIcon } from '@/shared/ui/fluent-icon';
 
-import { planWeek, tomorrowMove, tomorrowPhoto, weekLine } from '../model/tomorrow';
+import { FIRST_WEEK_DAYS, firstWeekLine, planWeek, tomorrowMove, tomorrowPhoto, weekLine } from '../model/tomorrow';
 import { TodayCard } from './today-card';
 
 const PHOTO = 72;
@@ -15,14 +27,26 @@ const PHOTO = 72;
  * After today's session: "Week 1: 1 of 3" and tomorrow's session by name, in
  * place of "Nothing else is needed today". The week is the plan's own count
  * (rest days are not in it); tomorrow is its new move, or its first, with the
- * photo, the minutes and the time her reminder comes.
+ * photo, the minutes and the time her reminder comes. Over her first seven
+ * days the week is those days (`firstWeekLine`), so a late-week start still
+ * reads "Week 1: 1 of 4" rather than a week of one.
  */
 export function TomorrowCard({ next }: { next: NextSession | null }) {
   const t = useT();
   const language = useLanguage();
   const goal = useWeeklyGoal();
   const today = todayKey();
-  const line = weekLine(planWeek(programState().startDate, today), goal.done, goal.goal);
+  const start = programState().startDate;
+  const firstWeek = firstWeekLine(
+    daysBetween(start, today) + 1,
+    Array.from({ length: FIRST_WEEK_DAYS }, (_, i) => addDays(start, i)),
+    (date) => {
+      const day = planDayOn(date);
+      return day != null && day.type !== 'rest';
+    },
+    planSessionDone,
+  );
+  const line = firstWeek ?? weekLine(planWeek(start, today), goal.done, goal.goal);
   const move = next == null ? null : tomorrowMove(next);
   const photo = move == null ? null : tomorrowPhoto(move.id);
   const time = wakeLabel(planSettings().reminderMinutes ?? usualStartMinute() ?? wakeMinutes() + 15, language);

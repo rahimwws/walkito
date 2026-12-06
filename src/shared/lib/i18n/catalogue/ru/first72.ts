@@ -20,4 +20,6 @@ export const FIRST72_RU = {
   'home.today.score.title': 'Ваши первые шаги сегодня',
   'home.today.score.compare': 'День {day}: {from} → сегодня: {to}',
   'home.today.score.lighter': 'Это выше вашего прошлого ответа, поэтому завтрашнее занятие будет легче.',
+  'setup.save.keepNamed': 'Сохраните свой план, {name}',
+  'setup.save.keep': 'Сохраните свой план',
 };

@@ -55,7 +55,7 @@ const GUIDE: Readonly<Record<GuideStep, { title: Key; body: Key; n: number }>> =
  * questions (the watch's sync guide is not part of the first run). Email,
  * Health and the widget are one screen each with a visible "Skip".
  *
- * **Signing in has no "Skip".** On Android it is required: only an account
+ * **Signing in is skippable on iPhone only** ("Not now"). On Android it is required: only an account
  * goes on, by Google or an emailed code. If it fails for a reason that is not
  * the person's (no network, a server or Google down) "Continue for now"
  * appears, and the screen comes back on its own at the next launch
@@ -319,7 +319,7 @@ export function SetupPage() {
                 .easing(Easing.bezier(0.23, 1, 0.32, 1).factory())
                 .reduceMotion(ReduceMotion.System)}
               style={[styles.title, styles.centerText, { color: colors.foreground }]}>
-              {name !== '' ? t('setup.save.titleNamed', { name }) : t('setup.save.title')}
+              {name !== '' ? t('setup.save.keepNamed', { name }) : t('setup.save.keep')}
             </Animated.Text>
             <Animated.Text
               entering={FadeIn.delay(520).duration(420).reduceMotion(ReduceMotion.System)}
@@ -377,6 +377,9 @@ export function SetupPage() {
             onFailure={(failure) => setDeferReason(failure)}
             preview={emailPreview}
           />
+          {/* iPhone: an account stays optional (5.1.1(v)), so the way past it
+              is in sight rather than behind closing Apple's sheet. */}
+          {!android && <Later label={t('setup.save.later')} onPress={() => declined('cancelled')} />}
           {/* Android only, and only after a failure that was not theirs:
               nobody who paid is held behind a server. Asked again next
               launch. */}
