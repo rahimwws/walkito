@@ -12,9 +12,19 @@ import {
   todayKey,
   type ProgramDay,
 } from '@/entities/program';
-import { askForPlans, useLookingAround, type PlansAskedFrom } from '@/entities/purchase';
-import { askForDayOne, dropDayOneAsk, homeTourState, setHomeTourStage } from '@/entities/session';
+import { askForPlans, useLookingAround, useReviewMode, type PlansAskedFrom } from '@/entities/purchase';
+import {
+  askForDayOne,
+  dropDayOneAsk,
+  homeTourForced,
+  homeTourState,
+  setHomeTourStage,
+  useHomeTourStage,
+  useHomeTourState,
+} from '@/entities/session';
 import { track } from '@/shared/lib/analytics';
+
+import { useEffect, useMemo, useState } from 'react';
 
 import { offerAfterDayOneSoon } from './after-day-one';
 
@@ -27,7 +37,8 @@ import { offerAfterDayOneSoon } from './after-day-one';
  * measured), which is the right second day and the wrong first one: the
  * first thing the app asked of a person who had just paid, or had just said
  * "Not now" and come in anyway, was to find out how weak their foot was. Now
- * it is two gentle moves anybody can do, and the test is tomorrow.
+ * it is two gentle moves anybody can do, Day 2 a real session with one new
+ * move, and the first test waits until Day 5 or the first training day after it.
  */
 
 /** Two moves of a minute: two minutes, the figure on the card. A move done
@@ -115,9 +126,12 @@ export function dayOneRun(): DayOneRun {
  * Filed the way Home's own two-minute version is (`completePlanSession`,
  * source `plan`, two minutes, the moves done), so the streak, Plan, the widget
  * and the server all hear that today is done. The test is kept off today
- * first (`keepTestOffToday`), while today is still open, so the week is
- * planned again with the test on tomorrow. Once only: a day whose session is
- * already on record is left alone, and the stage moves on either way.
+ * first (`keepTestOffToday`), while today is still open: the first test is due
+ * on programme day 5, and for somebody who gets to Day 1 later than that it
+ * still never follows the two minutes straight away. The plan is then planned
+ * again with Day 1 on file, so Day 2's new move is one she has not done. Once
+ * only: a day whose session is already on record is left alone, and the stage
+ * moves on either way.
  */
 export function finishDayOne(run: DayOneRun, skipped: readonly string[] = [], now: number = Date.now()): void {
   const today = todayKey(now);
@@ -143,7 +157,7 @@ export function finishDayOne(run: DayOneRun, skipped: readonly string[] = [], no
 /**
  * Whether Day 1 went well: done, and not answered "Hard" (the first session
  * on record is Day 1, and its answer, when it was asked, is kept on it). The
- * App Store rating is asked for only after one (`useReviewOnThirdOpen`):
+ * App Store rating is asked for only after one (`useReviewOnThirdSession`):
  * somebody whose first two minutes were hard is not asked to rate the app.
  */
 export function dayOneWentWell(): boolean {
@@ -175,4 +189,36 @@ export function planSessionsLocked(looking: boolean, sessionCount: number = sess
  * sessions on record at each render, which a finished session causes. */
 export function usePlanSessionsLocked(): boolean {
   return planSessionsLocked(useLookingAround());
+}
+
+/** How long after Day 1 is filed its page sheet takes to slide away: what comes
+ * next (the setup) waits that long, as nothing may present over a leaving modal. */
+const SHEET_AWAY_MS = 800;
+
+/**
+ * Whether Day 1 is still ahead of somebody who has just bought: the tour armed
+ * and not yet on its second half, with no session or test on record (a phone
+ * with history skips the first session, as the tour does) and not the App Review
+ * account. The purchase's setup waits for it: the first session comes before
+ * the screens that ask things of her, and the root guard reads this to keep the
+ * tabs open on it. Held a moment past its end, for the sheet to go.
+ */
+export function useDayOneAhead(): boolean {
+  const state = useHomeTourState();
+  const stage = useHomeTourStage();
+  const reviewMode = useReviewMode();
+  const ahead = useMemo(() => {
+    if (state !== 'armed' || stage === 'tour' || reviewMode) return false;
+    return homeTourForced() || (retestResults().length === 0 && sessions().length === 0);
+  }, [state, stage, reviewMode]);
+  const [held, setHeld] = useState(false);
+  useEffect(() => {
+    if (ahead) {
+      setHeld(true);
+      return undefined;
+    }
+    const timer = setTimeout(() => setHeld(false), SHEET_AWAY_MS);
+    return () => clearTimeout(timer);
+  }, [ahead]);
+  return ahead || held;
 }

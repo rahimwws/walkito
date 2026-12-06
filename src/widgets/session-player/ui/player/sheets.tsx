@@ -2,8 +2,6 @@ import AlertCircleIcon from '@hugeicons/core-free-icons/AlertCircleIcon';
 import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
 import InformationCircleIcon from '@hugeicons/core-free-icons/InformationCircleIcon';
 import RepeatIcon from '@hugeicons/core-free-icons/RepeatIcon';
-import Video01Icon from '@hugeicons/core-free-icons/Video01Icon';
-import Image01Icon from '@hugeicons/core-free-icons/Image01Icon';
 import UnavailableIcon from '@hugeicons/core-free-icons/UnavailableIcon';
 import VolumeHighIcon from '@hugeicons/core-free-icons/VolumeHighIcon';
 import VolumeOffIcon from '@hugeicons/core-free-icons/VolumeOffIcon';
@@ -261,7 +259,7 @@ function MenuRow({ icon, label, onPress }: { icon: IconSvgElement; label: string
 
 /**
  * Bend's More: what the player does besides playing, as rows on a white card.
- * Sound, the instruction again, the drawing or the clip, the pain rule, and
+ * Sound, the instruction again, the pain rule, and
  * the two ways out of a move. A row left null is not offered.
  */
 export function MenuSheet({
@@ -270,8 +268,6 @@ export function MenuSheet({
   soundOn,
   onSound,
   onReplay,
-  media,
-  onMedia,
   onRule,
   onPain,
   onCantDo,
@@ -281,9 +277,6 @@ export function MenuSheet({
   soundOn: boolean;
   onSound: () => void;
   onReplay: (() => void) | null;
-  /** What is showing now, when both can be shown. */
-  media: 'video' | 'pose' | null;
-  onMedia: () => void;
   onRule: () => void;
   onPain: (() => void) | null;
   onCantDo: (() => void) | null;
@@ -293,14 +286,6 @@ export function MenuSheet({
     { key: 'sound', icon: soundOn ? VolumeHighIcon : VolumeOffIcon, label: soundOn ? t('player.tempo.on') : t('player.tempo.off'), onPress: onSound },
   ];
   if (onReplay != null) rows.push({ key: 'replay', icon: RepeatIcon, label: t('player.voice.replay'), onPress: onReplay });
-  if (media != null) {
-    rows.push({
-      key: 'media',
-      icon: media === 'pose' ? Video01Icon : Image01Icon,
-      label: media === 'pose' ? t('player.media.video') : t('player.media.pose'),
-      onPress: onMedia,
-    });
-  }
   rows.push({ key: 'rule', icon: InformationCircleIcon, label: t('player.painRule.title'), onPress: onRule });
   if (onPain != null) rows.push({ key: 'pain', icon: AlertCircleIcon, label: t('widgets.painButton'), onPress: onPain });
   if (onCantDo != null) rows.push({ key: 'cant', icon: UnavailableIcon, label: t('player.cantDo.button'), onPress: onCantDo });

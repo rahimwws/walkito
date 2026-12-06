@@ -13,25 +13,17 @@ import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
 import VolumeHighIcon from '@hugeicons/core-free-icons/VolumeHighIcon';
 import VolumeOffIcon from '@hugeicons/core-free-icons/VolumeOffIcon';
 import * as Haptics from 'expo-haptics';
-import { VideoView } from 'expo-video';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react-native';
-import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import Animated, {
-  Easing,
-  ReduceMotion,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { planMeta } from '@/entities/program';
 import { askForPlans, clearBrowsingLapsed, useLookingAround, useSessionsLocked } from '@/entities/purchase';
 import { CHROME_MAX_FONT_SCALE, bitepal, colors, fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { setSoundPrefs } from '@/shared/lib/sound';
+import { StepStage } from '@/shared/ui/step-photos';
 
 import { useSessionRun, type SessionViewProps } from '../model/use-session-run';
 import { CountIn } from './player/count-in';
@@ -48,7 +40,6 @@ import {
   cardStyle,
   ink,
   moveColor,
-  pastel,
 } from './player/kit';
 import { Rest } from './player/rest';
 import { CantDoSheet, InfoSheet, MenuSheet, PainRuleSheet, PainSheet } from './player/sheets';
@@ -63,9 +54,8 @@ const NUMERAL = 64;
 /** The ring on the timer card, BitePal's END button: fills as the move runs,
  * and finishes the set or the move on a tap. */
 const END_RING = 84;
-/** The clips are filmed upright, 9:16, on the studio grey. */
-const CLIP_SHAPE = 9 / 16;
-const EDGE_FADE = 22;
+/** The step photographs' shape, width over height. */
+const PHOTO_SHAPE = 4 / 3;
 
 /** "00:42", as BitePal's timer reads. */
 function clock(seconds: number): string {
@@ -117,24 +107,6 @@ function SessionLocked({ onBack, looking }: { onBack: () => void; looking: boole
   );
 }
 
-/** One side of an upright clip, melted into the studio grey around it. */
-function EdgeFade({ side }: { side: 'left' | 'right' }) {
-  const id = 'edge-' + side;
-  return (
-    <View style={[styles.edgeFade, side === 'left' ? { left: 0 } : { right: 0 }]}>
-      <Svg width="100%" height="100%">
-        <Defs>
-          <LinearGradient id={id} x1={side === 'left' ? '0' : '1'} y1="0" x2={side === 'left' ? '1' : '0'} y2="0">
-            <Stop offset="0" stopColor={ink.studio} stopOpacity={1} />
-            <Stop offset="1" stopColor={ink.studio} stopOpacity={0} />
-          </LinearGradient>
-        </Defs>
-        <Rect x="0" y="0" width="100%" height="100%" fill={'url(#' + id + ')'} />
-      </Svg>
-    </View>
-  );
-}
-
 /**
  * One session, playing, copied from Bend's player: the moves as segments at
  * the top centre between a round close and round Sound and More buttons; the
@@ -164,17 +136,10 @@ function SessionRun(props: SessionViewProps) {
     moveCount,
     move,
     last,
-    showPose,
     reading,
     remaining,
     repCount,
   } = run;
-
-  const poseOn = useSharedValue(0);
-  useEffect(() => {
-    poseOn.value = withTiming(showPose ? 1 : 0, { duration: 220, easing: Easing.out(Easing.quad), reduceMotion: ReduceMotion.System });
-  }, [showPose, poseOn]);
-  const poseStyle = useAnimatedStyle(() => ({ opacity: poseOn.value }));
 
   const center =
     ctaState === 'running'
@@ -205,13 +170,12 @@ function SessionRun(props: SessionViewProps) {
     .filter((part): part is string => part != null)
     .join(' · ');
   const index = step + 1;
-  const canSwitchMedia = run.wideClip && run.drawing != null && !finished;
   const exerciseId = current?.exercise?.id ?? null;
   const color = moveColor(exerciseId);
   const nextId = run.plan[step + 1]?.exercise?.id ?? null;
 
-  const disc = Math.round(Math.min(width - 2 * 56, height * (large ? 0.22 : 0.28), 340));
-  const clipSize = Math.round(disc * 0.9);
+  const photoW = Math.round(Math.min(width - 2 * (SIDE - 4) - 40, height * (large ? 0.2 : 0.3) * PHOTO_SHAPE, 420));
+  const photographed = run.steps.length > 0;
 
   const ask = (open: () => void) => {
     run.pauseForQuestion();
@@ -256,46 +220,27 @@ function SessionRun(props: SessionViewProps) {
         showsVerticalScrollIndicator={false}
         bounces={false}>
         <View style={styles.moveCard}>
-          <View
-            style={[styles.disc, { width: disc, height: disc, borderRadius: disc / 2, backgroundColor: pastel(color) }]}
-            accessible
-            accessibilityRole="progressbar"
-            accessibilityLabel={t('widgets.sessionPositionLong', { index, total: moveCount })}
-            accessibilityValue={{ min: 0, max: moveCount, now: finished ? moveCount : step }}>
-            <View style={[styles.clip, { width: clipSize, height: clipSize, borderRadius: clipSize / 2 }]}>
-              <VideoView
-                style={[styles.video, run.mirrored && styles.mirrored]}
-                player={run.player}
-                nativeControls={false}
-                contentFit={run.wideClip ? 'cover' : 'contain'}
-              />
-              {!run.wideClip && (
-                <View pointerEvents="none" style={styles.edgeRow}>
-                  <View style={styles.edgeSpacer} />
-                  <View style={styles.edgeBox}>
-                    <EdgeFade side="left" />
-                    <EdgeFade side="right" />
-                  </View>
-                  <View style={styles.edgeSpacer} />
-                </View>
-              )}
-              {run.wideClip && run.drawing != null && (
-                <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.pose, poseStyle]}>
-                  <Image source={run.drawing} resizeMode="contain" style={styles.poseImage} accessibilityIgnoresInvertColors />
-                </Animated.View>
-              )}
-              {run.clipFailed && !showPose && (
-                <View style={styles.clipFailed} pointerEvents="none">
-                  <Text style={styles.clipFailedText}>{t('widgets.clipFailed')}</Text>
-                </View>
-              )}
-            </View>
-          </View>
+          {photographed ? (
+            <StepStage
+              exerciseId={exerciseId ?? ''}
+              index={run.stepIndex}
+              onSelect={run.selectStep}
+              width={photoW}
+              mirrored={run.mirrored}
+            />
+          ) : (
+            <MoveCircle exerciseId={exerciseId} size={Math.round(photoW / 2)} style={styles.disc} />
+          )}
 
           {(run.carryOn || run.swapNote != null) && (
             <Text style={styles.note} accessibilityLiveRegion="polite">
               {run.carryOn ? t('widgets.painCarryOn') : run.swapNote}
             </Text>
+          )}
+          {!finished && props.playlist?.[step]?.isNew === true && (
+            <View style={styles.newTag}>
+              <Text style={styles.newTagText}>{t('player.newToday')}</Text>
+            </View>
           )}
           <View style={styles.nameRow}>
             <Text maxFontSizeMultiplier={TITLE_SCALE} accessibilityLabel={run.spokenMove} style={styles.name}>
@@ -444,8 +389,6 @@ function SessionRun(props: SessionViewProps) {
         soundOn={run.sound.tempo}
         onSound={() => setSoundPrefs({ tempo: !run.sound.tempo })}
         onReplay={run.canReplay ? run.replayInstruction : null}
-        media={canSwitchMedia ? (showPose ? 'pose' : 'video') : null}
-        onMedia={() => run.setMedia(showPose ? 'video' : 'pose')}
         onRule={() => {
           setMenuOpen(false);
           ask(() => run.setRuleOpen(true));
@@ -504,8 +447,9 @@ function SessionRun(props: SessionViewProps) {
         moves={moveCount}
         sets={run.plan.reduce((sum, entry) => sum + (entry.timeline?.find((segment) => segment.kind === 'work')?.sets ?? 1), 0)}
         minutes={run.doseMinutes}
-        dayNumber={override == null && title == null ? day.day : null}
+        dayNumber={override == null && (title == null || props.dayOne === true) ? day.day : null}
         feedback={feedback}
+        dayOne={props.dayOne === true}
         startedAt={run.startedAt.current.getTime()}
         onClose={() => {
           // Once: Close can land twice while the screen fades.
@@ -522,7 +466,6 @@ function SessionRun(props: SessionViewProps) {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: ink.page },
-  mirrored: { transform: [{ scaleX: -1 }] },
   hidden: { opacity: 0 },
   dim: { color: colors.text3 },
   pressed: { opacity: 0.55 },
@@ -545,25 +488,6 @@ const styles = StyleSheet.create({
   body: { flexGrow: 1, paddingTop: 8, paddingHorizontal: SIDE - 4, gap: 12 },
   moveCard: { ...cardStyle, alignItems: 'center', paddingHorizontal: 20, paddingTop: 20, paddingBottom: 18, gap: 6 },
   disc: { alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
-  clip: { overflow: 'hidden', backgroundColor: ink.studio },
-  video: { flex: 1 },
-  edgeRow: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, flexDirection: 'row' },
-  edgeSpacer: { flex: 1 },
-  edgeBox: { height: '100%', aspectRatio: CLIP_SHAPE },
-  edgeFade: { position: 'absolute', top: 0, bottom: 0, width: EDGE_FADE },
-  pose: { backgroundColor: ink.card },
-  poseImage: { width: '100%', height: '100%' },
-  clipFailed: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 24,
-  },
-  clipFailedText: { ...fonts.regular(17), color: ink.text, textAlign: 'center' },
   note: { ...fonts.regular(17), color: ink.grey, textAlign: 'center' },
   nameRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 8 },
   name: { ...fonts.heavy(26, -0.4), color: ink.text, textAlign: 'center', flexShrink: 1 },
@@ -575,6 +499,8 @@ const styles = StyleSheet.create({
     backgroundColor: bitepal.selectedSoft,
   },
   pillText: { ...fonts.semibold(17), color: bitepal.selected, textAlign: 'center' },
+  newTag: { alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, backgroundColor: bitepal.selectedSoft },
+  newTagText: { ...fonts.semibold(17), color: bitepal.selected },
   timerCard: { ...cardStyle, padding: 20, gap: 12 },
   timerTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   timerTopStacked: { flexDirection: 'column', alignItems: 'flex-start' },

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 // The manifest module itself rather than the `@/shared/config` barrel: the
 // barrel also loads the font files, which the unit tests cannot evaluate.
-import { CLIPS } from '@/shared/config/clip-manifest';
+import { PHOTOGRAPHED } from '@/shared/config/photos';
 import { track, type SessionFeel } from '@/shared/lib/analytics';
 import { kv } from '@/shared/lib/storage';
 
@@ -29,6 +29,7 @@ import {
   addDays,
   buildWeek,
   DEFAULT_LEVELS,
+  FIRST_TEST_DAY,
   TEST_EVERY_DAYS,
   TEST_EVERY_DAYS_AFTER_GOAL,
   weekIndexFor,
@@ -348,6 +349,16 @@ export function stepDownOwed(): number {
   return Number.isFinite(n) ? n : 0;
 }
 
+/**
+ * Tomorrow's session one step lighter: the same step back an "it hurt" session
+ * owes (`stepDownOwed`), one session's worth. Never lowers one already owed.
+ */
+export function lightenNextSession(): void {
+  if (stepDownOwed() >= 1) return;
+  kv.set(STEP_DOWN_KEY, '1');
+  requestPlanPush();
+}
+
 export type CantDoReason = 'no_step' | 'no_band' | 'no_towel' | 'no_pillow' | 'no_ball' | 'hurts';
 
 export type ExercisePref = { cantDo?: CantDoReason; skipCount: number };
@@ -602,13 +613,17 @@ function mean(values: readonly (number | null)[]): number | null {
 }
 
 /**
- * When the next test is due: the first day of the plan, then every 14 days
- * after the last one — every 28 once any goal has been reached.
+ * When the next test is due: on programme day 5 for the first one (it then
+ * lands on the first training day on or after it, `buildWeek`), then every 14
+ * days after the last one — every 28 once any goal has been reached.
+ *
+ * Not on Day 2 any more: Day 1 is two easy minutes, Day 2 a real session with
+ * one new move, and the first Foot Check waits until she has met the moves.
  */
 export function testDue(): string {
   const results = retestResults();
   const start = programState().startDate;
-  if (results.length === 0) return start;
+  if (results.length === 0) return addDays(start, FIRST_TEST_DAY - 1);
   const lastDay = results[results.length - 1].dayNumber;
   const lastDate = addDays(start, lastDay - 1);
   const anyReached = goals().some((g) => g.status !== 'active');
@@ -760,7 +775,7 @@ export function eligibilityFor(dateKey: string): Omit<EligibilityContext, 'settl
   const cantDo = new Set(Object.entries(prefs).filter(([, p]) => p.cantDo != null).map(([id]) => id));
   const standing = sessions().filter((s) => s.exercises.some((e) => e.id === 'short_foot_double' && e.status === 'done')).length;
   return {
-    clips: new Set(Object.keys(CLIPS)),
+    clips: PHOTOGRAPHED,
     equipmentMissing: settings.equipmentMissing,
     cantDo,
     painLast14: painSeries(dateKey, 14),
@@ -781,6 +796,11 @@ function feedbackBetween(from: string, to: string): SessionFeedback[] {
   return sessions()
     .filter((s) => s.source === 'plan' && s.date >= from && s.date <= to)
     .map((s) => ({ date: s.date, feedback: s.feedback, exerciseIds: s.exercises.filter((e) => e.status === 'done').map((e) => e.id) }));
+}
+
+/** Every move on file as done, for the first week's "New today". */
+function doneExerciseIds(): Set<string> {
+  return new Set(sessions().flatMap((s) => s.exercises.filter((e) => e.status === 'done').map((e) => e.id)));
 }
 
 function build(weekStart: string, now: number, keepBefore?: string): WeekPlan {
@@ -814,6 +834,8 @@ function build(weekStart: string, now: number, keepBefore?: string): WeekPlan {
     seenBefore: seen,
     testDue: testDue(),
     testFrom: testFromOn(today),
+    firstTest: retestResults().length === 0,
+    doneIds: doneExerciseIds(),
   });
   if (keepBefore != null && store[weekStart] != null) {
     // A rebuild mid-week keeps the days already lived — and the day it starts

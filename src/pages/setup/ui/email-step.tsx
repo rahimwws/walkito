@@ -94,7 +94,7 @@ export function EmailStep({ onDone }: { onDone: () => void }) {
           }}
           hitSlop={8}
           style={({ pressed }) => [styles.later, pressed && { opacity: 0.6 }]}>
-          <Text style={[styles.laterText, { color: meter.caption }]}>{t('setup.save.later')}</Text>
+          <Text style={[styles.laterText, { color: meter.caption }]}>{t('setup.skip')}</Text>
         </Pressable>
       </View>
     </KeyboardAvoidingView>

@@ -9,6 +9,8 @@ export const QUICK_EN = {
   'quick.situations': 'Situations',
   'quick.bodyParts': 'Body parts',
   'quick.allMoves': 'All moves',
+  'quick.fromPlan': 'From your plan',
+  'quick.otherMoves': 'More moves',
   'quick.showAll': 'Show all',
 
   // ── The five ──────────────────────────────────────────────────────────────

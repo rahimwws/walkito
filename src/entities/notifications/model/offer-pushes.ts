@@ -1,8 +1,10 @@
 import * as Notifications from 'expo-notifications';
 
-import { getLanguage, translatorFor } from '@/shared/lib/i18n';
+import { toDateKey } from '@/entities/program';
+import { getLanguage, translatorFor, type Language } from '@/shared/lib/i18n';
 import { kv } from '@/shared/lib/storage';
 
+import { announceReminders } from './announce';
 import type { Message } from './copy';
 import {
   DAY_ONE_REMINDERS,
@@ -16,6 +18,7 @@ import {
 import { firstStepPendingAt } from './first-step-push';
 import { CHANNEL_ID, ensureNotificationChannel, notificationsAllowed } from './notifications';
 import { offerPushesAllowed } from './offer-prefs';
+import { doneSoFar } from './signals';
 
 /**
  * The local notifications around the paywall: the reminder before a free
@@ -64,41 +67,116 @@ export async function cancelComebackPushes(): Promise<void> {
   }
 }
 
-/** What the trial reminder says. `price` is the store's yearly price, as the
- * plan reported it when the trial was bought. */
-export function trialEndingMessage(price: string, daysBefore: number): Message {
-  const t = translatorFor(getLanguage());
+/** The period a trial turns into, as the push says it. */
+export type RenewalPeriod = 'week' | 'month' | 'year';
+
+const PERIOD_KEYS = {
+  week: 'homeOffer.push.periodWeek',
+  month: 'homeOffer.push.periodMonth',
+  year: 'homeOffer.push.periodYear',
+} as const;
+
+/** What the trial reminder says. `price` is the store's price for the plan the
+ * trial turns into, `period` that plan's billing period ("a month", "a year"),
+ * and `done` what she has done so far: the body leads with that, and with
+ * nothing done says the plan is waiting rather than counting zeros. */
+export function trialEndingMessage(
+  price: string,
+  daysBefore: number,
+  period: RenewalPeriod,
+  done: { sessions: number; minutes: number },
+  language: Language = getLanguage(),
+): Message {
+  const t = translatorFor(language);
+  const phrase = t(PERIOD_KEYS[period]);
   return {
     title: t('homeOffer.push.trialEndsTitle', { count: daysBefore }),
-    body: t('homeOffer.push.trialEndsBody', { price }),
+    body:
+      done.sessions > 0
+        ? t('homeOffer.push.trialEndsSoFar', {
+            sessions: t('notifications.countSessions', { count: done.sessions }),
+            minutes: t('notifications.countMinutes', { count: done.minutes }),
+            price,
+            period: phrase,
+          })
+        : t('homeOffer.push.trialEndsNone', { price, period: phrase }),
   };
+}
+
+/** What the free trial's reminder was asked for, kept so it can be laid again
+ * (with what she has done by then) and laid late, after a permission that
+ * came after the purchase. */
+export type TrialReminder = {
+  /** When the free trial ends, ms since the epoch. */
+  trialEndsAt: number;
+  price: string;
+  daysBefore: number;
+  period: RenewalPeriod;
+};
+
+const TRIAL_REMINDER_KEY = 'notifications/trial-reminder';
+
+function readTrialReminder(): TrialReminder | null {
+  try {
+    const raw = JSON.parse(kv.getString(TRIAL_REMINDER_KEY) ?? 'null') as Partial<TrialReminder> | null;
+    if (
+      raw == null ||
+      typeof raw.trialEndsAt !== 'number' ||
+      typeof raw.price !== 'string' ||
+      typeof raw.daysBefore !== 'number' ||
+      (raw.period !== 'week' && raw.period !== 'month' && raw.period !== 'year')
+    ) {
+      return null;
+    }
+    return { trialEndsAt: raw.trialEndsAt, price: raw.price, daysBefore: raw.daysBefore, period: raw.period };
+  } catch {
+    return null;
+  }
+}
+
+/** The day the trial's reminder is laid for, as a date key, or null. */
+export function trialEndingDay(): string | null {
+  const reminder = readTrialReminder();
+  return reminder == null ? null : toDateKey(new Date(reminder.trialEndsAt - reminder.daysBefore * DAY_MS));
 }
 
 /**
  * The reminder the trial offer promises: `daysBefore` days before the free
  * trial ends, at the time of day it was started.
  *
- * Replaces any earlier one (one identifier). Skipped, and reported as not
- * scheduled, when that moment is already past: a trial too short to be
- * reminded about is not one this app sells, and a date trigger in the past
- * would fire the instant it was laid.
+ * Asked for once and kept: it is laid now when permission is already given,
+ * laid again at every open (`layTrialReminder`, so its "so far" is current),
+ * and laid the moment permission comes if it is asked for after the purchase.
+ * Never asks for permission itself: the purchase is not the moment (the sign-in
+ * screen is behind it). Skipped, and reported as not laid, when that moment is
+ * already past: a trial too short to be reminded about is not one this app
+ * sells, and a date trigger in the past would fire the instant it was laid.
  */
 export async function scheduleTrialReminder({
   trialEndsAt,
   price,
   daysBefore,
+  period,
   now = Date.now(),
-}: {
-  /** When the free trial ends, ms since the epoch. */
-  trialEndsAt: number;
-  price: string;
-  daysBefore: number;
-  now?: number;
-}): Promise<boolean> {
-  const at = trialEndsAt - daysBefore * DAY_MS;
-  if (at - now < MIN_LEAD_MS) return false;
+}: TrialReminder & { now?: number }): Promise<boolean> {
+  if (trialEndsAt - daysBefore * DAY_MS - now < MIN_LEAD_MS) return false;
+  kv.set(TRIAL_REMINDER_KEY, JSON.stringify({ trialEndsAt, price, daysBefore, period }));
+  return layTrialReminder(now);
+}
+
+/** Lays (again) the reminder that was asked for, if permission allows and its
+ * moment is still ahead; forgets one whose moment has passed. */
+export async function layTrialReminder(now: number = Date.now()): Promise<boolean> {
+  const reminder = readTrialReminder();
+  if (reminder == null) return false;
+  const at = reminder.trialEndsAt - reminder.daysBefore * DAY_MS;
+  if (at - now < MIN_LEAD_MS) {
+    kv.remove(TRIAL_REMINDER_KEY);
+    return false;
+  }
+  if (!(await notificationsAllowed())) return false;
   await ensureNotificationChannel();
-  const message = trialEndingMessage(price, daysBefore);
+  const message = trialEndingMessage(reminder.price, reminder.daysBefore, reminder.period, doneSoFar());
   try {
     await Notifications.cancelScheduledNotificationAsync(TRIAL_ENDING_ID).catch(() => undefined);
     // The crown and key on iPhone, the expiry notice's picture.
@@ -111,6 +189,7 @@ export async function scheduleTrialReminder({
         channelId: CHANNEL_ID,
       },
     });
+    announceReminders('trial-ending', [{ dateKey: toDateKey(new Date(at)), kind: 'trial_ending' }]);
     return true;
   } catch (error) {
     console.warn('[notifications] trial reminder did not schedule:', error);

@@ -7,6 +7,9 @@ import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'reac
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { storyOf } from '@/entities/profile';
+import { sessions } from '@/entities/program';
+import { requestDayOneStart } from '@/entities/session';
+import { DAY_ONE_MINUTES } from '@/features/home-tour';
 import { colors, fonts, target } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
@@ -16,15 +19,19 @@ import { requestProgram } from '@/shared/lib/program';
  * "You're in": once, after a purchase or a restore, as the app opens up.
  *
  * Nike-minimal (addendum v2): white, a big black tick, the title, the plan's
- * name, one line, and one black capsule that goes to Today with today's
- * session started (`requestProgram`, which the tabs act on). A one-way door:
- * gestures and Android's back are off. Nothing celebrates.
+ * name, one line, and one black capsule. With no session on record the capsule
+ * is "Day 1 is ready · 2 min" and starts the two-minute Day 1 on Home
+ * (`requestDayOneStart`: the same run as Home's "Day 1" card), never the Foot
+ * Check; once there is one, it goes to Today with today's session started
+ * (`requestProgram`, which the tabs act on). A one-way door: gestures and
+ * Android's back are off. Nothing celebrates.
  */
 export function YoureInPage() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const t = useT();
   const [story] = useState(storyOf);
+  const [dayOneOwed] = useState(() => sessions().length === 0);
 
   useEffect(() => {
     track('purchase_welcome_viewed');
@@ -35,7 +42,8 @@ export function YoureInPage() {
   const start = () => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     track('purchase_welcome_started');
-    requestProgram({ kind: 'today' });
+    if (dayOneOwed) requestDayOneStart();
+    else requestProgram({ kind: 'today' });
     navigation.goBack();
   };
 
@@ -47,13 +55,15 @@ export function YoureInPage() {
           {t('offer.welcome.title')}
         </Text>
         {story != null && <Text style={styles.plan}>{t(`story.plan.${story.kind}`)}</Text>}
-        <Text style={styles.line}>{t('offer.welcome.line')}</Text>
+        <Text style={styles.line}>{t(dayOneOwed ? 'offer.welcome.dayOneLine' : 'offer.welcome.line')}</Text>
       </ScrollView>
       <Pressable
         accessibilityRole="button"
         onPress={start}
         style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
-        <Text style={styles.buttonLabel}>{t('offer.welcome.cta')}</Text>
+        <Text style={styles.buttonLabel}>
+          {dayOneOwed ? t('offer.welcome.dayOneCta', { minutes: DAY_ONE_MINUTES }) : t('offer.welcome.cta')}
+        </Text>
       </Pressable>
     </View>
   );

@@ -61,7 +61,7 @@ export const OFFER3_EN = {
   'offer3.get.title': 'What’s in your plan',
   'offer3.get.plan': 'Your full plan, in short sessions',
   'offer3.get.morning': 'The 2-minute routine before your first step',
-  'offer3.get.checks': 'A check every two weeks to see what changed',
+  'offer3.get.checks': 'A first check in your first week, then every two weeks',
   'offer3.get.flare': 'Short routines for flare-up days',
   'offer3.legal.terms': 'Terms',
   'offer3.legal.privacy': 'Privacy',
@@ -73,4 +73,8 @@ export const OFFER3_EN = {
   'offer3.state.noPlansBody': 'Try again in a moment, or go on with Day 1 for free.',
   'offer3.state.retry': 'Try again',
   'offer3.cancelSheet.hint': 'One tap. It helps us fix what’s unclear.',
+
+  // The rail's middle row when no reminder can reach her (notifications
+  // refused): the reminder is not promised, the way out still is.
+  'offer3.rail.noReminder': 'Cancel any time before the first payment',
 } as const satisfies Record<string, SourceEntry>;

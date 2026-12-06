@@ -579,6 +579,34 @@ export function checkInOn(dayNumber: number): PainEntry | null {
   return entriesOf(logs[dayNumber]).find((entry) => entry.kind !== 'flare') ?? null;
 }
 
+/**
+ * The first check-in on file and the day it was made, or null. The onboarding's
+ * morning number is the first one, so "Day 1: 6 → today: 5" reads off it.
+ */
+export function firstCheckIn(): { day: number; score: number } | null {
+  const days = Object.keys(logs)
+    .map(Number)
+    .sort((a, b) => a - b);
+  for (const day of days) {
+    const entry = checkInOn(day);
+    if (entry != null) return { day, score: entry.score };
+  }
+  return null;
+}
+
+/** The newest check-in before `dayNumber`, or null: what today is read against. */
+export function checkInBefore(dayNumber: number): { day: number; score: number } | null {
+  const days = Object.keys(logs)
+    .map(Number)
+    .filter((day) => day < dayNumber)
+    .sort((a, b) => b - a);
+  for (const day of days) {
+    const entry = checkInOn(day);
+    if (entry != null) return { day, score: entry.score };
+  }
+  return null;
+}
+
 /** The day's last "it hurts right now", or null. */
 export function lastFlareOn(dayNumber: number): PainEntry | null {
   const flares = entriesOf(logs[dayNumber]).filter((entry) => entry.kind === 'flare');

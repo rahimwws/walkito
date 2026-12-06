@@ -68,11 +68,9 @@ const FEET_Y = (pointingRig.ground[1] - pointingRig.box.y) / pointingRig.box.siz
 /** Between his fingertip and the card's edge. */
 const POINT_GAP = 4;
 
-/** A card stands in front for one pass of its clip, and never longer than
- * this: `big_toe_lift` runs twenty seconds. */
-const DWELL_MAX_S = 10.5;
-/** Until the clip has said how long it is. Most run eight seconds. */
-const DWELL_FALLBACK_S = 8;
+/** A card stands in front for one turn of its three photographs, three
+ * seconds each, whatever the move. */
+const DWELL_S = 9;
 /** How close to a whole card the scroll has to be to count as settled. */
 const SETTLE_EPS = 0.02;
 
@@ -225,7 +223,6 @@ export function WeekDeck({ cards, daysPerWeek, minutes, mirrored, squash, onView
   /** The scroll in flight is the deck's own, not the user's. */
   const autoStep = useRef(false);
   const completed = useRef(false);
-  const duration = useRef<number | null>(null);
   const viewerRef = useRef(onViewerChange);
   viewerRef.current = onViewerChange;
 
@@ -273,7 +270,6 @@ export function WeekDeck({ cards, daysPerWeek, minutes, mirrored, squash, onView
     setActive(index);
     setStarted(false);
     setTyped(false);
-    duration.current = null;
     fill.value = autoOnRef.current ? 0 : 1;
   };
   const handleFront = useCallback((index: number) => onFront.current(index), []);
@@ -341,7 +337,7 @@ export function WeekDeck({ cards, daysPerWeek, minutes, mirrored, squash, onView
       cancelAnimation(fill);
       return;
     }
-    const total = Math.min(duration.current ?? DWELL_FALLBACK_S, DWELL_MAX_S) * 1000;
+    const total = DWELL_S * 1000;
     fill.value = withTiming(
       1,
       { duration: Math.max(0, 1 - fill.value) * total, easing: Easing.linear, reduceMotion: ReduceMotion.Never },
@@ -411,9 +407,6 @@ export function WeekDeck({ cards, daysPerWeek, minutes, mirrored, squash, onView
     // "Look": once, as the first clip starts. After the wave, never through it.
     if (waveDone.current) playCoach('poke');
     else pokeAfterWave.current = true;
-  };
-  const onDuration = (seconds: number) => {
-    duration.current = seconds;
   };
   const onViewer = (open: boolean) => {
     setViewerOpen(open);
@@ -546,7 +539,6 @@ export function WeekDeck({ cards, daysPerWeek, minutes, mirrored, squash, onView
                             : undefined
                         }
                         onFirstFrame={onFirstFrame}
-                        onDuration={onDuration}
                         onViewerChange={onViewer}
                       />
                     ))}

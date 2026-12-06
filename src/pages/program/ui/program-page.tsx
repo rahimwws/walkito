@@ -30,6 +30,8 @@ import {
   painOn,
   planSessionDone,
   planSettings,
+  programState,
+  dayNumberFor,
   planWeekOf,
   RETEST_MINUTES,
   RETEST_TESTS,
@@ -55,7 +57,9 @@ import {
 import { useHealthSignals, todayHealthInputs } from '@/entities/health';
 import { protocolById, recommendProtocol, requestProtocol } from '@/entities/protocols';
 import { askForPlans, lookingAround, useLookingAround } from '@/entities/purchase';
+import { requestDayOneStart } from '@/entities/session';
 import { answerLockedPlanTap, usePlanSessionsLocked } from '@/features/home-tour';
+import { track } from '@/shared/lib/analytics';
 import { bitepal, colors as tokens, fonts, palette, space } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
 import { clearProgramRequest, PROGRAM_MS, useProgram, useProgramRequest } from '@/shared/lib/program';
@@ -246,6 +250,7 @@ export function ProgramPage() {
         return;
       }
       startedAt.current = Date.now();
+      if (running.kind === 'session' && dayNumberFor(programState(), running.date) === 2) track('day2_session_started');
       setSession(running);
       setRun((n) => n + 1);
       program?.openDetail();
@@ -256,6 +261,13 @@ export function ProgramPage() {
   const startToday = useCallback(
     (short = false, withDetail = false) => {
       if (adjusted.type === 'test') {
+        // Nobody with no session on record meets the Foot Check as what "today"
+        // starts: the two easy minutes come first, from Home.
+        if (sessions().length === 0) {
+          program?.close();
+          requestDayOneStart();
+          return;
+        }
         start({ kind: 'test', review: false });
         return;
       }

@@ -153,7 +153,8 @@ export type ChargeStop = { at: number; text: string };
  * The chosen plan's first charges with their dates, for the rail under the
  * cards: a free trial's today, reminder and first payment (the reminder only
  * when the trial is longer than it, `reminderDays` before the end, which is
- * when `remindBeforeTrialEnds` lays it); a lower first period's today and
+ * when `remindBeforeTrialEnds` lays it; `reminds` false when no reminder can
+ * reach her, and that row then promises none); a lower first period's today and
  * the regular price after it. Null for a plain price or a one-time payment,
  * which have nothing to lay out. The first stop is always today.
  */
@@ -163,6 +164,7 @@ export function chargeTimeline(
   now: number,
   reminderDays: number,
   t: Translate,
+  reminds = true,
 ): ChargeStop[] | null {
   if (plan == null) return null;
   const offer = offerOn(kind, plan);
@@ -171,7 +173,7 @@ export function chargeTimeline(
     if (days == null || days <= reminderDays) return null;
     return [
       { at: now, text: t('offer.timeline.todayFree') },
-      { at: now + (days - reminderDays) * DAY_MS, text: t('offer.timeline.reminder') },
+      { at: now + (days - reminderDays) * DAY_MS, text: t(reminds ? 'offer.timeline.reminder' : 'offer3.rail.noReminder') },
       { at: now + days * DAY_MS, text: t('offer.timeline.charge', { price: plan.priceString }) },
     ];
   }

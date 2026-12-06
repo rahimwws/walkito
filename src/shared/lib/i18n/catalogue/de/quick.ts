@@ -6,6 +6,8 @@ export const QUICK_DE = {
   'quick.situations': 'Situationen',
   'quick.bodyParts': 'Körperbereiche',
   'quick.allMoves': 'Alle Übungen',
+  'quick.fromPlan': 'Aus deinem Plan',
+  'quick.otherMoves': 'Weitere Übungen',
   'quick.showAll': 'Alle zeigen',
 
   'quick.flare.title': 'Tut gerade weh',

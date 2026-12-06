@@ -34,6 +34,13 @@ export type NotificationOpenType =
   | 'referral-redeemed'
   | 'other';
 
+/** Where the notification permission was asked from: the onboarding's notify
+ * step, the free trial's reminder, the Day 1 done screen, or Settings. */
+export type NotificationPlacement = 'onboarding' | 'trial_reminder' | 'day1_done' | 'settings';
+
+/** What brought the app to the front. */
+export type AppSource = 'icon' | 'notification' | 'widget' | 'deeplink';
+
 /** The after-session check-in's four answers: "Easy", "About right", "Hard",
  * "It hurt". */
 export type SessionFeel = 'easy' | 'right' | 'hard' | 'hurt';
@@ -140,7 +147,7 @@ export type AnalyticsEvents = {
    * cards, so a place says nothing, while which moves fill it follows the
    * pain answers. */
   first_week_move_viewed: { index: number; auto: boolean };
-  /** A card's clip opened full screen. */
+  /** A card's step photographs opened large. */
   first_week_expanded: { index: number };
   /** The deck's last card was reached, by a swipe or by itself. */
   first_week_deck_completed: { auto: boolean };
@@ -412,7 +419,15 @@ export type AnalyticsEvents = {
    * Day 1 reminder, `plan` which of the plan's own nudges. `trial_day` is the
    * day of a running free trial the tap fell on (1 is the trial's first),
    * absent outside a trial. */
-  notification_opened: { type: NotificationOpenType; reminder?: 1 | 2; plan?: string; trial_day?: number };
+  notification_opened: {
+    type: NotificationOpenType;
+    reminder?: 1 | 2;
+    plan?: string;
+    /** For a trial-week push, which of its reasons it was (`ready`, `note`,
+     * `new`, `check`, `score`, `progress`, `week2`…). */
+    reason?: string;
+    trial_day?: number;
+  };
 
   // ── Home tour ────────────────────────────────────────────────────────────
   /** "Start" on the "Day 1" card over Home, after the purchase or the skip:
@@ -507,6 +522,8 @@ export type AnalyticsEvents = {
   /** The email screen after the first purchase: an address given, or passed. */
   setup_email_saved: Record<string, never>;
   setup_email_skipped: Record<string, never>;
+  /** "Skip" under the Health screen's button, after the purchase. */
+  setup_health_skipped: Record<string, never>;
   /** Settings → Email changed. The toggles' new state, nothing else. */
   email_prefs_changed: { tips: boolean; weekly: boolean };
   /** Settings → Email → Unsubscribe from all. */
@@ -526,10 +543,28 @@ export type AnalyticsEvents = {
    * `notify` step, or from the trial reminder for somebody not yet asked.
    * Only whether it was allowed, and only when the system really asked: a
    * permission already given or already refused sends nothing. */
-  notifications_answered: { granted: boolean };
+  notifications_answered: { granted: boolean; placement?: NotificationPlacement };
   // The same answer is kept on the person as `notifications_permission`
   // (`NotificationsPermission`), read again from the system at every return
   // to the foreground, since it can be changed in iOS Settings at any time.
+
+  /** One push of the first week's ladder (or the trial reminder) was laid on
+   * the phone's calendar: `day_index` is how many days after the first day it
+   * is for (1 is the morning after Day 1), `kind` its reason. Sent in one
+   * batch per laying, only for a push that was not laid before, and never with
+   * anything about her body. */
+  reminder_scheduled: { day_index: number; kind: string };
+  /** The app came to the front. `source` says what brought it: the icon, a
+   * notification tap, the widget or a link; `cold` is true when the process
+   * was started for it. Counted once per coming forward, not for background
+   * wake-ups. */
+  app_foregrounded: { source: AppSource; cold: boolean };
+  /** The app was opened on a day of the free trial: once per trial day (1 is
+   * the trial's first), whatever brought her. */
+  trial_day_opened: { trial_day: number };
+  /** Somebody left the Foot Check's intro without starting it. `from` is how:
+   * the close button, "Test tomorrow", or the screen going away under it. */
+  test_intro_left: { from: 'close' | 'tomorrow' | 'away' };
 
   // ── Instagram ────────────────────────────────────────────────────────────
   /** The "follow Walkito on Instagram" sheet came up: by itself on the third
@@ -576,6 +611,19 @@ export type AnalyticsEvents = {
   /** "Connect Health" on Progress's "Your week on your feet", and how the
    * system's request went, as the setup step names it. Never a reading. */
   on_feet_connect_tapped: { outcome: 'unavailable' | 'declined' | 'empty' | 'ready' };
+
+  // ── The first 72 hours ───────────────────────────────────────────────────
+  /** The plan's session of programme day 2 was started / finished. */
+  day2_session_started: Record<string, never>;
+  day2_session_completed: Record<string, never>;
+  /** The "How were your first steps today?" row on Home was answered. The
+   * day of the programme, never the score. */
+  morning_score_logged: { day: number };
+  /** The Day 1 done screen's "Tomorrow at 7:00. Remind you?" card was shown,
+   * and answered ("Remind me" asks the system; `granted` is its answer; "Not
+   * now" is false without asking). */
+  notif_ask_day1_shown: Record<string, never>;
+  notif_ask_day1_answered: { granted: boolean };
 };
 
 export type AppUpdateKind = 'ota' | 'store';

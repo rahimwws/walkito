@@ -80,6 +80,14 @@ export const HOME_OFFER_IT = {
     one: 'La tua prova gratuita finisce tra {count} giorno',
     other: 'La tua prova gratuita finisce tra {count} giorni',
   },
-  'homeOffer.push.trialEndsBody':
-    'Dopo, l’abbonamento a Walkito si rinnova a {price} all’anno. Se non fa per te, disdici prima nelle impostazioni degli abbonamenti.',
+
+  // ── The trial-ending push: value first, the plan's own period ────────────
+  // `{period}` is one of the three phrases below, from the product the trial
+  // turns into; `{sessions}` and `{minutes}` are `notifications.countSessions`
+  // and `notifications.countMinutes`.
+  'homeOffer.push.periodMonth': 'al mese',
+  'homeOffer.push.periodYear': 'all’anno',
+  'homeOffer.push.periodWeek': 'a settimana',
+  'homeOffer.push.trialEndsSoFar': 'Finora: {sessions}, {minutes}. Poi {price} {period}; annulli quando vuoi.',
+  'homeOffer.push.trialEndsNone': 'Il tuo piano è pronto e ti aspetta. Poi {price} {period}; annulli quando vuoi.',
 };

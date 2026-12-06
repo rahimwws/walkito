@@ -2,7 +2,7 @@ import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
-import { setPerson, track, type NotificationsPermission } from '@/shared/lib/analytics';
+import { setPerson, track, type NotificationPlacement, type NotificationsPermission } from '@/shared/lib/analytics';
 import { getLanguage, translatorFor } from '@/shared/lib/i18n';
 import { currentUserId, supabase } from '@/shared/lib/supabase';
 
@@ -132,6 +132,20 @@ export async function notificationsAllowed(): Promise<boolean> {
 }
 
 /**
+ * Whether the system's dialog can still be shown: the question has not been
+ * answered. False once it is granted (nothing to ask) or refused for good (it
+ * cannot be asked again).
+ */
+export async function notificationsAskable(): Promise<boolean> {
+  try {
+    const { granted, canAskAgain, status } = await Notifications.getPermissionsAsync();
+    return !granted && canAskAgain && status === 'undetermined';
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Asks, and reports what came back.
  *
  * iOS only ever presents this dialog once per install, which is exactly why
@@ -143,7 +157,7 @@ export async function notificationsAllowed(): Promise<boolean> {
  * system is asked: until 1.0.13 nothing recorded it, so nobody could say what
  * share of the people a reminder is meant for can receive one.
  */
-export async function requestNotificationAccess(): Promise<boolean> {
+export async function requestNotificationAccess(placement?: NotificationPlacement): Promise<boolean> {
   try {
     await ensureNotificationChannel();
     const { granted, canAskAgain, status } = await Notifications.getPermissionsAsync();
@@ -152,12 +166,22 @@ export async function requestNotificationAccess(): Promise<boolean> {
     const result = await Notifications.requestPermissionsAsync({
       ios: { allowAlert: true, allowSound: true, allowBadge: false },
     });
-    track('notifications_answered', { granted: result.granted });
+    track('notifications_answered', placement == null ? { granted: result.granted } : { granted: result.granted, placement });
     reportPermission(permissionOf(result));
+    if (result.granted) for (const listener of grantListeners) listener();
     return result.granted;
   } catch {
     return false;
   }
+}
+
+const grantListeners = new Set<() => void>();
+
+/** Calls `listener` whenever the system's dialog is answered yes. The scheduler
+ * lays the week at once rather than at the next open. Returns the unsubscribe. */
+export function onNotificationsGranted(listener: () => void): () => void {
+  grantListeners.add(listener);
+  return () => grantListeners.delete(listener);
 }
 
 function permissionOf({ granted, status }: Notifications.NotificationPermissionsStatus): NotificationsPermission {

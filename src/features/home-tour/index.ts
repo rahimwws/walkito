@@ -15,6 +15,7 @@ export {
   dayOneRun,
   dayOneWentWell,
   finishDayOne,
+  useDayOneAhead,
   planSessionsLocked,
   usePlanSessionsLocked,
   type DayOneRun,

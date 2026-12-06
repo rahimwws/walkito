@@ -50,7 +50,7 @@ export const OFFER3_FR = {
   'offer3.get.title': 'Ce que contient ton plan',
   'offer3.get.plan': 'Ton plan complet, en séances courtes',
   'offer3.get.morning': 'La routine de 2 minutes avant ton premier pas',
-  'offer3.get.checks': 'Un contrôle toutes les deux semaines pour voir ce qui a changé',
+  'offer3.get.checks': 'Un premier contrôle la première semaine, puis toutes les deux semaines',
   'offer3.get.flare': 'De courtes routines pour les jours de crise',
   'offer3.legal.terms': 'Conditions',
   'offer3.legal.privacy': 'Confidentialité',
@@ -62,4 +62,7 @@ export const OFFER3_FR = {
   'offer3.state.noPlansBody': 'Réessaie dans un instant, ou continue avec le jour 1, gratuit.',
   'offer3.state.retry': 'Réessayer',
   'offer3.cancelSheet.hint': 'Un seul geste. Ça nous aide à corriger ce qui n’est pas clair.',
+  // The rail's middle row when no reminder can reach her (notifications
+  // refused): the reminder is not promised, the way out still is.
+  'offer3.rail.noReminder': 'Annule quand tu veux avant le premier paiement',
 };

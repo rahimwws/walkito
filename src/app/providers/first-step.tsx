@@ -7,9 +7,11 @@ import {
   firstStepDueNow,
   isFirstStepTap,
   markFirstStepHandled,
+  notificationTimeMs,
   setFirstStepReady,
 } from '@/entities/notifications';
 import { askForPlans, lookingAround, purchases } from '@/entities/purchase';
+import { morningScoreDue } from '@/pages/today';
 
 type From = 'notification' | 'app_open';
 
@@ -44,6 +46,12 @@ export function useFirstStep(onboarded: boolean, tabsReachable: boolean): void {
       waiting.current = from;
       return;
     }
+    // From the morning after Day 1 the first thing asked is how the first
+    // steps were: Home, on the score row. The routine is one tap away there.
+    if (morningScoreDue()) {
+      setTimeout(() => router.navigate({ pathname: '/', params: { morningScore: '1' } }), 400);
+      return;
+    }
     setTimeout(() => router.push({ pathname: '/routine/[id]', params: { id: 'first_steps', from } }), 400);
   };
   const openRef = useRef(open);
@@ -62,7 +70,7 @@ export function useFirstStep(onboarded: boolean, tabsReachable: boolean): void {
       if (isFirstStepTap(response)) openRef.current('notification');
     });
     void Notifications.getLastNotificationResponseAsync().then((last) => {
-      if (last != null && isFirstStepTap(last) && Date.now() - last.notification.date < 60_000) openRef.current('notification');
+      if (last != null && isFirstStepTap(last) && Date.now() - notificationTimeMs(last.notification.date) < 60_000) openRef.current('notification');
     });
     return () => tapped.remove();
   }, []);

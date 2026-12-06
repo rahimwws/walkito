@@ -149,8 +149,8 @@ export function currentLevels<T extends Record<ChainName, number> & { _chains?: 
 export const PROGRESSING: readonly ChainName[] = ['calf', 'arch', 'balance', 'hip'];
 
 /**
- * Exercises the spec names whose clips have not been made yet, and what stands
- * in for each until they are. A clip landing in the manifest retires the
+ * Exercises the spec names whose photos have not been made yet, and what stands
+ * in for each until they are. Photos landing in the manifest retire the
  * fallback on its own — `playableId` checks the manifest first.
  *
  * `single_leg_mini_squat` depends on equipment: the step-down when there is a

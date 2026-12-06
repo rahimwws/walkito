@@ -6,6 +6,8 @@ export const QUICK_RU = {
   'quick.situations': 'Ситуации',
   'quick.bodyParts': 'Зоны',
   'quick.allMoves': 'Все упражнения',
+  'quick.fromPlan': 'Из вашего плана',
+  'quick.otherMoves': 'Другие упражнения',
   'quick.showAll': 'Показать все',
 
   'quick.flare.title': 'Болит прямо сейчас',

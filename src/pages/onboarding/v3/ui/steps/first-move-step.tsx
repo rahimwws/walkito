@@ -3,7 +3,7 @@ import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, AppState, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, AppState, Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, {
   Easing,
   FadeIn,
@@ -13,19 +13,17 @@ import Animated, {
   ZoomIn,
   cancelAnimation,
   useAnimatedProps,
-  useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
-  withRepeat,
-  withSequence,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
+import Svg, { Circle } from 'react-native-svg';
 
 import { track } from '@/shared/lib/analytics';
-import { v3Fonts, v3MaxScale, v3Motion, v3Palette, v3Radius, v3Shadow, v3Size, v3Space, v3Type } from '@/shared/config';
+import { stepsFor, v3Fonts, v3MaxScale, v3Motion, v3Palette, v3Radius, v3Size, v3Space, v3Type } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { FluentIcon } from '@/shared/ui/fluent-icon';
+import { StepStage, useStepCycle } from '@/shared/ui/step-photos';
 import { V3Button } from '@/shared/ui/v3/button';
 import { V3NumberRoll } from '@/shared/ui/v3/number-roll';
 import { V3Body, useV3ScreenTint } from '@/shared/ui/v3/screen';
@@ -43,7 +41,7 @@ import {
 } from '../../model/hold-sequence';
 import type { V3StepProps } from '../step-props';
 
-const DRAWING = require('@assets/exercise-illustrations/fascia_stretch.webp') as number;
+const MOVE_ID = 'fascia_stretch';
 
 const RING = 176;
 const RING_STROKE = 14;
@@ -52,9 +50,6 @@ const TICK_MS = 100;
 /** The ring flashes to a full disc, then the next screen follows by itself. */
 const FLASH_MS = 200;
 const ON_TO_NEXT_MS = 500;
-/** Where the sole of the lifted foot is in the drawing, as shares of its width and height. */
-const SOLE = { x: 0.568, y: 0.519 } as const;
-const GLOW = 84;
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -65,9 +60,10 @@ const sameState = (a: MoveState, b: MoveState) =>
 
 /**
  * The first move (spec C16): forty seconds of the real product, from the
- * drawing of the plantar stretch. Three holds of ten seconds with five of rest
- * between, a ring that empties over each hold, three dots that fill. No
- * video, no clip.
+ * step photographs of the plantar stretch: the foot at rest, then the toes
+ * pulled back with the arrow on the arch. Three holds of ten seconds with five
+ * of rest between, a ring that empties over each hold, three dots that fill.
+ * No video.
  *
  * It writes `firstMove: 'done'` once at least one hold has been finished and
  * `'skipped'` when none has; "Skip this" goes straight on, and the engine
@@ -90,7 +86,6 @@ export function FirstMoveStep({ answers, next, busy }: V3StepProps) {
   useV3ScreenTint('butter');
 
   const clock = useSharedValue(0);
-  const glow = useSharedValue(0);
   const runRef = useRef<Run>('ready');
   const startedAt = useRef(0);
   const pausedAt = useRef(0);
@@ -190,20 +185,15 @@ export function FirstMoveStep({ answers, next, busy }: V3StepProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // The glow breathes on the sole while a hold runs, and only then.
+  // The photographs: the start and the stretch in turn while it waits, the
+  // stretch for a hold and the start for the rest between.
   const holding = run === 'running' && now.phase === 'hold';
-  useEffect(() => {
-    cancelAnimation(glow);
-    if (holding && !reduceMotion) {
-      glow.value = withRepeat(
-        withSequence(withTiming(1, { duration: 900, reduceMotion: ReduceMotion.Never }), withTiming(0, { duration: 900, reduceMotion: ReduceMotion.Never })),
-        -1,
-      );
-      return undefined;
-    }
-    glow.value = withTiming(holding ? 0.5 : 0, { duration: v3Motion.timing.fade, reduceMotion: ReduceMotion.Never });
-    return () => cancelAnimation(glow);
-  }, [holding, reduceMotion, glow]);
+  const stepCount = stepsFor(MOVE_ID)?.length ?? 0;
+  const { index: stepIndex, select: selectStep } = useStepCycle(stepCount, {
+    running: run === 'ready',
+    forced: run === 'ready' || stepCount < 2 ? null : holding ? stepCount - 1 : 0,
+    intervalMs: 3000,
+  });
 
   useEffect(
     () => () => {
@@ -216,7 +206,6 @@ export function FirstMoveStep({ answers, next, busy }: V3StepProps) {
   );
 
   const arc = useAnimatedProps(() => ({ strokeDashoffset: 2 * Math.PI * ((RING - RING_STROKE) / 2) * (1 - ringAt(clock.value)) }));
-  const glowStyle = useAnimatedStyle(() => ({ opacity: 0.35 + 0.45 * glow.value }));
   const circumference = 2 * Math.PI * ((RING - RING_STROKE) / 2);
 
   const picked = run !== 'ready';
@@ -273,21 +262,8 @@ export function FirstMoveStep({ answers, next, busy }: V3StepProps) {
           accessible
           accessibilityRole="image"
           accessibilityLabel={t('v3.move.title')}
-          style={[styles.picture, { height: (picture * 9) / 16 }]}>
-          <Image source={DRAWING} style={styles.drawing} resizeMode="cover" />
-          <Animated.View
-            pointerEvents="none"
-            style={[styles.glow, { left: picture * SOLE.x - GLOW / 2, top: ((picture * 9) / 16) * SOLE.y - GLOW / 2 }, glowStyle]}>
-            <Svg width={GLOW} height={GLOW}>
-              <Defs>
-                <RadialGradient id="sole" cx="50%" cy="50%" r="50%">
-                  <Stop offset="0" stopColor={v3Palette.violet} stopOpacity={0.55} />
-                  <Stop offset="1" stopColor={v3Palette.violet} stopOpacity={0} />
-                </RadialGradient>
-              </Defs>
-              <Circle cx={GLOW / 2} cy={GLOW / 2} r={GLOW / 2} fill="url(#sole)" />
-            </Svg>
-          </Animated.View>
+          style={styles.picture}>
+          <StepStage exerciseId={MOVE_ID} index={stepIndex} onSelect={selectStep} width={picture} mirrored={side === 'left'} caption={false} />
         </Animated.View>
 
         {!picked && (
@@ -409,15 +385,7 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: v3Space.xs },
   title: { ...v3Type.title, flex: 1, color: v3Palette.ink },
   info: { width: v3Size.target, height: v3Size.target, alignItems: 'center', justifyContent: 'center', marginTop: -v3Space.sm, marginRight: -v3Space.sm },
-  picture: {
-    overflow: 'hidden',
-    borderRadius: v3Radius.card,
-    borderCurve: 'continuous',
-    backgroundColor: v3Palette.surface,
-    boxShadow: v3Shadow.card,
-  },
-  drawing: { width: '100%', height: '100%' },
-  glow: { position: 'absolute', width: GLOW, height: GLOW },
+  picture: { alignItems: 'center' },
   steps: { gap: v3Space.sm + 2, marginTop: v3Space.xs },
   step: { flexDirection: 'row', alignItems: 'flex-start', gap: v3Space.md },
   number: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: v3Palette.surface, marginTop: 1 },

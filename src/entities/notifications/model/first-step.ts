@@ -71,6 +71,19 @@ export function firstStepDueInApp(now: number, at: number | null, handled: boole
   return now >= at - EARLY_MS && now < latest;
 }
 
+/** Not worth laying a notification this close to its moment. */
+const MIN_LEAD_MS = 10 * 60_000;
+
+/**
+ * Whether the first-step notification is still owed: its morning is ahead,
+ * the routine has not been shown, and none is waiting. For somebody who said
+ * yes to notifications after the onboarding (on the Day 1 done screen, say),
+ * when the one laid as it ended was refused by the system.
+ */
+export function firstStepOwed(now: number, at: number | null, handled: boolean, pending: boolean): boolean {
+  return at != null && !handled && !pending && at - now >= MIN_LEAD_MS;
+}
+
 /** What the notification says: the same for everybody, a reminder of the routine. */
 export function firstStepMessage(language: Language = getLanguage()): Message {
   const t = translatorFor(language);

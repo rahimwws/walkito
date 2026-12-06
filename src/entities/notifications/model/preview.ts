@@ -100,7 +100,7 @@ function weekFocus(dateKey: string): string | null {
  * Today's signals, with just enough filled in for `kind` to have its message.
  * Never a pain figure: no message prints one, and none is invented here.
  */
-function signalsForPreview(kind: NotificationKind, now: number): DaySignals {
+function signalsForPreview(kind: PreviewName, now: number): DaySignals {
   const real = todaySignals(now);
   const day: DaySignals = { ...real, dayNumber: Math.max(real.dayNumber, 1) };
   switch (kind) {
@@ -141,7 +141,7 @@ function stepsForPreview(now: number): number {
 
 /** What can be previewed: the ladder's own kinds, plus the three messages
  * that are not rungs of it. */
-type PreviewName = NotificationKind | 'offer' | 'expiry' | 'steps';
+type PreviewName = Exclude<NotificationKind, 'trial'> | 'offer' | 'expiry' | 'steps';
 
 /** A record rather than an array, so a new kind on the ladder fails `tsc` here. */
 const PREVIEW_NAMES: Readonly<Record<PreviewName, true>> = {
@@ -203,7 +203,7 @@ export async function previewNotification(
     console.warn('[notify] no preview called', name);
     return false;
   }
-  if (!(await requestNotificationAccess())) {
+  if (!(await requestNotificationAccess('settings'))) {
     console.warn('[notify] preview needs notification permission');
     return false;
   }

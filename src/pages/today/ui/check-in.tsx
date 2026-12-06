@@ -4,15 +4,17 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
-import { checkInOn, currentDay, isFirstStepTime, logPain, settleOffset, useLogsVersion } from '@/entities/program';
+import { checkInBefore, checkInOn, currentDay, isFirstStepTime, lightenNextSession, logPain, sessions, settleOffset, useLogsVersion } from '@/entities/program';
 import { SafetySheet } from '@/features/safety-check';
 import { colors, fonts, target } from '@/shared/config';
+import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { FluentIcon } from '@/shared/ui/fluent-icon';
 import { REPLAY_MASK } from '@/shared/ui/replay-mask';
 import { useSplashRevealed } from '@/shared/ui/splash';
 
 import { ANSWERS, ANSWER_SCORE, answerFor, answerLabel, type Answer } from '../model/check-in';
+import { SCORES, SCORE_UNTIL_HOUR, WORSE_BY, compareToFirst, scoreDay } from '../model/morning-score';
 import { RoundAction } from './round-action';
 import { cardStyle } from './today-card';
 
@@ -51,6 +53,95 @@ export function CheckIn() {
     // Keyed on the request alone: `record` is a fresh closure every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [checkin, revealed]);
+
+  // The first week asks for a number, from the day after Day 1: "How were
+  // your first steps today?", 0 to 10, until it is answered, then the first
+  // day and today side by side. The evening keeps the four words.
+  const day = currentDay();
+  const firstWeek = scoreDay(day, sessions().length);
+  const comparison = firstWeek ? compareToFirst(day) : null;
+  const scoring = firstWeek && (editing || (today == null && new Date().getHours() < SCORE_UNTIL_HOUR));
+
+  const score = (n: number) => {
+    void Haptics.selectionAsync();
+    const before = checkInBefore(day);
+    logPain(day, n, []);
+    settleOffset(day);
+    if (before != null && n - before.score >= WORSE_BY) lightenNextSession();
+    track('morning_score_logged', { day });
+    setAnsweredHere(true);
+    setEditing(false);
+  };
+
+  if (scoring) {
+    return (
+      <View style={styles.root} {...REPLAY_MASK}>
+        <View style={[styles.head, stacked && styles.headStacked]}>
+          <Text style={styles.question} accessibilityRole="header">
+            {t('home.today.check.morning')}
+          </Text>
+          <FluentIcon name="foot" size={44} />
+        </View>
+        <View style={styles.scores} accessibilityRole="radiogroup">
+          {SCORES.map((n) => {
+            const picked = today != null && today.score === n;
+            return (
+              <Pressable
+                key={n}
+                accessibilityRole="radio"
+                accessibilityLabel={t('home.today.score.a11y', { n })}
+                accessibilityState={{ selected: picked }}
+                onPress={() => score(n)}
+                style={({ pressed }) => [styles.chip, picked && styles.wordPicked, pressed && styles.pressed]}>
+                <Text style={[styles.chipText, picked && styles.wordTextPicked]} maxFontSizeMultiplier={1.3}>
+                  {n}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <View style={styles.ends}>
+          <Text style={styles.endText}>{t('home.today.score.low')}</Text>
+          <Text style={styles.endText}>{t('home.today.score.high')}</Text>
+        </View>
+      </View>
+    );
+  }
+
+  if (comparison != null && today != null) {
+    return (
+      <View style={styles.root} {...REPLAY_MASK}>
+        <View style={[styles.answered, stacked && styles.answeredStacked]}>
+          <View
+            style={styles.answeredText}
+            accessible
+            accessibilityLabel={t('home.today.score.compare', {
+              day: comparison.first.day,
+              from: comparison.first.score,
+              to: comparison.today,
+            })}>
+            <Text style={styles.label}>{t('home.today.score.title')}</Text>
+            <Text style={styles.compare}>
+              {t('home.today.score.compare', { day: comparison.first.day, from: comparison.first.score, to: comparison.today })}
+            </Text>
+            {comparison.worse && (
+              <Text style={styles.lighter} accessibilityLiveRegion="polite">
+                {t('home.today.score.lighter')}
+              </Text>
+            )}
+          </View>
+          <RoundAction icon={PencilEdit02Icon} label={t('home.today.check.change')} onPress={() => setEditing(true)} />
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setSafety(true)}
+          style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
+          <Text style={styles.linkText}>{t('home.somethingNewTitle')}</Text>
+        </Pressable>
+        <SafetySheet visible={safety} onClose={() => setSafety(false)} />
+      </View>
+    );
+  }
 
   if (today != null && !answeredHere && !editing) return null;
 
@@ -113,6 +204,22 @@ const styles = StyleSheet.create({
   label: { ...fonts.medium(17), color: colors.text3 },
   answer: { ...fonts.heavy(30, -0.6), color: colors.text },
   words: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  scores: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: {
+    minWidth: target.min,
+    minHeight: target.min,
+    borderRadius: 999,
+    backgroundColor: colors.bg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+    flexGrow: 1,
+  },
+  chipText: { ...fonts.bold(19), color: colors.text, fontVariant: ['tabular-nums'] },
+  ends: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
+  endText: { ...fonts.medium(17), color: colors.text3, flexShrink: 1 },
+  compare: { ...fonts.heavy(26, -0.5), color: colors.text, fontVariant: ['tabular-nums'] },
+  lighter: { ...fonts.regular(17), color: colors.text2, marginTop: 6 },
   word: {
     minHeight: target.primary,
     flexGrow: 1,
