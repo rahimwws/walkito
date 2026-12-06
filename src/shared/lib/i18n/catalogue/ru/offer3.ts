@@ -63,4 +63,7 @@ export const OFFER3_RU = {
   'offer3.state.noPlansBody': 'Попробуйте чуть позже или продолжите с бесплатным Днём 1.',
   'offer3.state.retry': 'Повторить',
   'offer3.cancelSheet.hint': 'Одно нажатие. Это поможет нам исправить то, что непонятно.',
+  // The rail's middle row when no reminder can reach her (notifications
+  // refused): the reminder is not promised, the way out still is.
+  'offer3.rail.noReminder': 'Отменить можно в любой момент до первого платежа',
 } as const;

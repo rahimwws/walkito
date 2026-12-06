@@ -62,4 +62,7 @@ export const OFFER3_PT = {
   'offer3.state.noPlansBody': 'Tente de novo daqui a pouco, ou siga com o Dia 1 grátis.',
   'offer3.state.retry': 'Tentar de novo',
   'offer3.cancelSheet.hint': 'Um toque. Isso nos ajuda a corrigir o que não está claro.',
+  // The rail's middle row when no reminder can reach her (notifications
+  // refused): the reminder is not promised, the way out still is.
+  'offer3.rail.noReminder': 'Cancele quando quiser antes da primeira cobrança',
 };

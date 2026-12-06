@@ -24,7 +24,9 @@ const EVERY: Readonly<Record<PaywallPeriod, StorePeriod>> = {
  * to be reminded of (today, then its first payment), a plain subscription
  * (today's payment, then the next one a billing period on), and lifetime
  * (the one payment, nothing renews). Every figure is the store's own string.
- * No plan, no rail.
+ * No plan, no rail. `reminds` is false when no reminder can reach her (the
+ * stops then carry a line that promises none), and the middle glyph is not
+ * the bell.
  */
 export function railStopsV3(
   kind: PaywallPeriod,
@@ -32,11 +34,12 @@ export function railStopsV3(
   stops: readonly ChargeStop[] | null,
   now: number,
   t: Translate,
+  reminds = true,
 ): RailStopV3[] {
   if (plan == null) return [];
   if (kind === 'lifetime') return [{ at: now, text: t('offer3.rail.once', { price: plan.priceString }), icon: 'forever' }];
   if (stops != null && stops.length > 0) {
-    const icons: readonly RailIconV3[] = stops.length >= 3 ? ['unlock', 'reminder', 'card'] : ['card', 'renew'];
+    const icons: readonly RailIconV3[] = stops.length >= 3 ? ['unlock', reminds ? 'reminder' : 'renew', 'card'] : ['card', 'renew'];
     return stops.map((stop, i) => ({ ...stop, icon: icons[i] ?? 'card' }));
   }
   const offer = offerOn(kind, plan);

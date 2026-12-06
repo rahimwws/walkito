@@ -12,6 +12,8 @@ import { healthSignals, todayHealthInputs } from '@/entities/health';
 import {
   currentDay,
   dateKeyForDay,
+  exerciseById,
+  sessions,
   freezeUsedThisWeek,
   logFor,
   painOn,
@@ -28,6 +30,7 @@ import {
 
 import { currentAudience } from './audience';
 import { GAIT_PAIN_GATE, sessionAtFor, type DaySignals } from './ladder';
+import { planTrialWeek, trialPushDays, type TrialDayFacts, type TrialPush } from './trial-week';
 import { lastOpenedOn, openedOn } from './opens';
 import { observeWake, wakeMinutes } from './wake';
 
@@ -134,8 +137,124 @@ export function signalsFor(dayNumber: number, now: number, today: number): DaySi
     // to be hard-coded false because nothing recorded a freeze being spent —
     // `freezesEarned` was arithmetic over the calendar with no ledger under it.
     freezeUsedThisWeek: freezeUsedThisWeek(dateKey),
-    daysAway: daysAway(now),
+    // Counted to the day being planned, not to now: the window is laid just
+    // after an open, when "now" is always zero days away, so a win-back that
+    // asks "three days away?" could never be true of any day in it.
+    daysAway: daysAway(now) + Math.max(0, dayNumber - today),
   };
+}
+
+/**
+ * What the ladder needs to speak the win-back on a day far enough ahead that
+ * nothing else about it is known: the plan beyond the built weeks says
+ * nothing, so every other row stays quiet.
+ */
+export function winbackSignals(dayNumber: number, now: number, today: number): DaySignals {
+  const dateKey = dateKeyForDay(dayNumber);
+  const wakeAt = wakeMinutes() + AFTER_WAKE_MINUTES;
+  return {
+    dateKey,
+    dayNumber,
+    wakeAt,
+    sessionAt: wakeAt,
+    sport: null,
+    painYesterday: null,
+    painRecently: false,
+    stepRatio: null,
+    stepsYesterday: null,
+    asymmetryDays: 0,
+    loadAdjusted: false,
+    planChanged: false,
+    planReason: null,
+    isRetest: false,
+    retestUnstarted: false,
+    opensBlock: null,
+    hasSession: false,
+    minutes: 0,
+    kind: null,
+    maintenance: false,
+    painLoggedToday: false,
+    openedAppToday: false,
+    streak: 0,
+    freezeUsedThisWeek: false,
+    daysAway: daysAway(now) + Math.max(0, dayNumber - today),
+  };
+}
+
+/** How far ahead the first Foot Check is looked for. */
+const CHECK_LOOKAHEAD_DAYS = 14;
+
+/** The move names a day's plan holds, in order. */
+function moveNamesOf(day: PlanDay): { id: string; name: string }[] {
+  const out: { id: string; name: string }[] = [];
+  for (const planned of day.exercises) {
+    try {
+      out.push({ id: planned.id, name: exerciseById(planned.id).title });
+    } catch {
+      // A move this build has no name for is left out rather than guessed.
+    }
+  }
+  return out;
+}
+
+/**
+ * The first week's pushes, read off the plan (`trial-week.ts`): one for each
+ * of the days it names except those in `skipDates`, where something else
+ * already speaks that morning.
+ */
+export function trialWeekFor(now: number, today: number, skipDates: ReadonlySet<string>): TrialPush[] {
+  const dayNumbers = trialPushDays(today).filter((n) => !skipDates.has(dateKeyForDay(n)));
+  if (dayNumbers.length === 0) return [];
+
+  const done = sessions();
+  const everDone = new Set<string>();
+  for (const session of done) {
+    for (const exercise of session.exercises) if (exercise.status === 'done') everDone.add(exercise.id);
+  }
+  const testDone = done.some((session) => session.source === 'test');
+  let firstTest: number | null = null;
+  if (!testDone) {
+    for (let n = today; n <= today + CHECK_LOOKAHEAD_DAYS; n += 1) {
+      if (planDayOn(dateKeyForDay(n))?.type === 'test') {
+        firstTest = n;
+        break;
+      }
+    }
+  }
+
+  const days: TrialDayFacts[] = dayNumbers.map((dayNumber) => {
+    const dateKey = dateKeyForDay(dayNumber);
+    const day = planDayOn(dateKey);
+    const moves = day == null ? [] : moveNamesOf(day);
+    const fresh = moves.filter((move) => !everDone.has(move.id));
+    return {
+      dayNumber,
+      dateKey,
+      type: day == null || day.type === 'rest' ? 'rest' : day.type === 'test' ? 'test' : 'session',
+      minutes: day?.minutes ?? 0,
+      moveName: moves[0]?.name ?? null,
+      // Only a move among some she knows is news: when every one is new,
+      // there is nothing to set it against.
+      newMove: fresh.length > 0 && fresh.length < moves.length ? fresh[0].name : null,
+      checkInDays: firstTest == null ? null : Math.max(0, firstTest - dayNumber),
+    };
+  });
+
+  const last = done.length > 0 ? done[done.length - 1] : null;
+  const wakeAt = wakeMinutes() + AFTER_WAKE_MINUTES;
+  return planTrialWeek(days, {
+    wakeAt,
+    lastSessionAt: last?.completedAt ?? null,
+    lastSessionStartedAt: last?.startedAt ?? null,
+    override: reminderOverride(),
+    sessionsDone: done.length,
+  });
+}
+
+/** What she has done so far, for the lines that say so. */
+export function doneSoFar(): { sessions: number; minutes: number } {
+  const done = sessions();
+  return { sessions: done.length, minutes: Math.round(done.reduce((sum, session) => sum + (session.minutes || 0), 0)) };
 }
 
 /** Whole days since the app was last opened. Zero when it is open now. */

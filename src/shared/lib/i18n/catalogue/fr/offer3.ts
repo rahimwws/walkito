@@ -62,4 +62,7 @@ export const OFFER3_FR = {
   'offer3.state.noPlansBody': 'Réessaie dans un instant, ou continue avec le jour 1, gratuit.',
   'offer3.state.retry': 'Réessayer',
   'offer3.cancelSheet.hint': 'Un seul geste. Ça nous aide à corriger ce qui n’est pas clair.',
+  // The rail's middle row when no reminder can reach her (notifications
+  // refused): the reminder is not promised, the way out still is.
+  'offer3.rail.noReminder': 'Annule quand tu veux avant le premier paiement',
 };

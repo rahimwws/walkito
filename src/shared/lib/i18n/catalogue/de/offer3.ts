@@ -60,4 +60,8 @@ export const OFFER3_DE = {
   'offer3.state.noPlansBody': 'Versuche es gleich noch einmal oder mach gratis mit Tag 1 weiter.',
   'offer3.state.retry': 'Erneut versuchen',
   'offer3.cancelSheet.hint': 'Ein Tipp. Das hilft uns, Unklares zu verbessern.',
+  // The rail's middle row when no reminder can reach her (notifications
+  // refused): the reminder is not promised, the way out still is.
+  'offer3.rail.noReminder': 'Jederzeit vor der ersten Zahlung kündbar',
 } as const satisfies Record<string, SourceEntry>;
+

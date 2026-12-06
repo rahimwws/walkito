@@ -139,4 +139,47 @@ export const NOTIFICATIONS_DE = {
   // ── Programme expiry ─────────────────────────────────────────────────────
   'notifications.expiryTitle': 'Dein 3-Monats-Pass endet in einer Woche',
   'notifications.expiryBody': 'Dein Fortschritt bleibt so oder so erhalten.',
+
+  // ── The first week: one push a day, each with its own reason ──────────────
+  // See `trial-week.ts`. `{move}` is a move's name as the plan gives it, `{email}`
+  // the support address. The plain note is the only one that speaks as people.
+  'notifications.trialReadyTitle': 'Tag {day} ist bereit',
+  'notifications.trialReadyBody': {
+    one: '{count} Minute, zuerst {move}.',
+    other: '{count} Minuten, zuerst {move}.',
+  },
+  'notifications.trialNewTitle': 'Neu heute: {move}',
+  'notifications.trialNewBody': {
+    one: 'Eine neue Übung. Insgesamt {count} Minute.',
+    other: 'Eine neue Übung. Insgesamt {count} Minuten.',
+  },
+  'notifications.trialCheckTitle': {
+    one: 'Dein erster Fuß-Check ist in {count} Tag',
+    other: 'Dein erster Fuß-Check ist in {count} Tagen',
+  },
+  'notifications.trialCheckTodayTitle': 'Dein erster Fuß-Check ist heute',
+  'notifications.trialCheckBody': 'Drei kurze Tests, etwa vier Minuten. Du musst nichts vorbereiten.',
+  'notifications.trialNoteTitle': 'Eine Nachricht von Rahim und Rahman',
+  'notifications.trialNoteBody': 'Wir machen Walkito. Wenn dir in den ersten Tagen etwas unklar ist oder wehtut, schreib an {email}. Wir lesen jede Nachricht.',
+  'notifications.trialScoreTitle': 'Wie waren deine ersten Schritte heute?',
+  'notifications.trialScoreBody': 'Ein Tipp, von 0 bis 10. So lässt sich morgen anpassen.',
+  'notifications.trialProgressTitle': 'Deine erste Woche bisher',
+  'notifications.trialProgressBody': 'Bisher: {sessions}, {minutes}.',
+  'notifications.trialWeekInTitle': 'Tag {day}: eine Woche dabei',
+  'notifications.trialRestTitle': 'Tag {day} ist ein Ruhetag',
+  'notifications.trialRestBody': 'Heute gibt es nichts zu tun. Deine nächste Einheit ist bereit, wenn du es bist.',
+  'notifications.trialPlainBody': 'Ein paar Minuten, wann immer es passt.',
+  'notifications.countSessions': {
+    one: '{count} Einheit',
+    other: '{count} Einheiten',
+  },
+  'notifications.countMinutes': {
+    one: '{count} Minute',
+    other: '{count} Minuten',
+  },
+
+  // ── Reminders refused at the system: Home's one-line banner ───────────────
+  'notifications.offBanner': 'Erinnerungen sind aus',
+  'notifications.offBannerTurnOn': 'Einschalten',
+  'notifications.offBannerDismiss': 'Schließen',
 };

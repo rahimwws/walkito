@@ -189,4 +189,47 @@ export const NOTIFICATIONS_EN = {
   // it, and they do not — so the reassurance travels in the same breath.
   'notifications.expiryTitle': 'Your 3-month pass ends in a week',
   'notifications.expiryBody': 'Your progress stays either way.',
+
+  // ── The first week: one push a day, each with its own reason ──────────────
+  // See `trial-week.ts`. `{move}` is a move's name as the plan gives it, `{email}`
+  // the support address. The plain note is the only one that speaks as people.
+  'notifications.trialReadyTitle': 'Day {day} is ready',
+  'notifications.trialReadyBody': {
+    one: '{count} minute, starting with {move}.',
+    other: '{count} minutes, starting with {move}.',
+  },
+  'notifications.trialNewTitle': 'New today: {move}',
+  'notifications.trialNewBody': {
+    one: 'One new move. {count} minute in all.',
+    other: 'One new move. {count} minutes in all.',
+  },
+  'notifications.trialCheckTitle': {
+    one: 'Your first Foot Check is in {count} day',
+    other: 'Your first Foot Check is in {count} days',
+  },
+  'notifications.trialCheckTodayTitle': 'Your first Foot Check is today',
+  'notifications.trialCheckBody': 'Three short tests, about four minutes. Nothing to prepare.',
+  'notifications.trialNoteTitle': 'A note from Rahim and Rahman',
+  'notifications.trialNoteBody': 'We make Walkito. If anything in these first days is unclear or sore, write to {email}. We read every message.',
+  'notifications.trialScoreTitle': 'How were your first steps today?',
+  'notifications.trialScoreBody': 'One tap, 0 to 10. It helps shape tomorrow.',
+  'notifications.trialProgressTitle': 'Your first week so far',
+  'notifications.trialProgressBody': 'So far: {sessions}, {minutes}.',
+  'notifications.trialWeekInTitle': 'Day {day}: a week in',
+  'notifications.trialRestTitle': 'Day {day} is a rest day',
+  'notifications.trialRestBody': 'Nothing to do today. Your next session is ready when you are.',
+  'notifications.trialPlainBody': 'A few minutes, whenever it suits you.',
+  'notifications.countSessions': {
+    one: '{count} session',
+    other: '{count} sessions',
+  },
+  'notifications.countMinutes': {
+    one: '{count} minute',
+    other: '{count} minutes',
+  },
+
+  // ── Reminders refused at the system: Home's one-line banner ───────────────
+  'notifications.offBanner': 'Reminders are off',
+  'notifications.offBannerTurnOn': 'Turn on',
+  'notifications.offBannerDismiss': 'Dismiss',
 } as const satisfies Record<string, SourceEntry>;

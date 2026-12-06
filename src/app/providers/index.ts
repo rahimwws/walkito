@@ -10,6 +10,7 @@ export { useLiveActivityCleanup } from './live-activities';
 export { useVoicePrefetch } from './voice-prefetch';
 export { useReferralSync } from './referral-sync';
 export { useNotificationScheduler } from './notification-scheduler';
+export { useForegroundEvents } from './foreground-events';
 export { useNotificationOpens } from './notification-opens';
 export { useProgramClock } from './program-clock';
 export { useScreenTracking } from './screen-tracking';

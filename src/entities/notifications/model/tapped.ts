@@ -27,13 +27,30 @@ const KNOWN: ReadonlySet<NotificationOpenType> = new Set<NotificationOpenType>([
 /** Must match `PREVIEW_KIND` in `preview.ts`, which imports the module this file stays clear of. */
 const PREVIEW = 'dev-preview';
 
-export type NotificationOpen = { type: NotificationOpenType; reminder?: 1 | 2; plan?: string };
+export type NotificationOpen = { type: NotificationOpenType; reminder?: 1 | 2; plan?: string; reason?: string };
+
+/**
+ * When a notification was delivered, in ms.
+ *
+ * The system's `date` is seconds on iOS and ms on Android, so `Date.now() -
+ * date < 60_000` — how the on-feet and first-step taps from a cold start were
+ * told fresh from stale — was never true on an iPhone: a tap that launched the
+ * app opened nothing. Anything below 10^11 is seconds (that is the year 1973
+ * in ms, and 5138 in seconds).
+ */
+export function notificationTimeMs(date: number): number {
+  return date < 1e11 ? date * 1000 : date;
+}
 
 export function notificationOpenOf(data: Readonly<Record<string, unknown>> | null | undefined): NotificationOpen | null {
   const kind = typeof data?.kind === 'string' ? data.kind : null;
   if (kind === PREVIEW) return null;
   const type: NotificationOpenType = kind != null && KNOWN.has(kind as NotificationOpenType) ? (kind as NotificationOpenType) : 'other';
   if (type === 'day-one') return { type, reminder: data?.reminder === 2 ? 2 : 1 };
-  if (type === 'plan-notification' && typeof data?.notification === 'string') return { type, plan: data.notification };
+  if (type === 'plan-notification' && typeof data?.notification === 'string') {
+    return typeof data.reason === 'string'
+      ? { type, plan: data.notification, reason: data.reason }
+      : { type, plan: data.notification };
+  }
   return { type };
 }

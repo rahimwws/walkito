@@ -29,6 +29,7 @@ import {
   useReferralSync,
   useQuickActions,
   useDevLinks,
+  useForegroundEvents,
   useNotificationOpens,
   useOneLinks,
   usePendingLink,
@@ -165,6 +166,9 @@ function RootLayoutInner() {
   // Counts every notification tap (`notification_opened`), the launching one
   // included.
   useNotificationOpens();
+  // `app_foregrounded` and `trial_day_opened`: what brought her back, and which
+  // day of the trial it was.
+  useForegroundEvents();
   // The Day 1 reminder for somebody who left without buying or doing the two
   // free minutes: laid as the app is left, taken back as it is opened.
   useDayOneReminder(onboarded, entitled, lapsed);

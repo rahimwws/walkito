@@ -26,6 +26,7 @@ import { MORNING_STRETCH_COPY } from '@/entities/program';
 import { getLanguage, translatorFor, type Language, type Translate } from '@/shared/lib/i18n';
 
 import type { DaySignals, NotificationKind } from './ladder';
+import type { TrialPush } from './trial-week';
 
 export type Message = { title: string; body: string };
 
@@ -285,6 +286,66 @@ export function stepsCheckMessage(steps: number, language: Language = getLanguag
       steps: group(Math.round(steps), language),
     }),
   };
+}
+
+/** What the first week's push for a day says (`trial-week.ts`). `email` is the
+ * support address the plain note from Rahim and Rahman asks her to write to;
+ * `done` how many sessions and minutes she has done, for the line that says so. */
+export function trialMessage(
+  push: Pick<TrialPush, 'reason' | 'dayNumber' | 'facts'>,
+  done: { sessions: number; minutes: number },
+  email: string,
+  language: Language = getLanguage(),
+): Message {
+  const t = translatorFor(language);
+  const { facts, dayNumber } = push;
+  const move = facts.moveName ?? '';
+  switch (push.reason) {
+    case 'ready':
+      return {
+        title: t('notifications.trialReadyTitle', { day: dayNumber }),
+        body: t('notifications.trialReadyBody', { count: facts.minutes, move }),
+      };
+    case 'weekIn':
+      return {
+        title: t('notifications.trialWeekInTitle', { day: dayNumber }),
+        body: t('notifications.trialReadyBody', { count: facts.minutes, move }),
+      };
+    case 'new':
+      return {
+        title: t('notifications.trialNewTitle', { move: facts.newMove ?? move }),
+        body: t('notifications.trialNewBody', { count: facts.minutes }),
+      };
+    case 'check':
+      return {
+        title: t('notifications.trialCheckTitle', { count: facts.checkInDays ?? 1 }),
+        body: t('notifications.trialCheckBody'),
+      };
+    case 'checkToday':
+      return { title: t('notifications.trialCheckTodayTitle'), body: t('notifications.trialCheckBody') };
+    case 'note':
+      return { title: t('notifications.trialNoteTitle'), body: t('notifications.trialNoteBody', { email }) };
+    case 'score':
+      return { title: t('notifications.trialScoreTitle'), body: t('notifications.trialScoreBody') };
+    case 'progress':
+      return {
+        title: t('notifications.trialProgressTitle'),
+        body: t('notifications.trialProgressBody', {
+          sessions: t('notifications.countSessions', { count: done.sessions }),
+          minutes: t('notifications.countMinutes', { count: done.minutes }),
+        }),
+      };
+    case 'rest':
+      return {
+        title: t('notifications.trialRestTitle', { day: dayNumber }),
+        body: t('notifications.trialRestBody'),
+      };
+    case 'plain':
+      return {
+        title: t('notifications.trialReadyTitle', { day: dayNumber }),
+        body: t('notifications.trialPlainBody'),
+      };
+  }
 }
 
 /** Four hours or more on the feet: a minute for them, not a session. */
