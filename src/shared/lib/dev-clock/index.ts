@@ -10,9 +10,12 @@ import { kv } from '@/shared/lib/storage';
  * which a release bundle folds away: a store build never moves its clock.
  */
 const KEY = 'dev/day-offset';
+const HOUR_KEY = 'dev/hour-shift-ms';
 const DAY_MS = 86_400_000;
 
 let offsetDays = 0;
+/** Within the day: the shift that put the clock at the hour asked for. */
+let hourShiftMs = 0;
 let installed = false;
 
 function install(): void {
@@ -21,11 +24,11 @@ function install(): void {
   const RealDate = Date;
   class ShiftedDate extends RealDate {
     constructor(...args: unknown[]) {
-      if (args.length === 0) super(RealDate.now() + offsetDays * DAY_MS);
+      if (args.length === 0) super(RealDate.now() + offsetDays * DAY_MS + hourShiftMs);
       else super(...(args as ConstructorParameters<typeof Date>));
     }
     static now(): number {
-      return RealDate.now() + offsetDays * DAY_MS;
+      return RealDate.now() + offsetDays * DAY_MS + hourShiftMs;
     }
   }
   globalThis.Date = ShiftedDate as unknown as DateConstructor;
@@ -35,8 +38,10 @@ function install(): void {
 export function restoreDevClock(): void {
   if (!__DEV__) return;
   const stored = kv.getNumber(KEY) ?? 0;
-  if (stored === 0) return;
+  const hours = kv.getNumber(HOUR_KEY) ?? 0;
+  if (stored === 0 && hours === 0) return;
   offsetDays = stored;
+  hourShiftMs = hours;
   install();
 }
 
@@ -47,6 +52,24 @@ export function setDevDayOffset(days: number): number {
   kv.set(KEY, offsetDays);
   install();
   return offsetDays;
+}
+
+/**
+ * Puts the clock at `hour:00` of the day it is on (`?devHour=9`), so the
+ * morning's screens can be seen in the evening. `null` puts the real hour back.
+ */
+export function setDevHour(hour: number | null): void {
+  if (!__DEV__) return;
+  install();
+  if (hour == null) {
+    hourShiftMs = 0;
+  } else {
+    hourShiftMs = 0;
+    const now = new Date();
+    const minutesOfDay = now.getHours() * 60 + now.getMinutes();
+    hourShiftMs = (Math.max(0, Math.min(23, Math.round(hour))) * 60 - minutesOfDay) * 60_000;
+  }
+  kv.set(HOUR_KEY, hourShiftMs);
 }
 
 /** One day on. */

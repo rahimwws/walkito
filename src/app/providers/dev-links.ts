@@ -16,9 +16,10 @@ import {
   programState,
   rebuildProgram,
   rebuildRestOfWeek,
+  setProgramState,
   startProgram,
 } from '@/entities/program';
-import { advanceDevDay, setDevDayOffset } from '@/shared/lib/dev-clock';
+import { advanceDevDay, setDevDayOffset, setDevHour } from '@/shared/lib/dev-clock';
 import { devSeedAnkle, devSeedSelfCheck, setFootCheckMeasured } from '@/entities/foot-check';
 import { lockBoost } from '@/entities/offer';
 import {
@@ -57,6 +58,9 @@ const FINISH_PARAM = /[?&]finishOnboarding\b/;
  * the offset survives a relaunch (`shared/lib/dev-clock`). */
 const ADVANCE_DAY_PARAM = /[?&]advanceDay\b/;
 const DAY_OFFSET_PARAM = /[?&]devDayOffset=(\d{1,3})\b/;
+/** `?devHour=<0-23>` puts the clock at that hour of the day it is on (`=off` the
+ * real hour): the morning score is asked before 18:00. */
+const DEV_HOUR_PARAM = /[?&]devHour=(\d{1,2}|off)\b/;
 /** `walkito.dev://?previewSetup` opens the screens after the first purchase
  * and after the first session (the tour is put past it),
  * with the simulator's pretend purchase. The setup page answers
@@ -335,11 +339,15 @@ export function useDevLinks(): void {
           devRestartHomeTour('tour');
         }
         const dayOffset = DAY_OFFSET_PARAM.exec(url);
-        if (dayOffset != null || ADVANCE_DAY_PARAM.test(url)) {
+        const devHour = DEV_HOUR_PARAM.exec(url);
+        if (devHour != null) setDevHour(devHour[1] === 'off' ? null : Number(devHour[1]));
+        if (dayOffset != null || devHour != null || ADVANCE_DAY_PARAM.test(url)) {
           if (dayOffset != null) setDevDayOffset(Number(dayOffset[1]));
-          else advanceDevDay();
+          else if (ADVANCE_DAY_PARAM.test(url)) advanceDevDay();
+          // Told to every screen that reads the day: the state's own change.
           rebuildProgram();
           rebuildRestOfWeek();
+          setProgramState({});
         }
         if (SKIP_SETUP_PARAM.test(url)) {
           grantDevAccess();
