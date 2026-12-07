@@ -7,6 +7,7 @@ import { outcome, planSettings } from '@/entities/program';
 import { ENTITLEMENT, grantDevAccess, isPassProduct, onSimulator, purchases, useEntitled } from '@/entities/purchase';
 import { SUPERWALL_KEYS, SUPERWALL_ON } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
+import { ShotikAnalytics } from '@shotik/react-native/analytics';
 import { getLanguage, useLanguage } from '@/shared/lib/i18n';
 import { PaywallApiProvider, type PaywallApi } from '@/shared/lib/paywall';
 
@@ -198,7 +199,19 @@ function Bridge({ sdk, children }: { sdk: Sdk; children: ReactNode }) {
     onSuperwallEvent: (info) => {
       const name = String(info.event.event);
       if (!FORWARDED.has(name)) return;
-      const paywall = (info.event as { paywallInfo?: { identifier?: string } }).paywallInfo?.identifier;
+      const paywallInfo = (
+        info.event as {
+          paywallInfo?: { identifier?: string; experiment?: { id?: string; variant?: { id?: string } } };
+        }
+      ).paywallInfo;
+      const paywall = paywallInfo?.identifier;
+      if (name === 'paywallOpen') {
+        const experiment = paywallInfo?.experiment;
+        ShotikAnalytics.paywall(
+          paywall ?? 'superwall',
+          experiment?.id != null ? { exp: experiment.id, arm: experiment.variant?.id ?? 'unknown' } : undefined,
+        );
+      }
       track('superwall_event', { event: name, ...(paywall != null ? { paywall } : {}) });
     },
   });

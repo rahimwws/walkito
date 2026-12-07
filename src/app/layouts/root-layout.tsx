@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Platform } from 'react-native';
 
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { ShotikAnalytics, ShotikAnalyticsRoot, useShotikExpoRouter } from '@shotik/react-native/analytics';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import {
@@ -85,6 +86,7 @@ import { runStoreShots } from '../providers/store-shots';
 // the first route is focused.
 configureObserve();
 runStoreShots();
+ShotikAnalytics.init({ appKey: 'spk_2qY9peNTgtllsTibCbsewoJ1CA9MzN5o', serverUrl: 'https://ingest.shotik.app', snapshots: 0.2 });
 
 /**
  * `ObserveRoot` if the binary has it, a pass-through if it does not.
@@ -118,6 +120,7 @@ export function RootLayout() {
 }
 
 function RootLayoutInner() {
+  useShotikExpoRouter();
   // Read synchronously from MMKV, so the very first paint mounts the right
   // stack rather than flashing Home and swapping.
   // Not bypassed in development builds. It was, to get a simulator past Sign in
@@ -287,6 +290,7 @@ function RootLayoutInner() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
+      <ShotikAnalyticsRoot>
       {/* Required by react-native-keyboard-controller: it installs the native
           frame listener that lets a KeyboardAvoidingView track the keyboard's
           real animation instead of approximating it from show/hide events. */}
@@ -519,6 +523,7 @@ function RootLayoutInner() {
           before the fonts, and unmounts completely once the app is showing.
           After an update's restart it waits out the reload screen's fade. */}
       <SplashReveal ready holdMs={updateRestartHoldMs()} />
+      </ShotikAnalyticsRoot>
     </GestureHandlerRootView>
   );
 }
