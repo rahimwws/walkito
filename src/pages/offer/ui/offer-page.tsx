@@ -35,6 +35,7 @@ import {
 import { armHomeTour, firstSession, firstSessionAgain, firstSessionOfferedAgain, setHomeTourStage, useFirstSessionAgain } from '@/entities/session';
 import { freeTrialOf, remindBeforeTrialEnds, TRIAL_REMINDER_DAYS } from '@/features/home-offer';
 import { register, track, type PaywallPlacement, type PlanShown } from '@/shared/lib/analytics';
+import { ShotikAnalytics } from '@shotik/react-native/analytics';
 import { logAppsFlyerEvent } from '@/shared/lib/appsflyer';
 import { useLanguage, useT, type Key } from '@/shared/lib/i18n';
 import { useOnboardingArm } from '@/shared/lib/onboarding-arm';
@@ -423,6 +424,7 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
       variant: lineup.variant,
       placement,
     });
+    ShotikAnalytics.paywall(placement, { exp: 'paywall_variant', arm: String(lineup.variant) });
     return () => {
       if (!converted.current) track('paywall_dismissed', { offering: offeringId });
     };
