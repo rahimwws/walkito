@@ -63,6 +63,12 @@ import { IntroRevealProvider, SplashReveal } from '@/shared/ui/splash';
 import { FORM_SHEET, sheetRouteOptions } from './form-sheet';
 import { OfferWall } from './offer-wall';
 import { runStoreShots } from '../providers/store-shots';
+import { ShotikAnalytics, ShotikAnalyticsRoot, useShotikExpoRouter } from '@shotik/react-native/analytics';
+import { SHOTIK } from '@/shared/config';
+
+if (SHOTIK.appKey) {
+  ShotikAnalytics.init({ appKey: SHOTIK.appKey, serverUrl: SHOTIK.serverUrl, snapshots: SHOTIK.snapshots });
+}
 
 /**
  * The app shell: fonts, theme, gesture root, routes.
@@ -110,6 +116,7 @@ function SchemeStatusBar() {
 }
 
 export function RootLayout() {
+  useShotikExpoRouter();
   return (
     <ObserveRoot>
       <RootLayoutInner />
@@ -287,6 +294,7 @@ function RootLayoutInner() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
+      <ShotikAnalyticsRoot>
       {/* Required by react-native-keyboard-controller: it installs the native
           frame listener that lets a KeyboardAvoidingView track the keyboard's
           real animation instead of approximating it from show/hide events. */}
@@ -519,6 +527,7 @@ function RootLayoutInner() {
           before the fonts, and unmounts completely once the app is showing.
           After an update's restart it waits out the reload screen's fade. */}
       <SplashReveal ready holdMs={updateRestartHoldMs()} />
+      </ShotikAnalyticsRoot>
     </GestureHandlerRootView>
   );
 }
