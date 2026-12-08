@@ -9,6 +9,7 @@ import { getLanguage, translatorFor } from '@/shared/lib/i18n';
 import { kv } from '@/shared/lib/storage';
 import { currentUserId, supabase } from '@/shared/lib/supabase';
 import { Platform } from 'react-native';
+import { ShotikAnalytics } from '@shotik/react-native/analytics';
 import Purchases, {
   INTRO_ELIGIBILITY_STATUS,
   LOG_LEVEL,
@@ -871,6 +872,7 @@ export async function startRevenueCat(apiKey: string, verbose: boolean): Promise
   // paywall and noise in a shipped build.
   Purchases.setLogLevel(verbose ? LOG_LEVEL.VERBOSE : LOG_LEVEL.WARN);
   Purchases.configure({ apiKey });
+  ShotikAnalytics.trackRevenueCat(Purchases as unknown as Record<string, unknown>);
   reportUnresolved();
 
   // Registered before the first fetch, so a renewal that lands between

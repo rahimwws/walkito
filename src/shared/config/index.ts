@@ -18,6 +18,7 @@ export {
 export { APPLE_APP_ID, APP_STORE_REVIEW_URL, LEGAL, PLAY_STORE_URL, SUPPORT_EMAIL } from './legal';
 export { PLAY_PACKAGE, RETENTION_OFFERS, SUBSCRIPTIONS_URL, playSubscriptionUrl } from './subscriptions';
 export { SUPERWALL_KEYS, SUPERWALL_ON } from './superwall';
+export { SHOTIK } from './shotik';
 export { APPSFLYER } from './appsflyer';
 export {
   CLIPS,

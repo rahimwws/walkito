@@ -1,3 +1,4 @@
+import { ShotikAnalytics } from '@shotik/react-native/analytics';
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -423,6 +424,7 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
       variant: lineup.variant,
       placement,
     });
+    ShotikAnalytics.paywall(placement, { exp: 'paywall_variant', arm: String(lineup.variant) });
     return () => {
       if (!converted.current) track('paywall_dismissed', { offering: offeringId });
     };
