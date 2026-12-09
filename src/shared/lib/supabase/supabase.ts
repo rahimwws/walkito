@@ -2,6 +2,7 @@ import 'react-native-url-polyfill/auto';
 
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
 import { requireOptionalNativeModule } from 'expo';
+import { AppState } from 'react-native';
 
 import { setPerson } from '@/shared/lib/analytics';
 import { kv } from '@/shared/lib/storage';
@@ -62,6 +63,18 @@ export const supabase: SupabaseClient | null =
 
 /** Whether this build has a backend at all. */
 export const hasBackend = supabase != null;
+
+// supabase-js's own advice for React Native: refresh the token while the app
+// is in front and not while it is away, so the first request after a return
+// finds a live session rather than racing an expired one.
+if (supabase != null) {
+  const refreshFor = (state: string | null | undefined) => {
+    if (state === 'active') void supabase.auth.startAutoRefresh();
+    else void supabase.auth.stopAutoRefresh();
+  };
+  refreshFor(AppState.currentState);
+  AppState.addEventListener('change', refreshFor);
+}
 
 // ── The session's spare key, in the Keychain ─────────────────────────────────
 //

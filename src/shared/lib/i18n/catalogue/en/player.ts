@@ -54,6 +54,10 @@ export const PLAYER_EN = {
   'player.painRule.body': '0-3 is fine. 4-5 is OK if it settles by next morning. 6 or more - stop.',
   'player.painRule.ok': 'Got it',
   'player.painRule.a11y': 'How much pain is OK',
+  'player.dayOne.title': 'Two easy moves',
+  'player.dayOne.body': 'Take a seat and go slowly. The rule below keeps it safe.',
+  'player.dayOne.begin': 'Begin',
+  'player.close.finish': 'Finish',
   'player.tempo.on': 'Sound on',
   'player.tempo.off': 'Sound off',
   /** The round ⋯ button at the top right of the player, read by VoiceOver. */

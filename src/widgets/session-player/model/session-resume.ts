@@ -105,6 +105,17 @@ export function readResume(id: string, ids: readonly string[], now: Date = new D
   }
 }
 
+/** The key a playlist run keeps its place under (`useSessionRun`), so a host
+ * that can see only the moves can read where it was left. */
+export function playlistResumeId(ids: readonly string[]): string {
+  return `playlist:${ids.join(',')}`;
+}
+
+/** Where a run of these moves was left today, or null when it was not. */
+export function readPlaylistResume(ids: readonly string[]): ResumePoint | null {
+  return readResume(playlistResumeId(ids), ids);
+}
+
 export function writeResume(id: string, ids: readonly string[], point: ResumePoint, now: Date = new Date()): void {
   const stored: Stored = { date: today(now), ids: [...ids], step: point.step, fraction: point.fraction, skipped: [...point.skipped] };
   kv.set(keyFor(id), JSON.stringify(stored));

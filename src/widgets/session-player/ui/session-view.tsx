@@ -42,10 +42,11 @@ import {
   moveColor,
 } from './player/kit';
 import { Rest } from './player/rest';
+import { DayOneIntro } from './player/day-one-intro';
 import { CantDoSheet, InfoSheet, MenuSheet, PainRuleSheet, PainSheet } from './player/sheets';
 import { CountdownRing } from './test-day/countdown-ring';
 
-export type { PlaylistStep, SessionOutcome, SessionViewProps } from '../model/use-session-run';
+export type { PlaylistStep, SessionLeft, SessionOutcome, SessionViewProps } from '../model/use-session-run';
 
 /** The row Close, the position, Sound and More sit in. */
 const HEADER = 60;
@@ -439,7 +440,13 @@ function SessionRun(props: SessionViewProps) {
         }}
       />
 
-      <PainRuleSheet visible={run.ruleOpen} onClose={run.closeRule} />
+      <PainRuleSheet visible={run.ruleOpen && props.dayOne !== true} onClose={run.closeRule} />
+      <DayOneIntro
+        visible={run.ruleOpen && props.dayOne === true}
+        moves={props.playlist ?? []}
+        onBegin={run.closeRule}
+        onClose={() => onBack({ move: 0, via: 'intro' })}
+      />
 
       <Done
         visible={run.celebrating}
@@ -456,7 +463,7 @@ function SessionRun(props: SessionViewProps) {
           if (run.closedDone.current) return;
           run.closedDone.current = true;
           run.setCelebrating(false);
-          if (onFinish != null) onFinish({ skipped: run.skipped });
+          if (onFinish != null) onFinish({ skipped: run.skipped, early: run.endedEarly });
           else onBack();
         }}
       />

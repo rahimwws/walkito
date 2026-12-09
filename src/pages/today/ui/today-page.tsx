@@ -5,7 +5,7 @@ import { HugeiconsIcon } from "@hugeicons/react-native";
 import * as Haptics from "expo-haptics";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useRef, useState, type ComponentRef } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
 import {
   Platform,
   Pressable,
@@ -22,6 +22,7 @@ import { RemindersOffBanner } from "@/entities/notifications";
 import { firstName, useProfileName } from "@/entities/profile";
 import {
   currentDay,
+  sessions,
   toDateKey,
   todayKey,
   useNextSession,
@@ -36,6 +37,7 @@ import {
 import { takeDayOneStart, useDayOneStartRequested, useHomeTourState } from "@/entities/session";
 import { FollowSheet, useFollowOffer } from "@/features/follow";
 import {
+  DAY_ONE_MINUTES,
   HomeTour,
   dayOneRun,
   usePlanSessionsLocked,
@@ -61,12 +63,14 @@ import { useTabBarClearance } from "@/shared/lib/tab-bar";
 import { useColorScheme } from "@/shared/lib/theme";
 import { NavGlass } from "@/shared/ui/glass";
 import { useSplashRevealed } from "@/shared/ui/splash";
+import { readPlaylistResume } from "@/widgets/session-player";
 
 import { planKind } from "../model/plan-kind";
 import { useTodayWork } from "../model/today-work";
 import { useOpenRoutine, useRoutineLocked } from "../model/use-open-routine";
 import { CheckIn } from "./check-in";
 import { DateStrip } from "./date-strip";
+import { DayOneResume } from "./day-one-resume";
 import { DayOneSession } from "./day-one-session";
 import { HeaderScene, scenePalette, sceneTime } from "./header-scene";
 import { PassEndingRow } from "./pass-ending-row";
@@ -160,11 +164,32 @@ export function TodayPage() {
     if (!dayOneRequested || !focused || !revealed || dayOne != null) return undefined;
     const timer = setTimeout(() => {
       if (!takeDayOneStart()) return;
-      track("day1_session_started");
+      track("day1_session_started", { via: "start" });
       setDayOne(dayOneRun());
     }, DAY_ONE_START_MS);
     return () => clearTimeout(timer);
   }, [dayOneRequested, focused, revealed, dayOne]);
+  // A Day 1 left half-done: where it was, for the "Continue Day 1" row. Read
+  // again each time its sheet opens or closes, which is when the place moves.
+  const dayOneStarted = dayOne != null;
+  const day = todayKey();
+  const resumeAt = useMemo(() => {
+    if (dayOneStarted || sessions().length > 0) return null;
+    const run = dayOneRun();
+    const place = readPlaylistResume(run.steps.map((step) => step.exerciseId));
+    if (place == null) return null;
+    const total = run.steps.reduce((sum, step) => sum + step.seconds, 0);
+    const done =
+      run.steps.slice(0, place.step).reduce((sum, step) => sum + step.seconds, 0) +
+      place.fraction * (run.steps[place.step]?.seconds ?? 0);
+    return {
+      step: place.step + 1,
+      total: run.steps.length,
+      progress: total > 0 ? done / total : 0,
+      minutes: Math.max(1, Math.ceil((total - done) / 60)),
+      run,
+    };
+  }, [dayOneStarted, day]);
   const skipped = usePaywallSkipped();
   const entitled = useEntitled();
   const lapsed = useAccessLapsed();
@@ -180,18 +205,30 @@ export function TodayPage() {
   const follow = useFollowOffer(homeClear && !lapsed);
 
   const extra = work.done || work.type === "rest";
+  const looking = useLookingAround();
+  // Looking around, nothing on record, today's session: Start runs Day 1
+  // itself (the plan's Start does the same), so it says so.
+  const dayOneNext =
+    looking && !extra && work.type !== "test" && sessions().length === 0;
+  const dayOneCard = useMemo(
+    () => (dayOneNext ? { minutes: DAY_ONE_MINUTES, moves: dayOneRun().steps.map((s) => ({ exerciseId: s.exerciseId, seconds: s.seconds })) } : undefined),
+    [dayOneNext],
+  );
   const startLabel = extra
     ? t("home.today.extra", { minutes: t("quick.minutes", { count: 2 }) })
     : work.type === "test"
       ? t("home.today.startTests")
-      : t("home.today.start", {
-          minutes: t("quick.minutes", { count: work.minutes }),
-        });
+      : dayOneNext
+        ? t("home.today.startDay1", {
+            minutes: t("quick.minutes", { count: DAY_ONE_MINUTES }),
+          })
+        : t("home.today.start", {
+            minutes: t("quick.minutes", { count: work.minutes }),
+          });
   const extraRoutine = kind === "runner" ? "pre_run" : "at_work";
   /** Looking around without buying, past Day 1 (a test from the start), or a
    * routine closed to her: Start carries a lock and answers with the plans.
    * Day 1, while it is ahead, is free and carries none. */
-  const looking = useLookingAround();
   const sessionLocked = usePlanSessionsLocked();
   const routineLocked = useRoutineLocked();
   const startLocked = extra
@@ -320,6 +357,19 @@ export function TodayPage() {
           </Text>
           <DateStrip />
 
+          {resumeAt != null && !work.done && (
+            <DayOneResume
+              step={resumeAt.step}
+              total={resumeAt.total}
+              progress={resumeAt.progress}
+              minutes={resumeAt.minutes}
+              onResume={() => {
+                track("day1_session_started", { via: "resume" });
+                setDayOne(resumeAt.run);
+              }}
+            />
+          )}
+
           <View ref={overviewAnchor} collapsable={false} style={styles.first}>
             <SessionCard
               work={work}
@@ -328,6 +378,7 @@ export function TodayPage() {
               startLabel={startA11y}
               locked={startLocked}
               onStart={onStart}
+              dayOne={dayOneCard}
               onWhy={() => router.push("/why")}
             />
           </View>

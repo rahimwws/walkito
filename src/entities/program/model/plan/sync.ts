@@ -1,10 +1,10 @@
 import { track } from '@/shared/lib/analytics';
-import { currentUserId, supabase } from '@/shared/lib/supabase';
+import { currentUserId, forgetIdentity, supabase } from '@/shared/lib/supabase';
 import { usageDays } from '@/shared/lib/usage';
 import { kv } from '@/shared/lib/storage';
 
 import { importRetestResults, retestResults, type RetestResult } from '../program';
-import { allLogs, dateKeyForDay, programState, setProgramState, writeLog, type DayLog } from '../state';
+import { allLogs, dateKeyForDay, fromDateKey, programState, setProgramState, writeLog, type DayLog } from '../state';
 import type { Goal } from './goals';
 import type { Outcome } from './outcome';
 import {
@@ -78,13 +78,41 @@ const PAGE = 1000;
 
 export type SyncOutcome = 'pushed' | 'skipped' | 'failed';
 
+/**
+ * What a push may be asked for by, for `plan_sync_failed`: the app coming
+ * forward, going away, a finish or check-in, the debounced write, a retry.
+ */
+export type PushTrigger = 'foreground' | 'background' | 'finish' | 'write' | 'retry' | 'restore';
+
+/** The push under way, as `report` states it. Pushes run one at a time. */
+let attempt: { trigger: PushTrigger; hasSession: boolean } = { trigger: 'write', hasSession: true };
+
+/**
+ * The signed-in client, or null while there is no session to send with.
+ *
+ * supabase-js falls back to the anon key when `getSession()` finds nothing,
+ * which is what an expired token does while its refresh is failing; the anon
+ * role then fails every upsert with 42501. So nothing is sent without a
+ * session whose user is the one the rows are for: the push is skipped, the
+ * rows stay unsent, and the next push (the app coming forward again, the next
+ * write) sends them once the refresh has landed. A session of another user
+ * drops the cached identity, so the next ask follows the new one.
+ */
 async function client(): Promise<{ db: NonNullable<typeof supabase>; uid: string } | null> {
   if (supabase == null) return null;
   const uid = await currentUserId();
-  return uid == null ? null : { db: supabase, uid };
+  if (uid == null) return null;
+  const { data } = await supabase.auth.getSession();
+  const sessionUid = data.session?.user.id ?? null;
+  attempt = { ...attempt, hasSession: sessionUid != null };
+  if (sessionUid == null) return null;
+  if (sessionUid !== uid) {
+    forgetIdentity();
+    return null;
+  }
+  return { db: supabase, uid };
 }
 
-/** When the plan last reached the server in full, or null if it never has. */
 export function lastSyncAt(): number | null {
   const at = Number(kv.getString(LAST_PUSH_KEY) ?? 0);
   return at > 0 ? at : null;
@@ -121,7 +149,7 @@ function sentHashes(uid: string, table: string): Record<string, string> {
   }
 }
 
-type Failure = { table: string; code: string };
+type Failure = { table: string; code: string; message?: string };
 
 /**
  * A failure as it is reported and handled.
@@ -133,9 +161,17 @@ type Failure = { table: string; code: string };
  * here and backs off like a thrown one.
  */
 function failureOf(table: string, error: { code?: string | null; message?: string | null }): Failure {
-  if (error.code) return { table, code: error.code };
+  const message = describe(error.message);
+  if (error.code) return { table, code: error.code, message };
   const offline = /network|fetch|timed? ?out|offline|abort/i.test(error.message ?? '');
-  return { table, code: offline ? 'network' : 'unknown' };
+  return { table, code: offline ? 'network' : 'unknown', message };
+}
+
+/** The server's own words for what went wrong, for `plan_sync_failed`: ids
+ * struck out and cut short, since a constraint error can name a row's key. */
+function describe(message: string | null | undefined): string | undefined {
+  if (message == null || message === '') return undefined;
+  return message.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '<id>').slice(0, 140);
 }
 
 /**
@@ -151,7 +187,9 @@ async function sendChanged(
   keyOf: (row: Row) => string,
 ): Promise<Failure | null> {
   const sent = sentHashes(uid, table);
-  const changed = rows.filter((row) => sent[keyOf(row)] !== hash(row));
+  // The whole set first: two clashing rows are one row whichever of them is
+  // the changed one, so the server never flips between them push by push.
+  const changed = oneRowPerKey(table, rows, keyOf).filter((row) => sent[keyOf(row)] !== hash(row));
   for (let i = 0; i < changed.length; i += CHUNK) {
     const chunk = changed.slice(i, i + CHUNK);
     const { error } = await db.from(table).upsert(chunk);
@@ -162,19 +200,33 @@ async function sendChanged(
   return null;
 }
 
+/**
+ * Rows that share a key cannot go up in one upsert: Postgres refuses the whole
+ * statement (21000) when two of them would hit the same row. The last one
+ * wins, and that it happened is reported, never silent.
+ */
+function oneRowPerKey(table: string, rows: readonly Row[], keyOf: (row: Row) => string): Row[] {
+  const byKey = new Map<string, Row>();
+  for (const row of rows) byKey.set(keyOf(row), row);
+  if (byKey.size < rows.length) track('plan_sync_deduped', { table, dropped: rows.length - byKey.size });
+  return byKey.size === rows.length ? [...rows] : [...byKey.values()];
+}
+
 export type PushOptions = {
   /**
    * Skip the network backoff. For the pushes that must not wait: a finished
    * session or test, a check-in, and the app going away or coming back.
    */
   urgent?: boolean;
+  /** What asked for it, for `plan_sync_failed`. */
+  trigger?: PushTrigger;
 };
 
 /** The push under way, if one is. */
 let running: Promise<SyncOutcome> | null = null;
 /** The one push queued behind it, and what it will be run with. */
 let queued: Promise<SyncOutcome> | null = null;
-let queuedWith: { facts: ProfileFacts; urgent: boolean } | null = null;
+let queuedWith: { facts: ProfileFacts; urgent: boolean; trigger: PushTrigger } | null = null;
 
 /**
  * Sends what changed since the last push. Idempotent: every row is an upsert on
@@ -193,21 +245,22 @@ let queuedWith: { facts: ProfileFacts; urgent: boolean } | null = null;
  */
 export function pushPlan(facts: ProfileFacts, options: PushOptions = {}): Promise<SyncOutcome> {
   const urgent = options.urgent === true;
+  const trigger = options.trigger ?? 'write';
   if (running == null) {
-    running = pushOnce(facts, urgent).finally(() => {
+    running = pushOnce(facts, urgent, trigger).finally(() => {
       running = null;
     });
     return running;
   }
-  queuedWith = { facts, urgent: urgent || (queuedWith?.urgent ?? false) };
+  queuedWith = { facts, urgent: urgent || (queuedWith?.urgent ?? false), trigger: queuedWith?.trigger ?? trigger };
   if (queued == null) {
     queued = running
       .catch((): SyncOutcome => 'failed')
       .then(() => {
-        const next = queuedWith ?? { facts, urgent };
+        const next = queuedWith ?? { facts, urgent, trigger };
         queuedWith = null;
         queued = null;
-        return pushPlan(next.facts, { urgent: next.urgent });
+        return pushPlan(next.facts, { urgent: next.urgent, trigger: next.trigger });
       });
   }
   return queued;
@@ -221,14 +274,25 @@ function report(failure: Failure, now: number): void {
   const last = reportedAt.get(key);
   if (last != null && now - last < REPORT_EVERY_MS) return;
   reportedAt.set(key, now);
-  track('plan_sync_failed', failure);
+  track('plan_sync_failed', { ...failure, has_session: attempt.hasSession, trigger: attempt.trigger });
 }
 
-async function pushOnce(facts: ProfileFacts, urgent: boolean): Promise<SyncOutcome> {
+/** `plan_sync_failed` for a push with no session is sent once per launch. */
+let noSessionReported = false;
+
+async function pushOnce(facts: ProfileFacts, urgent: boolean, trigger: PushTrigger): Promise<SyncOutcome> {
+  attempt = { trigger, hasSession: true };
   const failedAt = Number(kv.getString(FAILED_AT_KEY) ?? 0);
   if (!urgent && Date.now() - failedAt < BACKOFF_MS) return 'skipped';
   const c = await client();
-  if (c == null) return 'skipped';
+  if (c == null) {
+    // Once a launch: a write without a session is the case that left no trace.
+    if (!noSessionReported) {
+      noSessionReported = true;
+      track('plan_sync_failed', { table: 'all', code: 'no_session', has_session: false, trigger });
+    }
+    return 'skipped';
+  }
   const { db, uid } = c;
   // Read after the await, so the rows are the ones on disk now rather than
   // when the push was asked for.
@@ -244,6 +308,7 @@ async function pushOnce(facts: ProfileFacts, urgent: boolean): Promise<SyncOutco
     const thrown: Failure = {
       table: 'all',
       code: error instanceof Error && /network/i.test(error.message) ? 'network' : 'thrown',
+      message: describe(error instanceof Error ? error.message : null),
     };
     kv.set(FAILED_AT_KEY, String(Date.now()));
     report(thrown, now);
@@ -371,10 +436,15 @@ async function pushRows(
   if (failed != null) return failed;
 
   // Goals a changed big goal dropped go from the server too, or a restore would bring them back.
+  // Once per set of goals: an unchanged set has nothing new to drop, and the
+  // request is one more for a flaky link to fail on every resume.
   const kept = goalRows.map((row) => String(row.type));
-  if (kept.length > 0) {
+  const keptKey = `plan/sync-goals-kept/${uid}`;
+  const keptHash = kept.length > 0 ? hash({ kept: [...kept].sort() }) : null;
+  if (keptHash != null && kv.getString(keptKey) !== keptHash) {
     const { error } = await db.from('goals').delete().eq('user_id', uid).not('type', 'in', `(${kept.join(',')})`);
     if (error != null) return failureOf('goals', error);
+    kv.set(keptKey, keptHash);
   }
 
   // Exercises after their sessions: the foreign key needs the parent first.
@@ -392,7 +462,7 @@ async function readAll(db: NonNullable<typeof supabase>, uid: string, table: str
     if (order != null) query = query.order(order);
     const { data, error } = await query.range(from, from + PAGE - 1);
     if (error != null) {
-      track('plan_sync_failed', { table, code: error.code ?? 'unknown' });
+      track('plan_sync_failed', { table, code: error.code ?? 'unknown', message: describe(error.message), has_session: attempt.hasSession, trigger: 'restore' });
       return null;
     }
     out.push(...((data ?? []) as Row[]));
@@ -416,12 +486,13 @@ async function readAll(db: NonNullable<typeof supabase>, uid: string, table: str
 export async function restorePlan(): Promise<boolean> {
   const active = Object.values(allLogs()).some((log) => log.painMorning != null || log.sessionCompleted);
   if (active || sessions().length > 0) return false;
+  attempt = { trigger: 'restore', hasSession: true };
   const c = await client();
   if (c == null) return false;
   const { db, uid } = c;
   const profile = await db.from('profiles').select('*').eq('user_id', uid).maybeSingle();
   if (profile.error != null) {
-    track('plan_sync_failed', { table: 'profiles', code: profile.error.code ?? 'unknown' });
+    track('plan_sync_failed', { table: 'profiles', code: profile.error.code ?? 'unknown', message: describe(profile.error.message), has_session: attempt.hasSession, trigger: 'restore' });
     return false;
   }
   if (profile.data == null) return false;
@@ -520,13 +591,14 @@ export async function restorePlan(): Promise<boolean> {
       painEntries: (row.entries as DayLog['painEntries']) ?? [],
       painZones: (row.zones as string[]) ?? [],
       morningStretchDone: row.morning_stretch === true,
-    });
+    }, fromDateKey(row.date as string).getTime());
   }
   for (const s of sessions()) {
     const day = dayFromDate(startDate, s.date);
     if (day < 1) continue;
-    if (s.source === 'library' || s.source === 'quick') writeLog(day, { libraryDone: true });
-    else writeLog(day, { sessionCompleted: true, completedAt: s.completedAt, exercisesDone: s.exercises.filter((e) => e.status === 'done').map((e) => e.id) });
+    const on = fromDateKey(s.date).getTime();
+    if (s.source === 'library' || s.source === 'quick') writeLog(day, { libraryDone: true }, on);
+    else writeLog(day, { sessionCompleted: true, completedAt: s.completedAt, exercisesDone: s.exercises.filter((e) => e.status === 'done').map((e) => e.id) }, on);
   }
 
   // Day numbers on the server count from the start date restored above, so

@@ -47,7 +47,7 @@ import { SessionTimerActivity, type SessionActivityProps } from '../ui/session-a
 import { playCountInCue } from './count-in-sound';
 import { hasInstruction, instructionSpeaking, playInstruction, stopInstruction } from './exercise-voice';
 import { mirroredFor } from './mirror';
-import { clearResume, readResume, writeResume } from './session-resume';
+import { clearResume, playlistResumeId, readResume, writeResume } from './session-resume';
 import { playTempoCue, preloadTempoSounds } from './tempo-sound';
 import {
   doseSeconds,
@@ -279,7 +279,7 @@ export type PlaylistStep = {
 
 export type SessionViewProps = {
   day: ProgramDay;
-  onBack: () => void;
+  onBack: (left?: SessionLeft) => void;
   /**
    * Run this exact list instead of deriving one from the day.
    *
@@ -340,7 +340,16 @@ export type SessionViewProps = {
 };
 
 /** How a finished run went, for the host that files it. */
+/** How a run was left before its end, for a host that counts the leaving. */
+export type SessionLeft = {
+  /** The move they were on, from 1; 0 before the first began. */
+  move: number;
+  via: 'pause' | 'end' | 'intro';
+};
+
 export type SessionOutcome = {
+  /** The session ended on a pain stop rather than its last move. */
+  early: boolean;
   /** Exercises passed over with Skip, by id: for today only, still in the
    * plan. Filed as skipped rather than done. */
   skipped: readonly string[];
@@ -360,6 +369,7 @@ export function useSessionRun({
   cue,
   onComplete,
   resumeKey,
+  dayOne,
 }: SessionViewProps) {
   // A fresh record for this run: nothing the last session said carries over.
   const [sessionToken] = useState(() => beginSession());
@@ -447,7 +457,7 @@ export function useSessionRun({
   const resumeId =
     resumeKey ??
     (playlist != null
-      ? `playlist:${playlist.map((step) => step.exerciseId).join(',')}`
+      ? playlistResumeId(playlist.map((step) => step.exerciseId))
       : override != null
         ? `moves:${day.day}:${override.join('|')}`
         : `day:${day.day}`);
@@ -965,7 +975,7 @@ export function useSessionRun({
     // it fires, and doing that at the instant the clock hits zero would take
     // the celebration off screen before it was drawn. The sheet calls it on the
     // way out instead.
-    onCompleteRef.current?.({ skipped: skippedRef.current });
+    onCompleteRef.current?.({ skipped: skippedRef.current, early });
   }, [progress, deadline, endActivity, activitySnapshot, day, moves, resumeId]);
 
   /** On to the next move, or the end. No haptic of its own: the count-in's
@@ -1224,7 +1234,7 @@ export function useSessionRun({
    * it — and the tidying below is wrapped so that a storage write or a native
    * call that throws can never be the reason the press did nothing.
    */
-  const leave = useCallback(() => {
+  const leave = useCallback((via: 'pause' | 'end' = 'pause') => {
     try {
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       saveResume();
@@ -1242,9 +1252,9 @@ export function useSessionRun({
     } catch (error) {
       console.warn('[session] tidying up on the way out failed:', error);
     } finally {
-      onBack();
+      onBack({ move: step + 1, via });
     }
-  }, [onBack, endActivity, saveResume]);
+  }, [onBack, endActivity, saveResume, step]);
 
   /**
    * The session, handed to the Lock Screen for the length of its run.
@@ -1546,20 +1556,26 @@ export function useSessionRun({
       t('player.close.body'),
       [
         { text: t('player.close.keepGoing'), style: 'cancel', onPress: resumeAfterPain },
-        { text: t('player.close.pause'), onPress: leave },
+        // Day 1 only counts as done when its last move has really been
+        // done, nothing skipped, and the person says so: closing earlier
+        // never files it. First, so it is not mistaken for "End session".
+        ...(dayOne === true && last && skippedRef.current.length === 0 && elapsed >= Math.floor(moveSeconds / 2)
+          ? [{ text: t('player.close.finish'), onPress: () => complete(false) }]
+          : []),
+        { text: t('player.close.pause'), onPress: () => leave('pause') },
         {
           text: t('player.close.end'),
           style: 'destructive',
           onPress: () => {
             endedRef.current = true;
             clearResume(resumeId);
-            leave();
+            leave('end');
           },
         },
       ],
       { cancelable: true, onDismiss: resumeAfterPain },
     );
-  }, [finished, leave, pauseForQuestion, resumeAfterPain, resumeId, t]);
+  }, [finished, leave, pauseForQuestion, resumeAfterPain, resumeId, t, dayOne, last, complete, elapsed, moveSeconds]);
 
   /** VoiceOver hears each move as it starts: its name, the time on it, and what is next. */
   const announcedFor = useRef<string | null>(null);
