@@ -42,7 +42,8 @@ export function StepImage({ step, width, height, mirrored = false, style }: Step
   return (
     <View style={[{ width, height, backgroundColor: CLIP_BACKDROP }, styles.frame, style]}>
       <View style={[StyleSheet.absoluteFill, mirrored && styles.mirrored]}>
-        <Image source={step.image} resizeMode="contain" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+        {/* Sized outright: an Image held only by absoluteFill and "contain" draws at its natural size on iOS (RN 0.88) and shows a corner of the photo. */}
+        <Image source={step.image} resizeMode="contain" style={{ width, height }} accessibilityIgnoresInvertColors />
         {step.overlay != null && (
           <Svg width={width} height={height} style={StyleSheet.absoluteFill} pointerEvents="none">
             <Overlay overlay={step.overlay} ox={ox} oy={oy} w={w} h={h} />

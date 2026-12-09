@@ -152,7 +152,7 @@ export function MoveCard({
               <Image
                 source={poster}
                 resizeMode="contain"
-                style={[StyleSheet.absoluteFill, mirrored && styles.mirrored]}
+                style={[{ width, height }, mirrored && styles.mirrored]}
                 accessibilityIgnoresInvertColors
               />
             )}
