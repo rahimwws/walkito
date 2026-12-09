@@ -237,15 +237,23 @@ export function ProgramPage() {
   const start = useCallback(
     (running: Running) => {
       // Looking around without buying, a session is locked. Day 1 is free
-      // while it is ahead: the plan goes down and Home's "Day 1" card comes
-      // up. Past it, the plans rise over the plan. A test's results stay
+      // while it is ahead: today's Start runs it, any other session raises
+      // Home's "Day 1" card. Past it, the plans rise over the plan. A test's results stay
       // readable.
       if (lookingAround() && !(running.kind === 'test' && running.review)) {
         if (running.kind === 'test') {
           askForPlans('test');
           return;
         }
-        if (sessions().length === 0) program?.close();
+        if (sessions().length === 0) {
+          program?.close();
+          // Today's Start is Day 1 itself, played now; the card is only for
+          // a session that is not today's.
+          if (running.kind === 'session' && running.date === today) {
+            requestDayOneStart();
+            return;
+          }
+        }
         answerLockedPlanTap('session');
         return;
       }
@@ -255,7 +263,7 @@ export function ProgramPage() {
       setRun((n) => n + 1);
       program?.openDetail();
     },
-    [program],
+    [program, today],
   );
 
   const startToday = useCallback(

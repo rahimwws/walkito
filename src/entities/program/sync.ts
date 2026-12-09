@@ -14,6 +14,7 @@ export {
   restorePlan,
   type ProfileFacts,
   type PushOptions,
+  type PushTrigger,
   type SyncOutcome,
 } from './model/plan/sync';
 export { onPlanPushRequested } from './model/plan/push-request';

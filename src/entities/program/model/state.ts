@@ -477,7 +477,10 @@ export function useLogsVersion(): number {
 
 /** The calendar date a program day falls on, from the start date. */
 export function dateKeyForDay(dayNumber: number, from: ProgramState = state): string {
-  return toDateKey(new Date(fromDateKey(from.startDate).getTime() + (dayNumber - 1) * DAY_MS));
+  // Calendar arithmetic, not milliseconds: a day is 23 or 25 hours across a
+  // daylight-saving change, and two day numbers would then share a date.
+  const start = fromDateKey(from.startDate);
+  return toDateKey(new Date(start.getFullYear(), start.getMonth(), start.getDate() + dayNumber - 1));
 }
 
 // ---------------------------------------------------------------------------

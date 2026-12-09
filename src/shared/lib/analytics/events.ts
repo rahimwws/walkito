@@ -433,7 +433,21 @@ export type AnalyticsEvents = {
   /** "Start" on the "Day 1" card over Home, after the purchase or the skip:
    * the two-minute first session opened. Which moves it held is left out,
    * since they follow where it hurts. */
-  day1_session_started: Record<string, never>;
+  day1_session_started: { via?: 'card' | 'resume' | 'start' };
+  /** The "Day 1" card went up over Home. `from`: the first run, or raised
+   * again by a locked tap or a reminder. */
+  day1_card_shown: { from: 'first_run' | 'asked' };
+  /** The Day 1 sheet went down. `via`: Pause, End session, the intro's close,
+   * a swipe down, Finish on the last move, or a pain stop (the one early end
+   * that is filed). `move`: the move they had reached, from 1 (0 on the
+   * intro); `finished`: whether the session was filed as done; `seconds`: how
+   * long the sheet was up. */
+  day1_session_closed: {
+    move: number;
+    finished: boolean;
+    seconds: number;
+    via: 'pause' | 'end' | 'intro' | 'swipe' | 'finish' | 'pain';
+  };
   /** That session's last move ran out and its closing sheet was closed: it is
    * on record as the day's session, and the tour comes next. */
   day1_session_completed: Record<string, never>;
@@ -443,7 +457,7 @@ export type AnalyticsEvents = {
   /** "Later" on the "Day 1" card: the tour goes on without the session, and
    * Day 1 stays free to start from the plan or a task. `from`: the card of
    * the first run, or the card raised again by a locked tap or a reminder. */
-  day1_session_later: { from: 'first_run' | 'asked' };
+  day1_session_later: { from: 'first_run' | 'asked'; via?: 'x' | 'later' };
   /** The tour's last stop tapped, the end of the first-run flow: Home for a
    * buyer, and for somebody who skipped the paywall Home to look around,
    * with every session but Day 1 locked. */
@@ -492,7 +506,18 @@ export type AnalyticsEvents = {
   /** A plan answer changed in Settings. Which field, not what it became. */
   /** A plan sync to Supabase failed. The table and the PostgREST/Postgres error code, or
    * `network` / `thrown`; never a row's contents. */
-  plan_sync_failed: { table: string; code: string };
+  plan_sync_failed: {
+    table: string;
+    code: string;
+    /** The server's words, ids struck out and cut to 140 characters. */
+    message?: string;
+    /** Whether a session was there to send with. */
+    has_session?: boolean;
+    /** What asked for the push. */
+    trigger?: 'foreground' | 'background' | 'finish' | 'write' | 'retry' | 'restore';
+  };
+  /** Two rows of one table shared a key in a single push; the last one was sent. */
+  plan_sync_deduped: { table: string; dropped: number };
   plan_settings_changed: { field: 'daysPerWeek' | 'defaultMinutes' | 'equipmentMissing' | 'footType' | 'reminderMinutes' | 'outcome' };
   /** A pain reading happened. The score deliberately does not travel. `kind`:
    * the day's check-in, a correction of it, or "it hurts right now". */

@@ -28,6 +28,9 @@ export type SessionCardProps = {
   locked: boolean;
   onStart: () => void;
   onWhy: () => void;
+  /** Start runs Day 1 rather than today's plan session: its two moves and
+   * its minutes are what the card shows, so the card says what Start plays. */
+  dayOne?: { minutes: number; moves: readonly { exerciseId: string; seconds: number }[] };
 };
 
 const MOVE = 60;
@@ -41,17 +44,21 @@ const BIG_MAX_SCALE = 1.7;
  * with its minutes under it, and the facts as chips (where it is done, the
  * tests, around a run) beside "Why today".
  */
-export function SessionCard({ work, kind, ranToday, startLabel, locked, onStart, onWhy }: SessionCardProps) {
+export function SessionCard({ work, kind, ranToday, startLabel, locked, onStart, onWhy, dayOne }: SessionCardProps) {
   const t = useT();
   const large = useWindowDimensions().fontScale >= 1.35;
-  const total = work.exerciseIds.length;
+  const rows = (dayOne?.moves ?? work.exercises.map((e) => ({ exerciseId: e.id, seconds: doseSeconds(e.dose) }))).map(
+    (move, index) => ({ ...move, isNew: dayOne == null && work.exercises[index]?.isNew === true }),
+  );
+  const minutes = dayOne?.minutes ?? work.minutes;
+  const total = dayOne?.moves.length ?? work.exerciseIds.length;
   const showMoves = !work.done && work.type !== 'rest' && work.type !== 'test';
 
   const big = work.done
     ? t('home.today.done')
     : work.type === 'rest'
       ? t('home.today.rest.title')
-      : t('quick.minutes', { count: work.minutes });
+      : t('quick.minutes', { count: minutes });
   const art: FluentName = work.done ? 'check' : work.type === 'rest' ? 'rest' : work.type === 'test' ? 'test' : 'timer';
   const fact = work.done || work.type === 'rest' ? null : factOf(t, work, kind, ranToday);
 
@@ -64,7 +71,7 @@ export function SessionCard({ work, kind, ranToday, startLabel, locked, onStart,
             style={[styles.big, (work.done || work.type === 'rest') && styles.bigWord]}
             accessibilityRole="header"
             accessibilityLabel={
-              work.done || work.type === 'rest' ? big : t('home.today.heroTitle', { count: work.minutes })
+              work.done || work.type === 'rest' ? big : t('home.today.heroTitle', { count: minutes })
             }
             maxFontSizeMultiplier={BIG_MAX_SCALE}>
             {big}
@@ -80,21 +87,21 @@ export function SessionCard({ work, kind, ranToday, startLabel, locked, onStart,
 
       {showMoves && (
         <View style={styles.moves}>
-          {work.exercises.map((exercise) => {
-            const dose = doseLine(t, doseSeconds(exercise.dose));
+          {rows.map((exercise) => {
+            const dose = doseLine(t, exercise.seconds);
             return (
               <View
-                key={exercise.id}
+                key={exercise.exerciseId}
                 style={styles.move}
                 accessible
                 accessibilityLabel={
-                  exerciseById(exercise.id).title + ', ' + dose + (exercise.isNew === true ? ', ' + t('player.newToday') : '')
+                  exerciseById(exercise.exerciseId).title + ', ' + dose + (exercise.isNew ? ', ' + t('player.newToday') : '')
                 }>
-                <MoveCircle exerciseId={exercise.id} size={MOVE} style={[styles.moveArt, { borderColor: moveColor(exercise.id) }]} />
+                <MoveCircle exerciseId={exercise.exerciseId} size={MOVE} style={[styles.moveArt, { borderColor: moveColor(exercise.exerciseId) }]} />
                 <Text style={styles.moveDose} numberOfLines={1} maxFontSizeMultiplier={1.4}>
                   {dose}
                 </Text>
-                {exercise.isNew === true && (
+                {exercise.isNew && (
                   <View style={styles.newTag}>
                     <Text style={styles.newTagText} numberOfLines={1} maxFontSizeMultiplier={1.3}>
                       {t('player.newToday')}

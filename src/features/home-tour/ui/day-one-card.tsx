@@ -1,4 +1,6 @@
+import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
 import Clock01Icon from '@hugeicons/core-free-icons/Clock01Icon';
+import { HugeiconsIcon } from '@hugeicons/react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
@@ -10,7 +12,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { fonts, meterColors, palette } from '@/shared/config';
+import { bitepal, fonts, meterColors, palette } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
@@ -48,7 +50,9 @@ export type DayOneCardProps = {
   onStart: (run: DayOneRun) => void;
   /** "Later": the card goes down without the session. Day 1 stays free and
    * is offered again from the plan's session or a task. */
-  onLater: () => void;
+  onLater: (via: 'x' | 'later') => void;
+  /** What put the card up, for the one event it sends when it shows. */
+  from: 'first_run' | 'asked';
 };
 
 /**
@@ -63,7 +67,7 @@ export type DayOneCardProps = {
  * with Reduce Motion), and goes down before the session's sheet comes up.
  * Comes back if the session is closed before its end.
  */
-export function DayOneCard({ visible, sessionOpen, onStart, onLater }: DayOneCardProps) {
+export function DayOneCard({ visible, sessionOpen, onStart, onLater, from }: DayOneCardProps) {
   const t = useT();
   const scheme = useColorScheme();
   const colors = palette[scheme];
@@ -91,6 +95,14 @@ export function DayOneCard({ visible, sessionOpen, onStart, onLater }: DayOneCar
     [],
   );
 
+  const fromRef = useRef(from);
+  fromRef.current = from;
+  const wasShown = useRef(false);
+  useEffect(() => {
+    if (shown && !wasShown.current) track('day1_card_shown', { from: fromRef.current });
+    wasShown.current = shown;
+  }, [shown]);
+
   // Mounted apart from `shown`, so the fade out can play.
   const [mounted, setMounted] = useState(false);
   const progress = useSharedValue(0);
@@ -114,7 +126,7 @@ export function DayOneCard({ visible, sessionOpen, onStart, onLater }: DayOneCar
 
   const start = () => {
     if (launching) return;
-    track('day1_session_started');
+    track('day1_session_started', { via: 'card' });
     setLaunching(true);
     // Read now, not when the card mounted: the check-in can be edited until
     // the moment Start is pressed.
@@ -127,12 +139,12 @@ export function DayOneCard({ visible, sessionOpen, onStart, onLater }: DayOneCar
 
   // The tour's stops are a modal too, and they would not show if asked for
   // while this one is still going down: the same wait as Start's.
-  const later = () => {
+  const later = (via: 'x' | 'later') => {
     if (launching) return;
     setLaunching(true);
     launch.current = setTimeout(() => {
       launch.current = null;
-      onLater();
+      onLater(via);
     }, LAUNCH_AFTER_MS);
   };
 
@@ -153,6 +165,15 @@ export function DayOneCard({ visible, sessionOpen, onStart, onLater }: DayOneCar
       <View style={styles.centre} pointerEvents="box-none">
         <Animated.View style={[styles.column, rise]}>
           <View style={[styles.card, { backgroundColor: colors.card }]}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('home.day1.close')}
+              hitSlop={8}
+              disabled={launching}
+              onPress={() => later('x')}
+              style={({ pressed }) => [styles.close, { backgroundColor: bitepal.well }, pressed && styles.pressed]}>
+              <HugeiconsIcon icon={Cancel01Icon} size={18} color={meter.caption} strokeWidth={2.2} />
+            </Pressable>
             <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>
               {t('home.day1.title')}
             </Text>
@@ -163,7 +184,7 @@ export function DayOneCard({ visible, sessionOpen, onStart, onLater }: DayOneCar
               accessibilityRole="button"
               hitSlop={8}
               disabled={launching}
-              onPress={later}
+              onPress={() => later('later')}
               style={({ pressed }) => [styles.later, pressed && styles.pressed]}>
               <Text style={[styles.laterText, { color: meter.caption }]}>{t('home.day1.later')}</Text>
             </Pressable>
@@ -203,6 +224,17 @@ const styles = StyleSheet.create({
   },
   chip: { alignSelf: 'center', marginTop: 14 },
   cta: { alignSelf: 'stretch', marginTop: 20 },
+  close: {
+    position: 'absolute',
+    top: 14,
+    right: 14,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 1,
+  },
   later: { marginTop: 12, paddingVertical: 6, paddingHorizontal: 16 },
   laterText: fonts.semibold(17),
   pressed: { opacity: 0.5 },

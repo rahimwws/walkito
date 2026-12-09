@@ -155,6 +155,17 @@ export function finishDayOne(run: DayOneRun, skipped: readonly string[] = [], no
 }
 
 /**
+ * The session closed before its end, by Pause, End or the sheet: nothing is
+ * filed, and the card is not raised again over the Home they came back to.
+ * Day 1 stays ahead, free to carry on from where it was left (the "Continue
+ * Day 1" row on Home, the plan's Start).
+ */
+export function leaveDayOneEarly(): void {
+  dropDayOneAsk();
+  if (homeTourState() === 'armed') setHomeTourStage('tour');
+}
+
+/**
  * Whether Day 1 went well: done, and not answered "Hard" (the first session
  * on record is Day 1, and its answer, when it was asked, is kept on it). The
  * App Store rating is asked for only after one (`useReviewOnThirdSession`):

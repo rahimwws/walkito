@@ -145,8 +145,8 @@ export function HomeTour({ visible, sessionOpen, onStartDayOne }: HomeTourProps)
   const setupOwed = useSetupPending() && useEntitled();
   const asked = useDayOneAsked() && !armed;
 
-  const later = () => {
-    track('day1_session_later', { from: asked ? 'asked' : 'first_run' });
+  const later = (via: 'x' | 'later') => {
+    track('day1_session_later', { from: asked ? 'asked' : 'first_run', via });
     if (asked) dropDayOneAsk();
     else setHomeTourStage('tour');
   };
@@ -158,6 +158,7 @@ export function HomeTour({ visible, sessionOpen, onStartDayOne }: HomeTourProps)
         sessionOpen={sessionOpen}
         onStart={onStartDayOne}
         onLater={later}
+        from={asked ? 'asked' : 'first_run'}
       />
       <TourStops visible={clear && stage === 'tour' && !setupOwed} />
     </>
