@@ -1,0 +1,7 @@
+{
+  "apiUrl": "https://77-42-11-141.sslip.io",
+  "webUrl": "",
+  "switchImport": "src/shotik/switch",
+  "sdk": "react-native",
+  "version": "0.4.0"
+}

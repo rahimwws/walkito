@@ -6,11 +6,13 @@ import { useEffect, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { requestNotificationAccess } from '@/entities/notifications';
 import { storyOf } from '@/entities/profile';
 import { colors, fonts, target } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { requestProgram } from '@/shared/lib/program';
+import { useVariant } from '@/shotik/switch';
 
 /**
  * "You're in": once, after a purchase or a restore, as the app opens up.
@@ -25,11 +27,16 @@ export function YoureInPage() {
   const insets = useSafeAreaInsets();
   const t = useT();
   const [story] = useState(storyOf);
+  const v = useVariant('onb_fs3vbb1wer47');
 
   useEffect(() => {
     track('purchase_welcome_viewed');
     const back = BackHandler.addEventListener('hardwareBackPress', () => true);
+    // Variant: the notification ask, moved here from before the paywall.
+    if (v === 'variant') void requestNotificationAccess();
     return () => back.remove();
+    // Once, as the screen mounts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const start = () => {
