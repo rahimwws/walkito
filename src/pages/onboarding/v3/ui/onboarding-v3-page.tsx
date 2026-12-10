@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import * as Notifications from 'expo-notifications';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, Keyboard, Linking } from 'react-native';
 
 import { OFFERINGS, collectAdIdentifiers, fetchShelf, purchases, recordAcquisitionSource } from '@/entities/purchase';
@@ -11,16 +11,17 @@ import { requestTracking, trackingStatus } from '@/shared/lib/tracking';
 import { V3Progress } from '@/shared/ui/v3/progress';
 import { V3Header, V3Screen } from '@/shared/ui/v3/screen';
 import { V3StepTransition } from '@/shared/ui/v3/step-transition';
+import { useConfig, useFlow } from '@/shotik/switch';
 
 import { parseDevLink } from '../model/dev-link';
 import { finishOnboardingV3 } from '../model/finish';
 import { answered, landingIndex, listOf, progressOf, stepAfter } from '../model/flow';
+import { stepsOfFlow, v3FlowDefaults } from '../model/flow-defaults';
 import { loadV3Progress, saveV3Progress } from '../model/progress';
 import {
   V3_ANSWERS_TRACKED,
   V3_CHAPTERS,
   V3_SEED,
-  V3_STEPS,
   answersAfter,
   type V3Answer,
   type V3Answers,
@@ -94,6 +95,19 @@ export function OnboardingV3Page() {
   useHoldLight();
   const t = useT();
 
+  /** The paywall's offering, and the screens in order up to the paywall, from
+   * Shotik Flow. The defaults are the step table as written, the paywall
+   * after its last screen and the trial offering: with no config this is
+   * exactly the flow as it was. */
+  const offering = useConfig('paywall.offering', OFFERINGS.trial);
+  const flow = useFlow(v3FlowDefaults(offering));
+  const flowSignature = `${flow.steps.map((entry) => entry.id).join('|')}>${flow.paywallAfter ?? ''}`;
+  // Recomputed only when the list of screens itself changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const V3_STEPS = useMemo(() => stepsOfFlow(flow), [flowSignature]);
+  /** The same, for the callbacks below, which are made once. */
+  const stepsRef = useRef(V3_STEPS);
+
   /** Where a return to the flow lands. Read once, as the screen mounts. */
   const [resumed] = useState(() => {
     const saved = loadV3Progress();
@@ -120,10 +134,22 @@ export function OnboardingV3Page() {
    * from the last tap for good: nothing moves the flow meanwhile. */
   const leaving = useRef(false);
 
-  const step = V3_STEPS[index];
+  // A flow that changes while she is in it keeps her on the screen she is on.
+  if (stepsRef.current !== V3_STEPS) {
+    const key = stepsRef.current[indexRef.current]?.key;
+    stepsRef.current = V3_STEPS;
+    const at = stepsRef.current.findIndex((candidate) => candidate.key === key);
+    const to = at >= 0 ? at : Math.min(indexRef.current, V3_STEPS.length - 1);
+    if (to !== indexRef.current) {
+      indexRef.current = to;
+      setIndex(to);
+    }
+  }
+
+  const step = V3_STEPS[Math.min(index, V3_STEPS.length - 1)];
 
   const go = useCallback((to: number, forward: boolean) => {
-    if (V3_STEPS[to].key !== 'name') Keyboard.dismiss();
+    if (stepsRef.current[to].key !== 'name') Keyboard.dismiss();
     indexRef.current = to;
     setDirection(forward ? 1 : -1);
     setIndex(to);
@@ -135,7 +161,7 @@ export function OnboardingV3Page() {
   }, []);
 
   const setAnswer = useCallback((value: V3Answer, key?: string) => {
-    const next = answersAfter(answersRef.current, key ?? V3_STEPS[indexRef.current].key, value);
+    const next = answersAfter(answersRef.current, key ?? stepsRef.current[indexRef.current].key, value);
     answersRef.current = next;
     setAnswers(next);
   }, []);
@@ -143,7 +169,7 @@ export function OnboardingV3Page() {
   const next = useCallback(
     (patch?: V3Answers) => {
       const at = indexRef.current;
-      const current = V3_STEPS[at];
+      const current = stepsRef.current[at];
       // A tap on a step that is already on its way out is not for the next one.
       if (leaving.current || shownRef.current !== current.key) return;
       let given = answersRef.current;
@@ -154,7 +180,7 @@ export function OnboardingV3Page() {
       }
       if (!answered(current, given)) return;
 
-      const to = stepAfter(V3_STEPS, at, true, given);
+      const to = stepAfter(stepsRef.current, at, true, given);
       const move = () => {
         reportAnswer(current, given);
         if (to != null) go(to, true);
@@ -191,9 +217,9 @@ export function OnboardingV3Page() {
   const back = useCallback(() => {
     if (leaving.current) return;
     const given = answersRef.current;
-    let to = stepAfter(V3_STEPS, indexRef.current, false, given);
+    let to = stepAfter(stepsRef.current, indexRef.current, false, given);
     // A screen that moves on by itself is not somewhere to go back to.
-    while (to != null && V3_STEPS[to].noBack === true) to = stepAfter(V3_STEPS, to, false, given);
+    while (to != null && stepsRef.current[to].noBack === true) to = stepAfter(stepsRef.current, to, false, given);
     if (to == null) return;
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     go(to, false);
@@ -207,7 +233,7 @@ export function OnboardingV3Page() {
       track('onboarding_started', { flow: 'v3' });
       // Ask the store early, so the paywall's prices are known the moment it
       // arrives instead of after a wait.
-      if (purchases.configured) void fetchShelf(OFFERINGS.trial).catch(() => undefined);
+      if (purchases.configured) void fetchShelf(offering).catch(() => undefined);
     }
     const place = progressOf(V3_STEPS, index, answersRef.current);
     track('onboarding_step_viewed', { step: step.key, index: place.at - 1, act: V3_CHAPTERS.indexOf(step.chapter), kind: step.kind, of: place.of });
@@ -254,7 +280,7 @@ export function OnboardingV3Page() {
   useEffect(() => {
     if (!__DEV__) return undefined;
     const jump = (key: string) => {
-      const at = V3_STEPS.findIndex((candidate) => candidate.key === key);
+      const at = stepsRef.current.findIndex((candidate) => candidate.key === key);
       if (at >= 0 && at !== indexRef.current) go(at, at > indexRef.current);
     };
     (globalThis as { __onboardingV3?: unknown }).__onboardingV3 = {
