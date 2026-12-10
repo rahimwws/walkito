@@ -12,6 +12,7 @@
         "@react-native-google-signin/google-signin": "^16.1.5",
         "@react-native-masked-view/masked-view": "0.3.2",
         "@shopify/react-native-skia": "2.14.0",
+        "@shotik/react-native": "^0.4.1",
         "@supabase/supabase-js": "^2.116.0",
         "expo": "^58.0.0",
         "expo-apple-authentication": "~58.0.3",
@@ -475,6 +476,8 @@
     "@selderee/plugin-htmlparser2": ["@selderee/plugin-htmlparser2@0.11.0", "", { "dependencies": { "domhandler": "^5.0.3", "selderee": "^0.11.0" } }, "sha512-P33hHGdldxGabLFjPPpaTxVolMrzrcegejx+0GxjrIb9Zv48D8yAIA/QTDR2dFl7Uz7urX8aX6+5bCZslr+gWQ=="],
 
     "@shopify/react-native-skia": ["@shopify/react-native-skia@2.14.0", "", { "dependencies": { "canvaskit-wasm": "0.41.0", "react-native-skia-android": "154.0.0", "react-native-skia-apple-ios": "154.0.0", "react-native-skia-apple-macos": "154.0.0", "react-native-skia-apple-tvos": "154.0.0", "react-reconciler": "0.31.0" }, "peerDependencies": { "react": ">=19.0", "react-native": ">=0.78", "react-native-reanimated": ">=4.0.0", "react-native-worklets": ">=0.7.0" }, "optionalPeers": ["react-native", "react-native-reanimated", "react-native-worklets"], "bin": { "setup-skia-web": "scripts/setup-canvaskit.js" } }, "sha512-mzizcTeUAgvam+m1BsxTs+K8ujUXkzoCmwumUhV5NWcoImmKJiWUMfQYgw2OOt1p6qpr7+G5pPOELAmNzZRvlw=="],
+
+    "@shotik/react-native": ["@shotik/react-native@0.4.4", "", { "peerDependencies": { "@react-native-async-storage/async-storage": "*", "@react-native-community/netinfo": "*", "expo-application": "*", "expo-device": "*", "expo-image-picker": "*", "expo-localization": "*", "expo-network": "*", "expo-router": "*", "expo-secure-store": "*", "expo-updates": "*", "react": ">=18", "react-native": ">=0.72", "react-native-mmkv": "*", "react-native-safe-area-context": "*", "react-native-svg": ">=13", "react-native-view-shot": "*" }, "optionalPeers": ["@react-native-async-storage/async-storage", "@react-native-community/netinfo", "expo-application", "expo-device", "expo-image-picker", "expo-localization", "expo-network", "expo-router", "expo-secure-store", "expo-updates", "react-native-mmkv", "react-native-safe-area-context", "react-native-svg", "react-native-view-shot"] }, "sha512-fsC5MZitppV5dqirHDYEThNxIZpxuhZNSyE3Xt+AnGZkX8zRJwUsVT6+n3zeLJRH2ODzaEeasY6IbL3Jo3Qtmg=="],
 
     "@sinclair/typebox": ["@sinclair/typebox@0.27.12", "", {}, "sha512-hhyNJ+nbR6ZR7pToHvllEFun9TL0sbL+tk/ON75lo+Xas054uez98qRbsuNt7MBCyZKK4+8Yli/OAGZhmfBZ/g=="],
 
