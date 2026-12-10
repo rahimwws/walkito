@@ -11,6 +11,7 @@ import { requestTracking, trackingStatus } from '@/shared/lib/tracking';
 import { V3Progress } from '@/shared/ui/v3/progress';
 import { V3Header, V3Screen } from '@/shared/ui/v3/screen';
 import { V3StepTransition } from '@/shared/ui/v3/step-transition';
+import { useVariant } from '@/shotik/switch';
 
 import { parseDevLink } from '../model/dev-link';
 import { finishOnboardingV3 } from '../model/finish';
@@ -233,6 +234,13 @@ export function OnboardingV3Page() {
       live = false;
     };
   }, [setAnswer]);
+
+  // Shotik F-2: the variant steps over the "how did you find us?" question
+  // (AppsFlyer attribution is untouched).
+  const v = useVariant('onb_fndappc200b');
+  useEffect(() => {
+    if (v === 'variant') setAnswer('yes', 'sourceSkipped');
+  }, [v, setAnswer]);
 
   // Kept as it is answered, so leaving is never starting over.
   useEffect(() => {
