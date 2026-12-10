@@ -6,6 +6,10 @@
 /** The whole run. */
 export const BUILD_MS = 5200;
 
+/** The same run for the 'onb_loader_short' arm of the Shotik switch. */
+export const BUILD_MS_SHORT = 2400;
+export const BUILD_HOLD_MS_SHORT = 400;
+
 /** The share of the run at which each of the five rows ticks. */
 export const BUILD_TICKS: readonly number[] = [0.12, 0.3, 0.48, 0.66, 0.84];
 
@@ -19,8 +23,8 @@ export function easeInOutCubic(share: number): number {
 }
 
 /** How far the run has got after `elapsed` ms, 0 to 1. */
-export function buildProgress(elapsed: number): number {
-  return easeInOutCubic(elapsed / BUILD_MS);
+export function buildProgress(elapsed: number, run: number = BUILD_MS): number {
+  return easeInOutCubic(elapsed / run);
 }
 
 /** How many rows are ticked at `progress`, of five. All of them at 1, whatever the ticks say. */

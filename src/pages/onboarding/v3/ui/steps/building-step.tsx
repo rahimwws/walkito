@@ -12,7 +12,9 @@ import { V3PlanCard } from '@/shared/ui/v3/plan-card';
 import { V3Ring } from '@/shared/ui/v3/ring';
 import { V3Body } from '@/shared/ui/v3/screen';
 
-import { BUILD_HOLD_MS, buildProgress, rowsTicked } from '../../model/building';
+import { getVariant } from '@/shotik';
+
+import { BUILD_HOLD_MS, BUILD_HOLD_MS_SHORT, BUILD_MS, BUILD_MS_SHORT, buildProgress, rowsTicked } from '../../model/building';
 import { V3Enter } from '../enter';
 import type { V3StepProps } from '../step-props';
 import { useV3PlanCard } from '../use-plan-card';
@@ -36,6 +38,9 @@ export function BuildingStep({ answers, next }: V3StepProps) {
   const t = useT();
   const language = useLanguage();
   const reduceMotion = useReducedMotion();
+  const [short] = useState(() => getVariant('onb_loader_short') === 'variant');
+  const run = short ? BUILD_MS_SHORT : BUILD_MS;
+  const hold = short ? BUILD_HOLD_MS_SHORT : BUILD_HOLD_MS;
   const [reader, setReader] = useState<boolean | null>(null);
   const [progress, setProgress] = useState(0);
   const clock = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -63,12 +68,12 @@ export function BuildingStep({ answers, next }: V3StepProps) {
     }
     const started = Date.now();
     clock.current = setInterval(() => {
-      const share = buildProgress(Date.now() - started);
+      const share = buildProgress(Date.now() - started, run);
       setProgress(share);
       if (share >= 1) stop();
     }, FRAME_MS);
     return stop;
-  }, [reader, still]);
+  }, [reader, still, run]);
 
   const ticked = rowsTicked(progress);
   const lastTicked = useRef(0);
@@ -81,7 +86,7 @@ export function BuildingStep({ answers, next }: V3StepProps) {
   useEffect(() => {
     if (!done || still) return undefined;
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    const timer = setTimeout(() => next(), BUILD_HOLD_MS);
+    const timer = setTimeout(() => next(), hold);
     return () => clearTimeout(timer);
     // Once, as it completes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
