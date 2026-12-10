@@ -315,6 +315,7 @@ export type AnalyticsEvents = {
   // ── After the first purchase ─────────────────────────────────────────────
   setup_step_viewed: { step: string };
   setup_completed: Record<string, never>;
+  setup_notify_answered: { granted: boolean };
   /** Signing in is required after the purchase, except when it failed for a
    * reason that was not the person's (no network, a server or provider down):
    * then "Continue for now", and it is asked again on the next launch. */

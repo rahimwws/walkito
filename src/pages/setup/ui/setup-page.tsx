@@ -10,9 +10,11 @@ import { healthAvailable, type HealthSummary } from '@/entities/health';
 import { firstName, getIntake, profileEmail, saveIntake, setProfileEmail, useProfileName } from '@/entities/profile';
 import { accountSaved, deferAccount, finishSetup, settleAccount, useAccountOwed, useSetupPending } from '@/entities/session';
 import { PRIMARY, fonts, meterColors, palette } from '@/shared/config';
+import { requestNotificationAccess } from '@/entities/notifications';
 import { track } from '@/shared/lib/analytics';
 import { useT, type Key } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
+import { getVariant } from '@/shotik';
 import { NoteSheet } from '@/shared/ui/note-sheet';
 import { PrimaryButton } from '@/shared/ui/primary-button';
 
@@ -22,9 +24,9 @@ import { WatchSyncStep } from './watch-sync-step';
 import { WidgetGuideArt, WidgetPreview, type GuideStep } from './widget-guide';
 import { WidgetNudgeSheet } from './widget-nudge-sheet';
 
-type SetupStep = 'save' | 'email' | 'health' | 'watch' | 'watch-sync' | 'note' | 'widget' | GuideStep;
+type SetupStep = 'save' | 'email' | 'health' | 'watch' | 'watch-sync' | 'notify' | 'note' | 'widget' | GuideStep;
 
-const ORDER: readonly SetupStep[] = ['save', 'email', 'health', 'watch', 'watch-sync', 'note', 'widget', 'hold', 'edit', 'search'];
+const ORDER: readonly SetupStep[] = ['save', 'email', 'health', 'watch', 'watch-sync', 'notify', 'note', 'widget', 'hold', 'edit', 'search'];
 
 const WATCH: readonly { value: string; label: Key; caption: Key }[] = [
   { value: 'apple', label: 'onboarding.watch.apple', caption: 'onboarding.watch.appleCaption' },
@@ -124,8 +126,14 @@ export function SetupPage() {
   const [owedOnly] = useState(() => !setupPending && accountOwed);
   const order = owedOnly ? (['save'] as const) : ORDER;
 
+  /** The 'onb_notif_later' arm of the Shotik switch: asked here, after the purchase, not in the onboarding. */
+  const [notifLater] = useState(() => getVariant('onb_notif_later') === 'variant');
+  const [asking, setAsking] = useState(false);
+
   const skip = (candidate: SetupStep, saved: boolean): boolean => {
     switch (candidate) {
+      case 'notify':
+        return !notifLater;
       case 'save':
         return saved;
       // Somebody whose real address came with signing in (Google, an emailed
@@ -372,6 +380,13 @@ export function SetupPage() {
           </ScrollView>
         )}
 
+        {step === 'notify' && (
+          <View style={styles.center}>
+            <Text style={[styles.title, styles.centerText, { color: colors.foreground }]}>{t('onboarding.notify.title')}</Text>
+            <Text style={[styles.blurb, styles.centerText, { color: meter.caption }]}>{t('onboarding.notify.blurb')}</Text>
+          </View>
+        )}
+
         {step === 'watch-sync' && (
           <View style={styles.fill}>
             <Text style={[styles.title, { color: colors.foreground }]}>{t('onboarding.watchSync.title')}</Text>
@@ -466,6 +481,30 @@ export function SetupPage() {
             onPress={() => {
               track('widget_add', { result: 'skipped' });
               done();
+            }}
+          />
+        </View>
+      )}
+
+      {step === 'notify' && (
+        <View style={styles.bar}>
+          <PrimaryButton
+            label={asking ? t('onboarding.notify.opening') : t('onboarding.notify.turnOn')}
+            disabled={asking}
+            onPress={() => {
+              setAsking(true);
+              void requestNotificationAccess().then((granted) => {
+                track('setup_notify_answered', { granted });
+                setAsking(false);
+                next();
+              });
+            }}
+          />
+          <Later
+            label={t('onboarding.notify.notNow')}
+            onPress={() => {
+              track('setup_notify_answered', { granted: false });
+              next();
             }}
           />
         </View>
