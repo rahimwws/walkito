@@ -35,6 +35,7 @@ import {
 import { armHomeTour, firstSession, firstSessionAgain, firstSessionOfferedAgain, setHomeTourStage, useFirstSessionAgain } from '@/entities/session';
 import { freeTrialOf, remindBeforeTrialEnds, TRIAL_REMINDER_DAYS } from '@/features/home-offer';
 import { register, track, type PaywallPlacement, type PlanShown } from '@/shared/lib/analytics';
+import { ShotikAnalytics } from '@shotik/react-native/analytics';
 import { logAppsFlyerEvent } from '@/shared/lib/appsflyer';
 import { useLanguage, useT, type Key } from '@/shared/lib/i18n';
 import { useOnboardingArm } from '@/shared/lib/onboarding-arm';
@@ -414,6 +415,7 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
     // On every event after this one, the purchase events among them: which
     // lineup the sheet was opened from.
     register({ paywall_variant: lineup.variant });
+    ShotikAnalytics.paywall(String(offeringId), { exp: 'lineup', arm: String(lineup.variant) });
     track('paywall_viewed', {
       offering: offeringId,
       boosted,

@@ -63,6 +63,17 @@ import { IntroRevealProvider, SplashReveal } from '@/shared/ui/splash';
 import { FORM_SHEET, sheetRouteOptions } from './form-sheet';
 import { OfferWall } from './offer-wall';
 import { runStoreShots } from '../providers/store-shots';
+import { ShotikAnalytics, ShotikAnalyticsRoot, useShotikExpoRouter } from '@shotik/react-native/analytics';
+
+// Public SDK key (spk_…), set per environment like the other EXPO_PUBLIC_ keys.
+const SHOTIK_KEY = process.env.EXPO_PUBLIC_SHOTIK_KEY;
+if (SHOTIK_KEY) {
+  ShotikAnalytics.init({
+    appKey: SHOTIK_KEY,
+    serverUrl: process.env.EXPO_PUBLIC_SHOTIK_URL ?? 'https://ingest.shotik.app',
+    snapshots: 0.2,
+  });
+}
 
 /**
  * The app shell: fonts, theme, gesture root, routes.
@@ -118,6 +129,7 @@ export function RootLayout() {
 }
 
 function RootLayoutInner() {
+  useShotikExpoRouter();
   // Read synchronously from MMKV, so the very first paint mounts the right
   // stack rather than flashing Home and swapping.
   // Not bypassed in development builds. It was, to get a simulator past Sign in
@@ -290,6 +302,7 @@ function RootLayoutInner() {
       {/* Required by react-native-keyboard-controller: it installs the native
           frame listener that lets a KeyboardAvoidingView track the keyboard's
           real animation instead of approximating it from show/hide events. */}
+      <ShotikAnalyticsRoot>
       <KeyboardProvider>
         <IntroRevealProvider value>
           <NavThemeProvider>
@@ -514,6 +527,7 @@ function RootLayoutInner() {
           </NavThemeProvider>
         </IntroRevealProvider>
       </KeyboardProvider>
+      </ShotikAnalyticsRoot>
       {/* Last, so it is above everything, and outside every provider's
           padding: it covers the whole window from the very first frame,
           before the fonts, and unmounts completely once the app is showing.

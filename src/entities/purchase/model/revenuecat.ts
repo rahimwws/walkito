@@ -1,4 +1,5 @@
 import { identify, register, setPerson, track, type PlanTier, type PurchaseProps, type StoreResult } from '@/shared/lib/analytics';
+import { ShotikAnalytics } from '@shotik/react-native/analytics';
 import {
   getAppsFlyerUID,
   logAppsFlyerEvent,
@@ -871,6 +872,7 @@ export async function startRevenueCat(apiKey: string, verbose: boolean): Promise
   // paywall and noise in a shipped build.
   Purchases.setLogLevel(verbose ? LOG_LEVEL.VERBOSE : LOG_LEVEL.WARN);
   Purchases.configure({ apiKey });
+  ShotikAnalytics.trackRevenueCat(Purchases as unknown as Record<string, unknown>);
   reportUnresolved();
 
   // Registered before the first fetch, so a renewal that lands between
