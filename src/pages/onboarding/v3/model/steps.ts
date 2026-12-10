@@ -147,7 +147,7 @@ export const V3_STEPS: readonly V3Step[] = [
   { key: 'notify', kind: 'permission', chapter: 'plan', skipWhen: (answers) => first(answers, 'notifyAsked') === 'yes' },
   { key: 'planDays', kind: 'choice', chapter: 'plan' },
   { key: 'equipment', kind: 'multi', chapter: 'plan' },
-  { key: 'source', kind: 'choice', chapter: 'plan' },
+  { key: 'source', kind: 'choice', chapter: 'plan', skipWhen: (answers) => first(answers, 'sourceSkipped') === 'yes' },
   { key: 'building', kind: 'loader', chapter: 'plan', noBack: true },
   { key: 'plan-reveal', kind: 'reveal', chapter: 'plan' },
 ];
