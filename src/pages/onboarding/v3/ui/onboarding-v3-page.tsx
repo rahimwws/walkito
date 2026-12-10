@@ -11,6 +11,7 @@ import { requestTracking, trackingStatus } from '@/shared/lib/tracking';
 import { V3Progress } from '@/shared/ui/v3/progress';
 import { V3Header, V3Screen } from '@/shared/ui/v3/screen';
 import { V3StepTransition } from '@/shared/ui/v3/step-transition';
+import { useVariant } from '@/shotik/switch';
 
 import { parseDevLink } from '../model/dev-link';
 import { finishOnboardingV3 } from '../model/finish';
@@ -93,6 +94,7 @@ function reportAnswer(step: V3Step, answers: V3Answers): void {
 export function OnboardingV3Page() {
   useHoldLight();
   const t = useT();
+  const v = useVariant('onb_fs3vbb1wer47');
 
   /** Where a return to the flow lands. Read once, as the screen mounts. */
   const [resumed] = useState(() => {
@@ -225,6 +227,8 @@ export function OnboardingV3Page() {
   // The notification ask is stepped over for somebody the system has already
   // been asked (the answers carry it, so the skip rule stays pure).
   useEffect(() => {
+    // The variant asks after the paywall (the setup screens), not here.
+    if (v === 'variant') setAnswer('yes', 'notifyAsked');
     let live = true;
     void Notifications.getPermissionsAsync()
       .then(({ status }) => live && status !== 'undetermined' && setAnswer('yes', 'notifyAsked'))
@@ -232,7 +236,7 @@ export function OnboardingV3Page() {
     return () => {
       live = false;
     };
-  }, [setAnswer]);
+  }, [setAnswer, v]);
 
   // Kept as it is answered, so leaving is never starting over.
   useEffect(() => {
