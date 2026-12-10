@@ -37,6 +37,7 @@ import { AppUpdateHost, updateRestartHoldMs } from '@/features/app-update';
 import { dayOneWentWell, devPreviewOfferWall, offerAfterDayOne, useDevOfferWall } from '@/features/home-tour';
 import { HomeWidgetSync } from '@/features/home-widget';
 import { endResumeActivities } from '@/pages/onboarding';
+import { startShotik } from '@/shotik';
 import { PassSetPreview } from '@/widgets/pass-checkout';
 import { SessionDonePreview } from '@/widgets/session-player';
 import {
@@ -63,6 +64,8 @@ import { IntroRevealProvider, SplashReveal } from '@/shared/ui/splash';
 import { FORM_SHEET, sheetRouteOptions } from './form-sheet';
 import { OfferWall } from './offer-wall';
 import { runStoreShots } from '../providers/store-shots';
+
+startShotik();
 
 /**
  * The app shell: fonts, theme, gesture root, routes.
