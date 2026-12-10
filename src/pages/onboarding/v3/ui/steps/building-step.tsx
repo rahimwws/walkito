@@ -11,8 +11,9 @@ import { V3MascotStage } from '@/shared/ui/v3/mascot-stage';
 import { V3PlanCard } from '@/shared/ui/v3/plan-card';
 import { V3Ring } from '@/shared/ui/v3/ring';
 import { V3Body } from '@/shared/ui/v3/screen';
+import { useVariant } from '@/shotik/switch';
 
-import { BUILD_HOLD_MS, buildProgress, rowsTicked } from '../../model/building';
+import { BUILD_HOLD_MS, buildProgress, easeInOutCubic, rowsTicked } from '../../model/building';
 import { V3Enter } from '../enter';
 import type { V3StepProps } from '../step-props';
 import { useV3PlanCard } from '../use-plan-card';
@@ -20,6 +21,9 @@ import { useV3PlanCard } from '../use-plan-card';
 /** The clock is read this often; the ring and the rows follow it. */
 const FRAME_MS = 60;
 const MASCOT = 96;
+/** Shotik F-3 variant: a shorter loader, ~2.8 s in all. */
+const VARIANT_BUILD_MS = 2400;
+const VARIANT_HOLD_MS = 400;
 
 /**
  * Screen `building` (spec C24): five seconds in which her answers become the
@@ -33,6 +37,8 @@ const MASCOT = 96;
  * full, every row is ticked and a button waits.
  */
 export function BuildingStep({ answers, next }: V3StepProps) {
+  const v = useVariant('onb_fndappc200c');
+  const short = v === 'variant';
   const t = useT();
   const language = useLanguage();
   const reduceMotion = useReducedMotion();
@@ -63,12 +69,12 @@ export function BuildingStep({ answers, next }: V3StepProps) {
     }
     const started = Date.now();
     clock.current = setInterval(() => {
-      const share = buildProgress(Date.now() - started);
+      const share = short ? easeInOutCubic((Date.now() - started) / VARIANT_BUILD_MS) : buildProgress(Date.now() - started);
       setProgress(share);
       if (share >= 1) stop();
     }, FRAME_MS);
     return stop;
-  }, [reader, still]);
+  }, [reader, still, short]);
 
   const ticked = rowsTicked(progress);
   const lastTicked = useRef(0);
@@ -81,7 +87,7 @@ export function BuildingStep({ answers, next }: V3StepProps) {
   useEffect(() => {
     if (!done || still) return undefined;
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    const timer = setTimeout(() => next(), BUILD_HOLD_MS);
+    const timer = setTimeout(() => next(), short ? VARIANT_HOLD_MS : BUILD_HOLD_MS);
     return () => clearTimeout(timer);
     // Once, as it completes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
