@@ -41,6 +41,7 @@ import { useOnboardingArm } from '@/shared/lib/onboarding-arm';
 import { usePaywall } from '@/shared/lib/paywall';
 import { useHoldAppearance } from '@/shared/lib/theme';
 import { recordAppEvent } from '@/shared/lib/supabase';
+import { useVariant } from '@/shotik/switch';
 
 import { afterDayOneTitle } from '../model/after-day-one';
 import { giftOpens, giftPlan } from '../model/gift';
@@ -49,7 +50,7 @@ import { headV3 } from '../model/head-v3';
 import { firstChoice, lineupFor, plansOf, shownKinds, type Shelves } from '../model/lineup';
 import { nextDay } from '../model/next-day';
 import { chargeTimeline, hasIntroMonth, sheetLine, splitHighlight } from '../model/plans';
-import { storeStateOf } from '../model/store-state';
+import { STORE_PATIENCE_MS, storeStateOf } from '../model/store-state';
 import { paywallVariant } from '../model/variant';
 import { CancelQuestion, takeCancelQuestion, type CancelReason } from './cancel-question';
 import { ExitGift } from './exit-gift';
@@ -361,6 +362,15 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
     });
     return () => subscription.remove();
   }, [loaded]);
+
+  // Shotik F-4: in the variant, keep asking the store until it answers, so a
+  // first ask that failed or hung still ends with the store's prices on screen.
+  const v = useVariant('onb_cs6szkatj9ws');
+  useEffect(() => {
+    if (v !== 'variant' || loaded || !purchases.configured) return;
+    const timer = setTimeout(() => setAttempt((n) => n + 1), STORE_PATIENCE_MS);
+    return () => clearTimeout(timer);
+  }, [v, loaded, attempt]);
 
   const plans = plansOf(shelves, lineup);
   const kinds = shownKinds(lineup, plans, loaded);
