@@ -7,6 +7,7 @@ import { OFFERINGS, collectAdIdentifiers, fetchShelf, purchases, recordAcquisiti
 import { setPersonOnce, track, type AcquisitionSource } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { useHoldLight } from '@/shared/lib/theme';
+import { getVariant } from '@/shotik';
 import { requestTracking, trackingStatus } from '@/shared/lib/tracking';
 import { V3Progress } from '@/shared/ui/v3/progress';
 import { V3Header, V3Screen } from '@/shared/ui/v3/screen';
@@ -224,6 +225,11 @@ export function OnboardingV3Page() {
 
   // The notification ask is stepped over for somebody the system has already
   // been asked (the answers carry it, so the skip rule stays pure).
+  // The 'onb_notif_later' arm of the Shotik switch is not asked here at all: setup asks after the first purchase.
+  const [askLater] = useState(() => getVariant('onb_notif_later') === 'variant');
+  useEffect(() => {
+    if (askLater) setAnswer('yes', 'notifyAsked');
+  }, [askLater, setAnswer]);
   useEffect(() => {
     let live = true;
     void Notifications.getPermissionsAsync()
