@@ -1,7 +1,8 @@
 import { featureFlag } from '@/shared/lib/analytics';
+import { getConfig } from '@/shotik';
 import { kv } from '@/shared/lib/storage';
 
-import { PAYWALL_DEFAULT_FLAG, variantOf, type PaywallVariant } from './lineup';
+import { PAYWALL_DEFAULT_FLAG, PAYWALL_VARIANTS, variantOf, type PaywallVariant } from './lineup';
 
 const DEV_KEY = 'dev/paywallVariant';
 
@@ -14,7 +15,9 @@ const DEV_KEY = 'dev/paywallVariant';
  */
 export function paywallVariant(): PaywallVariant {
   const dev = typeof __DEV__ !== 'undefined' && __DEV__ ? kv.getString(DEV_KEY) : undefined;
-  return variantOf(dev ?? featureFlag(PAYWALL_DEFAULT_FLAG));
+  const remote = getConfig('paywall.offering', '');
+  const shotik = (PAYWALL_VARIANTS as readonly string[]).includes(remote) ? remote : undefined;
+  return variantOf(dev ?? shotik ?? featureFlag(PAYWALL_DEFAULT_FLAG));
 }
 
 /** Development only (`?paywallDefault=<variant>`, `=off` for the flag). */

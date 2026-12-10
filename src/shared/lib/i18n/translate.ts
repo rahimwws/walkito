@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 
+import { copyOverride } from '@/shotik/copy';
+
 import { CATALOGUES } from './catalogue';
 import type { Key, Source } from './catalogue/types';
 import type { Language } from './languages';
@@ -90,6 +92,8 @@ export function translatorFor(language: Language): Translate {
   return <K extends Key>(key: K, ...args: Args<K>): string => {
     const entry = catalogue[key] as string | Partial<Record<PluralCategory, string>>;
     const params = (args[0] ?? {}) as Record<string, string | number>;
+    const remote = copyOverride(key);
+    if (remote !== undefined) return fill(remote, params);
 
     if (typeof entry === 'string') return fill(entry, params);
 
