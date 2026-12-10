@@ -3,7 +3,7 @@ import * as Notifications from 'expo-notifications';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, Keyboard, Linking } from 'react-native';
 
-import { OFFERINGS, collectAdIdentifiers, fetchShelf, purchases, recordAcquisitionSource } from '@/entities/purchase';
+import { collectAdIdentifiers, fetchShelf, purchases, recordAcquisitionSource } from '@/entities/purchase';
 import { setPersonOnce, track, type AcquisitionSource } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { useHoldLight } from '@/shared/lib/theme';
@@ -11,16 +11,17 @@ import { requestTracking, trackingStatus } from '@/shared/lib/tracking';
 import { V3Progress } from '@/shared/ui/v3/progress';
 import { V3Header, V3Screen } from '@/shared/ui/v3/screen';
 import { V3StepTransition } from '@/shared/ui/v3/step-transition';
+import { useConfig, useFlow } from '@/shotik/switch';
 
 import { parseDevLink } from '../model/dev-link';
 import { finishOnboardingV3 } from '../model/finish';
 import { answered, landingIndex, listOf, progressOf, stepAfter } from '../model/flow';
+import { V3_FLOW_DEFAULTS, paywallReached, stepsOfFlow } from '../model/flow-defaults';
 import { loadV3Progress, saveV3Progress } from '../model/progress';
 import {
   V3_ANSWERS_TRACKED,
   V3_CHAPTERS,
   V3_SEED,
-  V3_STEPS,
   answersAfter,
   type V3Answer,
   type V3Answers,
@@ -94,13 +95,31 @@ export function OnboardingV3Page() {
   useHoldLight();
   const t = useT();
 
+  /**
+   * The step table and the paywall's place, from Shotik Flow. The defaults
+   * are today's: `V3_STEPS` as written and the paywall after its last
+   * screen. They follow the flow only until she first moves (for a return,
+   * not at all): a table that changed under her would renumber the steps
+   * behind her.
+   */
+  const flow = useFlow(V3_FLOW_DEFAULTS);
+  /** The offering asked for early, so the paywall's prices are ready. */
+  const offering = useConfig('paywall.offering', V3_FLOW_DEFAULTS.offering!);
+  const settled = useRef(false);
+  const tableRef = useRef({ steps: stepsOfFlow(flow), paywallAfter: flow.paywallAfter });
+  if (!settled.current) tableRef.current = { steps: stepsOfFlow(flow), paywallAfter: flow.paywallAfter };
+  const V3_STEPS = tableRef.current.steps;
+  const paywallAfter = tableRef.current.paywallAfter;
+
   /** Where a return to the flow lands. Read once, as the screen mounts. */
   const [resumed] = useState(() => {
     const saved = loadV3Progress();
     if (saved == null) return null;
     const given = { ...V3_SEED, ...saved.answers };
     const index = landingIndex(V3_STEPS, saved.step, given);
-    return index == null ? null : { index, answers: given };
+    if (index == null) return null;
+    settled.current = true;
+    return { index, answers: given };
   });
   const [index, setIndex] = useState(resumed?.index ?? 0);
   const [answers, setAnswers] = useState<V3Answers>(() => resumed?.answers ?? V3_SEED);
@@ -123,7 +142,8 @@ export function OnboardingV3Page() {
   const step = V3_STEPS[index];
 
   const go = useCallback((to: number, forward: boolean) => {
-    if (V3_STEPS[to].key !== 'name') Keyboard.dismiss();
+    settled.current = true;
+    if (tableRef.current.steps[to].key !== 'name') Keyboard.dismiss();
     indexRef.current = to;
     setDirection(forward ? 1 : -1);
     setIndex(to);
@@ -135,13 +155,14 @@ export function OnboardingV3Page() {
   }, []);
 
   const setAnswer = useCallback((value: V3Answer, key?: string) => {
-    const next = answersAfter(answersRef.current, key ?? V3_STEPS[indexRef.current].key, value);
+    const next = answersAfter(answersRef.current, key ?? tableRef.current.steps[indexRef.current].key, value);
     answersRef.current = next;
     setAnswers(next);
   }, []);
 
   const next = useCallback(
     (patch?: V3Answers) => {
+      const { steps: V3_STEPS, paywallAfter } = tableRef.current;
       const at = indexRef.current;
       const current = V3_STEPS[at];
       // A tap on a step that is already on its way out is not for the next one.
@@ -154,7 +175,8 @@ export function OnboardingV3Page() {
       }
       if (!answered(current, given)) return;
 
-      const to = stepAfter(V3_STEPS, at, true, given);
+      // From the paywall's place on, there is no next step: the end.
+      const to = paywallReached(V3_STEPS, at, paywallAfter) ? null : stepAfter(V3_STEPS, at, true, given);
       const move = () => {
         reportAnswer(current, given);
         if (to != null) go(to, true);
@@ -190,6 +212,7 @@ export function OnboardingV3Page() {
 
   const back = useCallback(() => {
     if (leaving.current) return;
+    const V3_STEPS = tableRef.current.steps;
     const given = answersRef.current;
     let to = stepAfter(V3_STEPS, indexRef.current, false, given);
     // A screen that moves on by itself is not somewhere to go back to.
@@ -207,7 +230,7 @@ export function OnboardingV3Page() {
       track('onboarding_started', { flow: 'v3' });
       // Ask the store early, so the paywall's prices are known the moment it
       // arrives instead of after a wait.
-      if (purchases.configured) void fetchShelf(OFFERINGS.trial).catch(() => undefined);
+      if (purchases.configured) void fetchShelf(offering).catch(() => undefined);
     }
     const place = progressOf(V3_STEPS, index, answersRef.current);
     track('onboarding_step_viewed', { step: step.key, index: place.at - 1, act: V3_CHAPTERS.indexOf(step.chapter), kind: step.kind, of: place.of });
@@ -254,6 +277,7 @@ export function OnboardingV3Page() {
   useEffect(() => {
     if (!__DEV__) return undefined;
     const jump = (key: string) => {
+      const V3_STEPS = tableRef.current.steps;
       const at = V3_STEPS.findIndex((candidate) => candidate.key === key);
       if (at >= 0 && at !== indexRef.current) go(at, at > indexRef.current);
     };
@@ -318,7 +342,7 @@ export function OnboardingV3Page() {
           back={back}
           canContinue={answered(step, answers)}
           busy={busy}
-          isLast={stepAfter(V3_STEPS, index, true, answers) == null}
+          isLast={paywallReached(V3_STEPS, index, paywallAfter) || stepAfter(V3_STEPS, index, true, answers) == null}
           position={{ at: progress.at, of: progress.of }}
         />
       </V3StepTransition>
