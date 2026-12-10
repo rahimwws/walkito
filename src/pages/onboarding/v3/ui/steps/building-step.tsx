@@ -11,6 +11,7 @@ import { V3MascotStage } from '@/shared/ui/v3/mascot-stage';
 import { V3PlanCard } from '@/shared/ui/v3/plan-card';
 import { V3Ring } from '@/shared/ui/v3/ring';
 import { V3Body } from '@/shared/ui/v3/screen';
+import { useVariant } from '@/shotik/switch';
 
 import { BUILD_HOLD_MS, buildProgress, rowsTicked } from '../../model/building';
 import { V3Enter } from '../enter';
@@ -33,6 +34,9 @@ const MASCOT = 96;
  * full, every row is ticked and a button waits.
  */
 export function BuildingStep({ answers, next }: V3StepProps) {
+  const v = useVariant('onb_fndappc200d');
+  const buildMs = v === 'variant' ? 2400 : undefined;
+  const holdMs = v === 'variant' ? 400 : BUILD_HOLD_MS;
   const t = useT();
   const language = useLanguage();
   const reduceMotion = useReducedMotion();
@@ -63,12 +67,12 @@ export function BuildingStep({ answers, next }: V3StepProps) {
     }
     const started = Date.now();
     clock.current = setInterval(() => {
-      const share = buildProgress(Date.now() - started);
+      const share = buildProgress(Date.now() - started, buildMs);
       setProgress(share);
       if (share >= 1) stop();
     }, FRAME_MS);
     return stop;
-  }, [reader, still]);
+  }, [reader, still, buildMs]);
 
   const ticked = rowsTicked(progress);
   const lastTicked = useRef(0);
@@ -81,7 +85,7 @@ export function BuildingStep({ answers, next }: V3StepProps) {
   useEffect(() => {
     if (!done || still) return undefined;
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    const timer = setTimeout(() => next(), BUILD_HOLD_MS);
+    const timer = setTimeout(() => next(), holdMs);
     return () => clearTimeout(timer);
     // Once, as it completes.
     // eslint-disable-next-line react-hooks/exhaustive-deps

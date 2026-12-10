@@ -19,8 +19,8 @@ export function easeInOutCubic(share: number): number {
 }
 
 /** How far the run has got after `elapsed` ms, 0 to 1. */
-export function buildProgress(elapsed: number): number {
-  return easeInOutCubic(elapsed / BUILD_MS);
+export function buildProgress(elapsed: number, total: number = BUILD_MS): number {
+  return easeInOutCubic(elapsed / total);
 }
 
 /** How many rows are ticked at `progress`, of five. All of them at 1, whatever the ticks say. */
