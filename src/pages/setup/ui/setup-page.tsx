@@ -8,6 +8,7 @@ import { checkWidgetPresence, requestWidgetPin } from '@/features/home-widget';
 import { SignInOptions, type EmailSheetPreview } from '@/features/sign-in';
 import { healthAvailable, type HealthSummary } from '@/entities/health';
 import { firstName, getIntake, profileEmail, saveIntake, setProfileEmail, useProfileName } from '@/entities/profile';
+import { requestNotificationAccess } from '@/entities/notifications';
 import { accountSaved, deferAccount, finishSetup, settleAccount, useAccountOwed, useSetupPending } from '@/entities/session';
 import { PRIMARY, fonts, meterColors, palette } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
@@ -15,6 +16,7 @@ import { useT, type Key } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
 import { NoteSheet } from '@/shared/ui/note-sheet';
 import { PrimaryButton } from '@/shared/ui/primary-button';
+import { useVariant } from '@/shotik/switch';
 
 import { EmailStep } from './email-step';
 import { HealthStep } from './health-step';
@@ -93,6 +95,7 @@ export function SetupPage() {
   const meter = meterColors[scheme];
   const t = useT();
   const name = firstName(useProfileName());
+  const v = useVariant('onb_fs3vbb1wer47');
 
   const [step, setStep] = useState<SetupStep | null>(null);
   const [health, setHealth] = useState<HealthSummary | null>(null);
@@ -164,6 +167,11 @@ export function SetupPage() {
     // Once, on arrival.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // The variant asks for notifications here, once the person has bought.
+  useEffect(() => {
+    if (v === 'variant') void requestNotificationAccess();
+  }, [v]);
 
   useEffect(() => {
     if (step != null) track('setup_step_viewed', { step });
