@@ -6,11 +6,13 @@ import { useEffect, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { requestNotificationAccess, scheduleFirstStep, wakeMinutes } from '@/entities/notifications';
 import { storyOf } from '@/entities/profile';
 import { colors, fonts, target } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { requestProgram } from '@/shared/lib/program';
+import { useVariant } from '@/shotik/switch';
 
 /**
  * "You're in": once, after a purchase or a restore, as the app opens up.
@@ -25,11 +27,15 @@ export function YoureInPage() {
   const insets = useSafeAreaInsets();
   const t = useT();
   const [story] = useState(storyOf);
+  const v = useVariant('onb_fndappc200g');
 
   useEffect(() => {
     track('purchase_welcome_viewed');
+    if (v === 'variant') void requestNotificationAccess().then((granted) => granted && scheduleFirstStep(wakeMinutes()));
     const back = BackHandler.addEventListener('hardwareBackPress', () => true);
     return () => back.remove();
+    // Once, as the screen mounts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const start = () => {
