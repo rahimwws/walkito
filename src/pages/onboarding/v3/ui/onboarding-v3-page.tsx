@@ -8,6 +8,7 @@ import { setPersonOnce, track, type AcquisitionSource } from '@/shared/lib/analy
 import { useT } from '@/shared/lib/i18n';
 import { useHoldLight } from '@/shared/lib/theme';
 import { requestTracking, trackingStatus } from '@/shared/lib/tracking';
+import { useVariant } from '@/shotik/switch';
 import { V3Progress } from '@/shared/ui/v3/progress';
 import { V3Header, V3Screen } from '@/shared/ui/v3/screen';
 import { V3StepTransition } from '@/shared/ui/v3/step-transition';
@@ -93,6 +94,7 @@ function reportAnswer(step: V3Step, answers: V3Answers): void {
 export function OnboardingV3Page() {
   useHoldLight();
   const t = useT();
+  const v = useVariant('onb_fndappc200g');
 
   /** Where a return to the flow lands. Read once, as the screen mounts. */
   const [resumed] = useState(() => {
@@ -227,12 +229,12 @@ export function OnboardingV3Page() {
   useEffect(() => {
     let live = true;
     void Notifications.getPermissionsAsync()
-      .then(({ status }) => live && status !== 'undetermined' && setAnswer('yes', 'notifyAsked'))
+      .then(({ status }) => live && (status !== 'undetermined' || v === 'variant') && setAnswer('yes', 'notifyAsked'))
       .catch(() => undefined);
     return () => {
       live = false;
     };
-  }, [setAnswer]);
+  }, [setAnswer, v]);
 
   // Kept as it is answered, so leaving is never starting over.
   useEffect(() => {

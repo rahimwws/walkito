@@ -6,11 +6,19 @@ import { useEffect, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import {
+  Notifications,
+  notificationsAllowed,
+  requestNotificationAccess,
+  scheduleFirstStep,
+  wakeMinutes,
+} from '@/entities/notifications';
 import { storyOf } from '@/entities/profile';
 import { colors, fonts, target } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { requestProgram } from '@/shared/lib/program';
+import { useVariant } from '@/shotik/switch';
 
 /**
  * "You're in": once, after a purchase or a restore, as the app opens up.
@@ -25,11 +33,32 @@ export function YoureInPage() {
   const insets = useSafeAreaInsets();
   const t = useT();
   const [story] = useState(storyOf);
+  const v = useVariant('onb_fndappc200g');
 
   useEffect(() => {
     track('purchase_welcome_viewed');
+    const ask =
+      v === 'variant'
+        ? setTimeout(() => {
+            void Notifications.getPermissionsAsync()
+              .catch(() => null)
+              .then((p) => {
+                if (p?.status === 'denied') return;
+                return notificationsAllowed().then((allowed) =>
+                  allowed
+                    ? scheduleFirstStep(wakeMinutes())
+                    : requestNotificationAccess().then((granted) => granted && scheduleFirstStep(wakeMinutes())),
+                );
+              });
+          }, 1000)
+        : undefined;
     const back = BackHandler.addEventListener('hardwareBackPress', () => true);
-    return () => back.remove();
+    return () => {
+      if (ask) clearTimeout(ask);
+      back.remove();
+    };
+    // Once, as the screen mounts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const start = () => {
