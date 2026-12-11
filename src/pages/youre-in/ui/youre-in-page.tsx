@@ -7,6 +7,7 @@ import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'reac
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
+  Notifications,
   notificationsAllowed,
   requestNotificationAccess,
   scheduleFirstStep,
@@ -39,11 +40,16 @@ export function YoureInPage() {
     const ask =
       v === 'variant'
         ? setTimeout(() => {
-            void notificationsAllowed().then((allowed) =>
-              allowed
-                ? scheduleFirstStep(wakeMinutes())
-                : requestNotificationAccess().then((granted) => granted && scheduleFirstStep(wakeMinutes())),
-            );
+            void Notifications.getPermissionsAsync()
+              .catch(() => null)
+              .then((p) => {
+                if (p?.status === 'denied') return;
+                return notificationsAllowed().then((allowed) =>
+                  allowed
+                    ? scheduleFirstStep(wakeMinutes())
+                    : requestNotificationAccess().then((granted) => granted && scheduleFirstStep(wakeMinutes())),
+                );
+              });
           }, 1000)
         : undefined;
     const back = BackHandler.addEventListener('hardwareBackPress', () => true);
