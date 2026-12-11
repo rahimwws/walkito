@@ -31,9 +31,17 @@ export function YoureInPage() {
 
   useEffect(() => {
     track('purchase_welcome_viewed');
-    if (v === 'variant') void requestNotificationAccess().then((granted) => granted && scheduleFirstStep(wakeMinutes()));
+    const ask =
+      v === 'variant'
+        ? setTimeout(() => {
+            void requestNotificationAccess().then((granted) => granted && scheduleFirstStep(wakeMinutes()));
+          }, 1000)
+        : undefined;
     const back = BackHandler.addEventListener('hardwareBackPress', () => true);
-    return () => back.remove();
+    return () => {
+      if (ask) clearTimeout(ask);
+      back.remove();
+    };
     // Once, as the screen mounts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
