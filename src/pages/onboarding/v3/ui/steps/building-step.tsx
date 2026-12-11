@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 
+import { useVariant } from '@/shotik/switch';
 import { v3Fonts, v3MaxScale, v3Palette, v3Size, v3Space, v3Type } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
 import { celebrateRig, thinkingRig } from '@/shared/ui/mascot';
@@ -33,6 +34,7 @@ const MASCOT = 96;
  * full, every row is ticked and a button waits.
  */
 export function BuildingStep({ answers, next }: V3StepProps) {
+  const v = useVariant('onb_fndappc200h');
   const t = useT();
   const language = useLanguage();
   const reduceMotion = useReducedMotion();
@@ -63,7 +65,7 @@ export function BuildingStep({ answers, next }: V3StepProps) {
     }
     const started = Date.now();
     clock.current = setInterval(() => {
-      const share = buildProgress(Date.now() - started);
+      const share = v === 'variant' ? buildProgress(Date.now() - started, 2400) : buildProgress(Date.now() - started);
       setProgress(share);
       if (share >= 1) stop();
     }, FRAME_MS);
@@ -81,7 +83,7 @@ export function BuildingStep({ answers, next }: V3StepProps) {
   useEffect(() => {
     if (!done || still) return undefined;
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    const timer = setTimeout(() => next(), BUILD_HOLD_MS);
+    const timer = setTimeout(() => next(), v === 'variant' ? 400 : BUILD_HOLD_MS);
     return () => clearTimeout(timer);
     // Once, as it completes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
