@@ -6,7 +6,12 @@ import { useEffect, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { requestNotificationAccess, scheduleFirstStep, wakeMinutes } from '@/entities/notifications';
+import {
+  notificationsAllowed,
+  requestNotificationAccess,
+  scheduleFirstStep,
+  wakeMinutes,
+} from '@/entities/notifications';
 import { storyOf } from '@/entities/profile';
 import { colors, fonts, target } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
@@ -34,7 +39,11 @@ export function YoureInPage() {
     const ask =
       v === 'variant'
         ? setTimeout(() => {
-            void requestNotificationAccess().then((granted) => granted && scheduleFirstStep(wakeMinutes()));
+            void notificationsAllowed().then((allowed) =>
+              allowed
+                ? scheduleFirstStep(wakeMinutes())
+                : requestNotificationAccess().then((granted) => granted && scheduleFirstStep(wakeMinutes())),
+            );
           }, 1000)
         : undefined;
     const back = BackHandler.addEventListener('hardwareBackPress', () => true);
