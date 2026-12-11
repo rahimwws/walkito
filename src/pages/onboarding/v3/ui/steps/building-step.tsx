@@ -37,7 +37,7 @@ const MASCOT = 96;
 export function BuildingStep({ answers, next }: V3StepProps) {
   const v = useVariant('onb_fndappc200f');
   const buildMs = v === 'variant' ? 1700 : undefined;
-  const holdMs = v === 'variant' ? 300 : BUILD_HOLD_MS;
+  const holdMs = v === 'variant' ? 200 : BUILD_HOLD_MS;
   const t = useT();
   const language = useLanguage();
   const reduceMotion = useReducedMotion();
