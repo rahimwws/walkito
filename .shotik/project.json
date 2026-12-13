@@ -1,0 +1,7 @@
+{
+  "apiUrl": "https://shotik.app",
+  "webUrl": "https://shotik.app",
+  "switchImport": "src/shotik/switch",
+  "sdk": "react-native",
+  "version": "0.5.1"
+}
