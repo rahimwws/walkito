@@ -2,16 +2,18 @@ import PlayIcon from '@hugeicons/core-free-icons/PlayIcon';
 import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
-import { Image, Pressable, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { CHROME_MAX_FONT_SCALE, colors, fonts } from '@/shared/config';
+import { CHROME_MAX_FONT_SCALE, colors, fonts, space } from '@/shared/config';
+import { MoveArt } from '@/widgets/session-player';
 
 export type HeroCardProps = {
   /** The white pill on the photograph: "Today", "Free". */
   pill: string;
   title: string;
   meta: string;
-  photo: ImageSourcePropType | null;
+  /** The exercise whose drawing is the cover, or null for a card with none. */
+  art: string | null;
   /** The one button. Null for a finished day: nothing to press. */
   action: { label: string; onPress: () => void } | null;
   /** A finished day shows a tick in place of the button. */
@@ -20,19 +22,17 @@ export type HeroCardProps = {
   note?: string;
 };
 
-const PHOTO_SHAPE = 4 / 3;
-
 /**
- * Pliability's Home: one card for today, a photograph with a white "Today"
+ * Pliability's Home: one card for today, the move's drawing with a white "Today"
  * pill on it, the name and the length under it, and one big Start. There is no
  * second play button on the page and nothing floating over it.
  */
-export function HeroCard({ pill, title, meta, photo, action, doneLine, note }: HeroCardProps) {
+export function HeroCard({ pill, title, meta, art, action, doneLine, note }: HeroCardProps) {
   return (
     <View style={styles.card}>
-      {photo != null && (
-        <View style={styles.photoBox}>
-          <Image source={photo} resizeMode="cover" style={[styles.photo, { width: '100%', aspectRatio: PHOTO_SHAPE }]} />
+      {art != null && (
+        <View>
+          <MoveArt exerciseId={art} margin={space.screen + 0} />
           <View style={styles.pill}>
             <Text style={styles.pillText} maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}>
               {pill}
@@ -44,9 +44,11 @@ export function HeroCard({ pill, title, meta, photo, action, doneLine, note }: H
         <Text style={styles.title} accessibilityRole="header" maxFontSizeMultiplier={1.5}>
           {title}
         </Text>
-        <Text style={styles.meta} maxFontSizeMultiplier={1.5}>
-          {meta}
-        </Text>
+        {meta.length > 0 && (
+          <Text style={styles.meta} maxFontSizeMultiplier={1.5}>
+            {meta}
+          </Text>
+        )}
         {action != null ? (
           <Pressable
             accessibilityRole="button"
@@ -85,8 +87,6 @@ export function HeroCard({ pill, title, meta, photo, action, doneLine, note }: H
 
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: 28, borderCurve: 'continuous', overflow: 'hidden' },
-  photoBox: { backgroundColor: colors.surface2 },
-  photo: { backgroundColor: colors.surface2 },
   pill: {
     position: 'absolute',
     left: 14,

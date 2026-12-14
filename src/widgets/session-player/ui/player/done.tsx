@@ -39,7 +39,7 @@ import { celebrateRig, idleRig } from '@/shared/ui/mascot';
 
 import type { Feel } from '../../model/feel';
 import { alreadyRecorded, rememberFeedback } from '../../model/session-done';
-import { BigNumber, Capsule, Ring, SIDE, SessionMascot, TITLE_SCALE, TextButton, cardStyle, ink, sceneStyle, soft } from './kit';
+import { BigNumber, Capsule, SIDE, SessionMascot, TITLE_SCALE, TextButton, cardStyle, ink, soft } from './kit';
 import { NotifyAsk } from './notify-ask';
 import { PainSheet } from './sheets';
 
@@ -89,7 +89,7 @@ const KIND_LABEL: Partial<Record<DayType, Key>> = {
 
 const STAT_RING = 64;
 /** The character in the header, as big as BitePal's on its streak sheet. */
-const DONE_MASCOT = 128;
+const DONE_MASCOT = 176;
 const IN_MS = 260;
 
 /** Which days of this month a plan session or a routine was finished, by day
@@ -109,9 +109,9 @@ function doneThisMonth(today: string, includeToday: boolean): Set<number> {
 const OUT_MS = 200;
 
 /**
- * The end of a session as BitePal's cards: "Session complete" with a
- * sparkle, then the minutes, moves and sets as three tiles in a row (a closed
- * ring with its icon, the big number, its unit), "How did that feel?" as four
+ * The end of a session as Imprint's "complete" screen: the date, "Session
+ * complete" centred, the one illustration, a card with the session's minutes
+ * as a full bar, then "How did that feel?" as four
  * white option cards with round icons, the safety line and "Make tomorrow
  * easier" after "It hurt", the days done this month as BitePal's streak sheet
  * draws them (the count large over a small calendar with a dot on each, no
@@ -120,8 +120,6 @@ const OUT_MS = 200;
  */
 export function Done({
   visible,
-  moves,
-  sets,
   minutes,
   dayNumber = null,
   preview = false,
@@ -213,11 +211,6 @@ export function Done({
       ? null
       : dayNumber + Math.round((Date.parse(next.date + 'T12:00:00') - Date.parse(today + 'T12:00:00')) / 86_400_000);
 
-  const stats: { key: string; value: number; unit: string; a11y: string; art: FluentName; tone: ColorValue }[] = [
-    { key: 'minutes', value: minutes, unit: t('sessionDone.unitMinutes'), a11y: t('sessionDone.tileSessionA11y', { count: minutes }), art: 'timer', tone: bodyColors.heel },
-    { key: 'moves', value: moves, unit: t('sessionDone.unitMoves', { count: moves }), a11y: t('sessionDone.tileMovesA11y', { count: moves }), art: 'foot', tone: bodyColors.arch },
-    { key: 'sets', value: sets, unit: t('sessionDone.unitSets', { count: sets }), a11y: t('sessionDone.tileSetsA11y', { count: sets }), art: 'check', tone: bodyColors.calf },
-  ];
   const [year, monthNumber, todayDate] = today.split('-').map(Number);
   const firstWeekday = (new Date(year, monthNumber - 1, 1).getDay() + 6) % 7;
   const monthLength = new Date(year, monthNumber, 0).getDate();
@@ -236,35 +229,34 @@ export function Done({
         ref={scroll}
         contentContainerStyle={[styles.body, { paddingTop: insets.top + 24, paddingBottom: 140 + insets.bottom }]}
         showsVerticalScrollIndicator={false}>
-        <View style={[sceneStyle, styles.head, large && styles.headStacked]}>
-          <View style={styles.headText}>
-            <Text maxFontSizeMultiplier={TITLE_SCALE} accessibilityRole="header" style={styles.title}>
-              {early ? t('widgets.sessionStoppedTitle') : t('sessionDone.complete')}
-            </Text>
-            {early && <Text style={styles.lead}>{t('widgets.sessionStoppedBlurb')}</Text>}
-          </View>
+        <View style={styles.head}>
+          <Text style={styles.date} maxFontSizeMultiplier={TITLE_SCALE}>
+            {new Intl.DateTimeFormat(language, { day: 'numeric', month: 'long' }).format(new Date())}
+          </Text>
+          <Text maxFontSizeMultiplier={TITLE_SCALE} accessibilityRole="header" style={styles.title}>
+            {early ? t('widgets.sessionStoppedTitle') : t('sessionDone.complete')}
+          </Text>
+          {early && <Text style={styles.lead}>{t('widgets.sessionStoppedBlurb')}</Text>}
           <SessionMascot
             rig={early ? idleRig : celebrateRig}
             shot={early ? 'nod' : 'celebrate'}
             size={DONE_MASCOT}
-            surface={sceneStyle.backgroundColor}
-            style={large && styles.mascotStacked}
+            surface={ink.canvas}
+            style={styles.mascot}
           />
         </View>
 
         {!early && (
-          <View style={[styles.tiles, large && styles.tilesStacked]}>
-            {stats.map((stat) => (
-              <View key={stat.key} style={[styles.card, styles.tile, large && styles.tileStacked]} accessible accessibilityLabel={stat.a11y}>
-                <Ring size={STAT_RING} stroke={6} value={1} color={stat.tone}>
-                  <FluentIcon name={stat.art} size={28} />
-                </Ring>
-                <BigNumber value={stat.value} size={40} style={styles.tileNumber} />
-                <Text style={styles.tileUnit} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={TITLE_SCALE}>
-                  {stat.unit}
-                </Text>
-              </View>
-            ))}
+          <View style={[styles.card, styles.progress]} accessible accessibilityLabel={t('sessionDone.progress.a11y', { done: minutes, total: minutes })}>
+            <Text style={styles.progressLabel} maxFontSizeMultiplier={TITLE_SCALE}>
+              {t('sessionDone.progress.label')}
+            </Text>
+            <View style={styles.progressTrack}>
+              <View style={styles.progressFill} />
+            </View>
+            <Text style={styles.progressValue} maxFontSizeMultiplier={TITLE_SCALE}>
+              {t('sessionDone.progress.value', { done: minutes, total: minutes })}
+            </Text>
           </View>
         )}
 
@@ -412,19 +404,17 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: SIDE - 4, alignItems: 'stretch', gap: 12 },
   pressed: { opacity: 0.55 },
   card: cardStyle,
-  head: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 20, paddingRight: 8, marginBottom: 8 },
-  headStacked: { flexDirection: 'column-reverse', alignItems: 'stretch', paddingRight: 20 },
-  mascotStacked: { alignSelf: 'center' },
-  headText: { flex: 1, gap: 6 },
-  title: { ...fonts.heavy(34, -0.8), color: ink.text },
-  lead: { ...fonts.regular(19), color: ink.grey },
+  head: { alignItems: 'center', gap: 8, paddingTop: 8, paddingBottom: 8 },
+  date: { ...fonts.bold(17), color: ink.grey },
+  title: { ...fonts.heavy(34, -0.8), color: ink.text, textAlign: 'center' },
+  lead: { ...fonts.regular(19), color: ink.grey, textAlign: 'center' },
+  mascot: { marginTop: 12 },
+  progress: { padding: 20, gap: 12 },
+  progressLabel: { ...fonts.bold(17), color: ink.grey, textTransform: 'uppercase', letterSpacing: 0.6 },
+  progressTrack: { height: 12, borderRadius: 6, backgroundColor: bitepal.well, overflow: 'hidden' },
+  progressFill: { height: 12, width: '100%', borderRadius: 6, backgroundColor: bitepal.selected },
+  progressValue: { ...fonts.heavy(19), color: ink.text, textTransform: 'uppercase' },
   stat: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 20 },
-  tiles: { flexDirection: 'row', gap: 10 },
-  tilesStacked: { flexDirection: 'column' },
-  tile: { flex: 1, alignItems: 'center', paddingVertical: 18, paddingHorizontal: 8, gap: 6 },
-  tileStacked: { flexDirection: 'row', gap: 16, paddingHorizontal: 20 },
-  tileNumber: { marginTop: 4 },
-  tileUnit: { ...fonts.semibold(17), color: ink.grey },
   statStacked: { flexDirection: 'column', alignItems: 'flex-start' },
   statText: { flex: 1, alignSelf: 'stretch' },
   section: { marginTop: 20, gap: 12 },

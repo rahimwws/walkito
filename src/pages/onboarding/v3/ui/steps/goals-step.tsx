@@ -73,6 +73,7 @@ export function GoalsStep({ answer, setAnswer, next, busy }: V3StepProps) {
             {options.map((option) => (
               <V3RadioRow
                 key={option.value}
+                multi
                 label={option.label(t)}
                 selected={selected.includes(option.value)}
                 onPress={() => {

@@ -276,11 +276,7 @@ export function OnboardingV3Page() {
           onBack={canGoBack ? back : undefined}
           backLabel={t('common.back')}
           progress={
-            <V3Progress
-              chapters={progress.chapters}
-              accessibilityLabel={t('v3.chrome.progress', { part, total: progress.chapters.length })}
-              stampLabel={t('v3.stamp.a11y')}
-            />
+            <V3Progress value={progress.value} accessibilityLabel={t('v3.chrome.progress', { part, total: progress.chapters.length })} />
           }
           trailing={
             shown.optional === true ? (

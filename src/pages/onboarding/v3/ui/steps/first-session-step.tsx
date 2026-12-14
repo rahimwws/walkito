@@ -1,14 +1,14 @@
 import Clock01Icon from '@hugeicons/core-free-icons/Clock01Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { useEffect, useRef, useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { DAY_ONE_MINUTES, dayOneRun, type DayOneRun } from '@/features/first-session';
 import { v3MaxScale, v3Palette, v3Radius, v3Shadow, v3Space, v3Type } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { DayOneSession } from '@/widgets/day-one-session';
-import { posterFor } from '@/widgets/session-player';
+import { MoveArt } from '@/widgets/session-player';
 import { exerciseById } from '@/entities/program';
 import { V3Button } from '@/shared/ui/v3/button';
 import { V3Body, useV3ScreenTint } from '@/shared/ui/v3/screen';
@@ -21,7 +21,6 @@ import type { V3StepProps } from '../step-props';
 const OPEN_AFTER_MS = 500;
 /** A closing page sheet needs this long to leave before the flow moves on. */
 const SHEET_AWAY_MS = 750;
-const PHOTO_SHAPE = 4 / 3;
 
 /**
  * Screen `first-session`: the two free minutes, before anything else is asked.
@@ -48,7 +47,6 @@ export function FirstSessionStep({ answers, setAnswer, next }: V3StepProps) {
   const [started, setStarted] = useState(false);
   const moving = useRef(false);
   const preview = dayOneRun();
-  const poster = posterFor(preview.steps[0].exerciseId);
   const first = exerciseById(preview.steps[0].exerciseId).title;
   useV3ScreenTint('lilac');
 
@@ -102,16 +100,14 @@ export function FirstSessionStep({ answers, setAnswer, next }: V3StepProps) {
           )
         }>
         <View style={styles.card}>
-          {poster != null && (
-            <View style={styles.photoBox}>
-              <Image source={poster} resizeMode="cover" style={[styles.photo, { width: '100%', aspectRatio: PHOTO_SHAPE }]} />
+          <View>
+              <MoveArt exerciseId={preview.steps[0].exerciseId} margin={v3Space.gutter} />
               <View style={styles.pill}>
                 <Text style={styles.pillText} maxFontSizeMultiplier={v3MaxScale.chrome}>
                   {t('firstRun.session.free')}
                 </Text>
               </View>
             </View>
-          )}
           <View style={styles.cardBody}>
             <Text accessibilityRole="header" style={styles.title} maxFontSizeMultiplier={v3MaxScale.title}>
               {title}
@@ -136,8 +132,6 @@ export function FirstSessionStep({ answers, setAnswer, next }: V3StepProps) {
 const styles = StyleSheet.create({
   content: { justifyContent: 'center', paddingTop: v3Space.lg },
   card: { borderRadius: v3Radius.card, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: v3Palette.surface, boxShadow: v3Shadow.card },
-  photoBox: { backgroundColor: v3Palette.page },
-  photo: { backgroundColor: v3Palette.page },
   pill: {
     position: 'absolute',
     left: v3Space.md,

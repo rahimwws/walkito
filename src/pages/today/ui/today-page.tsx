@@ -24,7 +24,7 @@ import { useColorScheme } from '@/shared/lib/theme';
 import { NavGlass } from '@/shared/ui/glass';
 import { useSplashRevealed } from '@/shared/ui/splash';
 import { DayOneSession } from '@/widgets/day-one-session';
-import { posterFor, readPlaylistResume } from '@/widgets/session-player';
+import { readPlaylistResume } from '@/widgets/session-player';
 
 import { heroOf } from '../model/hero';
 import { planKind } from '../model/plan-kind';
@@ -45,6 +45,12 @@ const DAY_ONE_START_MS = 650;
 function firstStepsDoneToday(): boolean {
   const today = todayKey();
   return sessions().some((record) => record.date === today && record.routineId === 'first_steps');
+}
+
+/** Any session finished today: the free first one counts. */
+function sessionDoneToday(): boolean {
+  const today = todayKey();
+  return sessions().some((record) => record.date === today);
 }
 
 /**
@@ -121,10 +127,9 @@ export function TodayPage() {
 
   const planOff = work.done || work.type === 'rest';
   const firstStepsToday = firstStepsDoneToday();
-  const hero = heroOf({ entitled, sessionCount: count, resumable: resumeAt != null, planOff, firstStepsToday });
+  const hero = heroOf({ entitled, sessionCount: count, resumable: resumeAt != null, planOff, firstStepsToday, sessionToday: sessionDoneToday() });
   const steps = protocolById('first_steps');
   const run = dayOneRun();
-  const photoOf = (id: string) => posterFor(id);
   const hour = new Date().getHours();
   const greeting = hour < 12 ? t('home.greeting.morning') : hour < 18 ? t('home.greeting.afternoon') : t('home.greeting.evening');
   const homeClear = focused && revealed && !planOver && dayOne == null && !(skipped && !entitled && !lapsed && false);
@@ -138,7 +143,7 @@ export function TodayPage() {
           pill: t('firstRun.session.free'),
           title: t('home.day1.resume.title'),
           meta: t('home.day1.resume.meta', { step: resumeAt?.step ?? 1, total: resumeAt?.total ?? 2, minutes: minutes(resumeAt?.minutes ?? 1) }),
-          photo: photoOf(run.steps[0].exerciseId),
+          art: run.steps[0].exerciseId,
           action: {
             label: t('firstRun.session.resume'),
             onPress: () => {
@@ -152,7 +157,7 @@ export function TodayPage() {
           pill: t('firstRun.session.free'),
           title: t('home.hero.day1Title'),
           meta: t('firstRun.session.meta', { minutes: DAY_ONE_MINUTES, move: exerciseById(run.steps[0].exerciseId).title }),
-          photo: photoOf(run.steps[0].exerciseId),
+          art: run.steps[0].exerciseId,
           action: {
             label: t('home.today.startDay1', { minutes: minutes(DAY_ONE_MINUTES) }),
             onPress: () => {
@@ -166,7 +171,7 @@ export function TodayPage() {
           pill: t('home.hero.today'),
           title: work.type === 'test' ? t('testday.intro.title') : t('home.hero.planTitle', { count: work.exerciseIds.length }),
           meta: [minutes(work.minutes), work.exerciseIds[0] != null ? exerciseById(work.exerciseIds[0]).title : null].filter(Boolean).join(' · '),
-          photo: work.exerciseIds[0] != null ? photoOf(work.exerciseIds[0]) : null,
+          art: work.exerciseIds[0] ?? null,
           action: {
             label: work.type === 'test' ? t('home.today.startTests') : t('home.today.start', { minutes: minutes(work.minutes) }),
             onPress: () => {
@@ -180,15 +185,15 @@ export function TodayPage() {
           pill: t('firstRun.session.free'),
           title: t(steps.titleKey),
           meta: t('home.hero.firstStepsMeta', { minutes: minutes(steps.minutes) }),
-          photo: photoOf(steps.steps[0].exerciseId),
+          art: steps.steps[0].exerciseId,
           action: { label: t('home.today.start', { minutes: minutes(steps.minutes) }), onPress: () => openRoutine('first_steps') },
         };
       case 'done':
         return {
           pill: t('home.hero.today'),
           title: t('home.today.done'),
-          meta: t('home.hero.tomorrow', { time: wakeLabel(wakeMinutes(), language) }),
-          photo: photoOf(steps.steps[0].exerciseId),
+          meta: entitled ? '' : t('home.hero.tomorrowFree', { time: wakeLabel(wakeMinutes(), language) }),
+          art: null,
           action: null,
           doneLine: t('home.hero.doneLine'),
         };
@@ -235,7 +240,7 @@ export function TodayPage() {
 
         <RemindersOffBanner />
         <CheckIn />
-        {work.done && hero !== 'day1' && hero !== 'resume' && <TomorrowCard next={next} />}
+        {entitled && work.done && hero !== 'day1' && hero !== 'resume' && <TomorrowCard next={next} />}
         {looking && count > 0 && !weekOfferGone && <WeekOfferCard />}
         {entitled && count > 0 && (
           <>

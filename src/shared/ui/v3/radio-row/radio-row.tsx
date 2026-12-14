@@ -11,6 +11,8 @@ export type V3RadioRowProps = {
   onPress: () => void;
   /** A round mark at the right ("choose one") or a square one ("any number"). */
   mark?: 'round' | 'square';
+  /** Any number may be chosen, whatever the mark looks like. */
+  multi?: boolean;
 };
 
 /**
@@ -18,10 +20,10 @@ export type V3RadioRowProps = {
  * Headspace asks "Which goals should we work toward together?": the label on
  * the left, a grey empty circle, and a filled one with a tick once chosen.
  */
-export function V3RadioRow({ label, selected, onPress, mark = 'round' }: V3RadioRowProps) {
+export function V3RadioRow({ label, selected, onPress, mark = 'round', multi = false }: V3RadioRowProps) {
   return (
     <Pressable
-      accessibilityRole={mark === 'round' ? 'radio' : 'checkbox'}
+      accessibilityRole={mark === 'round' && !multi ? 'radio' : 'checkbox'}
       accessibilityState={{ selected, checked: selected }}
       onPress={() => {
         void Haptics.selectionAsync();

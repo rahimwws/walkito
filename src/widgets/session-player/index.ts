@@ -37,6 +37,8 @@ export { illustrationFor, posterFor, thumbFor } from './config/exercise-posters'
 /** The "Can't do this" reasons as plain rows: the exercise sheet offers the
  * same choices, in the same order, as the player. */
 export { ReasonRows as CantDoReasons, StepList, stepsOf } from './ui/player/sheets';
+export { MoveArt } from './ui/move-art';
+
 /** BitePal's pieces, shared with the session detail and the exercise sheet on
  * the plan: the black button, the round icon button, a move drawn on the disc
  * of the part it works, the white card with its grey label, big number, thin

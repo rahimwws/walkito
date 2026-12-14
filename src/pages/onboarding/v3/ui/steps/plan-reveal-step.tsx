@@ -87,15 +87,14 @@ export function PlanRevealStep({ answers, next, busy }: V3StepProps) {
                   {weekday.format(new Date(day.date + 'T12:00:00'))}
                 </Text>
                 <Text style={styles.rowSub} maxFontSizeMultiplier={v3MaxScale.body}>
-                  {[kind != null ? t(kind) : null, t('quick.minutes', { count: day.minutes })].filter(Boolean).join(' · ')}
+                  {finished
+                    ? t('firstRun.week.dayOneDone')
+                    : [kind != null ? t(kind) : null, t('quick.minutes', { count: day.minutes })].filter(Boolean).join(' · ')}
                 </Text>
               </View>
             </View>
           );
         })}
-        <Text style={styles.why} maxFontSizeMultiplier={v3MaxScale.body}>
-          {t('pages.week.rationale.first')}
-        </Text>
       </V3Enter>
 
       <V3Enter delay={160} style={[styles.card, styles.free]}>
@@ -142,7 +141,6 @@ const styles = StyleSheet.create({
   rowText: { flex: 1, gap: 2 },
   rowTitle: { ...v3Type.label, color: v3Palette.ink },
   rowSub: { ...v3Type.caption, color: v3Palette.inkMuted },
-  why: { ...v3Type.caption, color: v3Palette.inkMuted, paddingTop: v3Space.sm + 2 },
   free: { flexDirection: 'row', alignItems: 'center', gap: v3Space.md },
   fine: { ...v3Type.caption, color: v3Palette.inkMuted, paddingHorizontal: v3Space.xs },
 });

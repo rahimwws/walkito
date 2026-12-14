@@ -64,6 +64,7 @@ export function SafetyStep({ answer, setAnswer, next, busy }: V3StepProps) {
         masked
         title={t('v3.safety.ask')}
         subtitle={t('firstRun.safety.sub')}
+        centered
         footer={<V3Button label={chosen.length === 0 ? t('v3.safety.ctaNone') : t('firstRun.continue')} onPress={onContinue} loading={busy} />}>
         <View style={styles.options}>
           {question.options
@@ -71,7 +72,7 @@ export function SafetyStep({ answer, setAnswer, next, busy }: V3StepProps) {
             .map((option) => (
               <V3RadioRow
                 key={option.value}
-                mark="square"
+                multi
                 label={option.label(t)}
                 selected={chosen.includes(option.value)}
                 onPress={() => setAnswer(toggleOption(chosen, option.value, { multi: true }) ?? chosen)}

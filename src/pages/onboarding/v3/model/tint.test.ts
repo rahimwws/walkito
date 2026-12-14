@@ -4,13 +4,13 @@ import { V3_STEPS } from './steps';
 import { tintOf } from './tint';
 
 describe('the tint of each screen', () => {
-  test('every screen has a pastel by its chapter', () => {
+  test('a screen with a picture has a pastel by its chapter; the questions stand on the plain page', () => {
     const pastels = V3_STEPS.map((step) => step.key + ':' + tintOf(step).pastel);
     expect(pastels).toContain('goals:sky');
-    expect(pastels).toContain('safety:sky');
+    expect(pastels).toContain('safety:undefined');
     expect(pastels).toContain('first-session:lilac');
-    expect(pastels).toContain('pain:peach');
-    expect(pastels).toContain('role:peach');
+    expect(pastels).toContain('pain:undefined');
+    expect(pastels).toContain('role:undefined');
     expect(pastels).toContain('plan-reveal:mint');
   });
 

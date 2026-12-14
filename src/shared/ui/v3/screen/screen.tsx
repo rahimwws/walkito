@@ -207,6 +207,8 @@ export type V3BodyProps = {
   title?: string;
   /** A line under the question. */
   subtitle?: string;
+  /** The question and its line centred, as the reference screens set them. */
+  centered?: boolean;
   children?: ReactNode;
   /**
    * The bottom action area: buttons, and anything said beside them. Drawn
@@ -243,6 +245,7 @@ export type V3BodyProps = {
 export function V3Body({
   title,
   subtitle,
+  centered = false,
   children,
   footer,
   scroll = true,
@@ -257,14 +260,14 @@ export function V3Body({
   const bottom = Math.max(insets.bottom, v3Space.lg);
 
   const heading = (title != null || subtitle != null) && (
-    <View style={styles.heading}>
+    <View style={[styles.heading, centered && styles.headingCentered]}>
       {title != null && (
-        <Text accessibilityRole="header" style={styles.title} maxFontSizeMultiplier={v3MaxScale.title}>
+        <Text accessibilityRole="header" style={[styles.title, centered && styles.centeredText]} maxFontSizeMultiplier={v3MaxScale.title}>
           {title}
         </Text>
       )}
       {subtitle != null && (
-        <Text style={styles.subtitle} maxFontSizeMultiplier={v3MaxScale.body}>
+        <Text style={[styles.subtitle, centered && styles.centeredText]} maxFontSizeMultiplier={v3MaxScale.body}>
           {subtitle}
         </Text>
       )}
@@ -324,6 +327,8 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1, paddingHorizontal: v3Space.gutter, paddingTop: v3Space.sm, gap: v3Space.md },
   fixed: { paddingHorizontal: v3Space.gutter, paddingTop: v3Space.sm },
   heading: { gap: v3Space.sm, marginBottom: v3Space.md },
+  headingCentered: { alignItems: 'center', paddingTop: v3Space.lg },
+  centeredText: { textAlign: 'center' },
   title: { ...v3Type.title, color: v3Palette.ink },
   subtitle: { ...v3Type.body, color: v3Palette.inkMuted },
   fade: {

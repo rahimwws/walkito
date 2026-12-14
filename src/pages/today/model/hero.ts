@@ -7,7 +7,8 @@
  * - `plan`: a subscriber's session for today, or the test.
  * - `firstSteps`: the free morning routine (everybody's, bought or not): what
  *   a subscriber does on a rest day or after the session, and what somebody
- *   who has not bought is given each day.
+ *   who has not bought is given each morning, once the day's session (the
+ *   free first one included) is not already behind them.
  * - `done`: today is done; nothing to press, tomorrow is named.
  */
 export type HeroKind = 'resume' | 'day1' | 'plan' | 'firstSteps' | 'done';
@@ -22,10 +23,13 @@ export type HeroFacts = {
   planOff: boolean;
   /** The first-steps routine was finished today. */
   firstStepsToday: boolean;
+  /** Any session was finished today, the free first one included. */
+  sessionToday: boolean;
 };
 
 export function heroOf(facts: HeroFacts): HeroKind {
   if (facts.sessionCount === 0) return facts.resumable ? 'resume' : 'day1';
   if (facts.entitled && !facts.planOff) return 'plan';
+  if (!facts.entitled && facts.sessionToday) return 'done';
   return facts.firstStepsToday ? 'done' : 'firstSteps';
 }
