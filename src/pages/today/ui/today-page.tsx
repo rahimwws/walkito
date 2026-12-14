@@ -4,7 +4,7 @@ import * as Haptics from 'expo-haptics';
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { RemindersOffBanner, wakeLabel, wakeMinutes } from '@/entities/notifications';
@@ -208,7 +208,7 @@ export function TodayPage() {
         contentInsetAdjustmentBehavior="never"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
-          paddingTop: insets.top + 12,
+          paddingTop: Platform.OS === 'ios' ? 12 : insets.top + 12,
           paddingHorizontal: space.screen,
           paddingBottom: clearance + 28,
           gap: 16,

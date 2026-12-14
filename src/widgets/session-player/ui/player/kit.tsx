@@ -415,7 +415,12 @@ export function MoveCircle({
           accessibilityIgnoresInvertColors
         />
       ) : still != null ? (
-        <Image source={still} resizeMode="cover" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+        <Image
+          source={still}
+          resizeMode="cover"
+          style={{ width: Math.round((size * 4) / 3), height: size }}
+          accessibilityIgnoresInvertColors
+        />
       ) : known ? (
         <FluentIcon name={moveLook(exerciseId, exerciseById(exerciseId).category).art} size={size * 0.5} />
       ) : null}

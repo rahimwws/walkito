@@ -177,6 +177,7 @@ export function QuickPage() {
           protocol={featured}
           locked={locked(featured)}
           large={fontScale >= 1.35}
+          artWidth={inner}
           onPress={() => openProtocol(featured)}
         />
 
@@ -297,11 +298,13 @@ function Featured({
   protocol,
   locked,
   large,
+  artWidth,
   onPress,
 }: {
   protocol: Protocol;
   locked: boolean;
   large: boolean;
+  artWidth: number;
   onPress: () => void;
 }) {
   const t = useT();
@@ -323,7 +326,7 @@ function Featured({
       <Image
         source={PROTOCOL_ART[protocol.id]}
         resizeMode="cover"
-        style={styles.featuredStill}
+        style={[styles.featuredStill, { width: artWidth, height: Math.round(artWidth / (16 / 9)) }]}
         accessibilityIgnoresInvertColors
       />
       <View style={[styles.featuredHead, large && styles.featuredHeadLarge]}>
@@ -406,7 +409,7 @@ const styles = StyleSheet.create({
   card: { ...cardStyle, padding: PAD, gap: 14 },
   pressedCard: { opacity: 0.8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: GAP, rowGap: 14 },
-  featuredStill: { width: '100%', aspectRatio: 16 / 9, borderRadius: radius.photo, borderCurve: 'continuous' },
+  featuredStill: { borderRadius: radius.photo, borderCurve: 'continuous' },
   featuredHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   featuredHeadLarge: {
     flexDirection: 'column-reverse',

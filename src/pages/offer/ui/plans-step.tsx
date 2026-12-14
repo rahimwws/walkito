@@ -43,7 +43,7 @@ export type PlansHead = {
    * kept out of any recording (`ReplayMask`). */
   chips: readonly string[];
   /** The v3 page's: where the paywall opened, which it dresses by (the classic step ignores it). */
-  placement?: 'onboarding' | 'after_day1' | 'locked' | 'comeback';
+  placement?: 'onboarding' | 'after_day1' | 'locked' | 'comeback' | 'week';
   /** The v3 page's: the line under its headline (the classic step ignores it). */
   sub?: string | null;
 };

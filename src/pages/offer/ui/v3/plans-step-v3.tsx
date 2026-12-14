@@ -108,7 +108,7 @@ export function PlansStepV3({
             : t('offer3.title.plain')
           : head.title;
   const sub = state === 'unreachable' ? t('offer3.state.unreachableBody') : state === 'empty' ? t('offer3.state.noPlansBody') : compact ? null : (head.sub ?? null);
-  const rig = state === 'unreachable' ? noInternetRig : state === 'empty' ? thinkingRig : head.placement === 'locked' ? premiumRig : head.placement === 'after_day1' ? thumbsUpRig : giftRig;
+  const rig = state === 'unreachable' ? noInternetRig : state === 'empty' ? thinkingRig : head.placement === 'locked' || head.placement === 'week' ? premiumRig : head.placement === 'after_day1' ? thumbsUpRig : giftRig;
   const reachesLeft = rig === thumbsUpRig || rig === premiumRig;
 
   // Where each card sits in the scroll: "What stopped you?" can point back to a plan, and a longer language can push the chosen one under the bar.

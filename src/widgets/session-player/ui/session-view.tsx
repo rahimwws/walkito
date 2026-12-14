@@ -13,7 +13,7 @@ import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
 import VolumeHighIcon from '@hugeicons/core-free-icons/VolumeHighIcon';
 import VolumeOffIcon from '@hugeicons/core-free-icons/VolumeOffIcon';
 import * as Haptics from 'expo-haptics';
-import { useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -126,7 +126,15 @@ function SessionRun(props: SessionViewProps) {
   const insets = useSafeAreaInsets();
   const { width, height, fontScale } = useWindowDimensions();
   const large = fontScale > 1.6;
-  const floor = Math.max(insets.bottom, 20);
+  const rootRef = useRef<ComponentRef<typeof View>>(null);
+  /** A pageSheet's frame can be window-sized and start below the top of the screen, so its bottom edge lies past the display. */
+  const [cut, setCut] = useState(0);
+  const measure = () =>
+    rootRef.current?.measureInWindow((_x: number, y: number, _w: number, h: number) => {
+      const past = Math.max(0, Math.round(y + h - height));
+      setCut((before) => (before === past ? before : past));
+    });
+  const floor = Math.max(insets.bottom, 24) + cut;
   const [menuOpen, setMenuOpen] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
   const {
@@ -176,7 +184,7 @@ function SessionRun(props: SessionViewProps) {
   const color = moveColor(exerciseId);
   const nextId = run.plan[step + 1]?.exercise?.id ?? null;
 
-  const photoW = Math.round(Math.min(width - 2 * (SIDE - 4) - 40, height * (large ? 0.2 : 0.3) * PHOTO_SHAPE, 420));
+  const photoW = Math.round(Math.min(width - 2 * (SIDE - 4) - 40, height * (large ? 0.14 : 0.21) * PHOTO_SHAPE, 420));
   const photographed = run.steps.length > 0;
 
   const ask = (open: () => void) => {
@@ -185,7 +193,7 @@ function SessionRun(props: SessionViewProps) {
   };
 
   return (
-    <View style={styles.root}>
+    <View ref={rootRef} onLayout={measure} style={styles.root}>
       <View style={styles.header}>
         <RoundButton icon={Cancel01Icon} size={44} label={t('player.close.a11y')} onPress={run.askClose} />
         {moveCount > 1 ? (
@@ -218,7 +226,7 @@ function SessionRun(props: SessionViewProps) {
 
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={[styles.body, { paddingBottom: floor }]}
+        contentContainerStyle={styles.body}
         showsVerticalScrollIndicator={false}
         bounces={false}>
         <View style={styles.moveCard}>
@@ -325,7 +333,9 @@ function SessionRun(props: SessionViewProps) {
             <Text style={styles.load}>{current?.addWeight === true ? t('player.load.backpack') : run.loadNote}</Text>
           )}
         </View>
+      </ScrollView>
 
+      <View style={[styles.footer, { paddingBottom: floor }]}>
         <View style={styles.transport}>
           <RoundButton
             icon={Backward01Icon}
@@ -353,7 +363,7 @@ function SessionRun(props: SessionViewProps) {
             <ChipButton icon={BlockedIcon} label={t('player.cantDo.button')} onPress={() => ask(() => run.setAskingCantDo(true))} />
           </View>
         )}
-      </ScrollView>
+      </View>
 
       <CountIn
         from={finished ? null : run.countFrom}
@@ -493,7 +503,7 @@ const styles = StyleSheet.create({
   },
   positionTitle: { ...fonts.heavy(19), color: ink.text, textAlign: 'center' },
   scroll: { flex: 1 },
-  body: { flexGrow: 1, paddingTop: 8, paddingHorizontal: SIDE - 4, gap: 12 },
+  body: { flexGrow: 1, paddingTop: 8, paddingBottom: 12, paddingHorizontal: SIDE - 4, gap: 12 },
   moveCard: { ...cardStyle, alignItems: 'center', paddingHorizontal: 20, paddingTop: 20, paddingBottom: 18, gap: 6 },
   disc: { alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
   note: { ...fonts.regular(17), color: ink.grey, textAlign: 'center' },
@@ -550,6 +560,7 @@ const styles = StyleSheet.create({
     gap: 28,
     paddingTop: 8,
   },
+  footer: { paddingHorizontal: SIDE - 4, paddingTop: 8, gap: 12 },
   asides: {
     flexDirection: 'row',
     flexWrap: 'wrap',

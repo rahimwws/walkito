@@ -89,7 +89,7 @@ const KIND_LABEL: Partial<Record<DayType, Key>> = {
 
 const STAT_RING = 64;
 /** The character in the header, as big as BitePal's on its streak sheet. */
-const DONE_MASCOT = 176;
+const DONE_MASCOT = 112;
 const IN_MS = 260;
 
 /** Which days of this month a plan session or a routine was finished, by day
@@ -404,12 +404,12 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: SIDE - 4, alignItems: 'stretch', gap: 12 },
   pressed: { opacity: 0.55 },
   card: cardStyle,
-  head: { alignItems: 'center', gap: 8, paddingTop: 8, paddingBottom: 8 },
+  head: { alignItems: 'center', gap: 6, paddingTop: 0, paddingBottom: 4 },
   date: { ...fonts.bold(17), color: ink.grey },
   title: { ...fonts.heavy(34, -0.8), color: ink.text, textAlign: 'center' },
   lead: { ...fonts.regular(19), color: ink.grey, textAlign: 'center' },
-  mascot: { marginTop: 12 },
-  progress: { padding: 20, gap: 12 },
+  mascot: { marginTop: 4 },
+  progress: { padding: 16, gap: 8 },
   progressLabel: { ...fonts.bold(17), color: ink.grey, textTransform: 'uppercase', letterSpacing: 0.6 },
   progressTrack: { height: 12, borderRadius: 6, backgroundColor: bitepal.well, overflow: 'hidden' },
   progressFill: { height: 12, width: '100%', borderRadius: 6, backgroundColor: bitepal.selected },
@@ -417,7 +417,7 @@ const styles = StyleSheet.create({
   stat: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 20 },
   statStacked: { flexDirection: 'column', alignItems: 'flex-start' },
   statText: { flex: 1, alignSelf: 'stretch' },
-  section: { marginTop: 20, gap: 12 },
+  section: { marginTop: 8, gap: 10 },
   question: { ...fonts.heavy(24, -0.4), color: ink.text, paddingHorizontal: 4 },
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   option: {
