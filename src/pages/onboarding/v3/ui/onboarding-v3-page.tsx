@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, Keyboard, Linking } from 'react-native';
 
 import { OFFERINGS, collectAdIdentifiers, fetchShelf, purchases, recordAcquisitionSource } from '@/entities/purchase';
-import { setPersonOnce, track, type AcquisitionSource } from '@/shared/lib/analytics';
+import { FlowStepSeen, setPersonOnce, track, type AcquisitionSource } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { useHoldLight } from '@/shared/lib/theme';
 import { requestTracking, trackingStatus } from '@/shared/lib/tracking';
@@ -289,6 +289,7 @@ export function OnboardingV3Page() {
   const tint = tintOf(shown);
 
   return (
+    <>
     <V3Screen
       tint={tint.pastel}
       tintFull={tint.full}
@@ -323,5 +324,8 @@ export function OnboardingV3Page() {
         />
       </V3StepTransition>
     </V3Screen>
+    {/* Which step Shotik's flow sees; draws nothing. */}
+    <FlowStepSeen step={shown.key.toLowerCase()} />
+    </>
   );
 }

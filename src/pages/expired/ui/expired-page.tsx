@@ -27,6 +27,7 @@ import { formatPrice } from '@/shared/lib/money';
 import { useColorScheme } from '@/shared/lib/theme';
 import { PlanOption } from '@/shared/ui/plan-option';
 import { PrimaryButton } from '@/shared/ui/primary-button';
+import { FlowStepSeen } from '@/shared/lib/analytics';
 import { LegalLinks, SubscriptionTerms, type DisclosedPlan } from '@/shared/ui/subscription-terms';
 
 /**
@@ -438,6 +439,8 @@ export function ExpiredPage({ onUnlocked, onDismiss }: Props) {
 
         <LegalLinks onRestore={() => void restore()} disabled={busy} />
       </View>
+      {/* The expiry paywall as Shotik's flow step; draws nothing. */}
+      <FlowStepSeen step="expired" />
     </View>
   );
 }

@@ -13,12 +13,17 @@ import { View, type ViewProps } from 'react-native';
  * the native module running. `ph-no-capture` is the documented label the
  * recorder redacts; `collapsable={false}` stops React Native flattening the
  * wrapper away, which would silently take the mask with it.
+ *
+ * `shotikMask` is Shotik's prop for the same thing (its `ShotikMask`, without
+ * importing the SDK into a render tree): no label, tap position or wireframe
+ * is taken from inside it.
  */
 export const REPLAY_MASK = {
   accessibilityLabel: 'ph-no-capture',
   importantForAccessibility: 'no',
   collapsable: false,
-} as const satisfies ViewProps;
+  shotikMask: true,
+} as const satisfies ViewProps & { shotikMask: true };
 
 export function ReplayMask({ children, ...props }: ViewProps) {
   return (

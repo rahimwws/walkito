@@ -1,3 +1,5 @@
+import { shotikLink } from '@/shared/lib/analytics';
+
 /**
  * Every link the system hands the app, rewritten to a path the app has.
  *
@@ -19,10 +21,15 @@
  * arriving while the app is open leaves it where it is (null) until the SDK's
  * answer moves it.
  *
+ * Shotik's preview link (`walkito://shotik/preview?t=…`) goes to the root,
+ * where its SDK picks it up (`shotikLink`).
+ *
  * Anything else passes through untouched, and anything that fails to parse is
  * returned as it came: this must never be the reason a link does nothing.
  */
-export function rewriteIncomingPath(path: string, initial = true): string | null {
+export function rewriteIncomingPath(incoming: string, initial = true): string | null {
+  const path = shotikLink(incoming);
+  if (path == null) return null;
   try {
     const url = new URL(path, 'walkito:///');
     if (url.protocol === 'https:' && /(^|\.)onelink\.me$/.test(url.hostname)) {

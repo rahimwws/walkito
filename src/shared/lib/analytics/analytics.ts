@@ -22,6 +22,14 @@ const KEY = process.env.EXPO_PUBLIC_POSTHOG_KEY;
 const HOST = process.env.EXPO_PUBLIC_POSTHOG_HOST ?? 'https://us.i.posthog.com';
 
 /**
+ * Shotik, the second sink: the same events, plus the taps, scrolls and screens
+ * its SDK sees by itself. One public key for both platforms (it can only send
+ * events and read published config).
+ */
+const SHOTIK_KEY = process.env.EXPO_PUBLIC_SHOTIK_KEY;
+const SHOTIK_SERVER = 'https://shotik.app';
+
+/**
  * Which build sent the event: `development`, `preview`, or `production`.
  *
  * Registered on every event, because the PostHog project treats
@@ -109,26 +117,113 @@ function seen(): boolean {
       hold.release();
       return true;
     }
+    // Made now, held: Shotik has to see the first screen's taps, and with
+    // `hold` it sends nothing until `open()` below.
+    shotik();
     try {
       appState = (require('react-native') as typeof import('react-native')).AppState;
       const subscription = appState.addEventListener('change', (next) => {
         if (next !== 'active') return;
         subscription.remove();
-        hold.release();
+        open();
       });
     } catch {
-      hold.release();
+      open();
       return true;
     }
   }
-  if (appState != null && appState.currentState !== 'background') hold.release();
+  if (appState != null && appState.currentState !== 'background') open();
   return hold.released();
+}
+
+/** The gate opens: Shotik's own queue first, then everything kept here. */
+function open(): void {
+  if (hold.released()) return;
+  shotik()?.releaseShotik();
+  hold.release();
 }
 
 /** Runs `job` now if somebody has had the app in front, otherwise once they do. */
 function whenSeen(job: () => void): void {
   seen();
   hold.run(job);
+}
+
+type ShotikSdk = {
+  ShotikAnalytics: typeof import('@shotik/react-native/analytics').ShotikAnalytics;
+  useShotikExpoRouter: typeof import('@shotik/react-native/analytics').useShotikExpoRouter;
+  releaseShotik: typeof import('@shotik/react-native/switch').releaseShotik;
+};
+let shotikSdk: ShotikSdk | null | undefined;
+
+/**
+ * Shotik, made once and held (`hold: true`) until `open()`.
+ *
+ * Under the rules above, not beside them: no session replay and no
+ * wireframes (`replay: false`, `snapshots: 0`), and no tap labels at all
+ * (`labels: 'none'`), since an answer's label here can name where it hurts,
+ * in seven languages. Errors and network requests stay off (its default).
+ * Required lazily, like PostHog, so the stores that call `track` still load
+ * under bun.
+ */
+function shotik(): ShotikSdk | null {
+  if (shotikSdk !== undefined) return shotikSdk;
+  shotikSdk = null;
+  if (typeof __DEV__ === 'undefined') return null;
+  if (SHOTIK_KEY == null || SHOTIK_KEY.length === 0) return null;
+  if (process.env.EXPO_PUBLIC_STORE_SHOTS === '1' && __DEV__) return null;
+  try {
+    const analytics = require('@shotik/react-native/analytics') as typeof import('@shotik/react-native/analytics');
+    const flags = require('@shotik/react-native/switch') as typeof import('@shotik/react-native/switch');
+    analytics.ShotikAnalytics.init({
+      appKey: SHOTIK_KEY,
+      serverUrl: SHOTIK_SERVER,
+      hold: true,
+      replay: false,
+      snapshots: 0,
+      labels: 'none',
+    });
+    flags.ShotikSwitch.configure({
+      appKey: SHOTIK_KEY,
+      serverUrl: SHOTIK_SERVER,
+      hold: true,
+      // Its exposure events go through the same gate, to Shotik only: they
+      // are not ours, so they are not in `events.ts` or PostHog.
+      track: (name, props) => whenSeen(() => analytics.ShotikAnalytics.track(name, props)),
+    });
+    shotikSdk = {
+      ShotikAnalytics: analytics.ShotikAnalytics,
+      useShotikExpoRouter: analytics.useShotikExpoRouter,
+      releaseShotik: flags.releaseShotik,
+    };
+  } catch (error) {
+    if (__DEV__) console.warn('[analytics] Shotik unavailable, events are dropped', error);
+  }
+  return shotikSdk;
+}
+
+/**
+ * Shotik's preview link (`walkito://shotik/preview?t=…`) goes to the root,
+ * where its SDK reads it through `Linking`; any other path comes back as it
+ * was. Pure, and the SDK is not loaded for it under bun.
+ */
+export function shotikLink(path: string): string | null {
+  if (typeof __DEV__ === 'undefined') return path;
+  try {
+    const { shotikRedirectSystemPath } = require('@shotik/react-native') as typeof import('@shotik/react-native');
+    return shotikRedirectSystemPath({ path });
+  } catch {
+    return path;
+  }
+}
+
+/**
+ * Shotik's screens, as route patterns read from the navigation container.
+ * Mounted once, in the root layout's screen tracking. The SDK is resolved
+ * once per process, so the hook is called on every render or on none.
+ */
+export function useRouteScreens(): void {
+  shotik()?.useShotikExpoRouter();
 }
 
 let client: PostHog | null = null;
@@ -192,6 +287,7 @@ export function track<E extends AnalyticsEvent>(
   const attributes = props[0] as Record<string, string | number | boolean> | undefined;
   whenSeen(() => {
     posthog()?.capture(event, attributes);
+    shotik()?.ShotikAnalytics.track(event, attributes);
     // And to EAS Observe, so the performance dashboard has the same timeline of
     // what people were doing. Same names, same health-free properties.
     logObserveEvent(event, attributes);
@@ -217,6 +313,8 @@ export function register(props: Record<string, string | number | boolean>): void
  */
 export function identify(id: string): void {
   whenSeen(() => {
+    // The same RevenueCat id in Shotik, and nothing about the person.
+    shotik()?.ShotikAnalytics.identify(id);
     const ph = posthog();
     if (ph == null) return;
     // The build variant as a *person* property too, not only on events.
