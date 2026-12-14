@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { askForPlans, browsingLapsed, clearBrowsingLapsed, useEntitled, useLookingAround } from '@/entities/purchase';
-import { type Protocol } from '@/entities/protocols';
+import { routineLocked, type Protocol } from '@/entities/protocols';
 
 /**
  * What the routine page's Start does, and whether it is running.
@@ -22,8 +22,8 @@ export function useStartRoutine(protocol: Protocol | null) {
   const [running, setRunning] = useState(false);
 
   // Looking around without buying, the free routines are locked too: only
-  // Day 1 is open before a purchase.
-  const locked = protocol != null && !entitled && (!protocol.free || looking);
+  // Day 1 and the first-steps routine are open before a purchase.
+  const locked = protocol != null && routineLocked(protocol, { entitled, looking });
 
   const start = () => {
     if (protocol == null) return;

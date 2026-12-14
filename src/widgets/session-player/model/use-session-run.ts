@@ -304,6 +304,9 @@ export type SessionViewProps = {
    * free routines included.
    */
   dayOne?: boolean;
+  /** A routine open to everybody, bought or not (the first steps): the one other session a
+   * person looking around may run. */
+  everyone?: boolean;
   /**
    * The moves to run, when they are not the day's own.
    *

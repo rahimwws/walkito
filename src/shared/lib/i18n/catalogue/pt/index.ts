@@ -32,6 +32,7 @@ import { V3_C_PT } from './v3-c';
 import { V3_D_PT } from './v3-d';
 import { OFFER3_PT } from './offer3';
 import { FIRST72_PT } from './first72';
+import { FIRST_RUN_PT } from './first-run';
 
 /**
  * Assembled from its domain files, then checked against English as a whole.
@@ -74,4 +75,5 @@ export const pt: CatalogueFor<'pt'> = {
   ...V3_D_PT,
   ...OFFER3_PT,
   ...FIRST72_PT,
+  ...FIRST_RUN_PT,
 };

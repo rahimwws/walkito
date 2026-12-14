@@ -230,7 +230,7 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
       const minutes = next == null ? null : (planSettings().reminderMinutes ?? wakeMinutes(next.at));
       const words = headV3(
         {
-          placement,
+          placement: placement === 'week' ? 'locked' : placement,
           boosted,
           name: profileName,
           goals: storyOf()?.goals ?? [],

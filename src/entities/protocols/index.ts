@@ -7,6 +7,7 @@ export {
   PROTOCOLS_BY_ID,
   protocolById,
   protocolSeconds,
+  routineLocked,
   type Protocol,
   type ProtocolId,
   type ProtocolPosition,

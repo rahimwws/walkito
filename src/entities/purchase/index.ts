@@ -82,7 +82,7 @@ export {
   useBrowsingLapsed,
   useSessionsLocked,
 } from './model/lapse';
-export { devPreviewHomeOffer, devPreviewPaywall, paywallSkipped, skipPaywall, usePaywallSkipped } from './model/skip';
+export { devPreviewHomeOffer, devPreviewPaywall, paywallSkipped, skipPaywall, startFree, usePaywallSkipped } from './model/skip';
 export {
   askForPlans,
   closePlans,

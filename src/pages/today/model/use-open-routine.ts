@@ -2,17 +2,17 @@ import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 
 import { askForPlans, browsingLapsed, clearBrowsingLapsed, useEntitled, useLookingAround } from '@/entities/purchase';
-import { protocolById, type ProtocolId } from '@/entities/protocols';
+import { protocolById, routineLocked, type ProtocolId } from '@/entities/protocols';
 
 /**
  * Whether a routine is closed to her now, the rule the Exercises tab draws its
- * locks by: without access only the free ones open, and looking around not
- * even those (Day 1 is the one free thing before a purchase).
+ * locks by (`routineLocked`): without access only the free ones open, and
+ * looking around not even those. The first-steps routine is open to everybody.
  */
 export function useRoutineLocked(): (id: ProtocolId) => boolean {
   const entitled = useEntitled();
   const looking = useLookingAround();
-  return (id) => !entitled && (!protocolById(id).free || looking);
+  return (id) => routineLocked(protocolById(id), { entitled, looking });
 }
 
 /**

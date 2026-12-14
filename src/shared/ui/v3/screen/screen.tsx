@@ -197,7 +197,7 @@ export function V3Header({ onBack, backLabel, progress, trailing }: V3HeaderProp
         )}
       </View>
       <View style={styles.fill}>{progress}</View>
-      <View style={[styles.headerSide, styles.headerTrailing]}>{trailing}</View>
+      <View style={styles.headerTrailing}>{trailing}</View>
     </View>
   );
 }
@@ -318,7 +318,7 @@ const styles = StyleSheet.create({
     marginBottom: v3Space.sm,
   },
   headerSide: { width: v3Size.target, height: v3Size.target, justifyContent: 'center' },
-  headerTrailing: { alignItems: 'flex-end' },
+  headerTrailing: { minWidth: v3Size.target, height: v3Size.target, justifyContent: 'center', alignItems: 'flex-end' },
   back: { width: v3Size.target, height: v3Size.target, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.5 },
   content: { flexGrow: 1, paddingHorizontal: v3Space.gutter, paddingTop: v3Space.sm, gap: v3Space.md },

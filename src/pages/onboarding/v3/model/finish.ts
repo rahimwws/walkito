@@ -1,10 +1,11 @@
 import { saveSelfCheck, setFootCheckMeasured } from '@/entities/foot-check';
 import { setBilateral } from '@/entities/health';
-import { scheduleFirstStep, setWakeMinutes, wakeMinutes, withholdOfferPushes } from '@/entities/notifications';
+import { setWakeMinutes, withholdOfferPushes } from '@/entities/notifications';
 import { armOffer } from '@/entities/offer';
 import { saveIntake, saveStory, setProfileName } from '@/entities/profile';
-import { logPain, planSettings, seedPlanSettings, startProgram, todayDayNumber } from '@/entities/program';
+import { fitProgram, logPain, planSettings, seedPlanSettings, sessions, startProgram, todayDayNumber } from '@/entities/program';
 import { armSetup, completeOnboarding, markFirstSession } from '@/entities/session';
+import { startFree } from '@/entities/purchase';
 import { track } from '@/shared/lib/analytics';
 import { logAppsFlyerEvent } from '@/shared/lib/appsflyer';
 
@@ -15,23 +16,37 @@ import { clearV3Progress } from './progress';
 import type { V3Answers } from './steps';
 
 /**
+ * The plan the first minutes run on: started the moment the free session is
+ * about to begin, from the safety answer alone, so the session is filed as
+ * Day 1 of a real plan by the same code that files it anywhere else. Called
+ * once, on the way out of the safety question; the questions after the
+ * session refit it (`finishOnboardingV3`) on the same start date.
+ */
+export function beginFirstRun(answers: V3Answers): void {
+  const outcome = outcomeOf(answers);
+  saveIntake(outcome.intake);
+  startProgram(outcome.plan);
+  seedPlanSettings(outcome.settings);
+  setBilateral(outcome.bilateral);
+}
+
+/**
  * The end of the v3 onboarding: her answers kept, the plan she was shown
- * started, the offer armed, the screens after the first purchase owed, and
- * the root's guard flipped, which takes the onboarding away and puts the
- * paywall in its place.
+ * refitted to them, the offer armed, and the root's guard flipped, which
+ * takes the onboarding away and opens Home. There is no paywall in between:
+ * the app opens on the free first run (`startFree`), and the only sale is the
+ * one card Home may show after the first session.
  *
  * It writes what the classic flow's `commit()` and `finish()` write, through
- * the same entity functions and in the same order, from `outcomeOf` (the
- * part that is tested). Where it differs, it is on purpose:
+ * the same entity functions, from `outcomeOf` (the part that is tested).
+ * Where it differs, it is on purpose:
  *
- * - **The reminder follows the wake time she gave**, and that time is kept
- *   as hers (`setWakeMinutes`). The classic flow read the reminder from the
- *   phone's stored default before it had asked.
- * - **No "Try the first 2 minutes" in front of the plans.** v3 has no move
- *   inside the onboarding, so nothing is filed as Day 1 and the first
- *   session is marked passed on (`declined`, the value that screen itself
- *   writes): the paywall opens on the plans. Home's "Day 1" card still
- *   offers the session after "Not now".
+ * - **The plan was started earlier** (`beginFirstRun`), so it is refitted on
+ *   its own start date: the free first session already filed under day 1
+ *   stays day 1.
+ * - **Nothing is scheduled here.** The reminder for tomorrow morning is asked
+ *   for on the first session's closing screen, in context, and set only when
+ *   the system says yes.
  * - **No Lock Screen resume activity**: v3 lays none.
  *
  * Call it once; the engine guards against a second tap.
@@ -41,7 +56,8 @@ export function finishOnboardingV3(answers: V3Answers): void {
 
   // What she told us, and the plan built from it.
   saveIntake(outcome.intake);
-  startProgram(outcome.plan);
+  if (answers.programStarted === 'yes') fitProgram(outcome.plan);
+  else startProgram(outcome.plan);
   if (outcome.wake != null) setWakeMinutes(outcome.wake);
   const settings = seedPlanSettings(outcome.settings);
   // A web buyer from a seated ad (`web-lead.ts`). Not waited on: the read can
@@ -68,9 +84,8 @@ export function finishOnboardingV3(answers: V3Answers): void {
   logAppsFlyerEvent('af_tutorial_completion', {});
   // The story for the paywall (her plan's kind), on the phone.
   saveStory(outcome.story);
-  markFirstSession('declined');
-  // Tomorrow at her wake time, before her first step: a plan reminder.
-  void scheduleFirstStep(outcome.wake ?? wakeMinutes());
+  markFirstSession(sessions().length > 0 ? 'done' : 'declined');
   clearV3Progress();
+  startFree();
   completeOnboarding();
 }

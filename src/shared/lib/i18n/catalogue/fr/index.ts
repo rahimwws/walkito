@@ -32,6 +32,7 @@ import { V3_C_FR } from './v3-c';
 import { V3_D_FR } from './v3-d';
 import { OFFER3_FR } from './offer3';
 import { FIRST72_FR } from './first72';
+import { FIRST_RUN_FR } from './first-run';
 
 /**
  * Assembled from its domain files, then checked against English as a whole.
@@ -74,4 +75,5 @@ export const fr: CatalogueFor<'fr'> = {
   ...V3_D_FR,
   ...OFFER3_FR,
   ...FIRST72_FR,
+  ...FIRST_RUN_FR,
 };

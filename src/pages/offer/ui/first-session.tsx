@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { setLastSessionFeedback } from '@/entities/program';
 import { markFirstSession } from '@/entities/session';
-import { DAY_ONE_MINUTES, dayOneRun, finishDayOne, type DayOneRun } from '@/features/home-tour';
+import { DAY_ONE_MINUTES, dayOneRun, finishDayOne, type DayOneRun } from '@/features/first-session';
 import { classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';

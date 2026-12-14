@@ -58,7 +58,7 @@ import { useHealthSignals, todayHealthInputs } from '@/entities/health';
 import { protocolById, recommendProtocol, requestProtocol } from '@/entities/protocols';
 import { askForPlans, lookingAround, useLookingAround } from '@/entities/purchase';
 import { requestDayOneStart } from '@/entities/session';
-import { answerLockedPlanTap, usePlanSessionsLocked } from '@/features/home-tour';
+import { answerLockedPlanTap, usePlanSessionsLocked } from '@/features/first-session';
 import { track } from '@/shared/lib/analytics';
 import { bitepal, colors as tokens, fonts, palette, space } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';

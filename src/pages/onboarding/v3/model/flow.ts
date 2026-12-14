@@ -48,9 +48,8 @@ export type V3Progress = {
  * bar counted over the whole table stops short for everybody the table skips
  * something for, and a no-pain person's one-screen chapter fills at once.
  *
- * The header is drawn on every screen but a `bare` one, and the bars measure
- * the screens that draw it. The last of them is full, whatever follows it
- * without a header.
+ * The header is drawn on every screen, and the bars measure all of them. The
+ * last of them is full.
  */
 export function progressOf(steps: readonly V3Step[], index: number, answers: V3Answers): V3Progress {
   const shown = steps.map((step, i) => ({ step, i })).filter(({ step, i }) => i === index || applies(step, answers));
@@ -58,7 +57,7 @@ export function progressOf(steps: readonly V3Step[], index: number, answers: V3A
     shown.findIndex(({ i }) => i === index),
     0,
   );
-  const barred = shown.filter(({ step }) => step.bare !== true);
+  const barred = shown;
   const chapters = V3_CHAPTERS.flatMap((chapter) => {
     const inChapter = barred.filter(({ step }) => step.chapter === chapter);
     if (inChapter.length === 0) return [];

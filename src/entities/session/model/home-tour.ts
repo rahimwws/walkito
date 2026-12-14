@@ -29,7 +29,10 @@ export type HomeTourState = 'off' | 'armed' | 'done';
  */
 export type HomeTourStage = 'day1' | 'tour';
 
-let state: HomeTourState = (kv.getString(KEY) as HomeTourState | undefined) ?? 'off';
+const stored = (kv.getString(KEY) as HomeTourState | undefined) ?? 'off';
+// The tour is retired: a phone that was mid-way through one is let out of it.
+if (stored === 'armed') kv.set(KEY, 'done');
+let state: HomeTourState = stored === 'armed' ? 'done' : stored;
 /** The step reached, 0 to 2, so a relaunch mid-tour picks it up there. */
 let step = kv.getNumber(STEP_KEY) ?? 0;
 /**
@@ -71,14 +74,7 @@ export function homeTourStage(): HomeTourStage | null {
 /** Armed once: a tour already done is never shown again. It starts on the
  * day-one session. */
 export function armHomeTour(): void {
-  if (state !== 'off') return;
-  state = 'armed';
-  stage = 'day1';
-  step = 0;
-  kv.set(KEY, state);
-  kv.set(STAGE_KEY, stage);
-  kv.set(STEP_KEY, step);
-  emit();
+  // Retired: nobody is put through a tour or a card in front of Home.
 }
 
 export function setHomeTourStep(next: number): void {

@@ -8,9 +8,7 @@ import {
   isFirstStepTap,
   markFirstStepHandled,
   notificationTimeMs,
-  setFirstStepReady,
 } from '@/entities/notifications';
-import { askForPlans, lookingAround, purchases } from '@/entities/purchase';
 import { morningScoreDue } from '@/pages/today';
 
 type From = 'notification' | 'app_open';
@@ -20,11 +18,10 @@ type From = 'notification' | 'app_open';
  * the notification's tap, or her first open that morning when notifications
  * are off.
  *
- * A subscriber gets the two-minute session, `/routine/first_steps`. Anybody
- * else gets the plans with "Your first-step routine is ready" over them: the
- * plans over Home while she is looking around, and the paywall she is on
- * otherwise. It names the routine and nothing else, so offers being off does
- * not hold it (a plan reminder, guideline 4.5.4).
+ * Everybody gets the two-minute session, `/routine/first_steps`, bought or
+ * not: it is the free morning the first session promised, so there is no
+ * price and no plans over it. It names the routine and nothing else, so
+ * offers being off does not hold it (a plan reminder, guideline 4.5.4).
  *
  * `tabsReachable` is the root's: the routine page sits over the tabs, and
  * before them (the onboarding, the paywall, the setup) only the line is set.
@@ -37,11 +34,6 @@ export function useFirstStep(onboarded: boolean, tabsReachable: boolean): void {
 
   const open = (from: From) => {
     markFirstStepHandled();
-    if (!purchases.entitled()) {
-      setFirstStepReady(true);
-      if (lookingAround()) askForPlans('first_step');
-      return;
-    }
     if (!reachable.current) {
       waiting.current = from;
       return;

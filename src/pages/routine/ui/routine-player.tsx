@@ -70,6 +70,7 @@ export function RoutinePlayer({ protocol, onClose, onFinished }: Props) {
           cue={t(protocol.cueKey)}
           title={t(protocol.titleKey)}
           free={protocol.free}
+          everyone={protocol.everyone}
           onBack={onClose}
           onFinish={({ skipped }) => {
             recordSession({

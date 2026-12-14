@@ -12,21 +12,10 @@ import {
   todayKey,
   type ProgramDay,
 } from '@/entities/program';
-import { askForPlans, useLookingAround, useReviewMode, type PlansAskedFrom } from '@/entities/purchase';
-import {
-  askForDayOne,
-  dropDayOneAsk,
-  homeTourForced,
-  homeTourState,
-  setHomeTourStage,
-  useHomeTourStage,
-  useHomeTourState,
-} from '@/entities/session';
+import { askForPlans, useLookingAround, type PlansAskedFrom } from '@/entities/purchase';
+import { dropDayOneAsk, requestDayOneStart } from '@/entities/session';
 import { track } from '@/shared/lib/analytics';
 
-import { useEffect, useMemo, useState } from 'react';
-
-import { offerAfterDayOneSoon } from './after-day-one';
 
 /**
  * The first session somebody does in the app: two easy minutes, over before
@@ -150,8 +139,6 @@ export function finishDayOne(run: DayOneRun, skipped: readonly string[] = [], no
   }
   track('day1_session_completed');
   dropDayOneAsk();
-  if (homeTourState() === 'armed') setHomeTourStage('tour');
-  else offerAfterDayOneSoon();
 }
 
 /**
@@ -162,7 +149,6 @@ export function finishDayOne(run: DayOneRun, skipped: readonly string[] = [], no
  */
 export function leaveDayOneEarly(): void {
   dropDayOneAsk();
-  if (homeTourState() === 'armed') setHomeTourStage('tour');
 }
 
 /**
@@ -183,7 +169,7 @@ export function dayOneWentWell(): boolean {
  * "Day 1" card; once it is done, the plans.
  */
 export function answerLockedPlanTap(from: PlansAskedFrom): void {
-  if (sessions().length === 0) askForDayOne();
+  if (sessions().length === 0) requestDayOneStart();
   else askForPlans(from);
 }
 
@@ -200,36 +186,4 @@ export function planSessionsLocked(looking: boolean, sessionCount: number = sess
  * sessions on record at each render, which a finished session causes. */
 export function usePlanSessionsLocked(): boolean {
   return planSessionsLocked(useLookingAround());
-}
-
-/** How long after Day 1 is filed its page sheet takes to slide away: what comes
- * next (the setup) waits that long, as nothing may present over a leaving modal. */
-const SHEET_AWAY_MS = 800;
-
-/**
- * Whether Day 1 is still ahead of somebody who has just bought: the tour armed
- * and not yet on its second half, with no session or test on record (a phone
- * with history skips the first session, as the tour does) and not the App Review
- * account. The purchase's setup waits for it: the first session comes before
- * the screens that ask things of her, and the root guard reads this to keep the
- * tabs open on it. Held a moment past its end, for the sheet to go.
- */
-export function useDayOneAhead(): boolean {
-  const state = useHomeTourState();
-  const stage = useHomeTourStage();
-  const reviewMode = useReviewMode();
-  const ahead = useMemo(() => {
-    if (state !== 'armed' || stage === 'tour' || reviewMode) return false;
-    return homeTourForced() || (retestResults().length === 0 && sessions().length === 0);
-  }, [state, stage, reviewMode]);
-  const [held, setHeld] = useState(false);
-  useEffect(() => {
-    if (ahead) {
-      setHeld(true);
-      return undefined;
-    }
-    const timer = setTimeout(() => setHeld(false), SHEET_AWAY_MS);
-    return () => clearTimeout(timer);
-  }, [ahead]);
-  return ahead || held;
 }

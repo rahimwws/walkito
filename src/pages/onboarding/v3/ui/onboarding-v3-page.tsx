@@ -1,5 +1,4 @@
 import * as Haptics from 'expo-haptics';
-import * as Notifications from 'expo-notifications';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, Keyboard, Linking } from 'react-native';
 
@@ -9,11 +8,12 @@ import { useT } from '@/shared/lib/i18n';
 import { useHoldLight } from '@/shared/lib/theme';
 import { requestTracking, trackingStatus } from '@/shared/lib/tracking';
 import { V3Progress } from '@/shared/ui/v3/progress';
+import { V3Button } from '@/shared/ui/v3/button';
 import { V3Header, V3Screen } from '@/shared/ui/v3/screen';
 import { V3StepTransition } from '@/shared/ui/v3/step-transition';
 
 import { parseDevLink } from '../model/dev-link';
-import { finishOnboardingV3 } from '../model/finish';
+import { beginFirstRun, finishOnboardingV3 } from '../model/finish';
 import { answered, landingIndex, listOf, progressOf, stepAfter } from '../model/flow';
 import { loadV3Progress, saveV3Progress } from '../model/progress';
 import {
@@ -52,12 +52,6 @@ function reportAnswer(step: V3Step, answers: V3Answers): void {
   const value = listOf(answers[step.key])[0];
   if (value == null) return;
   track('onboarding_answered', { step: step.key as V3TrackedAnswer, answer: value });
-  if (step.key === 'source') {
-    const source = value as AcquisitionSource;
-    track('acquisition_source_selected', { source });
-    setPersonOnce({ acquisition_source: source });
-    recordAcquisitionSource(source);
-  }
 }
 
 /**
@@ -123,7 +117,7 @@ export function OnboardingV3Page() {
   const step = V3_STEPS[index];
 
   const go = useCallback((to: number, forward: boolean) => {
-    if (V3_STEPS[to].key !== 'name') Keyboard.dismiss();
+    Keyboard.dismiss();
     indexRef.current = to;
     setDirection(forward ? 1 : -1);
     setIndex(to);
@@ -160,15 +154,6 @@ export function OnboardingV3Page() {
         if (to != null) go(to, true);
       };
 
-      // The tracking question, on the way out of the welcome.
-      if (current.key === 'welcome') {
-        leaving.current = true;
-        void askTracking().finally(() => {
-          leaving.current = false;
-          move();
-        });
-        return;
-      }
       // The end. Once: a second tap would start the plan twice. Tracking is
       // asked for again only for an install that got past the welcome
       // without being asked (a link straight to a later step).
@@ -180,9 +165,15 @@ export function OnboardingV3Page() {
         void askTracking().finally(() => finishOnboardingV3(given));
         return;
       }
-      // That she answered, never the time itself.
-      if (current.key === 'wake') track('wake_time_set');
-      if (current.key === 'hands-on') track('onboarding_hands_on', { accepted: listOf(given['hands-on'])[0] !== 'later' });
+      // The safety answer is all the free first session needs: the plan it
+      // is filed in starts here, and is refitted after the questions that
+      // follow it.
+      if (current.key === 'safety' && given.programStarted !== 'yes') {
+        beginFirstRun(given);
+        given = { ...given, programStarted: 'yes' };
+        answersRef.current = given;
+        setAnswers(given);
+      }
       move();
     },
     [go],
@@ -221,18 +212,6 @@ export function OnboardingV3Page() {
     // Once, as the screen mounts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // The notification ask is stepped over for somebody the system has already
-  // been asked (the answers carry it, so the skip rule stays pure).
-  useEffect(() => {
-    let live = true;
-    void Notifications.getPermissionsAsync()
-      .then(({ status }) => live && status !== 'undetermined' && setAnswer('yes', 'notifyAsked'))
-      .catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, [setAnswer]);
 
   // Kept as it is answered, so leaving is never starting over.
   useEffect(() => {
@@ -293,19 +272,22 @@ export function OnboardingV3Page() {
       tint={tint.pastel}
       tintFull={tint.full}
       header={
-        shown.bare === true ? undefined : (
-          <V3Header
-            onBack={canGoBack ? back : undefined}
-            backLabel={t('common.back')}
-            progress={
-              <V3Progress
-                chapters={progress.chapters}
-                accessibilityLabel={t('v3.chrome.progress', { part, total: progress.chapters.length })}
-                stampLabel={t('v3.stamp.a11y')}
-              />
-            }
-          />
-        )
+        <V3Header
+          onBack={canGoBack ? back : undefined}
+          backLabel={t('common.back')}
+          progress={
+            <V3Progress
+              chapters={progress.chapters}
+              accessibilityLabel={t('v3.chrome.progress', { part, total: progress.chapters.length })}
+              stampLabel={t('v3.stamp.a11y')}
+            />
+          }
+          trailing={
+            shown.optional === true ? (
+              <V3Button label={t('setup.skip')} variant="ghost" size="small" onPress={() => next()} />
+            ) : undefined
+          }
+        />
       }>
       <V3StepTransition stepKey={step.key} direction={direction} onShown={onShown}>
         <StepView

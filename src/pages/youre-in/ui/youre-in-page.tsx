@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { storyOf } from '@/entities/profile';
 import { sessions } from '@/entities/program';
 import { requestDayOneStart } from '@/entities/session';
-import { DAY_ONE_MINUTES } from '@/features/home-tour';
+import { DAY_ONE_MINUTES } from '@/features/first-session';
 import { colors, fonts, target } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';

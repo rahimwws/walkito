@@ -72,7 +72,7 @@ import {
   suggestedGoals,
 } from "@/entities/profile";
 import { FIRST_STEPS } from "@/entities/protocols";
-import { dayOneRun, finishDayOne, type DayOneRun } from "@/features/home-tour";
+import { dayOneRun, finishDayOne, type DayOneRun } from "@/features/first-session";
 import {
   DEFAULT_SETTINGS,
   EQUIPMENT,

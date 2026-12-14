@@ -155,6 +155,7 @@ export {
   programState,
   setProgramState,
   startProgram,
+  fitProgram,
   toDateKey,
   todayDayNumber,
   useLogsVersion,

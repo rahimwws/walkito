@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
@@ -13,11 +13,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { v3MaxScale, v3Motion, v3Palette, v3Shadow, v3Space, v3Type } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
-import { heartRig, pointingRig, thumbsUpRig } from '@/shared/ui/mascot';
-import { V3Ask, useV3AskReply } from '@/shared/ui/v3/ask';
+import { heartRig } from '@/shared/ui/mascot';
 import { V3Button } from '@/shared/ui/v3/button';
 import { V3MascotStage } from '@/shared/ui/v3/mascot-stage';
-import { V3OptionCard, toggleOption } from '@/shared/ui/v3/option-card';
+import { toggleOption } from '@/shared/ui/v3/option-card';
+import { V3RadioRow } from '@/shared/ui/v3/radio-row';
+import { V3Body, useV3ScreenTint } from '@/shared/ui/v3/screen';
 
 import { listOf } from '../../model/flow';
 import { safetyOutcome } from '../../model/pain-block';
@@ -44,54 +45,40 @@ export function SafetyStep({ answer, setAnswer, next, busy }: V3StepProps) {
   const t = useT();
   const question = V3_QUESTIONS.safety;
   const chosen = listOf(answer).filter((value) => value !== 'none');
-  const { stage, screenReader, pick } = useV3AskReply();
   const [sheet, setSheet] = useState<'doctor' | 'seated' | null>(null);
-  /** With a screen reader the reply is read first and Continue is pressed again. */
-  const replied = useRef(false);
+  useV3ScreenTint(undefined);
 
   const onContinue = () => {
-    if (replied.current) {
-      next();
-      return;
-    }
     setAnswer(chosen.length === 0 ? ['none'] : chosen);
     const outcome = safetyOutcome(chosen);
     if (outcome.kind === 'sheet') {
       setSheet(outcome.sheet);
       return;
     }
-    // After a button the reply holds a little less than after a tap.
-    replied.current = screenReader;
-    pick({ rig: thumbsUpRig, state: 'happy', line: t(outcome.line), ms: v3Motion.timing.pickAdvance + 100 }, () => next());
+    next(chosen.length === 0 ? { safety: ['none'] } : undefined);
   };
 
   return (
     <>
-      <V3Ask
-        tint="sky"
-        rig={pointingRig}
-        line={t('v3.safety.ask')}
-        stage={stage}
+      <V3Body
         masked
-        footer={<V3Button label={chosen.length === 0 ? t('v3.safety.ctaNone') : t('v3.chrome.next')} onPress={onContinue} loading={busy} />}>
+        title={t('v3.safety.ask')}
+        subtitle={t('firstRun.safety.sub')}
+        footer={<V3Button label={chosen.length === 0 ? t('v3.safety.ctaNone') : t('firstRun.continue')} onPress={onContinue} loading={busy} />}>
         <View style={styles.options}>
           {question.options
             .filter((option) => option.value !== 'none')
             .map((option) => (
-              <V3OptionCard
+              <V3RadioRow
                 key={option.value}
+                mark="square"
                 label={option.label(t)}
-                emoji={option.emoji}
-                multi
                 selected={chosen.includes(option.value)}
-                onPress={() => {
-                  replied.current = false;
-                  setAnswer(toggleOption(chosen, option.value, { multi: true }) ?? chosen);
-                }}
+                onPress={() => setAnswer(toggleOption(chosen, option.value, { multi: true }) ?? chosen)}
               />
             ))}
         </View>
-      </V3Ask>
+      </V3Body>
       <SafetySheet kind={sheet} onDone={() => next()} />
     </>
   );

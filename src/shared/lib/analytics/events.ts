@@ -36,7 +36,7 @@ export type NotificationOpenType =
 
 /** Where the notification permission was asked from: the onboarding's notify
  * step, the free trial's reminder, the Day 1 done screen, or Settings. */
-export type NotificationPlacement = 'onboarding' | 'trial_reminder' | 'day1_done' | 'settings';
+export type NotificationPlacement = 'onboarding' | 'trial_reminder' | 'day1_done' | 'settings' | 'first_session';
 
 /** What brought the app to the front. */
 export type AppSource = 'icon' | 'notification' | 'widget' | 'deeplink';
@@ -433,7 +433,7 @@ export type AnalyticsEvents = {
   /** "Start" on the "Day 1" card over Home, after the purchase or the skip:
    * the two-minute first session opened. Which moves it held is left out,
    * since they follow where it hurts. */
-  day1_session_started: { via?: 'card' | 'resume' | 'start' };
+  day1_session_started: { via?: 'card' | 'resume' | 'start' | 'onboarding' };
   /** The "Day 1" card went up over Home. `from`: the first run, or raised
    * again by a locked tap or a reminder. */
   day1_card_shown: { from: 'first_run' | 'asked' };
@@ -446,7 +446,7 @@ export type AnalyticsEvents = {
     move: number;
     finished: boolean;
     seconds: number;
-    via: 'pause' | 'end' | 'intro' | 'swipe' | 'finish' | 'pain';
+    via: 'pause' | 'end' | 'intro' | 'swipe' | 'finish' | 'pain' | 'skip';
   };
   /** That session's last move ran out and its closing sheet was closed: it is
    * on record as the day's session, and the tour comes next. */
@@ -467,7 +467,22 @@ export type AnalyticsEvents = {
    * relief after a check-in, or the session player's own lock. */
   /** The plans over Home. `after_day1`: the once-only offer after Day 1,
    * raised by the app rather than a locked tap. */
-  locked_plans_opened: { from: 'session' | 'task' | 'test' | 'routine' | 'relief' | 'player' | 'first_step' | 'after_day1' };
+  /** The free first run opened the app on Home with no paywall in front of it
+   * (`startFree`, once per person). Nobody declined a price: none was shown. */
+  free_start_opened: Record<string, never>;
+  /** The first-steps routine, free for everybody, was started. `from` is the
+   * door: Home's card, the morning push, the routines list or its own page. */
+  free_routine_started: { from: 'home' | 'push' | 'library' | 'routine' };
+  /** The contextual offer for the personal week: shown on Home after the first
+   * session (once per day at most), or dismissed with its close. */
+  week_offer_shown: Record<string, never>;
+  week_offer_dismissed: Record<string, never>;
+  /** The personal week's offer was opened from Home's card. */
+  week_offer_opened: Record<string, never>;
+  /** How the first steps feel against the first morning's number, on the
+   * progress screen: only which of the five states it showed, never a score. */
+  progress_trend_viewed: { state: 'empty' | 'baseline' | 'same' | 'better' | 'worse' };
+  locked_plans_opened: { from: 'session' | 'task' | 'test' | 'routine' | 'relief' | 'player' | 'first_step' | 'after_day1' | 'week' };
 
   // ── Program ──────────────────────────────────────────────────────────────
   session_started: SessionProps;
@@ -654,7 +669,7 @@ export type AnalyticsEvents = {
 export type AppUpdateKind = 'ota' | 'store';
 
 /** One card as the paywall showed it. */
-export type PaywallPlacement = 'onboarding' | 'after_day1' | 'locked';
+export type PaywallPlacement = 'onboarding' | 'after_day1' | 'locked' | 'week';
 
 /** Which onboarding somebody was given: an analytics identifier, as the step
  * keys are. The same values as `OnboardingArm`. */

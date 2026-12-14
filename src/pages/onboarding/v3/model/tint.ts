@@ -10,15 +10,14 @@ import type { V3Pastel } from '@/shared/config';
 import type { V3Chapter, V3StepKey } from './steps';
 
 export const V3_CHAPTER_TINT: Readonly<Record<V3Chapter, V3Pastel>> = {
-  welcome: 'lilac',
-  hurts: 'peach',
-  story: 'sky',
-  feet: 'butter',
-  plan: 'mint',
+  start: 'sky',
+  session: 'lilac',
+  you: 'peach',
+  week: 'mint',
 };
 
 /** The giving screens whose tint is not faded to the page: the shoe-off, the reward and the reminder. */
-export const V3_FULL_TINT: readonly V3StepKey[] = ['hands-on', 'reward', 'notify'];
+export const V3_FULL_TINT: readonly V3StepKey[] = [];
 
 export function tintOf(step: { key: V3StepKey; chapter: V3Chapter }): { pastel: V3Pastel; full: boolean } {
   return { pastel: V3_CHAPTER_TINT[step.chapter], full: V3_FULL_TINT.includes(step.key) };

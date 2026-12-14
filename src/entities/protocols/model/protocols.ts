@@ -55,7 +55,22 @@ export type Protocol = {
   readonly steps: readonly ProtocolStep[];
   /** Runnable without paying: the flare (`FREE_PROTOCOL`) and the morning stretch. */
   readonly free: boolean;
+  /** Open to everybody, including somebody who has not bought and is looking
+   * around: the first-steps routine, the free morning the first session
+   * promises. The one routine `routineLocked` never closes. */
+  readonly everyone?: boolean;
 };
+
+/**
+ * Whether a routine is closed to somebody now: without access only the free
+ * ones open, and while looking around (before any purchase) not even those,
+ * except the routine that is open to everybody. One rule for the cards, the
+ * routine's own page, the Exercises tab and the player's gate.
+ */
+export function routineLocked(protocol: Pick<Protocol, 'free' | 'everyone'>, access: { entitled: boolean; looking: boolean }): boolean {
+  if (access.entitled || protocol.everyone === true) return false;
+  return !protocol.free || access.looking;
+}
 
 /**
  * The flare protocol is free. The morning stretch is the other free one — the
@@ -185,9 +200,10 @@ const WRITTEN: readonly Protocol[] = [
  * all seated, nothing to hold, each with its clip and still, and the same
  * three the web funnel shows. Forty seconds each, two minutes on the card.
  *
- * Not in the Library's list (`PROTOCOLS`): it is opened from the morning
- * notification, or on her first open that morning, and from nowhere else.
- * Part of the plan, so it is for subscribers, as the plan's sessions are.
+ * Not in the Library's list (`PROTOCOLS`): it is opened from Home, the
+ * morning notification, or on her first open that morning. It is free to
+ * everybody, bought or not: the first session promises this morning, and the
+ * plan's sessions are what a subscription adds.
  */
 const FIRST_STEPS_WRITTEN: Protocol = {
   id: 'first_steps',
@@ -196,7 +212,8 @@ const FIRST_STEPS_WRITTEN: Protocol = {
   accent: 'amber',
   titleKey: 'story.firstSteps.title',
   cueKey: 'story.firstSteps.cue',
-  free: false,
+  free: true,
+  everyone: true,
   steps: [
     { exerciseId: 'fascia_stretch', seconds: 40 },
     { exerciseId: 'big_toe_lift', seconds: 40 },

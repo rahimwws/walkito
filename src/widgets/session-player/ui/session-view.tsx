@@ -66,13 +66,14 @@ function clock(seconds: number): string {
 /**
  * The one gate on starting a session: closed to somebody whose paid access
  * ran out ("Not now" on the expiry screen) unless the run is free, and to
- * somebody looking around except on Day 1. A wrapper rather than an early
+ * somebody looking around except on Day 1 and the routine that is open to
+ * everybody (`everyone`: the first steps). A wrapper rather than an early
  * return inside the player, which is a few dozen hooks deep.
  */
 export function SessionView(props: SessionViewProps) {
   const lapsedLock = useSessionsLocked();
   const looking = useLookingAround();
-  const open = looking ? props.dayOne === true : !lapsedLock || props.free === true;
+  const open = looking ? props.dayOne === true || props.everyone === true : !lapsedLock || props.free === true || props.everyone === true;
   if (open) return <SessionRun {...props} />;
   return <SessionLocked onBack={props.onBack} looking={looking} />;
 }

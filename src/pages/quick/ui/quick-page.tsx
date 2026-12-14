@@ -19,6 +19,7 @@ import {
   clearProtocolRequest,
   protocolById,
   recommendProtocol,
+  routineLocked,
   useProtocolRequest,
   type Protocol,
 } from '@/entities/protocols';
@@ -99,7 +100,7 @@ export function QuickPage() {
   // Looking around without buying, the free routines are locked too: only
   // Day 1 is open before a purchase.
   const looking = useLookingAround();
-  const locked = (protocol: Protocol) => !entitled && (!protocol.free || looking);
+  const locked = (protocol: Protocol) => routineLocked(protocol, { entitled, looking });
 
   const openProtocol = (protocol: Protocol) => {
     if (locked(protocol)) {

@@ -35,7 +35,7 @@ import {
   usePendingLink,
 } from '@/app/providers';
 import { AppUpdateHost, updateRestartHoldMs } from '@/features/app-update';
-import { dayOneWentWell, devPreviewOfferWall, offerAfterDayOne, useDayOneAhead, useDevOfferWall } from '@/features/home-tour';
+import { dayOneWentWell, devPreviewOfferWall, useDevOfferWall } from '@/features/first-session';
 import { HomeWidgetSync } from '@/features/home-widget';
 import { endResumeActivities } from '@/pages/onboarding';
 import { PassSetPreview } from '@/widgets/pass-checkout';
@@ -49,9 +49,7 @@ import {
   usePlansAsked,
 } from '@/entities/purchase';
 import {
-  armHomeTour,
   useAccountOwed,
-  useHomeTourState,
   useOnboarded,
   useSetupPending,
 } from '@/entities/session';
@@ -161,8 +159,7 @@ function RootLayoutInner() {
   // The first session comes before the setup: while Day 1 is ahead of somebody
   // who has just bought, the tabs are open on it ("You're in", then the Day 1
   // card), and the setup follows its done screen.
-  const dayOneAhead = useDayOneAhead();
-  const setupPending = (setupArmed && !dayOneAhead) || accountOwed;
+  const setupPending = setupArmed || accountOwed;
   // Listens for the win-back notification being tapped, at the root rather
   // than on the sheet: the tap can be what launches the app, in which case no
   // screen has mounted yet to hear it.
@@ -213,7 +210,6 @@ function RootLayoutInner() {
   // (`lookingAround`). A locked tap raises the plans over Home (`OfferWall`),
   // and closing them leaves them where they were.
   const skipped = usePaywallSkipped();
-  const tourState = useHomeTourState();
   const tryingOut = onboarded && !entitled && !lapsed && skipped;
   const devWall = useDevOfferWall();
   const plansUp = usePlansAsked();
@@ -227,16 +223,6 @@ function RootLayoutInner() {
     closePlans();
     devPreviewOfferWall(false);
   };
-  // A skip from before the tour existed has no tour armed: it gets one, or
-  // Home would be open with nothing in front of it and no offer after.
-  useEffect(() => {
-    if (tryingOut && tourState === 'off') armHomeTour();
-  }, [tryingOut, tourState]);
-  // The tour over, with Day 1 behind her: the plans once more, "Day 1 done"
-  // (once per person; `offerAfterDayOne`).
-  useEffect(() => {
-    if (tryingOut && tourState === 'done') offerAfterDayOne();
-  }, [tryingOut, tourState]);
   const tabsReachable = onboarded && ((entitled && !setupPending) || (lapsed && browsing) || tryingOut);
   // Where a guarded route sends you. Without it expo-router falls back to the
   // shortest unguarded route name, which opened a fresh install on /profile.
@@ -264,7 +250,7 @@ function RootLayoutInner() {
   // no offer over it. Apple's review prompt at the third open waits for it, and
   // so does any offer to update the app: somebody on the paywall is not yet a
   // customer, and "update first" there is a reason to leave.
-  const homeIsTheirs = tabsReachable && entitled && tourState !== 'armed' && !offerWall;
+  const homeIsTheirs = tabsReachable && entitled && !offerWall;
   // And only after a good Day 1: done, and not answered "Hard".
   useReviewOnThirdSession(homeIsTheirs && dayOneWentWell());
   // Clears a Live Activity left pinned to the Dynamic Island by a crash. At the

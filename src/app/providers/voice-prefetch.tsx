@@ -3,7 +3,7 @@ import { AppState } from 'react-native';
 
 import { todayKey, weekPlan } from '@/entities/program';
 import { homeTourState } from '@/entities/session';
-import { DAY_ONE_CLIPS } from '@/features/home-tour';
+import { DAY_ONE_CLIPS } from '@/features/first-session';
 import { getLanguage } from '@/shared/lib/i18n';
 import { prefetchVoice, surveyVoice } from '@/widgets/session-player';
 

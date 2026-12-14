@@ -38,7 +38,7 @@ import {
 import { getIntake, saveIntake } from '@/entities/profile';
 import { devForgetCancelQuestion, devForgetGift, devSetFirstSession, devSetPaywallVariant } from '@/pages/offer';
 import { devResetFollowOffer } from '@/features/follow';
-import { devForgetAfterDayOne, devPreviewOfferWall } from '@/features/home-tour';
+import { devPreviewOfferWall } from '@/features/first-session';
 import {
   armSetup,
   completeOnboarding,
@@ -365,7 +365,6 @@ export function useDevLinks(): void {
         if (currency != null) setSampleCurrency(currency[1]);
         const lineup = PAYWALL_DEFAULT_PARAM.exec(url);
         if (lineup != null) devSetPaywallVariant(lineup[1]);
-        if (AFTER_DAY1_PARAM.test(url)) devForgetAfterDayOne();
         const first = FIRST_SESSION_PARAM.exec(url);
         if (first != null) {
           if (first[1] === 'offer') startProgram(programState());

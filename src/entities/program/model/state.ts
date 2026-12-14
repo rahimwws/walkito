@@ -330,6 +330,16 @@ export function startProgram(
   });
 }
 
+/**
+ * The plan refitted to what she has told us since it began (`startProgram`):
+ * the first free session runs on a plan started with the safety answer alone,
+ * and the questions after it make it hers. The start date stays, so the
+ * session already filed under day 1 is still day 1.
+ */
+export function fitProgram(plan: Pick<ProgramState, 'planLength' | 'progressionOffset' | 'focus'>): ProgramState {
+  return setProgramState(plan);
+}
+
 export function useProgramState(): ProgramState {
   return useSyncExternalStore(subscribeState, snapshotState, snapshotState);
 }

@@ -30,6 +30,7 @@ import { V3_C_EN } from './v3-c';
 import { V3_D_EN } from './v3-d';
 import { OFFER3_EN } from './offer3';
 import { FIRST72_EN } from './first72';
+import { FIRST_RUN_EN } from './first-run';
 
 /**
  * English, assembled from its domain files.
@@ -76,4 +77,5 @@ export const en = {
   ...V3_D_EN,
   ...OFFER3_EN,
   ...FIRST72_EN,
+  ...FIRST_RUN_EN,
 };
