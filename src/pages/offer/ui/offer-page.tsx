@@ -34,7 +34,7 @@ import {
 } from '@/entities/purchase';
 import { armHomeTour, firstSession, firstSessionAgain, firstSessionOfferedAgain, setHomeTourStage, useFirstSessionAgain } from '@/entities/session';
 import { freeTrialOf, remindBeforeTrialEnds, TRIAL_REMINDER_DAYS } from '@/features/home-offer';
-import { register, track, type PaywallPlacement, type PlanShown } from '@/shared/lib/analytics';
+import { FlowStepSeen, register, track, type PaywallPlacement, type PlanShown } from '@/shared/lib/analytics';
 import { logAppsFlyerEvent } from '@/shared/lib/appsflyer';
 import { useLanguage, useT, type Key } from '@/shared/lib/i18n';
 import { useOnboardingArm } from '@/shared/lib/onboarding-arm';
@@ -127,6 +127,8 @@ export function OfferPage() {
           <Paywall />
         </Animated.View>
       )}
+      {/* The plans as Shotik's flow step; draws nothing. */}
+      {!(tasting && !comeback) && <FlowStepSeen step="offer" />}
     </View>
   );
 }

@@ -58,7 +58,7 @@ export default function ConfidentialiteFr() {
           <li>
             Quelques services reçoivent des données pour que l’application
             fonctionne : Supabase (votre compte et votre plan), PostHog
-            (statistiques d’utilisation), RevenueCat (achats), Superwall (écrans
+            (statistiques d’utilisation), Shotik (statistiques d’utilisation), RevenueCat (achats), Superwall (écrans
             d’abonnement), Expo (notifications, mises à jour de l’application,
             rapports de vitesse et de plantage), Apple (connexion, paiements et
             notifications), Google (connexion sur Android) et Resend (e-mails).
@@ -247,6 +247,22 @@ export default function ConfidentialiteFr() {
         </p>
         <p>
           <b>Pourquoi :</b> voir où les gens bloquent et améliorer l’application.
+        </p>
+
+        <h3>Shotik : statistiques d’utilisation</h3>
+        <p>
+          Cette app utilise les statistiques de Shotik. Elle envoie des
+          événements produit et des noms d’écrans (touchers, défilements et
+          achats), les étapes de l’onboarding et les variantes d’expériences,
+          des informations sur l’appareil et l’app (plateforme, version du
+          système et de l’app, modèle de l’appareil, langue, fuseau horaire et
+          taille d’écran) et un identifiant d’installation aléatoire. Elle
+          n’envoie ni nom ni e-mail, sauf si l’app identifie ses utilisateurs,
+          et n’enregistre ni erreurs, ni plantages, ni requêtes réseau, sauf si
+          l’app les active. Walkito lui envoie les mêmes événements qu’à
+          PostHog et le même identifiant aléatoire que RevenueCat, jamais le
+          texte d’un bouton, et jamais de scores ou de zones de douleur, de
+          résultats de tests ou de mesures d’Apple Santé.
         </p>
 
         <h3>RevenueCat : achats</h3>

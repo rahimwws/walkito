@@ -74,7 +74,7 @@ export default function Privacy() {
           </li>
           <li>
             A few services receive data so the app can work: Supabase (your
-            account and plan), PostHog (usage analytics), RevenueCat (purchases),
+            account and plan), PostHog (usage analytics), Shotik (usage analytics), RevenueCat (purchases),
             Superwall (subscription screens),
             Expo (notifications, app updates, speed and crash reports), Apple
             (sign-in, payments and notifications) Google (sign-in on Android) and Resend (emails).
@@ -240,6 +240,20 @@ export default function Privacy() {
         </p>
         <p>
           <b>Why:</b> to see where people get stuck and to improve the app.
+        </p>
+
+        <h3>Shotik: usage analytics</h3>
+        <p>
+          This app uses Shotik analytics. It sends product events and screen
+          names (taps, scrolls and purchases), onboarding steps and experiment
+          variants, device and app information (platform, OS and app version,
+          device model, language, time zone and screen size) and a random
+          install id. It sends no names or emails unless the app identifies its
+          users, and it does not record errors, crashes or network requests
+          unless the app turns them on. Walkito sends it the same events as
+          PostHog and the same random ID as RevenueCat, never what a button
+          says, and never pain scores, pain areas, test results or Apple Health
+          readings.
         </p>
 
         <h3>RevenueCat: purchases</h3>

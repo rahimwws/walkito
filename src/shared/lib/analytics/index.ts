@@ -8,7 +8,9 @@ export {
   screen,
   setPerson,
   setPersonOnce,
+  shotikLink,
   track,
+  useRouteScreens,
 } from './analytics';
 export type {
   AcquisitionSource,
@@ -29,3 +31,4 @@ export type {
   SessionProps,
   StoreResult,
 } from './events';
+export { FlowStepSeen } from './flow';
