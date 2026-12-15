@@ -1,4 +1,5 @@
 export const paymentCare = {
+  'paymentCare.otherPlans': 'Другие планы',
   'paymentCare.page': 'Варианты оплаты, страница 2 из 2',
   'paymentCare.today': 'Сегодня, {date}',
   'paymentCare.reminderPlan': 'Напоминание о платеже по желанию',

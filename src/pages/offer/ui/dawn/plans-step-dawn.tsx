@@ -1,23 +1,26 @@
+import ArrowDown01Icon from '@hugeicons/core-free-icons/ArrowDown01Icon';
 import ArrowLeft02Icon from '@hugeicons/core-free-icons/ArrowLeft02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { PaywallPeriod } from '@/entities/purchase';
 import type { RenewalAlert } from '@/features/renewal-alert';
-import { colors } from '@/shared/config';
+import { colors, fonts } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
-import { useColorScheme } from '@/shared/lib/theme';
+import { useColorScheme, useTokens } from '@/shared/lib/theme';
 import { Action } from '@/shared/ui/dawn';
+import { MascotStill, premiumRig } from '@/shared/ui/mascot';
 import { REPLAY_MASK } from '@/shared/ui/replay-mask';
+import { SheetScreen } from '@/shared/ui/sheet';
 
 import { cardV3 } from '../../model/card-v3';
 import { splitHighlight } from '../../model/plans';
 import { STORE_PATIENCE_MS } from '../../model/store-state';
 import type { PlansStepProps } from '../plans-step';
+import { cancelSheetDawn } from './cancel-question-dawn';
 import { FallbackDawn } from './fallback-dawn';
 import { BAR_SCALE, GUTTER, GUTTER_COMPACT, dawnType } from './look';
 import { paymentPreview } from './payment-preview';
@@ -55,6 +58,7 @@ export function PlansStepDawn({
   const t = useT();
   const language = useLanguage();
   const scheme = useColorScheme();
+  const { colors: hex } = useTokens();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const { width, height, fontScale } = useWindowDimensions();
@@ -81,12 +85,11 @@ export function PlansStepDawn({
   const title = preview?.title ?? t('dawnOffer.plans.title');
 
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const groupTop = useRef(0);
-  const cards = useRef<Partial<Record<PaywallPeriod, number>>>({});
+  const [otherPlans, setOtherPlans] = useState(false);
+  const available = rows.filter((row) => !row.missing && row.plan != null);
+  const hasChoice = state === 'ready' && available.length > 1;
   useEffect(() => {
-    if (reveal == null) return;
-    const y = cards.current[reveal.kind];
-    if (y != null) scroll.current?.scrollTo({ y: Math.max(0, groupTop.current + y - 24), animated: !reduceMotion });
+    if (reveal != null) scroll.current?.scrollTo({ y: 0, animated: !reduceMotion });
   }, [reveal, reduceMotion]);
 
   useEffect(() => {
@@ -96,7 +99,7 @@ export function PlansStepDawn({
   const lastBuy = useRef(-Infinity);
   const purchase = () => {
     const now = performance.now();
-    if (locked || !preview || now - lastBuy.current < 500) return;
+    if (locked || otherPlans || !preview || now - lastBuy.current < 500) return;
     lastBuy.current = now;
     onBuy();
   };
@@ -151,6 +154,10 @@ export function PlansStepDawn({
   return (
     <View style={styles.full}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <View
+        pointerEvents="none"
+        style={[styles.wash, { experimental_backgroundImage: `linear-gradient(170deg, ${hex.accentSoft}, ${hex.bg})` }]}
+      />
       <View style={[styles.navbar, { paddingTop: insets.top + 4, paddingHorizontal: gutter }]}>
         <View style={styles.full}>
           <Pressable
@@ -181,41 +188,51 @@ export function PlansStepDawn({
         </View>
       </View>
       <ScrollView ref={scroll} style={styles.full} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <View style={[styles.content, { paddingHorizontal: gutter, gap: compact ? 12 : 16 }]}>
+        <View style={[styles.content, { paddingHorizontal: gutter }]}>
           {state !== 'ready' ? (
             <FallbackDawn state={state} />
           ) : (
             <>
-              <Text accessibilityRole="header" style={[styles.title, compact && styles.compactTitle]} maxFontSizeMultiplier={1.5}>
-                {splitHighlight(title).map((run, i) => run.lit ? <Text key={i} style={styles.lit}>{run.text}</Text> : run.text)}
-              </Text>
-              {preview && <TimelineDawn steps={preview.steps} />}
-              <View
-                accessibilityRole="radiogroup"
-                accessibilityLabel={t('dawnOffer.plans.title')}
-                style={styles.plans}
-                onLayout={(event) => { groupTop.current = event.nativeEvent.layout.y; }}>
-                {rows.map((row) => {
-                  const available = !row.missing && row.plan != null;
-                  return (
-                    <View key={row.kind} onLayout={(event) => { cards.current[row.kind] = event.nativeEvent.layout.y; }}>
-                      <PlanRowDawn
-                        card={cardV3(row.kind, available ? row.plan : null, null, t)}
-                        badge={available && row.kind === 'annual' ? leadBadge : null}
-                        selected={selected === row.kind}
-                        state={available ? 'ready' : 'missing'}
-                        stacked={stacked}
-                        disabled={locked}
-                        onPress={() => onSelect(row.kind)}
-                      />
-                    </View>
-                  );
-                })}
+              <View style={styles.hero}>
+                <Text accessibilityRole="header" style={[styles.title, compact && styles.compactTitle]} maxFontSizeMultiplier={1.5}>
+                  {splitHighlight(title).map((run, i) => run.lit ? (
+                    <Text key={i} style={styles.lit}>{run.text.replace(/^(\d+) /, '$1\u00a0')}</Text>
+                  ) : run.text)}
+                </Text>
+                {!stacked && <MascotStill rig={premiumRig} size={compact ? 76 : 84} surface={hex.accentSoft} />}
               </View>
-              {preview?.trial && preview.reminderDay && (
-                <ReminderDawn day={preview.reminderDay} reminder={reminder} busy={busy} />
+              {preview && <TimelineDawn steps={preview.steps} />}
+              <View>
+                {plan && (
+                  <PlanRowDawn
+                    hero
+                    card={cardV3(selected, plan, null, t)}
+                    badge={selected === 'annual' ? leadBadge : null}
+                    selected
+                    state="ready"
+                    stacked={stacked}
+                    disabled={locked || !hasChoice}
+                    onPress={() => setOtherPlans(true)}
+                  />
+                )}
+                {hasChoice && (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded: otherPlans, disabled: locked }}
+                    disabled={locked}
+                    onPress={() => setOtherPlans(true)}
+                    style={({ pressed }) => [styles.other, (pressed || locked) && styles.dim]}>
+                    <Text style={styles.otherLabel}>{t('paymentCare.otherPlans')}</Text>
+                    <HugeiconsIcon icon={ArrowDown01Icon} color={colors.text2} size={18} strokeWidth={2} />
+                  </Pressable>
+                )}
+                {preview?.trial && preview.reminderDay && (
+                  <ReminderDawn day={preview.reminderDay} reminder={reminder} busy={busy} />
+                )}
+              </View>
+              {preview && selected !== 'lifetime' && (
+                <View style={styles.terms}><TermsDawn trial={preview.trial} /></View>
               )}
-              {preview && selected !== 'lifetime' && <TermsDawn trial={preview.trial} />}
             </>
           )}
           {onRedeemCode && (
@@ -232,6 +249,37 @@ export function PlansStepDawn({
         {inlineBar && bar}
       </ScrollView>
       {!inlineBar && bar}
+      {otherPlans && hasChoice && (
+        <Modal transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={() => setOtherPlans(false)}>
+          <View style={styles.overlay}>
+            <Pressable style={StyleSheet.absoluteFill} accessible={false} onPress={() => setOtherPlans(false)} />
+            <View style={[styles.sheet, { height: Math.min(height - insets.top, 96 + insets.bottom + available.length * (stacked ? 155 : 92)) }]} accessibilityViewIsModal>
+              <SheetScreen title={t('paymentCare.otherPlans')} onClose={() => setOtherPlans(false)}>
+                <View accessibilityRole="radiogroup" accessibilityLabel={t('dawnOffer.plans.title')} style={styles.plans}>
+                  {available.map((row) => (
+                    <PlanRowDawn
+                      key={row.kind}
+                      card={cardV3(row.kind, row.plan, null, t)}
+                      badge={row.kind === 'annual' ? leadBadge : null}
+                      selected={selected === row.kind}
+                      state="ready"
+                      stacked={stacked}
+                      disabled={locked}
+                      onPress={() => {
+                        setOtherPlans(false);
+                        if (selected !== row.kind) {
+                          onSelect(row.kind);
+                          scroll.current?.scrollTo({ y: 0, animated: !reduceMotion });
+                        }
+                      }}
+                    />
+                  ))}
+                </View>
+              </SheetScreen>
+            </View>
+          </View>
+        </Modal>
+      )}
       {children}
     </View>
   );
@@ -239,18 +287,25 @@ export function PlansStepDawn({
 
 const styles = StyleSheet.create({
   full: { flex: 1 },
+  wash: { position: 'absolute', top: 0, left: 0, right: 0, height: '58%' },
   navbar: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   back: { width: 44, height: 44, marginLeft: -10, justifyContent: 'center', alignItems: 'center' },
   dots: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.text3 },
   current: { width: 22, backgroundColor: colors.accent },
-  skip: { minHeight: 44, paddingHorizontal: 14, paddingVertical: 8, maxWidth: '100%', alignSelf: 'flex-end', justifyContent: 'center', borderRadius: 22, backgroundColor: colors.surface2 },
+  skip: { minHeight: 44, paddingHorizontal: 14, paddingVertical: 8, maxWidth: '100%', alignSelf: 'flex-end', justifyContent: 'center', borderRadius: 22, backgroundColor: colors.surface },
   skipText: { ...dawnType.bodyStrong, color: colors.text, textAlign: 'center' },
   scroll: { flexGrow: 1 },
-  content: { flexGrow: 1, paddingTop: 12, paddingBottom: 16 },
-  title: { ...dawnType.title, color: colors.text },
-  compactTitle: { ...dawnType.header },
+  content: { flexGrow: 1, paddingTop: 4, paddingBottom: 16, gap: 8 },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  title: { ...fonts.bold(36, -1.1), lineHeight: 41, color: colors.text, flex: 1 },
+  compactTitle: { ...dawnType.title },
   lit: { color: colors.accent },
+  other: { flexDirection: 'row', gap: 5, alignItems: 'center', justifyContent: 'center', minHeight: 44 },
+  otherLabel: { ...dawnType.bodyStrong, color: colors.text2 },
+  terms: { paddingTop: 8 },
+  overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: cancelSheetDawn.scrim },
+  sheet: { borderTopLeftRadius: 30, borderTopRightRadius: 30, borderCurve: 'continuous', overflow: 'hidden' },
   plans: { gap: 10 },
   dim: { opacity: 0.55 },
   bar: { paddingTop: 10, backgroundColor: colors.bg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.separator },

@@ -1,6 +1,7 @@
 import type { SourceEntry } from '../entry';
 
 export const paymentCare = {
+  'paymentCare.otherPlans': 'Other plans',
   'paymentCare.page': 'Payment options, page 2 of 2',
   'paymentCare.today': 'Today, {date}',
   'paymentCare.reminderPlan': 'Optional payment reminder',

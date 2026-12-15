@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { colors } from '@/shared/config';
+import { colors, fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 
 import type { CardV3 } from '../../model/card-v3';
@@ -15,6 +15,7 @@ export type PlanRowDawnProps = {
   card: CardV3;
   badge?: string | null;
   selected: boolean;
+  hero?: boolean;
   state: 'ready' | 'missing';
   disabled: boolean;
   /** Text above 1.2: the price moves under the name. */
@@ -31,7 +32,7 @@ const FADE = { duration: 140, easing: Easing.out(Easing.quad), reduceMotion: Red
  * each language orders figure and unit itself. The chosen row is tinted and
  * its radio filled; there is no card around it.
  */
-export function PlanRowDawn({ card, badge, selected, state, stacked, disabled, onPress }: PlanRowDawnProps) {
+export function PlanRowDawn({ card, badge, selected, state, stacked, disabled, onPress, hero = false }: PlanRowDawnProps) {
   const t = useT();
   const ready = state === 'ready';
   const lit = selected && ready;
@@ -50,14 +51,14 @@ export function PlanRowDawn({ card, badge, selected, state, stacked, disabled, o
   const below = stacked || runs.some((run) => run.lit && run.text.length > 8);
 
   const price = runs.map((run, i) => (
-    <Text key={i} style={run.lit ? styles.amount : styles.unit}>{run.lit ? run.text : run.text.trim()}</Text>
+    <Text key={i} style={run.lit ? [styles.amount, hero && styles.heroAmount] : styles.unit}>{run.lit ? run.text : run.text.trim()}</Text>
   ));
 
   return (
     <Pressable
-      accessibilityRole="radio"
+      accessibilityRole={hero ? 'button' : 'radio'}
       accessibilityLabel={spoken}
-      accessibilityState={{ disabled: disabled || !ready, checked: lit }}
+      accessibilityState={{ disabled: disabled || !ready, checked: hero ? undefined : lit }}
       disabled={disabled || !ready}
       onPress={onPress}
       style={({ pressed }) => [styles.row, lit && styles.selected, !ready && styles.quiet, pressed && styles.pressed]}>
@@ -94,5 +95,6 @@ const styles = StyleSheet.create({
   price: { alignItems: 'flex-end', flexShrink: 0, maxWidth: '42%' },
   stackedPrice: { marginTop: 4, alignItems: 'flex-start' },
   amount: { ...dawnType.amount, color: colors.text },
+  heroAmount: { ...fonts.bold(30, -0.8), lineHeight: 36 },
   unit: { ...dawnType.body, color: colors.text2 },
 });

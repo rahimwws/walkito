@@ -15,6 +15,7 @@ import { useT } from '@/shared/lib/i18n';
 import { useColorScheme, useTokens } from '@/shared/lib/theme';
 import { Action } from '@/shared/ui/dawn';
 import { FluentIcon, type FluentName } from '@/shared/ui/fluent-icon';
+import { MascotStill, thumbsUpRig } from '@/shared/ui/mascot';
 import { ReplayMask } from '@/shared/ui/replay-mask';
 
 import { PLAN_REVIEW, personalPlanOf } from '../../model/personal-plan';
@@ -68,24 +69,31 @@ export function PersonalPlan({ name, freeDays, busy, onNext, onSkip }: PersonalP
         style={[styles.wash, { experimental_backgroundImage: `linear-gradient(180deg, ${hex.accentSoft}, ${hex.bg})` }]}
       />
       <View style={[styles.nav, { paddingHorizontal: gutter, paddingTop: insets.top + 4 }]}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: busy }}
-          disabled={busy}
-          onPress={() => {
-            void Haptics.selectionAsync();
-            onSkip();
-          }}
-          style={({ pressed }) => [styles.skip, (pressed || busy) && styles.dim]}>
-          <Text style={styles.label} maxFontSizeMultiplier={BAR_SCALE}>{t('offer3.notNow')}</Text>
-        </Pressable>
+        <View style={styles.navEnd} />
+        <View accessible accessibilityLabel={t('personalOffer.page', { page: 1 })} style={styles.dots}>
+          <View style={[styles.dot, styles.active]} />
+          <View style={styles.dot} />
+        </View>
+        <View style={styles.navEnd}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: busy }}
+            disabled={busy}
+            onPress={() => {
+              void Haptics.selectionAsync();
+              onSkip();
+            }}
+            style={({ pressed }) => [styles.skip, (pressed || busy) && styles.dim]}>
+            <Text style={styles.label} maxFontSizeMultiplier={BAR_SCALE}>{t('offer3.notNow')}</Text>
+          </Pressable>
+        </View>
       </View>
 
       <ScrollView style={styles.scroll} contentContainerStyle={{ paddingHorizontal: gutter }} showsVerticalScrollIndicator={false}>
         <ReplayMask style={[styles.content, compact && styles.compact]}>
           <View style={styles.summary}>
-            <View style={styles.badge}>
-              <FluentIcon name="sparkles" size={20} />
+            <View style={styles.ready}>
+              <MascotStill rig={thumbsUpRig} size={56} surface={hex.accentSoft} />
               <Text style={styles.label}>
                 {plan.name ? t('offer3.eyebrowNamed', { name: plan.name }) : t('offer3.eyebrow')}
               </Text>
@@ -138,10 +146,6 @@ export function PersonalPlan({ name, freeDays, busy, onNext, onSkip }: PersonalP
       </ScrollView>
 
       <View style={[styles.footer, { paddingHorizontal: gutter, paddingBottom: Math.max(insets.bottom, 12) }]}>
-        <View accessible accessibilityLabel={t('personalOffer.page', { page: 1 })} style={styles.dots}>
-          <View style={[styles.dot, styles.active]} />
-          <View style={styles.dot} />
-        </View>
         <Action label={t(plan.next)} onPress={onNext} disabled={busy} />
       </View>
     </View>
@@ -160,13 +164,15 @@ function Benefit({ icon, label }: { icon: FluentName; label: string }) {
 const styles = StyleSheet.create({
   full: { flex: 1, backgroundColor: colors.bg },
   wash: { position: 'absolute', top: 0, left: 0, right: 0, height: '58%' },
-  nav: { alignItems: 'flex-end', paddingBottom: 4 },
-  skip: { minHeight: target.min, paddingHorizontal: 16, justifyContent: 'center', borderRadius: 26, backgroundColor: colors.surface },
+  nav: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  navEnd: { flex: 1, alignItems: 'flex-end' },
+  skip: { minHeight: target.min, paddingHorizontal: 14, paddingVertical: 8, maxWidth: '100%', justifyContent: 'center', borderRadius: 22, backgroundColor: colors.surface },
   dim: { opacity: 0.5 },
   scroll: { flex: 1 },
   content: { paddingTop: 4, paddingBottom: 16, gap: 16 },
   compact: { gap: 12 },
-  summary: { gap: 12 },
+  summary: { gap: 8 },
+  ready: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   title: { ...dawnType.title, color: colors.text },
   lit: { color: colors.accent },
   label: { ...dawnType.bodyStrong, color: colors.text, flexShrink: 1 },

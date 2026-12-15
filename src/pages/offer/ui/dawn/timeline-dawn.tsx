@@ -46,7 +46,7 @@ export function TimelineDawn({ steps }: { steps: readonly PaymentStep[] }) {
 
 const styles = StyleSheet.create({
   card: {
-    padding: 16,
+    padding: 14,
     borderRadius: 22,
     borderCurve: 'continuous',
     borderColor: colors.separator,
@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
   filled: { backgroundColor: colors.accent },
   line: { flex: 1, width: 2, backgroundColor: colors.separator },
   copy: { flex: 1 },
-  gap: { paddingBottom: 12 },
+  gap: { paddingBottom: 8 },
   when: { ...dawnType.bodyStrong, color: colors.text },
   text: { ...dawnType.body, color: colors.text2 },
 });

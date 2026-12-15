@@ -121,6 +121,10 @@ export function lineupFor(variant: PaywallVariant, { comeback, trialAudience }: 
   return lineup;
 }
 
+export function appleLineup(comeback: boolean): Lineup {
+  return comeback ? LINEUPS.comeback : { ...LINEUPS.yearly, gift: false };
+}
+
 /** Each card's plan, from its lineup's shelf, else the standard one. */
 export function plansOf(shelves: Shelves, lineup: Lineup): Readonly<Record<PaywallPeriod, Plan | null>> {
   const from = (shelf: ShelfName, kind: PaywallPeriod) => shelves[shelf]?.[kind] ?? shelves.standard?.[kind] ?? null;

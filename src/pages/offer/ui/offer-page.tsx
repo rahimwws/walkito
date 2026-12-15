@@ -46,7 +46,7 @@ import { useHoldDark } from '@/shared/lib/theme';
 import { recordAppEvent } from '@/shared/lib/supabase';
 
 import { headV3 } from '../model/head-v3';
-import { firstChoice, lineupFor, plansOf, shownKinds, type Shelves } from '../model/lineup';
+import { appleLineup, firstChoice, lineupFor, plansOf, shownKinds, type Shelves } from '../model/lineup';
 import { nextDay } from '../model/next-day';
 import { chargeTimeline, freeDaysOf, hasIntroMonth, sheetLine } from '../model/plans';
 import { storeStateOf } from '../model/store-state';
@@ -132,25 +132,6 @@ export function PaywallWall({ onClose, afterDayOne = false }: { onClose: () => v
 }
 
 
-/**
- * The paywall: Walkito, as a monthly or an annual subscription or a lifetime
- * purchase (Android: whatever its offerings still hold, the weekly
- * subscription among them).
- *
- * One page, opening on the plans (`plans-step.tsx`): her goal over the plans,
- * stacked in the classic look, with the chosen plan's first charges and
- * their dates inside its card. Which plan is first and chosen, and which shelf each card
- * comes from, is the lineup (`lineup.ts`), switched remotely by the PostHog
- * flag `paywall_default_plan` (`monthly_trial` unless it says otherwise).
- * Every price is the store's, and each card's largest figure is the amount
- * billed, which Apple requires to be the most prominent price on a
- * subscription screen. Over the button, one line says what the store's
- * sheet will ask for and from when; under it, "Not now", the renewal terms,
- * Restore, Terms and Privacy.
- *
- * Its one way past without buying is "Not now" (`skipPaywall`), which leads
- * to Home's free first session, never into the app.
- */
 function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolean; onClose?: () => void; afterDayOne?: boolean }) {
   const router = useRouter();
   const t = useT();
@@ -189,7 +170,9 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
   const trialAudience = useTrialOnFirstPaywall();
   /** The lineup, settled as the view opens: the plans never change order
    * under somebody's eyes. */
-  const [lineup] = useState(() => lineupFor(paywallVariant(), { comeback: boosted, trialAudience }));
+  const [lineup] = useState(() => Platform.OS === 'ios'
+    ? appleLineup(boosted)
+    : lineupFor(paywallVariant(), { comeback: boosted, trialAudience }));
   const offeringId = OFFERINGS[lineup.offering];
   /** Where this view opened, for analytics: settled as it opens. */
   const [placement] = useState<PaywallPlacement>(() =>
@@ -436,43 +419,39 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
   const plansShown = useRef(false);
   useEffect(() => {
     if (!details || !loaded || kinds.length === 0 || plansShown.current) return;
-    plansShown.current = true;
-    const shown: PlanShown[] = kinds.flatMap((kind) => {
-      const plan = plans[kind];
-      if (plan == null) return [];
-      return [
-        {
-          plan: kind,
-          product_id: plan.product.id,
-          price: plan.product.price,
-          price_string: plan.priceString,
-          currency: plan.product.currencyCode,
-          intro:
-            plan.intro?.kind === 'free-trial'
-              ? 'free_trial'
-              : plan.intro?.kind === 'pay-up-front'
-                ? 'pay_up_front'
-                : plan.intro?.kind === 'pay-as-you-go'
-                  ? 'pay_as_you_go'
-                  : 'none',
-        },
-      ];
-    });
     const chosen = firstChoice(lineup, kinds);
+    const plan = plans[chosen];
+    if (plan == null) return;
+    plansShown.current = true;
+    const shown: PlanShown = {
+      plan: chosen,
+      product_id: plan.product.id,
+      price: plan.product.price,
+      price_string: plan.priceString,
+      currency: plan.product.currencyCode,
+      intro:
+        plan.intro?.kind === 'free-trial'
+          ? 'free_trial'
+          : plan.intro?.kind === 'pay-up-front'
+            ? 'pay_up_front'
+            : plan.intro?.kind === 'pay-as-you-go'
+              ? 'pay_as_you_go'
+              : 'none',
+    };
     track('paywall_plans_shown', {
       offering: offeringId,
-      trial: [plans.annual, plans.monthly].some((plan) => plan != null && freeTrialOf(plan) != null),
+      trial: shown.intro === 'free_trial',
       default_plan: chosen,
       variant: lineup.variant,
       rc_offering: shelves[lineup.offering]?.identifier ?? shelves.standard?.identifier,
-      plans_shown: shown,
-      currency: plans[chosen]?.product.currencyCode,
+      plans_shown: [shown],
+      currency: plan.product.currencyCode,
       placement,
     });
     track('paywall_plan_selected', { plan: chosen, default: true, variant: lineup.variant });
     logAppsFlyerEvent('af_content_view', {
       af_content_type: 'subscription',
-      af_content_id: plans[chosen]?.product.id ?? chosen,
+      af_content_id: plan.product.id,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [details, loaded, shelves]);
