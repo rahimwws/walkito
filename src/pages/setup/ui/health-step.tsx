@@ -24,6 +24,7 @@ import { useT, type Translate } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
 import { FluentIcon } from '@/shared/ui/fluent-icon';
 import { PrimaryButton } from '@/shared/ui/primary-button';
+import { REPLAY_MASK } from '@/shared/ui/replay-mask';
 
 /** The figures we ask for, in the order Apple's own sheet lists them — only
  * the ones this platform's store is asked for (`SUMMARY_FIELDS`): Health
@@ -118,7 +119,8 @@ export function HealthStep({ name, summary, onConnected, onNext }: HealthStepPro
   };
 
   return (
-    <View style={styles.wrap}>
+    // Masked: once connected it shows Apple Health numbers.
+    <View style={styles.wrap} {...REPLAY_MASK}>
       <Text style={[styles.title, { color: colors.foreground }]}>
         {name.trim().length > 0
           ? t('onboarding.health.askNamed', { name: name.trim() })

@@ -57,7 +57,7 @@ export default function DatenschutzDe() {
           </li>
           <li>
             Einige Dienste erhalten Daten, damit die App funktioniert: Supabase
-            (dein Konto und dein Plan), PostHog (Nutzungsanalyse), RevenueCat
+            (dein Konto und dein Plan), PostHog (Nutzungsanalyse), Shotik (Nutzungsanalyse), RevenueCat
             (Käufe), Superwall (Abo-Bildschirme), Expo (Mitteilungen,
             App-Updates, Geschwindigkeits- und Absturzberichte), Apple (Anmeldung,
             Zahlungen und Mitteilungen), Google (Anmeldung auf Android) und
@@ -250,6 +250,18 @@ export default function DatenschutzDe() {
         <p>
           <b>Warum:</b> um zu sehen, wo Menschen hängen bleiben, und die App zu
           verbessern.
+        </p>
+
+        <h3>Shotik: Nutzungsanalyse</h3>
+        <p>
+          Diese App nutzt Shotik-Analyse. Sie sendet Produktereignisse und
+          Bildschirmnamen (Tippen, Scrollen und Käufe), Onboarding-Schritte und
+          Testvarianten, Geräte- und App-Informationen (Plattform,
+          Betriebssystem- und App-Version, Gerätemodell, Sprache, Zeitzone und
+          Bildschirmgröße) und eine zufällige Installations-ID. Sie sendet keine
+          Namen oder E-Mail-Adressen, es sei denn, die App identifiziert ihre
+          Nutzer, und sie zeichnet keine Fehler, Abstürze oder Netzwerkanfragen
+          auf, es sei denn, die App schaltet das ein.
         </p>
 
         <h3>RevenueCat: Käufe</h3>

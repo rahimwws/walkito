@@ -16,6 +16,9 @@ import { View, type ViewProps } from 'react-native';
  */
 export const REPLAY_MASK = {
   accessibilityLabel: 'ph-no-capture',
+  // Shotik's mask: what is inside is hidden from its tap positions, as from
+  // PostHog's recordings.
+  nativeID: 'shotik-mask',
   importantForAccessibility: 'no',
   collapsable: false,
 } as const satisfies ViewProps;

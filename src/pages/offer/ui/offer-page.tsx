@@ -34,6 +34,7 @@ import {
 } from '@/entities/purchase';
 import { armHomeTour, firstSession, firstSessionAgain, firstSessionOfferedAgain, setHomeTourStage, useFirstSessionAgain } from '@/entities/session';
 import { freeTrialOf, remindBeforeTrialEnds, TRIAL_REMINDER_DAYS } from '@/features/home-offer';
+import { OnboardingFlow, useFlowStepView } from '@/shared/lib/analytics-view';
 import { register, track, type PaywallPlacement, type PlanShown } from '@/shared/lib/analytics';
 import { logAppsFlyerEvent } from '@/shared/lib/appsflyer';
 import { useLanguage, useT, type Key } from '@/shared/lib/i18n';
@@ -89,7 +90,21 @@ const STEP_OUT = FadeOut.duration(300).easing(Easing.out(Easing.quad)).reduceMot
  * until a purchase (or a restore) hands over to the setup screens. Nothing
  * else is offered on the way: no second price, no deadline.
  */
+/** The page, inside the onboarding's Shotik Flow (report-only). */
 export function OfferPage() {
+  return (
+    <OnboardingFlow>
+      <OfferStep />
+    </OnboardingFlow>
+  );
+}
+
+function OfferStep() {
+  useFlowStepView('offer');
+  return <OfferContent />;
+}
+
+function OfferContent() {
   // Before the plans, once: the first session (`FirstSession`), two free
   // minutes of the plan and "How did that feel?". Done or passed on, the
   // plans follow; it is offered at every launch until one or the other, and

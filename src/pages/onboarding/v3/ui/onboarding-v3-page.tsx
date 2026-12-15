@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, Keyboard, Linking } from 'react-native';
 
 import { OFFERINGS, collectAdIdentifiers, fetchShelf, purchases, recordAcquisitionSource } from '@/entities/purchase';
+import { OnboardingFlow, useFlowStepView } from '@/shared/lib/analytics-view';
 import { setPersonOnce, track, type AcquisitionSource } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { useHoldLight } from '@/shared/lib/theme';
@@ -90,7 +91,16 @@ function reportAnswer(step: V3Step, answers: V3Answers): void {
  * step with answers given first (`model/dev-link`), and
  * `globalThis.__onboardingV3` does the same from the JS console.
  */
+/** The page, inside the onboarding's Shotik Flow (report-only). */
 export function OnboardingV3Page() {
+  return (
+    <OnboardingFlow>
+      <OnboardingV3Steps />
+    </OnboardingFlow>
+  );
+}
+
+function OnboardingV3Steps() {
   useHoldLight();
   const t = useT();
 
@@ -121,6 +131,7 @@ export function OnboardingV3Page() {
   const leaving = useRef(false);
 
   const step = V3_STEPS[index];
+  useFlowStepView(step.key);
 
   const go = useCallback((to: number, forward: boolean) => {
     if (V3_STEPS[to].key !== 'name') Keyboard.dismiss();
