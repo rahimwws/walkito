@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, Keyboard, Linking } from 'react-native';
 
 import { OFFERINGS, collectAdIdentifiers, fetchShelf, purchases, recordAcquisitionSource } from '@/entities/purchase';
-import { setPersonOnce, track, type AcquisitionSource } from '@/shared/lib/analytics';
+import { FlowStepView, flowStepId, setPersonOnce, track, type AcquisitionSource } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { useHoldLight } from '@/shared/lib/theme';
 import { requestTracking, trackingStatus } from '@/shared/lib/tracking';
@@ -289,39 +289,42 @@ export function OnboardingV3Page() {
   const tint = tintOf(shown);
 
   return (
-    <V3Screen
-      tint={tint.pastel}
-      tintFull={tint.full}
-      header={
-        shown.bare === true ? undefined : (
-          <V3Header
-            onBack={canGoBack ? back : undefined}
-            backLabel={t('common.back')}
-            progress={
-              <V3Progress
-                chapters={progress.chapters}
-                accessibilityLabel={t('v3.chrome.progress', { part, total: progress.chapters.length })}
-                stampLabel={t('v3.stamp.a11y')}
-              />
-            }
+    <>
+      <V3Screen
+        tint={tint.pastel}
+        tintFull={tint.full}
+        header={
+          shown.bare === true ? undefined : (
+            <V3Header
+              onBack={canGoBack ? back : undefined}
+              backLabel={t('common.back')}
+              progress={
+                <V3Progress
+                  chapters={progress.chapters}
+                  accessibilityLabel={t('v3.chrome.progress', { part, total: progress.chapters.length })}
+                  stampLabel={t('v3.stamp.a11y')}
+                />
+              }
+            />
+          )
+        }>
+        <V3StepTransition stepKey={step.key} direction={direction} onShown={onShown}>
+          <StepView
+            key={step.key}
+            step={step}
+            answers={answers}
+            answer={answers[step.key]}
+            setAnswer={setAnswer}
+            next={next}
+            back={back}
+            canContinue={answered(step, answers)}
+            busy={busy}
+            isLast={stepAfter(V3_STEPS, index, true, answers) == null}
+            position={{ at: progress.at, of: progress.of }}
           />
-        )
-      }>
-      <V3StepTransition stepKey={step.key} direction={direction} onShown={onShown}>
-        <StepView
-          key={step.key}
-          step={step}
-          answers={answers}
-          answer={answers[step.key]}
-          setAnswer={setAnswer}
-          next={next}
-          back={back}
-          canContinue={answered(step, answers)}
-          busy={busy}
-          isLast={stepAfter(V3_STEPS, index, true, answers) == null}
-          position={{ at: progress.at, of: progress.of }}
-        />
-      </V3StepTransition>
-    </V3Screen>
+        </V3StepTransition>
+      </V3Screen>
+      <FlowStepView step={flowStepId(step.key)} />
+    </>
   );
 }

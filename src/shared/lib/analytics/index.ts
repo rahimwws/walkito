@@ -10,6 +10,7 @@ export {
   setPersonOnce,
   track,
 } from './analytics';
+export { FlowStepView, flowStepId, type FlowStepId } from './flow-step';
 export type {
   AcquisitionSource,
   AppUpdateKind,
