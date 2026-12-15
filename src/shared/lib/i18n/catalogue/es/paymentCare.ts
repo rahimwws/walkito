@@ -1,4 +1,8 @@
 export const paymentCare = {
+  'paymentCare.firstYear': 'Ahorra en tu primer año',
+  'paymentCare.regularYear': 'Precio habitual: {price} al año',
+  'paymentCare.paidToday': 'Pago de hoy por el primer año',
+  'paymentCare.firstYearTerms': 'Pagas {intro} hoy, sin prueba gratuita. Se renueva por {price} al año hasta que canceles en Ajustes.',
   'paymentCare.otherPlans': 'Otros planes',
   'paymentCare.page': 'Opciones de pago, página 2 de 2',
   'paymentCare.today': 'Hoy, {date}',

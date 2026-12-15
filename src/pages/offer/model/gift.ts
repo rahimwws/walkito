@@ -26,6 +26,19 @@ export function giftPlan(offering: Offering | null): Plan | null {
   return intro?.kind === 'pay-up-front' && intro.period.unit === 'year' && intro.period.count === 1 ? plan : null;
 }
 
+export function firstYearOffer(offering: Offering | null, { seen, comeback, wall }: { seen: boolean; comeback: boolean; wall: boolean }) {
+  if (seen || comeback || wall) return null;
+  const plan = giftPlan(offering);
+  if (!plan || plan.intro?.kind !== 'pay-up-front' || plan.period !== 'annual' || plan.isPass || plan.isLifetime) return null;
+  if (plan.billingPeriod?.unit !== 'year' || plan.billingPeriod.count !== 1) return null;
+  const { intro, product, priceString } = plan;
+  if (!Number.isFinite(product.price) || !(intro.price > 0 && intro.price < product.price)) return null;
+  if (!product.currencyCode.trim() || !intro.priceString.trim() || !priceString.trim() || intro.priceString === priceString) return null;
+  return { plan, intro: intro.priceString, price: priceString };
+}
+
+export type FirstYearOffer = NonNullable<ReturnType<typeof firstYearOffer>>;
+
 /**
  * Whether the gift opens now. Only after the payment sheet was closed
  * (`userCancelled`), never after "Not now" (nothing new or cheaper follows

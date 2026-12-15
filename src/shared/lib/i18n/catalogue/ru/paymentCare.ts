@@ -1,4 +1,8 @@
 export const paymentCare = {
+  'paymentCare.firstYear': 'Первый год со скидкой',
+  'paymentCare.regularYear': 'Обычно {price} в год',
+  'paymentCare.paidToday': 'К оплате сегодня за первый год',
+  'paymentCare.firstYearTerms': 'Сегодня спишется {intro} без пробного периода. Затем — {price} в год, пока вы не отмените подписку в Настройках.',
   'paymentCare.otherPlans': 'Другие планы',
   'paymentCare.page': 'Варианты оплаты, страница 2 из 2',
   'paymentCare.today': 'Сегодня, {date}',

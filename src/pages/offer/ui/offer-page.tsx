@@ -45,6 +45,8 @@ import { useOnboardingArm } from '@/shared/lib/onboarding-arm';
 import { useHoldDark } from '@/shared/lib/theme';
 import { recordAppEvent } from '@/shared/lib/supabase';
 
+import { firstYearOffer, type FirstYearOffer } from '../model/gift';
+import { giftSeen, markGiftSeen } from '../model/gift-store';
 import { headV3 } from '../model/head-v3';
 import { appleLineup, firstChoice, lineupFor, plansOf, shownKinds, type Shelves } from '../model/lineup';
 import { nextDay } from '../model/next-day';
@@ -52,6 +54,7 @@ import { chargeTimeline, freeDaysOf, hasIntroMonth, sheetLine } from '../model/p
 import { storeStateOf } from '../model/store-state';
 import { paywallVariant } from '../model/variant';
 import { CancelQuestion, takeCancelQuestion, type CancelReason } from './cancel-question';
+import { FirstYearDawn } from './dawn/first-year-dawn';
 import { FirstSession } from './first-session';
 import { PersonalPlan } from './dawn/personal-plan';
 import { PlansStepDawn } from './dawn/plans-step-dawn';
@@ -66,10 +69,7 @@ const STEP_OUT = FadeOut.duration(300).easing(Easing.out(Easing.quad)).reduceMot
  * A full screen, a guarded state of the root stack, so there is nothing behind
  * it to reach, and no way into the app without buying. Somebody who has not
  * skipped the plans sees them (`Paywall`). "Not now" (`skipPaywall`) leads to
- * Home's free first run, and the root guards take this route away; the same
- * plans then stand over Home (`PaywallWall`, in `OfferWall`) at every launch
- * until a purchase (or a restore) hands over to the setup screens. Nothing
- * else is offered on the way: no second price, no deadline.
+ * Home's free first run, and the root guards take this route away.
  */
 export function OfferPage() {
   // Before the plans, once: the first session (`FirstSession`), two free
@@ -137,6 +137,8 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
   const t = useT();
   const reminder = useRenewalAlert();
   const [details, setDetails] = useState(false);
+  const [alternative, setAlternative] = useState<FirstYearOffer | null>(null);
+  const pendingPurchase = useRef(false);
   const [, refreshDate] = useState(0);
   const now = Date.now();
   const midnight = new Date(now).setHours(24, 0, 0, 100);
@@ -258,7 +260,7 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
   const [unreachable, setUnreachable] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const request = useRef(0);
-  const frame = useMemo(() => ({ details, tier, shelves, asking }), [details, tier, shelves, asking]);
+  const frame = useMemo(() => ({ details, tier, shelves, asking, alternative }), [details, tier, shelves, asking, alternative]);
   const active = useRef<typeof frame | null>(null);
   useLayoutEffect(() => {
     active.current = frame;
@@ -272,7 +274,10 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
     const wanted = new Set([lineup.annualFrom, lineup.monthlyFrom, lineup.lifetimeFrom]);
     const read = (shelf: keyof Shelves) => (wanted.has(shelf) ? purchases.offering(OFFERINGS[shelf]) : Promise.resolve(null));
     try {
-      const [standard, trial, offer] = await Promise.all([purchases.offering(OFFERINGS.standard), read('trial'), read('offer')]);
+      const offerShelf = Platform.OS === 'ios' && !wall && !boosted && !giftSeen()
+        ? purchases.offering(OFFERINGS.offer).catch(() => null)
+        : read('offer');
+      const [standard, trial, offer] = await Promise.all([purchases.offering(OFFERINGS.standard), read('trial'), offerShelf]);
       if (request.current !== id) return;
       const next = { standard, trial, offer };
       const stocked = plansOf(next, lineup);
@@ -337,13 +342,13 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
   };
 
   useEffect(() => {
-    if (wall || !details) return;
+    if (wall || !details || alternative) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       back();
       return true;
     });
     return () => sub.remove();
-  }, [wall, details, back]);
+  }, [wall, details, back, alternative]);
 
   /**
    * The win-back's promise: the comeback annual's first year against the
@@ -492,7 +497,7 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (next) => {
       if (next === 'background') {
-        if (sent.current || boosted || paywallSkipped()) return;
+        if (sent.current || boosted || alternative || paywallSkipped()) return;
         const percent = winbackPercent.current;
         if (percent == null) return;
         sent.current = true;
@@ -504,7 +509,7 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
       }
     });
     return () => subscription.remove();
-  }, [boosted, name]);
+  }, [boosted, name, alternative]);
 
   /**
    * The morning after: "Day 2 is ready", for somebody who did the first
@@ -534,7 +539,7 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
   };
 
   const submit = async (run: () => Promise<void>) => {
-    if (active.current !== frame || submitting.current || reminder.busy || asking != null || !details) return;
+    if (active.current !== frame || submitting.current || reminder.busy || asking != null || (!details && !alternative)) return;
     submitting.current = true;
     setNotice(null);
     setBusy(true);
@@ -547,9 +552,9 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
   };
 
   const start = async () => {
-    const plan = plans[tier];
+    const plan = alternative?.plan ?? plans[tier];
     if (!loaded || plan == null || !kinds.includes(tier)) return retry();
-    track('paywall_cta_tapped', { offering: offeringId, plan: tier });
+    track('paywall_cta_tapped', { offering: alternative ? OFFERINGS.offer : offeringId, plan: alternative ? 'annual' : tier });
     if (!checkoutLogged.current) {
       checkoutLogged.current = true;
       logAppsFlyerEvent('af_initiated_checkout', {
@@ -560,6 +565,7 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
     const result = await purchases.buy(plan).catch(() => ({ status: 'unavailable' as const }));
     if (result.status === 'purchased') {
       converted.current = true;
+      if (alternative) track('exit_gift_purchased', { offering: OFFERINGS.offer, product: plan.product.id });
       // The reminder the rail promised, from the trial's own length.
       const trial = freeTrialOf(plan);
       if (trial != null) void remindBeforeTrialEnds(trial, plan.priceString, renewalOf(plan));
@@ -569,10 +575,11 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
     // Backed out of the store's own sheet: "What stopped you?", once. Nothing
     // else is offered: no second price after a decline.
     if (result.status === 'cancelled') {
-      if (takeCancelQuestion()) setAsking(tier);
+      if (!alternative && takeCancelQuestion()) setAsking(tier);
       return;
     }
     if (result.status === 'pending') {
+      pendingPurchase.current = true;
       setNotice(t('offer.pending'));
       return;
     }
@@ -627,9 +634,34 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
     active.current = null;
     if (wall) return onClose?.();
     if (paywallSkipped()) return close();
+    if (alternative) {
+      track('exit_gift_declined', { offering: OFFERINGS.offer, product: alternative.plan.product.id });
+    } else if (Platform.OS === 'ios' && loaded && kinds.length > 0 && !unreachable && !pendingPurchase.current) {
+      const offer = firstYearOffer(shelves.offer, { seen: giftSeen(), comeback: boosted, wall });
+      if (offer) {
+        markGiftSeen();
+        setNotice(null);
+        setAlternative(offer);
+        track('exit_gift_shown', { offering: OFFERINGS.offer, product: offer.plan.product.id });
+        return;
+      }
+    }
     markFreeStart();
     skipPaywall();
   };
+
+  if (alternative) {
+    return (
+      <FirstYearDawn
+        offer={alternative}
+        busy={busy || reminder.busy}
+        notice={notice}
+        onBuy={() => void submit(start)}
+        onRestore={() => void submit(restore)}
+        onDecline={skip}
+      />
+    );
+  }
 
   if (!details) {
     return (
