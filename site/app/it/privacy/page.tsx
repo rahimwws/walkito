@@ -55,7 +55,7 @@ export default function PrivacyIt() {
           </li>
           <li>
             Alcuni servizi ricevono dati perché l’app possa funzionare: Supabase
-            (il tuo account e il piano), PostHog (statistiche d’uso), RevenueCat
+            (il tuo account e il piano), PostHog (statistiche d’uso), Shotik (statistiche d’uso), RevenueCat
             (acquisti), Superwall (schermate di abbonamento), Expo (notifiche,
             aggiornamenti dell’app, report su velocità e crash), Apple (accesso,
             pagamenti e notifiche), Google (accesso su Android) e Resend (email).
@@ -238,6 +238,9 @@ export default function PrivacyIt() {
           <b>Perché:</b> per vedere dove le persone si bloccano e migliorare
           l’app.
         </p>
+
+        <h3>Shotik: statistiche d’uso</h3>
+        <p>Questa app usa le statistiche di Shotik. Invia eventi e nomi delle schermate (tocchi, scorrimenti e acquisti), i passaggi dell’introduzione e le varianti degli esperimenti, informazioni sul dispositivo e sull’app (piattaforma, versione del sistema e dell’app, modello del dispositivo, lingua, fuso orario e dimensioni dello schermo) e un identificativo di installazione casuale. Non invia nomi né indirizzi email, a meno che l’app non identifichi i suoi utenti, e non registra errori, crash o richieste di rete, a meno che l’app non lo attivi.</p>
 
         <h3>RevenueCat: acquisti</h3>
         <p>

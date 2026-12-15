@@ -19,10 +19,15 @@
  * arriving while the app is open leaves it where it is (null) until the SDK's
  * answer moves it.
  *
+ * Shotik's preview link (`walkito://shotik/preview?t=…`) is read by its SDK
+ * through Linking and routed to Home, not to "Unmatched Route".
+ *
  * Anything else passes through untouched, and anything that fails to parse is
  * returned as it came: this must never be the reason a link does nothing.
  */
 export function rewriteIncomingPath(path: string, initial = true): string | null {
+  const shotik = shotikPath(path, initial);
+  if (shotik !== path) return shotik;
   try {
     const url = new URL(path, 'walkito:///');
     if (url.protocol === 'https:' && /(^|\.)onelink\.me$/.test(url.hostname)) {
@@ -41,6 +46,19 @@ export function rewriteIncomingPath(path: string, initial = true): string | null
       return `/open/${route}${url.search}`;
     }
     return path;
+  } catch {
+    return path;
+  }
+}
+
+/**
+ * Shotik's own rewrite, required lazily: the SDK needs React Native, which the
+ * unit tests that load this file under bun do not have.
+ */
+function shotikPath(path: string, initial: boolean): string | null {
+  try {
+    const { shotikRedirectSystemPath } = require('@shotik/react-native') as typeof import('@shotik/react-native');
+    return shotikRedirectSystemPath({ path, initial });
   } catch {
     return path;
   }

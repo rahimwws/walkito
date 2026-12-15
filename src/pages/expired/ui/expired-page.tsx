@@ -21,6 +21,7 @@ import {
   markWelcomeOwed,
 } from '@/entities/purchase';
 import { fonts, meterColors, palette } from '@/shared/config';
+import { FlowStepView } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { usePaywall } from '@/shared/lib/paywall';
 import { formatPrice } from '@/shared/lib/money';
@@ -438,6 +439,7 @@ export function ExpiredPage({ onUnlocked, onDismiss }: Props) {
 
         <LegalLinks onRestore={() => void restore()} disabled={busy} />
       </View>
+      <FlowStepView step="expired" />
     </View>
   );
 }
