@@ -20,6 +20,7 @@ import {
   type Shelf,
   markWelcomeOwed,
 } from '@/entities/purchase';
+import { OnboardingFlow, useFlowStepView } from '@/shared/lib/analytics-view';
 import { fonts, meterColors, palette } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { usePaywall } from '@/shared/lib/paywall';
@@ -60,7 +61,21 @@ type Props = {
   onDismiss?: () => void;
 };
 
-export function ExpiredPage({ onUnlocked, onDismiss }: Props) {
+/** The page, inside the onboarding's Shotik Flow (report-only). */
+export function ExpiredPage(props: Props) {
+  return (
+    <OnboardingFlow>
+      <ExpiredStep {...props} />
+    </OnboardingFlow>
+  );
+}
+
+function ExpiredStep(props: Props) {
+  useFlowStepView('expired');
+  return <ExpiredContent {...props} />;
+}
+
+function ExpiredContent({ onUnlocked, onDismiss }: Props) {
   /**
    * Superwall's paywall for somebody whose access ended, over this screen,
    * which stays as the fallback (see the offer page). Once per view.

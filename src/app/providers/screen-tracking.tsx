@@ -2,6 +2,7 @@ import { usePathname } from 'expo-router';
 import { useEffect } from 'react';
 
 import { screen } from '@/shared/lib/analytics';
+import { useRouteAnalytics } from '@/shared/lib/analytics-view';
 
 /**
  * A `$screen` event for every route the user lands on.
@@ -16,4 +17,6 @@ export function useScreenTracking(): void {
   useEffect(() => {
     screen(pathname);
   }, [pathname]);
+  // And to Shotik, after the effect above has started it.
+  useRouteAnalytics();
 }

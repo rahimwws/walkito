@@ -5,6 +5,7 @@ import { kv } from '@/shared/lib/storage';
 
 import type { AnalyticsEvent, AnalyticsEvents } from './events';
 import { createHold } from './held';
+import { releaseShotikSink, shotik, startShotik } from './shotik';
 
 /**
  * Product analytics, or nothing at all.
@@ -99,6 +100,21 @@ const hold = createHold();
 let appState: typeof import('react-native').AppState | null = null;
 let watching = false;
 
+/**
+ * The gate opens: Shotik first, so what it queued while held goes out before
+ * the jobs kept here add to it, then everything kept, in order.
+ */
+function open(): void {
+  if (hold.released()) return;
+  releaseShotikSink();
+  hold.release();
+}
+
+/** Switch events (experiment exposure, config applied) take the same gate. */
+function sendToShotik(name: string, props: Record<string, unknown>): void {
+  whenSeen(() => shotik()?.track(name, props));
+}
+
 function seen(): boolean {
   if (hold.released()) return true;
   if (!watching) {
@@ -106,22 +122,24 @@ function seen(): boolean {
     // Under the test runner there is no React Native (its `__DEV__` global is
     // how the stores that call `track` tell) and no client: nothing to hold.
     if (typeof __DEV__ === 'undefined') {
-      hold.release();
+      open();
       return true;
     }
+    // Held: it sends nothing until `open()`.
+    startShotik(sendToShotik);
     try {
       appState = (require('react-native') as typeof import('react-native')).AppState;
       const subscription = appState.addEventListener('change', (next) => {
         if (next !== 'active') return;
         subscription.remove();
-        hold.release();
+        open();
       });
     } catch {
-      hold.release();
+      open();
       return true;
     }
   }
-  if (appState != null && appState.currentState !== 'background') hold.release();
+  if (appState != null && appState.currentState !== 'background') open();
   return hold.released();
 }
 
@@ -192,6 +210,8 @@ export function track<E extends AnalyticsEvent>(
   const attributes = props[0] as Record<string, string | number | boolean> | undefined;
   whenSeen(() => {
     posthog()?.capture(event, attributes);
+    // And to Shotik: the same names and the same health-free properties.
+    shotik()?.track(event, attributes);
     // And to EAS Observe, so the performance dashboard has the same timeline of
     // what people were doing. Same names, same health-free properties.
     logObserveEvent(event, attributes);
@@ -217,6 +237,8 @@ export function register(props: Record<string, string | number | boolean>): void
  */
 export function identify(id: string): void {
   whenSeen(() => {
+    // Shotik takes the same id, so its funnels meet RevenueCat's purchases.
+    shotik()?.identify(id);
     const ph = posthog();
     if (ph == null) return;
     // The build variant as a *person* property too, not only on events.

@@ -56,7 +56,7 @@ export default function PrivacidadePt() {
           </li>
           <li>
             Alguns serviços recebem dados para o app funcionar: Supabase (sua
-            conta e seu plano), PostHog (análise de uso), RevenueCat (compras),
+            conta e seu plano), PostHog (análise de uso), Shotik (análise de uso), RevenueCat (compras),
             Superwall (telas de assinatura), Expo (notificações, atualizações do
             app, relatórios de velocidade e de falhas), Apple (login, pagamentos
             e notificações), Google (login no Android) e Resend (e-mails).
@@ -245,6 +245,18 @@ export default function PrivacidadePt() {
         </p>
         <p>
           <b>Por quê:</b> para ver onde as pessoas travam e melhorar o app.
+        </p>
+
+        <h3>Shotik: análise de uso</h3>
+        <p>
+          Este app usa a análise do Shotik. Ele envia eventos do produto e nomes
+          de telas (toques, rolagens e compras), etapas do onboarding e
+          variantes de experimentos, informações do dispositivo e do app
+          (plataforma, versão do sistema e do app, modelo do dispositivo,
+          idioma, fuso horário e tamanho da tela) e um ID de instalação
+          aleatório. Ele não envia nomes nem e-mails, a menos que o app
+          identifique seus usuários, e não registra erros, falhas nem
+          requisições de rede, a menos que o app ative isso.
         </p>
 
         <h3>RevenueCat: compras</h3>

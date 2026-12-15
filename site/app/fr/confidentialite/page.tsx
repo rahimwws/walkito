@@ -58,7 +58,7 @@ export default function ConfidentialiteFr() {
           <li>
             Quelques services reçoivent des données pour que l’application
             fonctionne : Supabase (votre compte et votre plan), PostHog
-            (statistiques d’utilisation), RevenueCat (achats), Superwall (écrans
+            (statistiques d’utilisation), Shotik (statistiques d’utilisation), RevenueCat (achats), Superwall (écrans
             d’abonnement), Expo (notifications, mises à jour de l’application,
             rapports de vitesse et de plantage), Apple (connexion, paiements et
             notifications), Google (connexion sur Android) et Resend (e-mails).
@@ -247,6 +247,19 @@ export default function ConfidentialiteFr() {
         </p>
         <p>
           <b>Pourquoi :</b> voir où les gens bloquent et améliorer l’application.
+        </p>
+
+        <h3>Shotik : statistiques d’utilisation</h3>
+        <p>
+          Cette application utilise les statistiques de Shotik. Elle envoie des
+          événements produit et des noms d’écrans (touchers, défilements et
+          achats), les étapes de l’accueil et les variantes d’expériences, des
+          informations sur l’appareil et l’application (plateforme, version du
+          système et de l’application, modèle de l’appareil, langue, fuseau
+          horaire et taille d’écran) et un identifiant d’installation aléatoire.
+          Elle n’envoie ni nom ni adresse e-mail, sauf si l’application
+          identifie ses utilisateurs, et n’enregistre ni erreurs, ni plantages,
+          ni requêtes réseau, sauf si l’application les active.
         </p>
 
         <h3>RevenueCat : achats</h3>

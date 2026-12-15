@@ -23,6 +23,8 @@
  * returned as it came: this must never be the reason a link does nothing.
  */
 export function rewriteIncomingPath(path: string, initial = true): string | null {
+  const preview = shotikPreview(path, initial);
+  if (preview != null) return preview;
   try {
     const url = new URL(path, 'walkito:///');
     if (url.protocol === 'https:' && /(^|\.)onelink\.me$/.test(url.hostname)) {
@@ -43,5 +45,23 @@ export function rewriteIncomingPath(path: string, initial = true): string | null
     return path;
   } catch {
     return path;
+  }
+}
+
+/**
+ * A Shotik preview link (`walkito://shotik/preview?t=…`), which the Shotik SDK
+ * reads itself through `Linking`: the router is sent to the root instead of
+ * "Unmatched Route". Null for every other link. Required lazily and only for
+ * such a link, so nothing else pays for the SDK (and bun, which loads this in
+ * the tests, never meets React Native).
+ */
+function shotikPreview(path: string, initial: boolean): string | null {
+  if (!/shotik\/preview/i.test(path)) return null;
+  try {
+    const { shotikRedirectSystemPath } = require('@shotik/react-native') as typeof import('@shotik/react-native');
+    const next = shotikRedirectSystemPath({ path, initial });
+    return next === path ? null : next;
+  } catch {
+    return null;
   }
 }
