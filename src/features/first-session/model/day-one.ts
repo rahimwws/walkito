@@ -19,8 +19,7 @@ import { track } from '@/shared/lib/analytics';
 
 /**
  * The first session somebody does in the app: two easy minutes, over before
- * they have had time to wonder whether this is for them, and the best footage
- * the app has.
+ * they have had time to wonder whether this is for them.
  *
  * It used to be the test (calves, arch and balance, four minutes of being
  * measured), which is the right second day and the wrong first one: the
@@ -60,7 +59,7 @@ const CLOSER = 'foot_roll';
 /** The closer without a ball. */
 const CLOSER_NO_BALL = 'big_toe_lift';
 
-/** Every clip a day-one session can play, for the prefetch to fetch first. */
+/** Every exercise a day-one session can use. */
 export const DAY_ONE_CLIPS: readonly string[] = [OPENER, CLOSER, CLOSER_NO_BALL];
 
 /** The moves, as ids: the opener, then the closer (the ball, or the toe lift
@@ -78,6 +77,9 @@ export function dayOneIds(hasBall: boolean): string[] {
 export type DayOneStep = { exerciseId: string; seconds: number; perSide: boolean };
 
 export type DayOneRun = {
+  /** The plan day the run opened on, `YYYY-MM-DD`: what it is filed under,
+   * so a run that crosses midnight is still the day it began. */
+  date?: string;
   /** The day the player runs against: today's, as a gentle one. */
   day: ProgramDay;
   steps: readonly DayOneStep[];
@@ -92,6 +94,7 @@ export function dayOneRun(): DayOneRun {
   const ids = dayOneIds(!planSettings().equipmentMissing.includes('ball'));
   const n = todayDayNumber();
   return {
+    date: todayKey(),
     day: {
       ...PROGRAM[TODAY_INDEX],
       index: n - 1,
@@ -121,24 +124,40 @@ export function dayOneRun(): DayOneRun {
  * again with Day 1 on file, so Day 2's new move is one she has not done. Once
  * only: a day whose session is already on record is left alone, and the stage
  * moves on either way.
+ *
+ * Returns whether Day 1 is on record: false when every move was passed over
+ * (or a pain stop came before the first was done), which files nothing. A host
+ * only marks the first session done on true.
  */
-export function finishDayOne(run: DayOneRun, skipped: readonly string[] = [], now: number = Date.now()): void {
-  const today = todayKey(now);
+export function finishDayOne(run: DayOneRun, skipped: readonly string[] = [], now: number = Date.now()): boolean {
+  const today = run.date ?? todayKey(now);
+  const completed = run.steps.filter((step) => !skipped.includes(step.exerciseId));
+  // Every move passed over, or the session stopped before the first was
+  // done: nothing was done, so nothing is filed. Day 1 stays ahead.
+  if (completed.length === 0) {
+    dropDayOneAsk();
+    return false;
+  }
+  let filed = false;
   if (!planSessionDone(today)) {
+    filed = true;
     // Only the very first test moves to tomorrow: a returning user's due
     // retest stays where the plan put it.
     if (retestResults().length === 0) keepTestOffToday(now);
     completePlanSession({
       date: today,
       source: 'plan',
-      minutes: run.minutes,
+      minutes: completed.length === run.steps.length
+        ? run.minutes
+        : Math.max(1, Math.round(completed.reduce((sum, step) => sum + step.seconds, 0) / 60)),
       exerciseIds: run.steps.map((step) => step.exerciseId),
       skippedIds: skipped,
       now,
     });
   }
-  track('day1_session_completed');
+  if (filed && completed.length === run.steps.length) track('day1_session_completed');
   dropDayOneAsk();
+  return true;
 }
 
 /**
@@ -158,8 +177,19 @@ export function leaveDayOneEarly(): void {
  * somebody whose first two minutes were hard is not asked to rate the app.
  */
 export function dayOneWentWell(): boolean {
-  const first = sessions()[0];
+  const first = planSessions()[0];
   return first != null && first.feedback !== 'hard';
+}
+
+/** The sessions of the plan itself: not the free routines, which are not Day 1. */
+function planSessions() {
+  return sessions().filter((session) => session.source === 'plan' || session.source === 'test');
+}
+
+/** Whether Day 1 (or any plan session) is on record. A routine from the
+ * library or the first steps is not Day 1, and does not take it away. */
+export function dayOneDone(): boolean {
+  return planSessions().length > 0;
 }
 
 /**
@@ -169,7 +199,7 @@ export function dayOneWentWell(): boolean {
  * "Day 1" card; once it is done, the plans.
  */
 export function answerLockedPlanTap(from: PlansAskedFrom): void {
-  if (sessions().length === 0) requestDayOneStart();
+  if (!dayOneDone()) requestDayOneStart();
   else askForPlans(from);
 }
 
@@ -178,7 +208,7 @@ export function answerLockedPlanTap(from: PlansAskedFrom): void {
  * Day 1 behind her. What draws a lock on it (the plan's Start and tomorrow,
  * Home's task rows): Day 1, while it is ahead, is free and carries none.
  */
-export function planSessionsLocked(looking: boolean, sessionCount: number = sessions().length): boolean {
+export function planSessionsLocked(looking: boolean, sessionCount: number = planSessions().length): boolean {
   return looking && sessionCount > 0;
 }
 

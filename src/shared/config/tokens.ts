@@ -13,20 +13,19 @@
  * violet (#8B5CF6) is 4.2:1 on white and never carries text.
  */
 const lightColors = {
-  /** Screen background, BitePal's light grey (Addendum v3). */
-  bg: '#F2F2F5',
+  bg: '#FFFEFC',
   /** Cards and rows. Opaque: glass never reaches the content layer. */
   surface: '#FFFFFF',
   /** Inputs, segmented tracks, chips. */
-  surface2: '#EFEFF2',
-  separator: '#E3E3E8',
-  text: '#111114',
-  text2: '#55555E',
+  surface2: '#F5F2F7',
+  separator: '#E6E2E9',
+  text: '#201C32',
+  text2: '#625F70',
   /** Tertiary text, 17pt and up only. */
-  text3: '#7A7A84',
+  text3: '#736F80',
   /** The primary button's fill. Inverted in dark: a black pill on a black page
    * is a button you cannot see. */
-  ink: '#111114',
+  ink: '#292043',
   /** The label on `ink`. */
   onInk: '#FFFFFF',
   /** A glyph or label on a vivid fill (a part colour, the accent's fill). White
@@ -36,9 +35,9 @@ const lightColors = {
    * too light to carry white. */
   onAccent: '#FFFFFF',
   /** Brand violet: links, selected states, progress. */
-  accent: '#6D28D9',
+  accent: '#5940C7',
   /** Behind a selected row or chip. */
-  accentSoft: '#EFE8FD',
+  accentSoft: '#F0EBFF',
   /** Done ticks and an improving trend. Never a judgement of a value. */
   good: '#1F7A3D',
   warn: '#B45309',
@@ -56,10 +55,10 @@ const lightColors = {
  * lifted until it reads on the card.
  */
 const darkColors: typeof lightColors = {
-  bg: '#000000',
-  surface: '#1C1C1E',
-  surface2: '#2C2C2E',
-  separator: '#38383A',
+  bg: '#171421',
+  surface: '#211D30',
+  surface2: '#302B40',
+  separator: '#40394E',
   text: '#F5F5F7',
   text2: '#AEAEB2',
   text3: '#98989F',
@@ -67,7 +66,7 @@ const darkColors: typeof lightColors = {
   onInk: '#111114',
   onTone: '#FFFFFF',
   onAccent: '#111114',
-  accent: '#A78BFA',
+  accent: '#BDAAFF',
   accentSoft: '#2F2944',
   good: '#30D158',
   warn: '#FF9F0A',
@@ -108,7 +107,7 @@ const lightBitepal = {
   page: lightColors.bg,
   card: lightColors.surface,
   /** A round button inside a white card. */
-  well: '#F2F2F5',
+  well: lightColors.surface2,
   /** The track under a bar or ring. */
   track: '#E9E9EE',
   primary: lightColors.ink,
@@ -121,7 +120,7 @@ const lightBitepal = {
 const darkBitepal: typeof lightBitepal = {
   page: darkColors.bg,
   card: darkColors.surface,
-  well: '#2C2C2E',
+  well: darkColors.surface2,
   track: '#38383A',
   primary: darkColors.ink,
   onPrimary: darkColors.onInk,

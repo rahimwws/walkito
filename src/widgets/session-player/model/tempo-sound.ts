@@ -1,7 +1,8 @@
-import type { VideoPlayer } from 'expo-video';
+import { makeCue, playCue, type CuePlayer } from '@/shared/lib/cue-audio';
 
 import type { Language } from '@/shared/lib/i18n';
 
+import { releaseCue } from './release-cue';
 import type { Phase } from './tempo';
 
 /**
@@ -11,12 +12,6 @@ import type { Phase } from './tempo';
  * the phase; every second after it says its number. With the voice off, the
  * first second is the count-in's "go" tone and the rest are its tick, so the
  * rhythm survives without the words.
- *
- * Played through expo-video, like the count-in, so it mixes with the user's own
- * audio and needs no native module the dev client might lack. Short clips,
- * bundled (under 200 KB for all seven languages), recorded once per word.
- * Portuguese, French, German and Italian are macOS voices (Luciana, Thomas,
- * Anna, Alice), trimmed and levelled with ffmpeg.
  */
 
 type Word = 'up' | 'hold' | 'down' | '2' | '3' | '4' | '5';
@@ -94,42 +89,26 @@ const TONES = {
   beat: require('@assets/sounds/count-tick.wav') as number,
 };
 
-const players = new Map<number, VideoPlayer | null>();
+const players = new Map<number, CuePlayer | null>();
 
-function playerFor(source: number): VideoPlayer | null {
-  if (players.has(source)) return players.get(source) ?? null;
-  let player: VideoPlayer | null = null;
-  try {
-    const { createVideoPlayer } = require('expo-video') as typeof import('expo-video');
-    player = createVideoPlayer(source);
-    player.loop = false;
-    player.audioMixingMode = 'mixWithOthers';
-    player.muted = false;
-    player.volume = VOLUME;
-    player.keepScreenOnWhilePlaying = false;
-    player.showNowPlayingNotification = false;
-  } catch (error) {
-    console.warn('[tempo] sound unavailable:', error);
-  }
-  players.set(source, player);
-  return player;
+function playerFor(source: number): CuePlayer | null {
+  if (!players.has(source)) players.set(source, makeCue(source, VOLUME));
+  return players.get(source) ?? null;
 }
 
 function play(source: number): void {
-  try {
-    const player = playerFor(source);
-    if (player == null) return;
-    player.currentTime = 0;
-    player.play();
-  } catch (error) {
-    console.warn('[tempo] cue failed:', error);
-  }
+  void playCue(playerFor(source));
 }
 
 /** Loaded ahead of the first rep, so the first "up" is not late. */
 export function preloadTempoSounds(language: Language, voice: boolean): void {
   if (voice) Object.values(SOURCES[language]).forEach(playerFor);
   else Object.values(TONES).forEach(playerFor);
+}
+
+export function stopTempoSounds(): void {
+  players.forEach(releaseCue);
+  players.clear();
 }
 
 /**

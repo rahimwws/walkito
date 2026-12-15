@@ -59,16 +59,8 @@ export function skipPaywall(): void {
   track('paywall_skipped');
 }
 
-/**
- * The free first run: the app opens on Home with the two-minute first session
- * done (or ahead) and no price in front of it. It is the same state as a
- * skipped paywall (nothing is used beyond what is free, `lookingAround`), but
- * nobody declined anything, so `paywall_skipped` is not tracked. Once.
- */
-export function startFree(): void {
-  if (skipped) return;
-  set(true);
-  track('free_start_opened');
+export function openFreeMorning(): void {
+  if (!skipped) set(true);
 }
 
 export function usePaywallSkipped(): boolean {

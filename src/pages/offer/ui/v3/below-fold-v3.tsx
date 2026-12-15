@@ -17,6 +17,13 @@ const GETS: readonly { icon: FluentName; text: Key }[] = [
   { icon: 'relief', text: 'offer3.get.flare' },
 ];
 
+/** The App Store's reviews of Walkito, word for word, under the names they were posted with. */
+const REVIEWS: readonly { author: string; text: Key }[] = [
+  { author: 'AhmetAZ', text: 'story.reviews.ahmetaz' },
+  { author: 'м осташисигта', text: 'story.reviews.great' },
+  { author: 'Kolodi', text: 'story.reviews.kolodi' },
+];
+
 const TERMS: Readonly<Record<PaywallPeriod, Key>> = {
   annual: 'offer.termsAnnual',
   monthly: 'offer.termsMonthly',
@@ -41,7 +48,7 @@ function Star() {
 
 /**
  * For the reader who scrolls (spec E7), four short blocks and the terms: how
- * to cancel, what is in the plan, one real review, and the subscription
+ * to cancel, what is in the plan, the App Store's three reviews, and the subscription
  * terms at the price each card shows. No carousel, no comparison table, no
  * second price.
  */
@@ -79,19 +86,24 @@ export function BelowFoldV3({ plans, onRedeemCode }: { plans: readonly { kind: P
         ))}
       </View>
 
-      <View style={styles.card}>
-        <View accessible accessibilityLabel={t('story.reviews.stars')} style={styles.stars}>
-          {[0, 1, 2, 3, 4].map((i) => (
-            <Star key={i} />
-          ))}
+      <Text accessibilityRole="header" style={styles.section} maxFontSizeMultiplier={pwScale.text}>
+        {t('story.reviews.title')}
+      </Text>
+      {REVIEWS.map((review) => (
+        <View key={review.author} style={styles.card}>
+          <View accessible accessibilityLabel={t('story.reviews.stars')} style={styles.stars}>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <Star key={i} />
+            ))}
+          </View>
+          <Text style={styles.review} maxFontSizeMultiplier={pwScale.text}>
+            {t(review.text)}
+          </Text>
+          <Text style={styles.soft} maxFontSizeMultiplier={pwScale.text}>
+            {review.author + ' · ' + t('story.reviews.from')}
+          </Text>
         </View>
-        <Text style={styles.review} maxFontSizeMultiplier={pwScale.text}>
-          {t('story.reviews.ahmetaz')}
-        </Text>
-        <Text style={styles.soft} maxFontSizeMultiplier={pwScale.text}>
-          {t('story.reviews.from')}
-        </Text>
-      </View>
+      ))}
       <Text style={styles.soft} maxFontSizeMultiplier={pwScale.text}>
         {t('offer.builtBody')}
       </Text>

@@ -1,0 +1,17 @@
+export const planAnswers = {
+  'planAnswers.insoles': 'I plantari offrono sostegno. Il piano include anche esercizi per rinforzare i piedi.',
+  'planAnswers.stretching': 'Hai già provato lo stretching. Il piano include anche esercizi di forza.',
+  'planAnswers.shoes': 'Hai già provato a cambiare scarpe. Il piano si concentra sulla forza e sulla mobilità dei piedi.',
+  'planAnswers.rest': 'Hai già provato il riposo. Puoi prenderti una pausa senza perdere le tue registrazioni.',
+  'planAnswers.physio': 'Se fai fisioterapia, segui prima di tutto le indicazioni di chi ti segue.',
+  'planAnswers.why': 'Perché includere [esercizi di forza]?',
+  'planAnswers.noPain': 'Il piano allena la forza e la mobilità dei piedi. Lo studio ha esaminato il dolore al tallone, non la sua prevenzione.',
+  'planAnswers.study': 'In uno studio su 48 persone con dolore al tallone, dopo 3 mesi il gruppo che eseguiva sollevamenti dei talloni con pesi ha ottenuto punteggi migliori per la funzionalità del piede rispetto a chi faceva stretching. Walkito non è stato testato in uno studio clinico.',
+  'planAnswers.source': 'Leggi lo studio su PubMed',
+  'planAnswers.unavailable': 'Impossibile aprire lo studio. Cerca 25145882 su PubMed.',
+  'planAnswers.goals': 'Scegli uno o più obiettivi. Li vedrai tutti in «{progress}».',
+  'planAnswers.onPlan': 'Anche in «{plan}»',
+  'planAnswers.skip': 'Salteremo lo stretching di prova e i controlli che richiedono movimento.',
+  'planAnswers.high': 'Con un dolore mattutino di almeno 6 su 10, salteremo lo stretching di prova e i test di movimento.',
+  'planAnswers.protected': 'Il piano esclude i saltelli e gli esercizi di equilibrio a occhi chiusi.',
+} as const;

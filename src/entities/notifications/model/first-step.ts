@@ -1,24 +1,8 @@
 import { getLanguage, translatorFor, type Language } from '@/shared/lib/i18n';
 
 import type { Message } from './copy';
-
-/**
- * The first-step routine's morning: one local notification at the time she
- * said she gets up, the morning after the onboarding, and the same routine
- * on her first open that morning when notifications are off.
- *
- * A plan reminder, never an offer (guideline 4.5.4): it names the routine and
- * nothing else, no price and no deadline, so offers being turned off in
- * Settings does not hold it. Its tap opens the two-minute session for a
- * subscriber, and the plans with "Your first-step routine is ready" for
- * anybody else, which is what the app opens on for them anyway.
- *
- * Her own wake time, not a quarter of an hour before it: the web funnel says
- * the same time, and the routine is done in bed, as she wakes.
- *
- * This file is the arithmetic and the words, with no notification module in
- * it, so both can be tested. `first-step-push.ts` does the scheduling.
- */
+import { PRIORITY } from './ladder';
+import { blockedReason, pauseStatus, type DeliveryState } from './limits';
 
 export const FIRST_STEP_KIND = 'first-step';
 
@@ -42,6 +26,50 @@ export function firstStepAt(from: number, wakeMinutes: number): number {
   at.setDate(at.getDate() + 1);
   at.setMinutes(clampWake(wakeMinutes));
   return at.getTime();
+}
+
+/** Minutes past midnight of a moment, local time. */
+export function minutesOfDay(at: number): number {
+  const d = new Date(at);
+  return d.getHours() * 60 + d.getMinutes();
+}
+
+/**
+ * The time the first-step routine is really due, for every label that names
+ * it: the moment laid or kept (`at`) when there is one, else her wake time.
+ * A label read from the wake time alone drifts from the notification when the
+ * wake time is observed later (`wakeMinutes` follows HealthKit weekly) or the
+ * onboarding's optional question was skipped.
+ */
+export function firstStepMinutes(at: number | null, wake: number): number {
+  return at != null && Number.isFinite(at) ? minutesOfDay(at) : clampWake(wake);
+}
+
+/** Minutes after her wake time the plan's own daily session reminder comes. */
+export const PLAN_REMINDER_AFTER_WAKE = 15;
+
+/**
+ * When the plan's daily session (the five minutes, not the first steps) is
+ * reminded: her chosen reminder, else the time she usually starts, else a
+ * quarter of an hour after she wakes. The first-step routine is at the wake
+ * time itself (`firstStepMinutes`), so the two are distinct on purpose.
+ */
+export function planReminderMinutes(reminder: number | null | undefined, usual: number | null | undefined, wake: number): number {
+  return reminder ?? usual ?? clampWake(wake + PLAN_REMINDER_AFTER_WAKE);
+}
+
+/**
+ * The morning's moment moved to a wake time she has just given, on the day it
+ * is already due. Null when nothing is due, it has been shown, or it is
+ * already at that time.
+ */
+export function firstStepRetimed(at: number | null, handled: boolean, wake: number): number | null {
+  if (at == null || handled) return null;
+  const minutes = clampWake(wake);
+  if (minutesOfDay(at) === minutes) return null;
+  const next = new Date(at);
+  next.setHours(0, minutes, 0, 0);
+  return next.getTime();
 }
 
 /** How early an open still counts as that morning's: she may wake before her alarm. */
@@ -84,10 +112,14 @@ export function firstStepOwed(now: number, at: number | null, handled: boolean, 
   return at != null && !handled && !pending && at - now >= MIN_LEAD_MS;
 }
 
-/** What the notification says: the same for everybody, a reminder of the routine. */
+export function firstStepAllowed(state: DeliveryState, dateKey: string, at: number): boolean {
+  return pauseStatus(state, dateKey) === 'running' &&
+    blockedReason(state, dateKey, PRIORITY.checkin, minutesOfDay(at)) == null;
+}
+
 export function firstStepMessage(language: Language = getLanguage()): Message {
   const t = translatorFor(language);
-  return { title: t('story.notify.title'), body: t('story.notify.body') };
+  return { title: t('notifications.trialScoreTitle'), body: t('notifications.trialScoreBody') };
 }
 
 /** "7:00", "07:00" or "7:00 AM", as the language writes a time of day. */

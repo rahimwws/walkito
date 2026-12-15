@@ -4,10 +4,11 @@ import { StatusBar } from 'expo-status-bar';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, ReduceMotion, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { v3MaxScale, v3Motion, v3Palette, v3Pastels, v3PastelsDeep, v3Size, v3Space, v3Tint, v3Type, type V3Pastel } from '@/shared/config';
+import { mix } from '@/shared/lib/color';
 import { REPLAY_MASK } from '@/shared/ui/replay-mask';
 
 import { useV3StepMotion } from '../step-transition';
@@ -59,6 +60,7 @@ type TintAsk = { pastel: V3Pastel; full: boolean };
 const sameTint = (a: TintAsk | undefined, b: TintAsk | undefined) => a?.pastel === b?.pastel && a?.full === b?.full;
 
 const TintContext = createContext<((tint: TintAsk | undefined) => void) | null>(null);
+const HeaderEdgeContext = createContext<string | undefined>(undefined);
 
 /**
  * A step names its own tint from inside: the engine keeps one `V3Screen` up
@@ -77,8 +79,11 @@ export function useV3ScreenTint(tint: V3Pastel | undefined, fullOrOptions: boole
 
 export function V3Screen({ header, children, background = v3Palette.page, tint, tintFull = false, style }: V3ScreenProps) {
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const [stepTint, setStepTint] = useState<TintAsk | undefined>(undefined);
   const asked = useMemo(() => (tint != null ? { pastel: tint, full: tintFull } : stepTint), [tint, tintFull, stepTint]);
+  const headerBottom = insets.top + v3Size.headerHeight + v3Space.sm;
+  const edge = asked == null ? background : mix(v3PastelsDeep[asked.pastel], v3Pastels[asked.pastel], headerBottom / (height * v3Tint.pastelAt));
   return (
     <KeyboardAvoidingView
       behavior="padding"
@@ -88,7 +93,9 @@ export function V3Screen({ header, children, background = v3Palette.page, tint, 
       <Tints tint={asked} page={background} />
       {header}
       <TintContext.Provider value={setStepTint}>
-        <View style={styles.fill}>{children}</View>
+        <HeaderEdgeContext.Provider value={header == null ? undefined : edge}>
+          <View style={[styles.fill, header != null && styles.belowHeader]}>{children}</View>
+        </HeaderEdgeContext.Provider>
       </TintContext.Provider>
     </KeyboardAvoidingView>
   );
@@ -258,6 +265,12 @@ export function V3Body({
   const insets = useSafeAreaInsets();
   const motion = useV3StepMotion();
   const bottom = Math.max(insets.bottom, v3Space.lg);
+  const edge = useContext(HeaderEdgeContext);
+  const scrolled = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((event) => {
+    scrolled.value = Math.min(1, Math.max(0, event.contentOffset.y / v3Space.md));
+  });
+  const edgeStyle = useAnimatedStyle(() => ({ opacity: scrolled.value }));
 
   const heading = (title != null || subtitle != null) && (
     <View style={[styles.heading, centered && styles.headingCentered]}>
@@ -278,20 +291,27 @@ export function V3Body({
     <View style={styles.fill}>
       <Animated.View style={[styles.fill, motion]} {...(masked ? REPLAY_MASK : { collapsable: false })}>
         {scroll ? (
-          <ScrollView
+          <Animated.ScrollView
             ref={scrollRef}
             style={styles.fill}
+            onScroll={edge != null ? onScroll : undefined}
             contentContainerStyle={[styles.content, { paddingBottom: v3Size.fade + (footer == null ? bottom : 0) }, contentStyle]}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}>
             {heading}
             {children}
-          </ScrollView>
+          </Animated.ScrollView>
         ) : (
           <View style={[styles.fill, styles.fixed, contentStyle]}>
             {heading}
             {children}
           </View>
+        )}
+        {scroll && edge != null && (
+          <Animated.View
+            pointerEvents="none"
+            style={[styles.headerEdge, { experimental_backgroundImage: `linear-gradient(to bottom, ${edge} 0%, ${edge}00 100%)` }, edgeStyle]}
+          />
         )}
         {scroll && fade && (
           <View
@@ -312,6 +332,8 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   tint: { position: 'absolute', left: 0, right: 0, top: 0 },
   fill: { flex: 1 },
+  belowHeader: { overflow: 'hidden' },
+  headerEdge: { position: 'absolute', top: 0, left: 0, right: 0, height: v3Space.xl },
   header: {
     height: v3Size.headerHeight,
     flexDirection: 'row',
@@ -339,5 +361,5 @@ const styles = StyleSheet.create({
     height: v3Size.fade,
     experimental_backgroundImage: `linear-gradient(to bottom, ${CLEAR} 0%, ${v3Palette.page} 100%)`,
   },
-  footer: { paddingHorizontal: v3Space.gutter, paddingTop: v3Space.sm, gap: v3Space.sm },
+  footer: { paddingHorizontal: v3Space.gutter, paddingTop: v3Space.sm, gap: v3Space.sm, backgroundColor: v3Palette.page },
 });

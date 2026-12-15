@@ -31,7 +31,7 @@ export const EXERCISES_PT = {
   'exercises.calfStretchBent.rationale':
     'O músculo mais profundo da panturrilha só solta com o joelho dobrado.',
   'exercises.calfStretchBent.cue':
-    'Dobre um pouco os dois joelhos. O calcanhar de trás fica apoiado no chão.',
+    'Dobre um pouco os dois joelhos. Mantenha os dois calcanhares no chão.',
 
   'exercises.ankleRocks.title': 'Mobilidade de tornozelo',
   'exercises.ankleRocks.rationale': 'Um tornozelo que dobra deixa o calcanhar ficar no chão.',
@@ -190,6 +190,18 @@ export const EXERCISES_PT = {
   'exercises.dose.holdMinutes': '{minutes} min',
   'exercises.dose.sets': { one: '{count} série', other: '{count} séries' },
   'exercises.dose.bothFeet': '{dose} · os dois pés',
+  'exercises.dose.reps': {
+    one: '{count} repetição',
+    other: '{count} repetições',
+  },
+  'exercises.dose.holds': {
+    one: '{count} vez mantendo por {seconds} s',
+    other: '{count} vezes mantendo por {seconds} s',
+  },
+  'exercises.dose.inSets': '{sets} × {amount}',
+  'exercises.dose.eachFoot': '{dose} · por pé',
+  'exercises.dose.eachLeg': '{dose} · por perna',
+  'exercises.dose.eachSide': '{dose} · de cada lado',
   // BEGIN step cues (generated from the photo manifest; see scripts/exercise-photos.mjs)
   'exercises.stepLabel': 'Passo {n} de {total}',
   'exercises.calfStretchStraight.step1': 'Fique de frente para a parede, com as mãos apoiadas nela.',

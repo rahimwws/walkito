@@ -58,9 +58,9 @@ export const OFFER3_RU = {
   'offer3.state.loading': 'Загружаем цены…',
   'offer3.state.unreachableTitle': 'Сейчас не удаётся связаться с App Store.',
   'offer3.state.unreachableTitleAndroid': 'Сейчас не удаётся связаться с Google Play.',
-  'offer3.state.unreachableBody': 'Проверьте соединение и попробуйте ещё раз. Ничего не списано.',
+  'offer3.state.unreachableBody': 'Проверьте соединение и попробуйте ещё раз.',
   'offer3.state.noPlansTitle': 'Цены сейчас недоступны.',
-  'offer3.state.noPlansBody': 'Попробуйте чуть позже или продолжите с бесплатным Днём 1.',
+  'offer3.state.noPlansBody': 'Попробуйте позже или продолжайте с бесплатными утренними комплексами.',
   'offer3.state.retry': 'Повторить',
   'offer3.cancelSheet.hint': 'Одно нажатие. Это поможет нам исправить то, что непонятно.',
   // The rail's middle row when no reminder can reach her (notifications

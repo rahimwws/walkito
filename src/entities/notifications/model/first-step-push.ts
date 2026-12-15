@@ -5,8 +5,20 @@ import { toDateKey } from '@/entities/program';
 import { kv } from '@/shared/lib/storage';
 
 import { announceReminders } from './announce';
-import { FIRST_STEP_KIND, firstStepAt, firstStepDueInApp, firstStepMessage, firstStepOwed } from './first-step';
+import { readDelivery } from './delivery-store';
+import {
+  FIRST_STEP_KIND,
+  firstStepAllowed,
+  firstStepAt,
+  firstStepDueInApp,
+  firstStepMessage,
+  firstStepMinutes,
+  firstStepOwed,
+  firstStepRetimed,
+} from './first-step';
 import { CHANNEL_ID, ensureNotificationChannel, notificationsAllowed } from './notifications';
+import { reminderEnabled } from './reminder-prefs';
+import { wakeMinutes } from './wake';
 
 /**
  * The first-step routine's morning, kept and laid (see `first-step.ts`).
@@ -30,33 +42,80 @@ export function firstStepHandled(): boolean {
 
 export function markFirstStepHandled(): void {
   kv.set(HANDLED_KEY, true);
+  void cancelFirstStep();
 }
 
-/**
- * Laid as the onboarding ends: tomorrow at her wake time. The time is kept
- * either way, so the first open that morning can show the routine when
- * notifications are off; the notification itself needs permission (asked in
- * the onboarding, never here). One identifier, so laying it again moves it.
- */
 export async function scheduleFirstStep(wakeMinutes: number, now: number = Date.now()): Promise<boolean> {
-  const at = firstStepAt(now, wakeMinutes);
+  return keepFirstStep(firstStepAt(now, wakeMinutes));
+}
+
+export function upcomingFirstStep(now: number = Date.now()): number | null {
+  const at = firstStepDueAt();
+  return at != null && at > now && !firstStepHandled() ? at : null;
+}
+
+export function setFirstStepTime(minutes: number, now: number = Date.now()): Promise<boolean> {
+  const at = upcomingFirstStep(now);
+  const sameDay = firstStepRetimed(at, false, minutes) ?? at;
+  return keepFirstStep(sameDay != null && sameDay > now ? sameDay : firstStepAt(now, minutes));
+}
+
+let queue = Promise.resolve();
+
+function serialize<T>(action: () => Promise<T>): Promise<T> {
+  const result = queue.then(action);
+  queue = result.then(() => undefined, () => undefined);
+  return result;
+}
+
+function cancelPending(): Promise<void> {
+  return Notifications.cancelScheduledNotificationAsync(PUSH_ID).catch(() => undefined);
+}
+
+export function cancelFirstStep(): Promise<void> {
+  return serialize(cancelPending);
+}
+
+async function keepFirstStep(at: number): Promise<boolean> {
   kv.set(AT_KEY, at);
   kv.remove(HANDLED_KEY);
-  if (!(await notificationsAllowed())) return false;
-  return layFirstStep(at);
+  return serialize(() => layFirstStep(at));
 }
 
-async function layFirstStep(at: number): Promise<boolean> {
-  await ensureNotificationChannel();
-  const message = firstStepMessage();
+/** The time of day the first-step routine is due, for every label that names it. */
+export function firstStepTimeOfDay(now: number = Date.now()): number {
+  return firstStepMinutes(firstStepDueAt(), wakeMinutes(now));
+}
+
+async function layFirstStep(at: number, ifOwedAt?: number): Promise<boolean> {
+  const dateKey = toDateKey(new Date(at));
+  const stillWanted = () => reminderEnabled('morning') && !firstStepHandled() && at === firstStepDueAt();
   try {
-    await Notifications.cancelScheduledNotificationAsync(PUSH_ID).catch(() => undefined);
+    if (at !== firstStepDueAt()) return false;
+    if (!stillWanted() || !firstStepAllowed(readDelivery(), dateKey, at) || !(await notificationsAllowed())) {
+      await cancelPending();
+      return false;
+    }
+    const message = firstStepMessage();
+    const pending = await pendingRequest();
+    if (!stillWanted()) return false;
+    if (ifOwedAt != null && !firstStepOwed(ifOwedAt, at, false, false)) return pending != null;
+    if (pending?.content.data?.at === at && pending.content.title === message.title && pending.content.body === message.body) {
+      return true;
+    }
+    await ensureNotificationChannel();
+    await cancelPending();
+    if (!stillWanted()) return false;
     await Notifications.scheduleNotificationAsync({
       identifier: PUSH_ID,
-      content: { title: message.title, body: message.body, sound: true, data: { kind: FIRST_STEP_KIND } },
+      content: { title: message.title, body: message.body, sound: true, data: { kind: FIRST_STEP_KIND, at } },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(at), channelId: CHANNEL_ID },
     });
-    announceReminders('first-step', [{ dateKey: toDateKey(new Date(at)), kind: 'first_step' }]);
+    if (!stillWanted()) {
+      await cancelPending();
+      return false;
+    }
+    announceReminders('first-step', [{ dateKey, kind: 'first_step' }]);
     return true;
   } catch (error) {
     console.warn('[notifications] first-step push did not schedule:', error);
@@ -72,12 +131,8 @@ async function layFirstStep(at: number): Promise<boolean> {
  */
 export async function layFirstStepIfOwed(now: number = Date.now()): Promise<boolean> {
   const at = firstStepDueAt();
-  if (at == null || firstStepHandled()) return false;
-  if (!(await notificationsAllowed())) return false;
-  const pending = (await firstStepPendingAt()) != null;
-  if (pending) return true;
-  if (!firstStepOwed(now, at, false, false)) return false;
-  return layFirstStep(at);
+  if (!reminderEnabled('morning') || at == null || at <= now || firstStepHandled()) return false;
+  return serialize(() => layFirstStep(at, now));
 }
 
 /**
@@ -104,34 +159,31 @@ export async function devFirstStep(mode: 'notify' | 'due' | 'ready'): Promise<vo
   });
 }
 
-/**
- * When the first-step notification will fire, if one is waiting in the
- * system right now; null when it was never laid, did not schedule, or has
- * been taken back. Read from what is scheduled, not from a flag, so a
- * rescheduled or cancelled one is seen as it is.
- */
-export async function firstStepPendingAt(): Promise<number | null> {
+async function pendingRequest(): Promise<Notifications.NotificationRequest | null> {
   try {
     const scheduled = await Notifications.getAllScheduledNotificationsAsync();
-    return scheduled.some((request) => request.identifier === PUSH_ID) ? firstStepDueAt() : null;
+    return scheduled.find((request) => request.identifier === PUSH_ID) ?? null;
   } catch {
     return null;
   }
 }
 
-/** Whether the first open now is that morning's, with the routine not yet shown. */
+export async function firstStepPendingAt(): Promise<number | null> {
+  await queue;
+  const pending = await pendingRequest();
+  if (pending == null) return null;
+  const at = pending.content.data?.at;
+  return typeof at === 'number' && Number.isFinite(at) ? at : firstStepDueAt();
+}
+
 export function firstStepDueNow(now: number = Date.now()): boolean {
-  return firstStepDueInApp(now, firstStepDueAt(), firstStepHandled());
+  return reminderEnabled('morning') && firstStepDueInApp(now, firstStepDueAt(), firstStepHandled());
 }
 
 /** Whether a tapped notification is the first-step one. */
 export function isFirstStepTap(response: Notifications.NotificationResponse | null): boolean {
   return response?.notification.request.content.data?.kind === FIRST_STEP_KIND;
 }
-
-// ── "Your first-step routine is ready", over the plans ──────────────────────
-// In memory, for this run of the app: the morning's tap (or open) by somebody
-// who has not bought puts the line over the paywall, the screen she is on.
 
 let ready = false;
 const listeners = new Set<() => void>();

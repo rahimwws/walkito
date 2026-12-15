@@ -25,7 +25,6 @@ export {
   stepsFor,
   type ExerciseStep,
   type ExerciseStepKey,
-  type StepOverlay,
   type StepRole,
 } from './exercise-photos';
 export { PHOTOGRAPHED, hasPhotos } from './photos';

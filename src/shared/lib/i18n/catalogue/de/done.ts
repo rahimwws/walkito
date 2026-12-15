@@ -26,6 +26,8 @@ export const DONE_DE = {
   'sessionDone.easier': 'Morgen leichter machen',
   'sessionDone.easierDone': 'Morgen geht es eine Stufe leichter weiter.',
   'sessionDone.tomorrowAt': 'Morgen um {time}',
+  'sessionDone.ask.remindAt': 'Morgen um {time} erinnern',
+  'sessionDone.ask.notSet': 'Keine Erinnerung eingestellt.',
   'sessionDone.nextOn': 'Nächste Einheit: {day}',
   'sessionDone.complete': 'Einheit geschafft',
   'sessionDone.tileSetsA11y': { one: '{count} Satz geschafft', other: '{count} Sätze geschafft' },

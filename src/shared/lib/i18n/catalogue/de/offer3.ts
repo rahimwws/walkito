@@ -55,13 +55,12 @@ export const OFFER3_DE = {
   'offer3.state.loading': 'Preise werden geladen …',
   'offer3.state.unreachableTitle': 'Der App Store ist gerade nicht erreichbar.',
   'offer3.state.unreachableTitleAndroid': 'Google Play ist gerade nicht erreichbar.',
-  'offer3.state.unreachableBody': 'Prüfe deine Verbindung und versuche es erneut. Es wurde nichts abgebucht.',
+  'offer3.state.unreachableBody': 'Prüfe deine Verbindung und versuche es erneut.',
   'offer3.state.noPlansTitle': 'Preise sind gerade nicht verfügbar.',
-  'offer3.state.noPlansBody': 'Versuche es gleich noch einmal oder mach gratis mit Tag 1 weiter.',
+  'offer3.state.noPlansBody': 'Versuche es später noch einmal oder nutze die kostenlosen Morgenroutinen.',
   'offer3.state.retry': 'Erneut versuchen',
   'offer3.cancelSheet.hint': 'Ein Tipp. Das hilft uns, Unklares zu verbessern.',
   // The rail's middle row when no reminder can reach her (notifications
   // refused): the reminder is not promised, the way out still is.
   'offer3.rail.noReminder': 'Jederzeit vor der ersten Zahlung kündbar',
 } as const satisfies Record<string, SourceEntry>;
-

@@ -26,6 +26,8 @@ export const DONE_FR = {
   'sessionDone.easier': 'Alléger demain',
   'sessionDone.easierDone': 'Demain reprend un cran plus doux.',
   'sessionDone.tomorrowAt': 'Demain à {time}',
+  'sessionDone.ask.remindAt': 'Me le rappeler demain à {time}',
+  'sessionDone.ask.notSet': 'Aucun rappel n’a été programmé.',
   'sessionDone.nextOn': 'Prochaine séance : {day}',
   'sessionDone.complete': 'Séance terminée',
   'sessionDone.tileSetsA11y': { one: '{count} série faite', other: '{count} séries faites' },

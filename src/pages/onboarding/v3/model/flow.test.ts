@@ -26,14 +26,15 @@ describe('the v3 step table', () => {
 });
 
 describe('moving through the flow', () => {
-  test('with a sore heel, the morning number is asked', () => {
-    expect(stepAfter(V3_STEPS, at('pain'), true, sore)).toBe(at('morningPain'));
-    expect(stepAfter(V3_STEPS, at('morningPain'), true, sore)).toBe(at('role'));
+  test('with a sore heel, every question about it is asked', () => {
+    expect(stepAfter(V3_STEPS, at('pain'), true, sore)).toBe(at('side'));
+    expect(stepAfter(V3_STEPS, at('morningPain'), true, sore)).toBe(at('starting-point'));
   });
 
-  test('with nothing sore it is stepped over, forward and back', () => {
-    expect(stepAfter(V3_STEPS, at('pain'), true, fine)).toBe(at('role'));
-    expect(stepAfter(V3_STEPS, at('role'), false, fine)).toBe(at('pain'));
+  test('with nothing sore they are stepped over, forward and back', () => {
+    expect(stepAfter(V3_STEPS, at('pain'), true, fine)).toBe(at('starting-point'));
+    expect(stepAfter(V3_STEPS, at('starting-point'), false, fine)).toBe(at('pain'));
+    expect(stepAfter(V3_STEPS, at('starting-point'), true, fine)).toBe(at('proof-research'));
   });
 
   test('nothing before the first screen, nothing after the last', () => {
@@ -43,10 +44,10 @@ describe('moving through the flow', () => {
 
   test('two skipped steps side by side are both stepped over', () => {
     const steps: V3Step[] = [
-      { key: 'goals', kind: 'choice', chapter: 'start' },
-      { key: 'pain', kind: 'choice', chapter: 'you', skipWhen: () => true },
-      { key: 'morningPain', kind: 'choice', chapter: 'you', skipWhen: () => true },
-      { key: 'role', kind: 'choice', chapter: 'you' },
+      { key: 'welcome', kind: 'choice', chapter: 'hurts' },
+      { key: 'pain', kind: 'choice', chapter: 'hurts', skipWhen: () => true },
+      { key: 'side', kind: 'choice', chapter: 'hurts', skipWhen: () => true },
+      { key: 'duration', kind: 'choice', chapter: 'hurts' },
     ];
     expect(stepAfter(steps, 0, true, {})).toBe(3);
     expect(stepAfter(steps, 3, false, {})).toBe(0);
@@ -54,24 +55,26 @@ describe('moving through the flow', () => {
 });
 
 describe('the header\'s path', () => {
-  test('four bars on the main path', () => {
-    expect(progressOf(V3_STEPS, at('goals'), sore).chapters).toHaveLength(4);
+  test('four bars on the main path, none on the welcome', () => {
+    expect(progressOf(V3_STEPS, at('pain'), sore).chapters).toHaveLength(4);
   });
 
-  test('on the first screen of a two-screen chapter its bar shows a quarter, and the rest have not started', () => {
-    const { chapters } = progressOf(V3_STEPS, at('goals'), sore);
-    expect(chapters[0]).toBeCloseTo(0.5 / 2);
+  test('on the chapter\'s screen i of n a bar shows (i - 0.5) / n, and the next chapter has not started', () => {
+    const { chapters } = progressOf(V3_STEPS, at('pain'), sore);
+    expect(chapters[0]).toBeCloseTo(0.5 / 4);
     expect(chapters.slice(1)).toEqual([0, 0, 0]);
+    expect(progressOf(V3_STEPS, at('side'), sore).chapters[0]).toBeCloseTo(1.5 / 4);
   });
 
-  test('on a chapter\'s last screen its bar is full, and it stays full', () => {
-    expect(progressOf(V3_STEPS, at('safety'), sore).chapters[0]).toBe(1);
-    expect(progressOf(V3_STEPS, at('pain'), sore).chapters.slice(0, 2)).toEqual([1, 1]);
+  test('on the chapter\'s last screen its bar is full, and it stays full', () => {
+    expect(progressOf(V3_STEPS, at('starting-point'), sore).chapters[0]).toBe(1);
+    expect(progressOf(V3_STEPS, at('duration'), sore).chapters.slice(0, 2)).toEqual([1, 0.5 / 4]);
   });
 
-  test('a chapter with fewer screens for this person fills sooner', () => {
-    expect(progressOf(V3_STEPS, at('pain'), fine).chapters[2]).toBeCloseTo(0.5 / 2);
-    expect(progressOf(V3_STEPS, at('pain'), sore).chapters[2]).toBeCloseTo(0.5 / 3);
+  test('a chapter with one screen for this person fills at once', () => {
+    const { chapters } = progressOf(V3_STEPS, at('starting-point'), fine);
+    expect(chapters[0]).toBe(1);
+    expect(progressOf(V3_STEPS, at('proof-research'), fine).chapters.slice(0, 2)).toEqual([1, 1]);
   });
 
   test('on the last screen all four bars are full', () => {
@@ -79,6 +82,12 @@ describe('the header\'s path', () => {
     expect(last.chapters).toEqual([1, 1, 1, 1]);
     expect(last.value).toBe(1);
     expect(last.at).toBe(last.of);
+  });
+
+  test('the loader draws the header, so its bar counts: 7 of 8 in the last chapter', () => {
+    const { chapters } = progressOf(V3_STEPS, at('building'), sore);
+    expect(chapters[3]).toBeGreaterThan(0.8);
+    expect(chapters[3]).toBeLessThan(1);
   });
 });
 
@@ -88,21 +97,22 @@ describe('a return to the flow', () => {
   });
 
   test('a step that no longer applies lands on the next that does', () => {
-    expect(landingIndex(V3_STEPS, 'first-session', { ...sore, 'first-session': 'done' })).toBe(at('pain'));
+    expect(landingIndex(V3_STEPS, 'safety', fine)).toBe(at('proof-research'));
   });
 
   test('a key this table does not have, or the first screen, lands nowhere', () => {
     expect(landingIndex(V3_STEPS, 'planMinutes', sore)).toBeNull();
-    expect(landingIndex(V3_STEPS, 'goals', sore)).toBeNull();
+    expect(landingIndex(V3_STEPS, 'welcome', sore)).toBeNull();
   });
 });
 
 describe('whether an answer is enough to go on', () => {
-  test('the pain map and a single choice are optional here, the rest write their own', () => {
+  test('the pain map and a single choice need a selection; a multi-select writes its own', () => {
     const step = (key: string) => V3_STEPS[at(key)];
-    expect(answered(step('pain'), {})).toBe(true);
-    expect(answered(step('role'), {})).toBe(true);
+    expect(answered(step('pain'), {})).toBe(false);
+    expect(answered(step('pain'), { pain: ['heel'] })).toBe(true);
+    expect(answered(step('role'), {})).toBe(false);
     expect(answered(step('safety'), {})).toBe(true);
-    expect(answered(step('goals'), {})).toBe(true);
+    expect(answered(step('name'), {})).toBe(true);
   });
 });

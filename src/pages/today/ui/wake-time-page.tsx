@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { scheduleFirstStep, setWakeMinutes, wakeMinutes } from '@/entities/notifications';
+import { firstStepTimeOfDay, scheduleFirstStep, setWakeMinutes } from '@/entities/notifications';
 import { colors, fonts, space, target } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { TimePicker } from '@/shared/ui/time-picker';
@@ -17,7 +17,7 @@ export function WakeTimePage() {
   const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const [minutes, setMinutes] = useState(() => wakeMinutes());
+  const [minutes, setMinutes] = useState(() => firstStepTimeOfDay());
 
   const save = () => {
     setWakeMinutes(minutes);

@@ -184,12 +184,11 @@ const WRITTEN: readonly Protocol[] = [
     // Free, and the paywall says so (`offer.freeLine`): the one routine that
     // helps most should never be behind the price.
     free: true,
-    steps: [
-      // One entry per foot rather than one entry switching at half. The switch
-      // is the point of the protocol, not an aside inside a longer move.
-      { exerciseId: 'fascia_stretch', seconds: 100 },
-      { exerciseId: 'fascia_stretch', seconds: 100 },
-    ],
+    // Open to somebody looking around before any purchase too: Home and the
+    // first session promise the free morning, and this is the same morning
+    // in the Library, under the same name.
+    everyone: true,
+    steps: [{ exerciseId: 'fascia_stretch', seconds: 200, switchAtHalf: true }],
   },
 ];
 

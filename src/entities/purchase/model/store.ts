@@ -9,17 +9,6 @@ import { isSampleOffer, isSamplePlan, sampleOffering, samplePricesOn, sampleShee
 import { noteSourceAnswer } from './trial-audience';
 
 /**
- * Which store the app talks to, decided once at startup.
- *
- * Three answers:
- *
- * - A key configured, on hardware or with the Test Store, gets RevenueCat.
- * - A simulator with no usable key reports the subscription as **live**, so the
- *   paywall cannot wall off development of everything behind it.
- * - Anything else gets the honest `unconfigured`, which grants nothing.
- */
-
-/**
  * The publishable RevenueCat keys, per platform.
  *
  * `EXPO_PUBLIC_` because they are inlined into the bundle at build time, which
@@ -114,27 +103,6 @@ if (__DEV__ && isSecretKey) {
 export const onSimulator = !Device.isDevice;
 
 /**
- * The paid product, handed out free, where it cannot be bought.
- *
- * StoreKit has no purchase flow on the simulator — there is no Apple ID signed
- * in to a sandbox — so without this, a simulator run is walled off from
- * everything past the paywall, which is most of the app.
- *
- * It reports `entitled` and `configured: false`, and those are not in tension.
- * `configured` answers "can this take money", which is no; `entitled` answers
- * "should the app be unlocked", which is yes. Keeping them apart is what stops
- * the paywall claiming a charge succeeded: `buy` still returns `unavailable`,
- * the sheet closes, and nobody is charged.
- *
- * This cannot reach a user: `Device.isDevice` is false only on a simulator or
- * emulator, and neither is something you can ship.
- */
-const simulator: Store = {
-  ...unconfigured,
-  entitled: () => true,
-};
-
-/**
  * Whether the store's own access, a pass aside, goes on past a date: the
  * RevenueCat adapter's `storeAccessOutlasts`, set by `pick` when that adapter
  * is the store. Never true without it.
@@ -157,22 +125,13 @@ function pick(): Store {
     try {
       const { revenueCatStore, storeAccessOutlasts } = require('./revenuecat') as typeof import('./revenuecat');
       storeOutlasts = storeAccessOutlasts;
-      // The real store, on a simulator too.
-      //
-      // This used to hand the simulator an unlocked copy, so the paywall could
-      // not wall off development once it became a hard gate. That made the
-      // paywall untestable: it never appeared. With a Test Store key the whole
-      // purchase works on a simulator — sheet, transaction, entitlement — so
-      // the way past the wall is to buy, exactly as it is on a device. The
-      // stand-in below still covers the case that actually locks you out, which
-      // is having no usable store at all.
       return revenueCatStore;
     } catch {
-      return onSimulator ? simulator : unconfigured;
+      return unconfigured;
     }
   }
 
-  return onSimulator ? simulator : unconfigured;
+  return unconfigured;
 }
 
 /**

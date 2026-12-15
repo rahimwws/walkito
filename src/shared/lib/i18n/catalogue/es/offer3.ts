@@ -54,9 +54,9 @@ export const OFFER3_ES = {
   'offer3.state.loading': 'Cargando precios…',
   'offer3.state.unreachableTitle': 'Ahora mismo no se puede conectar con la App Store.',
   'offer3.state.unreachableTitleAndroid': 'Ahora mismo no se puede conectar con Google Play.',
-  'offer3.state.unreachableBody': 'Revisa tu conexión e inténtalo de nuevo. No se ha cobrado nada.',
+  'offer3.state.unreachableBody': 'Revisa tu conexión e inténtalo de nuevo.',
   'offer3.state.noPlansTitle': 'Ahora mismo no hay precios disponibles.',
-  'offer3.state.noPlansBody': 'Inténtalo de nuevo en un momento, o sigue con el día 1 gratis.',
+  'offer3.state.noPlansBody': 'Inténtalo más tarde o sigue con las rutinas matutinas gratuitas.',
   'offer3.state.retry': 'Intentar de nuevo',
   'offer3.cancelSheet.hint': 'Un toque. Nos ayuda a arreglar lo que no está claro.',
   // The rail's middle row when no reminder can reach her (notifications

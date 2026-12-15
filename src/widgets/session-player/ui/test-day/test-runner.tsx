@@ -23,12 +23,15 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { planSettings } from '@/entities/program';
-import { bitepal, fonts, radius, stepsFor } from '@/shared/config';
+import { colors, derive, fonts, radius, stepsFor } from '@/shared/config';
+import type { ExerciseSide } from '@/shared/lib/exercise-side';
 import { useT } from '@/shared/lib/i18n';
-import { StepImage, StepPhotosModal, StepStrip } from '@/shared/ui/step-photos';
+import { Action } from '@/shared/ui/dawn';
+import { StepImage, StepPhotosModal, StepStage, useStepCycle } from '@/shared/ui/step-photos';
 
 import { TEST_PICTURES } from '../../config/test-pictures';
 import { playCountInCue } from '../../model/count-in-sound';
+import { mirroredFor } from '../../model/mirror';
 import {
   CALF_PACE_MS,
   balanceEyesOpen,
@@ -42,11 +45,11 @@ import {
   type Station,
 } from '../../model/test-day';
 import { CountIn } from '../player/count-in';
-import { Capsule, NUMERAL_SCALE, SIDE, TITLE_SCALE, TextButton as KitTextButton, cardStyle, ink, pastel } from '../player/kit';
+import { GUTTER, NUMERAL_SCALE, TITLE_SCALE, TextAction, dawnType, peach } from '../player/dawn-parts';
 import { StepList } from '../player/sheets';
 import { CountdownRing } from './countdown-ring';
 import { Stepper } from './stepper';
-import { BALANCE_EYES_OPEN_STEPS, TEST_META, testColor } from './test-meta';
+import { BALANCE_EYES_OPEN_STEPS, TEST_META } from './test-meta';
 
 /**
  * Where a test is.
@@ -69,8 +72,7 @@ export type TestRunnerProps = {
   station: Station;
   /** "Left leg - the sore one", for the tests stood on one leg. */
   legLabel: string | null;
-  /** Clips are filmed on the right foot; flipped for a left-leg test. */
-  mirrored: boolean;
+  side: ExerciseSide;
   /** How long the test may run, from `testWindowMs`. */
   windowMs: number;
   /** Straight into the count on arrival — the second calf leg, whose Start
@@ -104,7 +106,7 @@ export type TestRunnerProps = {
 export function TestRunner({
   station,
   legLabel,
-  mirrored,
+  side,
   windowMs,
   autoStart,
   active,
@@ -121,6 +123,7 @@ export function TestRunner({
   const meta = TEST_META[kind];
   const steps = kind === 'balance' && balanceEyesOpen(planSettings()) ? BALANCE_EYES_OPEN_STEPS : meta.steps;
   const max = fullMeasure(kind, windowMs);
+  const cycleCount = stepsFor(meta.clip)?.length ?? 0;
 
   const [stage, setStage] = useState<Stage>(autoStart ? 'counting' : 'ready');
   const [countFrom, setCountFrom] = useState<number | null>(() => (autoStart ? Date.now() : null));
@@ -132,6 +135,8 @@ export function TestRunner({
   const [value, setValue] = useState(0);
   /** The step photographs at full size, opened from the corner picture. */
   const [viewing, setViewing] = useState(false);
+
+  const cycle = useStepCycle(cycleCount, { running: stage === 'ready', resetKey: meta.clip });
 
   /** What the ring shows is left, 1 → 0. */
   const ring = useSharedValue(1);
@@ -280,42 +285,50 @@ export function TestRunner({
     setStage('ready');
   };
 
-  const color = testColor(kind);
   const photoSteps = stepsFor(meta.clip);
   const photos = photoSteps != null && photoSteps.length > 0;
-  const disc = Math.min(width - 96, height * 0.34, 300);
+  const stageWidth = Math.round(Math.min(width - GUTTER * 2, 360));
+  const stageHeight = Math.round(Math.min(stageWidth * 0.66, height * 0.3));
   const name = t(meta.name);
 
   if (stage === 'ready' || stage === 'confirm') {
     return (
       <View style={styles.root}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <Heading title={name} leg={legLabel} />
-
           {stage === 'ready' ? (
             <>
-              {photos ? (
-                <StepStrip exerciseId={meta.clip} mirrored={mirrored} gutter={SIDE - 4} style={styles.strip} />
-              ) : (
-                <View style={styles.pictureRow}>
-                  <View
-                    style={[styles.disc, { width: disc, height: disc, borderRadius: disc / 2, backgroundColor: pastel(color) }]}>
+              <View style={styles.peach}>
+                <Heading title={name} leg={legLabel} />
+                <View style={styles.art}>
+                  {photos ? (
+                    <StepStage
+                      exerciseId={meta.clip}
+                      index={cycle.index}
+                      onSelect={cycle.select}
+                      width={stageWidth}
+                      height={stageHeight}
+                      side={side}
+                      annotated
+                      caption={false}
+                    />
+                  ) : (
                     <Image
                       source={TEST_PICTURES[kind].full}
-                      style={[styles.picture, mirrored && styles.mirrored]}
+                      style={[{ width: stageWidth, height: stageHeight }, mirroredFor(side) && styles.mirrored]}
                       resizeMode="contain"
                       accessibilityIgnoresInvertColors
                     />
-                  </View>
+                  )}
                 </View>
-              )}
-              <View style={[styles.card, styles.steps]}>
+              </View>
+              <View style={styles.steps}>
                 <StepList steps={steps.map((key) => t(key))} />
               </View>
             </>
           ) : (
-            <>
-              <View style={[styles.card, styles.confirm]}>
+            <View style={styles.confirmBody}>
+              <Heading title={name} leg={legLabel} />
+              <View style={styles.confirm}>
                 <Text maxFontSizeMultiplier={TITLE_SCALE} style={styles.question} accessibilityLiveRegion="polite">
                   {kind === 'calf'
                     ? t('testday.confirm.raises', { count: value })
@@ -330,26 +343,26 @@ export function TestRunner({
               </View>
 
               {nextLeg != null && (
-                <View style={[styles.card, styles.next]}>
+                <View style={styles.next}>
                   <Text style={styles.nextTitle}>{t('testday.calf.otherTitle')}</Text>
                   <Text style={styles.nextLeg}>{nextLeg}</Text>
                   <Text style={styles.hint}>{t('testday.calf.otherBody')}</Text>
                 </View>
               )}
-            </>
+            </View>
           )}
         </ScrollView>
 
         <View style={[styles.dock, { paddingBottom: Math.max(insets.bottom, 16) }]}>
           {stage === 'ready' ? (
-            <Capsule label={t('testday.start')} onPress={start} />
+            <Action label={t('testday.start')} play onPress={start} />
           ) : (
             <>
-              <Capsule
+              <Action
                 label={nextLeg != null ? t('testday.start') : last ? t('testday.confirm.finish') : t('testday.confirm.next')}
                 onPress={() => onConfirm(value)}
               />
-              <KitTextButton label={t('testday.confirm.again')} onPress={restart} />
+              <TextAction label={t('testday.confirm.again')} quiet onPress={restart} />
             </>
           )}
         </View>
@@ -380,8 +393,9 @@ export function TestRunner({
 
   return (
     <View style={styles.root}>
-      {photos && <StepPhotosModal exerciseId={meta.clip} mirrored={mirrored} visible={viewing} onClose={() => setViewing(false)} />}
+      {photos && <StepPhotosModal exerciseId={meta.clip} side={side} visible={viewing} onClose={() => setViewing(false)} />}
       <ScrollView style={styles.flex} contentContainerStyle={styles.measure} showsVerticalScrollIndicator={false} bounces={false}>
+        <View style={styles.peachMeasure}>
         <View style={styles.measureHead}>
           <View style={styles.flex}>
             <Heading title={name} leg={legLabel} />
@@ -394,7 +408,7 @@ export function TestRunner({
             style={styles.thumb}>
             <View style={styles.video} pointerEvents="none">
               {photos ? (
-                <StepImage step={photoSteps![0]} width={THUMB_W} height={THUMB_H} mirrored={mirrored} />
+                <StepImage step={photoSteps![0]} width={THUMB_W} height={THUMB_H} side={side} />
               ) : (
                 <Image source={TEST_PICTURES[kind].thumb} style={styles.video} resizeMode="cover" accessibilityIgnoresInvertColors />
               )}
@@ -405,7 +419,7 @@ export function TestRunner({
         {/* Not one accessible element: the figure, its unit and the clock are
             read as the lines they are, not glued into an English sentence. */}
         <View style={styles.ringArea} accessibilityRole="timer">
-          <CountdownRing size={ringSize} stroke={10} left={ring} tone={{ fill: color, track: bitepal.track }}>
+          <CountdownRing size={ringSize} stroke={10} left={ring} tone={{ fill: colors.accent, track: ringTrack }}>
             <Text maxFontSizeMultiplier={NUMERAL_SCALE} style={styles.big} numberOfLines={1} adjustsFontSizeToFit>
               {kind === 'calf' ? reps : secondsLeft}
             </Text>
@@ -416,12 +430,13 @@ export function TestRunner({
               what a hold has reached, the figure its confirmation asks about. */}
           {kind === 'calf' ? (
             <View style={styles.clockChip} accessible accessibilityLabel={t('testday.timeLeft', { time: clockLabel(secondsLeft) })}>
-              <HugeiconsIcon icon={Clock01Icon} size={20} color={ink.grey} strokeWidth={2} />
+              <HugeiconsIcon icon={Clock01Icon} size={20} color={colors.text2} strokeWidth={2} />
               <Text style={styles.clock}>{clockLabel(secondsLeft)}</Text>
             </View>
           ) : (
             <Text style={styles.clock}>{t('testday.held', { n: measuredAt(kind, elapsed, windowMs) })}</Text>
           )}
+        </View>
         </View>
 
         {stage === 'paused' ? (
@@ -437,11 +452,11 @@ export function TestRunner({
       <View style={[styles.dock, { paddingBottom: Math.max(insets.bottom, 16) }]}>
         {stage === 'paused' ? (
           <>
-            <Capsule label={t('testday.paused.resume')} onPress={start} />
-            <KitTextButton label={t('testday.paused.restart')} onPress={restart} />
+            <Action label={t('testday.paused.resume')} play onPress={start} />
+            <TextAction label={t('testday.paused.restart')} quiet onPress={restart} />
           </>
         ) : (
-          <Capsule label={t('testday.stop')} onPress={stop} disabled={stage !== 'measuring'} />
+          <Action label={t('testday.stop')} onPress={stop} disabled={stage !== 'measuring'} />
         )}
       </View>
 
@@ -475,47 +490,65 @@ function Heading({ title, leg }: { title: string; leg: string | null }) {
 const THUMB_W = 104;
 const THUMB_H = 78;
 
+const ringTrack = derive(peach, (_hex, scheme) => (scheme === 'dark' ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.7)'));
+
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: ink.canvas },
+  root: { flex: 1, backgroundColor: colors.bg },
   flex: { flex: 1 },
-  content: { paddingHorizontal: SIDE - 4, paddingTop: 12, paddingBottom: 24 },
-  card: { ...cardStyle, padding: 20 },
-  title: { ...fonts.heavy(32, -0.8), color: ink.text, marginTop: 2 },
-  leg: { ...fonts.bold(19), color: bitepal.selected, marginTop: 2 },
-  pictureRow: { alignItems: 'center', marginTop: 20, marginBottom: 16 },
-  disc: { overflow: 'hidden', alignItems: 'center', justifyContent: 'flex-end' },
-  picture: { width: '88%', height: '88%' },
+  content: { paddingBottom: 24 },
+  peach: {
+    backgroundColor: peach,
+    borderBottomLeftRadius: 40,
+    borderBottomRightRadius: 40,
+    borderCurve: 'continuous',
+    paddingHorizontal: GUTTER,
+    paddingTop: 12,
+    paddingBottom: 24,
+    gap: 16,
+  },
+  art: { alignItems: 'center' },
+  title: { ...dawnType.title, color: colors.text, marginTop: 2 },
+  leg: { ...fonts.semibold(19), color: colors.accent, marginTop: 2 },
   mirrored: { transform: [{ scaleX: -1 }] },
-  strip: { flexGrow: 0, marginHorizontal: -(SIDE - 4), marginTop: 20, marginBottom: 16 },
-  steps: { gap: 12 },
-  question: { ...fonts.bold(26, -0.4), color: ink.text },
-  confirm: { marginTop: 24 },
+  steps: { paddingHorizontal: GUTTER, paddingTop: 28 },
+  confirmBody: { paddingHorizontal: GUTTER, paddingTop: 12 },
+  question: { ...dawnType.header, color: colors.text },
+  confirm: { marginTop: 32 },
   stepper: { marginTop: 20, alignItems: 'flex-start' },
-  hint: { ...fonts.regular(17), color: ink.grey, marginTop: 16 },
-  next: { marginTop: 16, gap: 4 },
-  nextTitle: { ...fonts.semibold(19), color: ink.text },
-  nextLeg: { ...fonts.regular(19), color: ink.text },
-  measure: { flexGrow: 1, paddingHorizontal: SIDE - 4, paddingTop: 12 },
+  hint: { ...dawnType.meta, color: colors.text2, marginTop: 16 },
+  next: { marginTop: 28, gap: 4, paddingTop: 20, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.separator },
+  nextTitle: { ...dawnType.bodyStrong, color: colors.text },
+  nextLeg: { ...dawnType.body, color: colors.text },
+  measure: { flexGrow: 1, paddingBottom: 12 },
+  peachMeasure: {
+    backgroundColor: peach,
+    borderBottomLeftRadius: 40,
+    borderBottomRightRadius: 40,
+    borderCurve: 'continuous',
+    paddingHorizontal: GUTTER,
+    paddingTop: 12,
+    paddingBottom: 28,
+  },
   measureHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 16 },
-  thumb: { width: THUMB_W, height: THUMB_H, borderRadius: radius.photo, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: ink.studio },
+  thumb: { width: THUMB_W, height: THUMB_H, borderRadius: radius.photo, borderCurve: 'continuous', overflow: 'hidden' },
   video: { flex: 1 },
-  ringArea: { ...cardStyle, flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 16, marginVertical: 16, padding: 20 },
+  ringArea: { alignItems: 'center', justifyContent: 'center', gap: 16, marginTop: 20 },
   /** Read from a couple of metres off, with the phone on the floor or a wall. */
   big: {
-    ...fonts.heavy(96, -3),
+    ...fonts.bold(96, -3),
     lineHeight: 104,
-    color: ink.text,
+    color: colors.accent,
     fontVariant: ['tabular-nums'],
     textAlign: 'center',
     alignSelf: 'stretch',
     paddingHorizontal: 24,
   },
-  unit: { ...fonts.medium(17), color: ink.grey, marginTop: -6 },
-  phase: { ...fonts.bold(19), color: bitepal.selected, marginTop: 6 },
+  unit: { ...fonts.medium(17), color: colors.text2, marginTop: -6 },
+  phase: { ...fonts.semibold(19), color: colors.accent, marginTop: 6 },
   clockChip: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  clock: { ...fonts.semibold(19), color: ink.grey, fontVariant: ['tabular-nums'] },
-  stopHint: { ...fonts.regular(17), color: ink.grey, paddingBottom: 12, textAlign: 'center' },
-  paused: { gap: 0, paddingBottom: 12, alignItems: 'center' },
-  pausedTitle: { ...fonts.semibold(19), color: ink.text },
-  dock: { paddingHorizontal: SIDE, paddingTop: 8, gap: 4, backgroundColor: ink.canvas },
+  clock: { ...fonts.semibold(19), color: colors.text2, fontVariant: ['tabular-nums'] },
+  stopHint: { ...dawnType.meta, color: colors.text2, paddingHorizontal: GUTTER, paddingTop: 20, paddingBottom: 12, textAlign: 'center' },
+  paused: { gap: 0, paddingHorizontal: GUTTER, paddingTop: 20, paddingBottom: 12, alignItems: 'center' },
+  pausedTitle: { ...dawnType.bodyStrong, color: colors.text },
+  dock: { paddingHorizontal: GUTTER, paddingTop: 8, gap: 4, backgroundColor: colors.bg },
 });

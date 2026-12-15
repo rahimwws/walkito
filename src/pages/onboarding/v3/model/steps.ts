@@ -23,19 +23,55 @@
 export type V3Answer = string | string[];
 export type V3Answers = Readonly<Record<string, V3Answer>>;
 
-/** The stretches of the flow, in order. The index is the `act` analytics value. */
-export const V3_CHAPTERS = ['start', 'session', 'you', 'week'] as const;
+/** The stretches of the flow, in order. The index is the `act` analytics value: 0 is the welcome, which has no bar. */
+export const V3_CHAPTERS = ['welcome', 'hurts', 'story', 'feet', 'plan'] as const;
 export type V3Chapter = (typeof V3_CHAPTERS)[number];
 
 /** What a screen is, as the spec's table names it (`onboarding_step_viewed.kind`). */
-export type V3StepKind = 'map' | 'choice' | 'multi' | 'slider' | 'exercise' | 'reveal';
+export type V3StepKind =
+  | 'hero'
+  | 'map'
+  | 'choice'
+  | 'multi'
+  | 'slider'
+  | 'summary'
+  | 'proof'
+  | 'story'
+  | 'exercise'
+  | 'reward'
+  | 'input'
+  | 'permission'
+  | 'loader'
+  | 'reveal';
 
-/**
- * The screens of the first run, in order: what she wants and the safety
- * question, then the free two minutes, and only after them the questions that
- * make the plan hers (all skippable) and the week it gives her.
- */
-export const V3_STEP_KEYS = ['goals', 'safety', 'first-session', 'pain', 'morningPain', 'role', 'plan-reveal'] as const;
+export const V3_STEP_KEYS = [
+  'welcome',
+  'pain',
+  'side',
+  'morningPain',
+  'starting-point',
+  'duration',
+  'safety',
+  'tried',
+  'proof-research',
+  'goals',
+  'role',
+  'day',
+  'runner',
+  'hands-on',
+  'toe',
+  'bunion',
+  'first-move',
+  'reward',
+  'name',
+  'wake',
+  'notify',
+  'planDays',
+  'equipment',
+  'source',
+  'building',
+  'plan-reveal',
+] as const;
 export type V3StepKey = (typeof V3_STEP_KEYS)[number];
 
 export type V3Step = {
@@ -45,9 +81,11 @@ export type V3Step = {
   chapter: V3Chapter;
   /** Stepped over, in both directions, when true for these answers. */
   skipWhen?: (answers: V3Answers) => boolean;
-  /** Drawn with the header but no back button, and not a place back goes to. */
+  /** Drawn with no header over it: only the welcome. Not one of the screens the bar measures. */
+  bare?: boolean;
+  /** Drawn with the header but no back button, and not a place back goes to: the loader. */
   noBack?: boolean;
-  /** May be passed without an answer: the header carries "Skip". */
+  /** May be passed without an answer. */
   optional?: boolean;
 };
 
@@ -70,22 +108,48 @@ export function safetyFlagged(answers: V3Answers): boolean {
   return Array.isArray(safety) && safety.some((value) => value !== 'none');
 }
 
-const painless = (answers: V3Answers) => !hurts(answers);
-
-/** The first free session is on record (or was passed on), so a return does not offer it again. */
-export function sessionSettled(answers: V3Answers): boolean {
-  const value = first(answers, 'first-session');
-  return value === 'done' || value === 'passed';
+/** "I can't right now" on the hands-on screen: no checks, no move. */
+export function handsOff(answers: V3Answers): boolean {
+  return first(answers, 'hands-on') === 'later';
 }
 
+const painless = (answers: V3Answers) => !hurts(answers);
+const walker = (answers: V3Answers) => first(answers, 'role') === 'walking';
+const runs = (answers: V3Answers) => ['running', 'both'].includes(first(answers, 'role') ?? '');
+
+/**
+ * The 25 screens of the main path, in order (26 rows: `day` and `runner` are
+ * the one screen 12, by role). `notify` is stepped over for somebody the
+ * system has already been asked (`notifyAsked`, set by the engine from the
+ * system's answer).
+ */
 export const V3_STEPS: readonly V3Step[] = [
-  { key: 'goals', kind: 'multi', chapter: 'start' },
-  { key: 'safety', kind: 'multi', chapter: 'start' },
-  { key: 'first-session', kind: 'exercise', chapter: 'session', noBack: true, skipWhen: sessionSettled },
-  { key: 'pain', kind: 'map', chapter: 'you', optional: true },
-  { key: 'morningPain', kind: 'slider', chapter: 'you', skipWhen: painless },
-  { key: 'role', kind: 'choice', chapter: 'you', optional: true },
-  { key: 'plan-reveal', kind: 'reveal', chapter: 'week' },
+  { key: 'welcome', kind: 'hero', chapter: 'welcome', bare: true },
+  { key: 'pain', kind: 'map', chapter: 'hurts' },
+  { key: 'side', kind: 'choice', chapter: 'hurts', skipWhen: painless },
+  { key: 'morningPain', kind: 'slider', chapter: 'hurts', skipWhen: painless },
+  { key: 'starting-point', kind: 'summary', chapter: 'hurts' },
+  { key: 'duration', kind: 'choice', chapter: 'story', skipWhen: painless },
+  { key: 'safety', kind: 'multi', chapter: 'story', skipWhen: painless },
+  { key: 'tried', kind: 'multi', chapter: 'story', skipWhen: painless },
+  { key: 'proof-research', kind: 'proof', chapter: 'story' },
+  { key: 'goals', kind: 'multi', chapter: 'feet' },
+  { key: 'role', kind: 'choice', chapter: 'feet' },
+  { key: 'day', kind: 'choice', chapter: 'feet', skipWhen: (answers) => !walker(answers) },
+  { key: 'runner', kind: 'choice', chapter: 'feet', skipWhen: (answers) => !runs(answers) },
+  { key: 'hands-on', kind: 'story', chapter: 'feet' },
+  { key: 'toe', kind: 'choice', chapter: 'feet', skipWhen: handsOff },
+  { key: 'bunion', kind: 'choice', chapter: 'feet', skipWhen: handsOff },
+  { key: 'first-move', kind: 'exercise', chapter: 'feet', skipWhen: (answers) => handsOff(answers) || safetyFlagged(answers) },
+  { key: 'reward', kind: 'reward', chapter: 'feet', skipWhen: handsOff },
+  { key: 'name', kind: 'input', chapter: 'plan', optional: true },
+  { key: 'wake', kind: 'input', chapter: 'plan' },
+  { key: 'notify', kind: 'permission', chapter: 'plan', skipWhen: (answers) => first(answers, 'notifyAsked') === 'yes' },
+  { key: 'planDays', kind: 'choice', chapter: 'plan' },
+  { key: 'equipment', kind: 'multi', chapter: 'plan' },
+  { key: 'source', kind: 'choice', chapter: 'plan' },
+  { key: 'building', kind: 'loader', chapter: 'plan', noBack: true },
+  { key: 'plan-reveal', kind: 'reveal', chapter: 'plan' },
 ];
 
 /**
@@ -107,7 +171,7 @@ export const V3_SEED: V3Answers = {
  */
 export function answersAfter(answers: V3Answers, key: string, value: V3Answer): V3Answers {
   const next: Record<string, V3Answer> = { ...answers, [key]: value };
-  if (key === 'pain' && !hurts(next)) delete next.morningPain;
+  if (key === 'pain' && !hurts(next)) for (const gone of ['side', 'morningPain', 'duration', 'safety', 'tried']) delete next[gone];
   if (key === 'role' && JSON.stringify(answers.role) !== JSON.stringify(value)) {
     delete next.day;
     delete next.runner;
@@ -116,5 +180,5 @@ export function answersAfter(answers: V3Answers, key: string, value: V3Answer): 
 }
 
 /** The answers worth a chart (`onboarding_answered`). Nothing about a body. */
-export const V3_ANSWERS_TRACKED = ['role'] as const;
+export const V3_ANSWERS_TRACKED = ['source', 'role', 'runner'] as const;
 export type V3TrackedAnswer = (typeof V3_ANSWERS_TRACKED)[number];

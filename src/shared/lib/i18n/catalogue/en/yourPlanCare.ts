@@ -1,0 +1,26 @@
+import type { SourceEntry } from '../entry';
+
+export const yourPlanCare = {
+  'yourPlanCare.welcome': 'Do your [first steps] hurt?',
+  'yourPlanCare.promise': 'Your first session is free: {duration} of seated exercises. No subscription needed.',
+  'yourPlanCare.setup': 'Questions · {time}',
+  'yourPlanCare.where': '{place} · {duration}',
+  'yourPlanCare.week': 'Weekly target: {rhythm}',
+  'yourPlanCare.today': 'Today · Free · {duration}',
+  'yourPlanCare.seated': 'Start with a seated stretch for the sole of your foot.',
+  'yourPlanCare.ball': 'Stretch your foot while seated, then roll it over your ball.',
+  'yourPlanCare.noBall': 'No ball needed: a seated foot stretch, then a big toe lift.',
+  'yourPlanCare.checkIn': 'Today · Free check-in',
+  'yourPlanCare.rest': 'Rest today. You can track how your feet feel without exercising.',
+  'yourPlanCare.doctor': 'Rest and check with a doctor before exercising.',
+  'yourPlanCare.tomorrow': 'Tomorrow morning · Free',
+  'yourPlanCare.wake': 'Tomorrow, {time} · Free',
+  'yourPlanCare.morning': 'Rate your first steps. If it feels comfortable, you can then move gently while seated for {duration}.',
+  'yourPlanCare.three': 'Check in each of the next three mornings to compare your ratings.',
+  'yourPlanCare.subscription': 'With a subscription',
+  'yourPlanCare.check': 'More plan sessions and a first Foot Check planned for {date}.',
+  'yourPlanCare.sessions': 'Access to ongoing plan sessions and Foot Checks.',
+  'yourPlanCare.review': 'Look back at your morning ratings to see what’s changed, if anything.',
+  'yourPlanCare.noCharge': 'You can continue for free. No charge now.',
+  'yourPlanCare.options': 'See subscription plans',
+} as const satisfies Record<string, SourceEntry>;

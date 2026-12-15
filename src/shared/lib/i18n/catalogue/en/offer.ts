@@ -192,7 +192,7 @@ export const OFFER_EN = {
    * never a "free" column: there is no way into the app without buying. */
   'offer.plans.tableTitle': 'What you get',
   'offer.plans.rowPlan': 'A daily plan that adapts to you',
-  'offer.plans.rowSessions': 'Every guided session, with video',
+  'offer.plans.rowSessions': 'All guided sessions, step by step',
   'offer.plans.rowTests': 'A progress test every two weeks',
   'offer.plans.rowMorning': 'The morning stretch',
   /** The button, and the line under it: what is charged, when it renews,
@@ -268,8 +268,8 @@ export const OFFER_EN = {
   'widgets.sessionLockedBody':
     'Everything you logged is still here to read. To run sessions again, pick up where you left off.',
   'widgets.sessionLockedCta': 'See your options',
-  'widgets.sessionLookingTitle': 'Day 1 is the free session',
-  'widgets.sessionLookingBody': 'Every other session opens once you choose a plan. Your plan and its exercises are yours to look at now.',
+  'widgets.sessionLookingTitle': 'Part of your personal plan',
+  'widgets.sessionLookingBody': 'The first session and both morning routines stay free. A plan unlocks guided daily sessions and progress checks.',
   'widgets.sessionLookingCta': 'See plans',
 
   // ── Test day: the results ────────────────────────────────────────────────
@@ -320,7 +320,7 @@ export const OFFER_EN = {
   'widgets.sessionDoneSpoken': 'Done',
 
   // ── Session player: the card and the transport ───────────────────────────
-  'widgets.clipFailed': 'Video didn’t load. The instructions still apply.',
+  'widgets.clipFailed': 'Use the written steps below.',
   'widgets.lockScreenHint': 'Lock your phone - the timer keeps going',
   'widgets.expandDemo': 'Expand demonstration',
   'widgets.collapseDemo': 'Collapse demonstration',
@@ -337,7 +337,7 @@ export const OFFER_EN = {
   'widgets.sessionDoneTitle': 'Nice work.',
   /** Stopped on a pain report at or above six. It counts, and it says so. */
   'widgets.sessionStoppedTitle': 'Stopping here.',
-  'widgets.sessionStoppedBlurb': 'It still counts as today’s session. Tomorrow starts one step back.',
+  'widgets.sessionStoppedBlurb': 'Only finished moves count. Your next session will be lighter.',
 
   // ── Session player: "it hurts" ───────────────────────────────────────────
   'widgets.painButton': 'It hurts',
@@ -345,7 +345,7 @@ export const OFFER_EN = {
   'widgets.painCarryOn': 'Carry on gently. Stop if it climbs.',
   'widgets.painPick': 'Tap a number to see what happens next.',
   'widgets.painLowHint': 'Mild discomfort is fine in this work. The session carries on from where you paused - just go gently, and tap the plaster again if it climbs.',
-  'widgets.painHighHint': 'That’s too much to train through. We’ll end the session here - it still counts for today - and tomorrow’s plan will be one step lighter.',
+  'widgets.painHighHint': 'Stop here. Only finished moves count. Your next session will be lighter.',
   'widgets.painResume': 'Carry on gently',
   'widgets.painEnd': 'End the session',
   'widgets.painCancel': 'Never mind',

@@ -1,83 +1,61 @@
 #!/usr/bin/env node
-/**
- * Native dependencies that download their own binaries actually have them.
- *
- * Bun does not run a dependency's lifecycle scripts unless the package is
- * listed in `trustedDependencies`. `@shopify/react-native-skia` downloads its
- * prebuilt `.xcframework`s in a `postinstall`, so without that entry the
- * install succeeds, `tsc` passes, the tests pass — and `pod install` dies on
- * EAS twenty minutes into the queue with "Skia prebuilt binaries not found".
- *
- * Checked as an artifact on disk rather than by asking bun what it blocked.
- * `bun pm untrusted` reports the *last install*, so once the scripts have run
- * it reports nothing even if `trustedDependencies` has since been deleted —
- * a check that passes whether or not the repository is correct. This one looks
- * at whether the files are there, which is the thing the build needs.
- */
+import { statSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join, relative, resolve } from 'node:path';
 
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join, resolve } from 'node:path';
-
-const ROOT = resolve(import.meta.dirname, '..');
-
-/** Packages whose install is only half-done until these files appear. */
-const EXPECTS = [
-  {
-    package: '@shopify/react-native-skia',
-    dir: 'libs/ios',
-    matches: (name) => name.endsWith('.xcframework'),
-    describe: 'prebuilt Skia binaries for iOS',
-  },
-  {
-    package: '@shopify/react-native-skia',
-    dir: 'libs/android',
-    matches: (name) => name.length > 0,
-    describe: 'prebuilt Skia binaries for Android',
-  },
-];
-
-const trusted = new Set(
-  JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).trustedDependencies ?? [],
-);
-
+const root = resolve(import.meta.dirname, '..');
+const app = createRequire(join(root, 'package.json'));
 const problems = [];
+const common = ['libskia', 'libsvg', 'libskshaper', 'libskparagraph', 'libskunicode_core', 'libskottie', 'libsksg'];
+const apple = [...common, 'libskunicode_libgrapheme'];
+const android = [...common, 'libskunicode_icu', 'libjsonreader'];
 
-for (const expect of EXPECTS) {
-  const dir = join(ROOT, 'node_modules', expect.package, expect.dir);
-  const found = existsSync(dir) ? readdirSync(dir).filter(expect.matches) : [];
+function check(file) {
+  const stat = statSync(file, { throwIfNoEntry: false });
+  if (!stat?.isFile() || stat.size === 0) problems.push(`Missing or empty: ${relative(root, file)}`);
+}
 
-  if (found.length === 0) {
-    problems.push(
-      `${expect.package}: no ${expect.describe} in ${expect.dir}/.\n` +
-        (trusted.has(expect.package)
-          ? '    It is in trustedDependencies, so the postinstall ran and failed — ' +
-            'check the network and reinstall.'
-          : `    Add "${expect.package}" to trustedDependencies in package.json, ` +
-            'then reinstall. Bun blocks lifecycle scripts without it.'),
-    );
-  } else {
-    console.log(`${expect.package.padEnd(32)} ${expect.dir.padEnd(14)} ${found.length} file(s)`);
+function checkSkia() {
+  const skia = createRequire(app.resolve('@shopify/react-native-skia/package.json'));
+  const { dependencies } = skia('./package.json');
+  const platforms = {
+    'react-native-skia-apple-ios': ['ios-arm64_arm64e', 'ios-arm64_arm64e_x86_64-simulator'],
+    'react-native-skia-apple-macos': ['macos-arm64_x86_64'],
+    'react-native-skia-android': ['arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64'],
+  };
+  for (const [name, slices] of Object.entries(platforms)) {
+    const manifest = skia.resolve(`${name}/package.json`);
+    const { version } = skia(manifest);
+    if (version !== dependencies[name]) {
+      problems.push(`${name}: installed ${version}, Skia requires ${dependencies[name]}`);
+    }
+    const libs = join(dirname(manifest), 'libs');
+    const isAndroid = name === 'react-native-skia-android';
+    const archives = isAndroid ? android : apple;
+    for (const library of archives) {
+      const dir = isAndroid ? libs : join(libs, `${library}.xcframework`);
+      if (!isAndroid) check(join(dir, 'Info.plist'));
+      for (const slice of slices) check(join(dir, slice, `${library}.a`));
+    }
+    console.log(`${name}@${version}: checked ${archives.length * slices.length} archives`);
   }
 }
 
-// A package that needs its scripts but is not trusted will pass the check above
-// on a machine where the files happen to be left over from an earlier install.
-// The declaration is what CI installs from, so it is checked separately.
-for (const expect of EXPECTS) {
-  if (!trusted.has(expect.package)) {
-    problems.push(
-      `${expect.package} is not in trustedDependencies. Even if its files are ` +
-        'present here, a fresh install on EAS will not produce them.',
-    );
-    break;
-  }
+try {
+  checkSkia();
+} catch (error) {
+  problems.push(error.message);
+}
+
+const { expo } = app('./app.json');
+const adaptive = expo.android.adaptiveIcon;
+for (const path of [expo.icon, adaptive.foregroundImage, adaptive.backgroundImage, adaptive.monochromeImage]) {
+  check(resolve(root, path));
 }
 
 if (problems.length > 0) {
-  console.error(`\n${problems.length} native dependency problem(s):\n`);
-  for (const line of problems) console.error(`  ${line}`);
-  console.error('');
-  process.exit(1);
+  console.error(`Native dependency problems:\n${problems.join('\n')}`);
+  process.exitCode = 1;
+} else {
+  console.log('Skia archives and native app icons are present.');
 }
-
-console.log('\nEvery native dependency has its binaries.');

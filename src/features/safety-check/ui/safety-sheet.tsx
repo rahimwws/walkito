@@ -24,7 +24,7 @@ import { REPLAY_MASK } from '@/shared/ui/replay-mask';
  */
 type Tier = 'A' | 'B1' | 'B2';
 
-const ITEMS: readonly { key: Key; tier: Tier }[] = [
+const ITEMS = [
   { key: 'safety.a1', tier: 'A' },
   { key: 'safety.a2', tier: 'A' },
   { key: 'safety.a3', tier: 'A' },
@@ -37,17 +37,19 @@ const ITEMS: readonly { key: Key; tier: Tier }[] = [
   { key: 'safety.c3', tier: 'B2' },
   { key: 'safety.c4', tier: 'B2' },
   { key: 'safety.c5', tier: 'B2' },
-];
+] as const satisfies readonly { key: Key; tier: Tier }[];
 
-const RESULT: Record<Tier | 'none', Key> = {
+type SafetyKey = (typeof ITEMS)[number]['key'];
+
+const RESULT = {
   A: 'safety.resultA',
   B1: 'safety.resultB1',
   B2: 'safety.resultB2',
   none: 'safety.resultNone',
-};
+} as const satisfies Record<Tier | 'none', Key>;
 
 /** The worst tier among the picked items. */
-function tierOf(picked: ReadonlySet<Key>): Tier | 'none' {
+function tierOf(picked: ReadonlySet<SafetyKey>): Tier | 'none' {
   const tiers = ITEMS.filter((item) => picked.has(item.key)).map((item) => item.tier);
   if (tiers.includes('A')) return 'A';
   if (tiers.includes('B1')) return 'B1';
@@ -61,16 +63,16 @@ export function SafetySheet({ visible, onClose }: { visible: boolean; onClose: (
   const meter = meterColors[scheme];
   const insets = useSafeAreaInsets();
   const t = useT();
-  const [picked, setPicked] = useState<ReadonlySet<Key>>(new Set());
+  const [picked, setPicked] = useState<ReadonlySet<SafetyKey>>(() => new Set<SafetyKey>());
   const [result, setResult] = useState<Tier | 'none' | null>(null);
 
   useEffect(() => {
     if (!visible) return;
-    setPicked(new Set());
+    setPicked(new Set<SafetyKey>());
     setResult(null);
   }, [visible]);
 
-  const toggle = (key: Key) => {
+  const toggle = (key: SafetyKey) => {
     Haptics.selectionAsync();
     setPicked((previous) => {
       const next = new Set(previous);

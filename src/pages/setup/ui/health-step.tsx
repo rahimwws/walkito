@@ -1,16 +1,9 @@
+import SquareLock02Icon from '@hugeicons/core-free-icons/SquareLock02Icon';
+import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
-import { LockSimpleIcon } from 'phosphor-react-native/src/icons/LockSimple';
-import { useEffect, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, {
-  Easing,
-  FadeIn,
-  ReduceMotion,
-  useAnimatedStyle,
-  useSharedValue,
-  withDelay,
-  withTiming,
-} from 'react-native-reanimated';
+import { useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 
 import {
   connectHealth,
@@ -19,11 +12,12 @@ import {
   type HealthOutcome,
   type HealthSummary,
 } from '@/entities/health';
-import { PRIMARY, fonts, meterColors, palette } from '@/shared/config';
+import { fonts, meterColors, palette } from '@/shared/config';
 import { useT, type Translate } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
 import { FluentIcon } from '@/shared/ui/fluent-icon';
-import { PrimaryButton } from '@/shared/ui/primary-button';
+import { Action } from '@/shared/ui/dawn';
+import { REPLAY_MASK } from '@/shared/ui/replay-mask';
 
 /** The figures we ask for, in the order Apple's own sheet lists them — only
  * the ones this platform's store is asked for (`SUMMARY_FIELDS`): Health
@@ -48,24 +42,6 @@ export type HealthStepProps = {
   onSkip: () => void;
 };
 
-/**
- * The Health permission ask.
- *
- * Structured the way the category leaders do it: say what is wanted and why in
- * one breath, show the exact switches Apple is about to present, then a single
- * button — and immediately under it, the promise about where the data goes.
- * That last line is not decoration. It is the objection every user has at this
- * exact moment, and answering it before they can voice it is the difference
- * between a grant and a decline.
- *
- * The switches are a preview, not a control. Apple owns the actual decision
- * and presents its own sheet, so these are not touchable — they flick on by
- * themselves as the screen arrives, showing the state the user is being asked
- * to agree to. Three dead grey switches above a permission ask read as "here
- * is what you do not have"; three settling into place read as "here is what
- * this turns on". The *values* beside them stay blank until Health actually
- * answers, so nothing here ever claims a reading we have not taken.
- */
 export function HealthStep({ name, summary, onConnected, onNext, onSkip }: HealthStepProps) {
   const scheme = useColorScheme();
   const colors = palette[scheme];
@@ -80,7 +56,7 @@ export function HealthStep({ name, summary, onConnected, onNext, onSkip }: Healt
   const connected = summary != null;
 
   /**
-   * The one line under the switches, in the slot the unavailable notice
+   * The one line under the readings, in the slot the unavailable notice
    * already owned.
    *
    * A decline and an empty account used to be the same three nulls and the
@@ -100,7 +76,6 @@ export function HealthStep({ name, summary, onConnected, onNext, onSkip }: Healt
   const connect = async () => {
     if (busy || connected) return;
     setBusy(true);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     // Apple never reports which read scopes were denied, so "asked" is all we
     // can know. The read that follows is what actually decides whether we got
     // anything, and nulls are a perfectly good answer.
@@ -120,7 +95,7 @@ export function HealthStep({ name, summary, onConnected, onNext, onSkip }: Healt
   };
 
   return (
-    <View style={styles.wrap}>
+    <ScrollView contentContainerStyle={styles.wrap} showsVerticalScrollIndicator={false} {...REPLAY_MASK}>
       <Text style={[styles.title, { color: colors.foreground }]}>
         {name.trim().length > 0
           ? t('onboarding.health.askNamed', { name: name.trim() })
@@ -130,7 +105,7 @@ export function HealthStep({ name, summary, onConnected, onNext, onSkip }: Healt
         {t(Platform.OS === 'android' ? 'onboarding.health.askBlurbAndroid' : 'onboarding.health.askBlurb')}
       </Text>
 
-      <View style={[styles.card, { backgroundColor: colors.card }]}>
+      <View style={styles.card}>
         {ROWS.map((row, i) => {
           const value = summary?.[row.key] ?? null;
           return (
@@ -153,22 +128,13 @@ export function HealthStep({ name, summary, onConnected, onNext, onSkip }: Healt
                     : formatValue(t, row.key, value)}
                 </Animated.Text>
               )}
-              <Switch index={i} track={meter.track} />
             </View>
           );
         })}
       </View>
 
       <View style={styles.actions}>
-        {/* One button, and it always says "Continue". App Review rejected the
-            earlier "Connect to Health" with a "Skip for now" beside it
-            (guideline 5.1.1(iv)): a screen before a permission request may
-            explain, but it must not steer the answer, and it must always lead
-            to the request itself. So the first press opens the system sheet,
-            whatever the person chooses there is the answer, and the same
-            button then carries on. With Health unavailable, or once it has
-            been asked, it simply goes on. */}
-        <PrimaryButton
+        <Action
           label={
             busy
               ? t(Platform.OS === 'android' ? 'onboarding.health.openingAndroid' : 'onboarding.health.opening')
@@ -191,7 +157,7 @@ export function HealthStep({ name, summary, onConnected, onNext, onSkip }: Healt
           </Pressable>
         )}
         <View style={styles.promise}>
-          <LockSimpleIcon size={14} color={meter.caption} weight="fill" />
+          <HugeiconsIcon icon={SquareLock02Icon} size={19} color={meter.caption} strokeWidth={2} />
           <Text style={[styles.promiseText, { color: meter.caption }]}>
             {t('onboarding.health.promise')}
           </Text>
@@ -202,7 +168,7 @@ export function HealthStep({ name, summary, onConnected, onNext, onSkip }: Healt
           </Text>
         )}
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -220,98 +186,45 @@ function formatValue(
   return t('onboarding.health.bpm', { value });
 }
 
-/** Staggered so the three read as one gesture settling rather than three
- * things happening at once. */
-const SWITCH_STAGGER_MS = 110;
-
-function Switch({ index, track }: { index: number; track: string }) {
-  const value = useSharedValue(0);
-
-  useEffect(() => {
-    value.value = withDelay(
-      260 + index * SWITCH_STAGGER_MS,
-      withTiming(1, {
-        duration: 320,
-        easing: Easing.bezier(0.23, 1, 0.32, 1),
-        reduceMotion: ReduceMotion.System,
-      }),
-    );
-  }, [index, value]);
-
-  const trackStyle = useAnimatedStyle(() => ({
-    backgroundColor: value.value > 0.5 ? PRIMARY : track,
-    opacity: 0.4 + value.value * 0.6,
-  }));
-  const knobStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: value.value * 16 }],
-  }));
-
-  return (
-    <Animated.View style={[styles.switch, trackStyle]}>
-      <Animated.View style={[styles.knob, knobStyle]} />
-    </Animated.View>
-  );
-}
-
 const styles = StyleSheet.create({
   wrap: {
-    flex: 1,
+    flexGrow: 1,
+    gap: 12,
     paddingTop: 8,
   },
   title: {
-    ...fonts.bold(28, -0.7),
-    lineHeight: 34,
+    ...fonts.bold(30, -0.8),
   },
   blurb: {
-    marginTop: 10,
-    ...fonts.regular(16),
-    lineHeight: 23,
+    ...fonts.regular(19),
   },
-  card: {
-    marginTop: 28,
-    borderRadius: 20,
-    borderCurve: 'continuous',
-    overflow: 'hidden',
-  },
+  card: { paddingVertical: 12 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    height: 56,
-    paddingHorizontal: 16,
+    minHeight: 58,
+    paddingVertical: 10,
   },
   rowLabel: {
     flex: 1,
-    ...fonts.semibold(16),
+    ...fonts.semibold(17),
   },
-  rowValue: fonts.medium(14),
-  switch: {
-    width: 38,
-    height: 22,
-    borderRadius: 11,
-    padding: 3,
-    justifyContent: 'center',
-  },
-  knob: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    backgroundColor: '#FFFFFF',
-  },
+  rowValue: { ...fonts.medium(17), flexShrink: 1, maxWidth: '48%', textAlign: 'right' },
   actions: {
     marginTop: 'auto',
     // Clear of the home indicator. Pinned flush to the bottom the promise read
     // as a caption falling off the screen rather than as part of the ask.
-    marginBottom: 28,
-    gap: 14,
+    marginBottom: 4,
+    gap: 10,
   },
   skip: { alignItems: 'center', paddingVertical: 10 },
-  skipText: fonts.semibold(15, -0.2),
+  skipText: fonts.semibold(17, -0.2),
   promise: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
   },
-  promiseText: fonts.medium(13),
+  promiseText: { ...fonts.regular(17), flexShrink: 1 },
 });

@@ -1,15 +1,14 @@
 import BulbIcon from '@hugeicons/core-free-icons/BulbIcon';
 import Calendar03Icon from '@hugeicons/core-free-icons/Calendar03Icon';
 import Mail01Icon from '@hugeicons/core-free-icons/Mail01Icon';
-import * as Haptics from 'expo-haptics';
 import { useEffect, useState } from 'react';
-import { Switch } from 'react-native';
 
 import { fetchEmailPrefs, setEmailPrefs, unsubscribeAllEmails, useProfileEmail, type EmailPrefs } from '@/entities/profile';
-import { bitepal, bodyColors, colors } from '@/shared/config';
+import { colors } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
-import { GroupedRow, GroupedSection } from '@/shared/ui/grouped-list';
+
+import { Row, Section, SwitchRow } from './dawn-list';
 
 /**
  * Settings → Email: the address, two switches, and a way out of everything.
@@ -41,7 +40,6 @@ export function EmailSettings() {
 
   const change = (next: { tips?: boolean; weekly?: boolean }) => {
     if (prefs == null || prefs === 'loading') return;
-    Haptics.selectionAsync();
     const before = prefs;
     const after: EmailPrefs = {
       ...prefs,
@@ -68,53 +66,25 @@ export function EmailSettings() {
 
   const address = prefs != null && prefs !== 'loading' ? prefs.email : localEmail;
   const ready = prefs != null && prefs !== 'loading';
+  if (!address && !ready) return null;
 
   return (
-    <GroupedSection title={t('settings.email.section')}>
-      <GroupedRow
+    <Section title={t('settings.email.section')}>
+      <Row
         icon={Mail01Icon}
-        tone={bodyColors.calf}
         label={address.length === 0 ? t('settings.email.none') : t('settings.email.address', { email: address })}
         hint={prefs !== 'loading' && prefs == null && address.length > 0 ? t('settings.email.unavailable') : undefined}
       />
+      {ready && <SwitchRow icon={BulbIcon} label={t('settings.email.tips')} value={prefs.tips} onChange={(on) => change({ tips: on })} />}
       {ready && (
-        <GroupedRow
-          icon={BulbIcon}
-          tone={bodyColors.toes}
-          label={t('settings.email.tips')}
-          accessory={
-            <Switch
-              value={prefs.tips}
-              trackColor={{ true: bitepal.selected }}
-              thumbColor="#FFFFFF"
-              accessibilityLabel={t('settings.email.tips')}
-              onValueChange={(on) => change({ tips: on })}
-            />
-          }
-        />
-      )}
-      {ready && (
-        <GroupedRow
-          icon={Calendar03Icon}
-          tone={bodyColors.arch}
-          label={t('settings.email.weekly')}
-          accessory={
-            <Switch
-              value={prefs.weekly}
-              trackColor={{ true: bitepal.selected }}
-              thumbColor="#FFFFFF"
-              accessibilityLabel={t('settings.email.weekly')}
-              onValueChange={(on) => change({ weekly: on })}
-            />
-          }
-        />
+        <SwitchRow icon={Calendar03Icon} label={t('settings.email.weekly')} value={prefs.weekly} onChange={(on) => change({ weekly: on })} />
       )}
       {ready &&
         (prefs.unsubscribed ? (
-          <GroupedRow label={t('settings.email.unsubscribed')} />
+          <Row label={t('settings.email.unsubscribed')} />
         ) : (
-          <GroupedRow label={t('settings.email.unsubscribeAll')} labelColor={colors.text2} onPress={leave} />
+          <Row label={t('settings.email.unsubscribeAll')} labelColor={colors.text2} onPress={leave} />
         ))}
-    </GroupedSection>
+    </Section>
   );
 }

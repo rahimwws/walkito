@@ -31,6 +31,7 @@ export {
   onAppOpen,
   planWindow,
   refresh,
+  setReminderEnabled,
   scheduledPushDates,
   type PlanOptions,
   type PlannedItem,
@@ -84,13 +85,17 @@ export {
 export {
   devFirstStep,
   firstStepDueAt,
+  firstStepPendingAt,
+  firstStepTimeOfDay,
   firstStepDueNow,
   firstStepHandled,
   isFirstStepTap,
   markFirstStepHandled,
   layFirstStepIfOwed,
   scheduleFirstStep,
+  setFirstStepTime,
   setFirstStepReady,
+  upcomingFirstStep,
   useFirstStepReady,
 } from './model/first-step-push';
 export { PREVIEW_KIND, previewNotification, type PreviewOptions } from './model/preview';
@@ -117,7 +122,9 @@ export {
 export { DAY_ONE_REMINDERS, dayOneMessage } from './model/day-one';
 export { notificationOpenOf, notificationTimeMs, type NotificationOpen } from './model/tapped';
 export { offerPushesAllowed, setOfferPushes, useOfferPushes, withholdOfferPushes } from './model/offer-prefs';
-export { firstStepOwed } from './model/first-step';
+export { reminderEnabled, useReminderEnabled, type Reminder } from './model/reminder-prefs';
+export { trialReminderAt, TRIAL_REMINDER_DAYS } from './model/renewal-alert';
+export { firstStepMinutes, firstStepOwed, firstStepRetimed, minutesOfDay, planReminderMinutes } from './model/first-step';
 export {
   LAST_TRIAL_PUSH_DAY,
   TRIAL_WEEK_DAYS,

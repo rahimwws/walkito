@@ -1,7 +1,6 @@
-import * as Haptics from 'expo-haptics';
 import { useNavigation } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   ReduceMotion,
@@ -12,16 +11,13 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
+import { colors } from '@/shared/config';
 import { useT, type Key } from '@/shared/lib/i18n';
 import { useSheetHandlers, useSheetRoute } from '@/shared/lib/sheet-route';
 import { kv } from '@/shared/lib/storage';
-import { useColorScheme } from '@/shared/lib/theme';
-import { useOnboardingArm } from '@/shared/lib/onboarding-arm';
-import { SheetScreen } from '@/shared/ui/sheet';
 
-import { QuestionV3, cancelSheetV3 } from './v3/cancel-question-v3';
-import { pw } from './v3/look-v3';
+import { QuestionDawn, cancelSheetDawn } from './dawn/cancel-question-dawn';
+import { GUTTER } from './dawn/look';
 
 /**
  * The answers, by their analytics values (never renamed: each is a series in
@@ -116,56 +112,14 @@ function CancelQuestionRoute({ visible, onAnswer }: Omit<Props, 'inModal'>) {
 export function CancelQuestionScreen() {
   const handlers = useSheetHandlers<Handlers>(ROUTE);
   const navigation = useNavigation();
-  const v3 = useOnboardingArm() === 'v3';
   const answer = (reason: CancelReason) => {
     handlers()?.answer(reason);
     navigation.goBack();
   };
-  if (v3) {
-    return (
-      <ScrollView style={[styles.v3Root, { backgroundColor: pw.page }]} contentContainerStyle={styles.v3Body}>
-        <QuestionV3 reasons={REASONS} onAnswer={answer} />
-      </ScrollView>
-    );
-  }
   return (
-    <SheetScreen>
-      <Question onAnswer={answer} />
-    </SheetScreen>
-  );
-}
-
-/** The title, the question and the answers, whichever sheet holds them. */
-function Question({ onAnswer }: { onAnswer: (reason: CancelReason) => void }) {
-  const meter = meterColors[useColorScheme()];
-  const t = useT();
-  return (
-    <View style={styles.question}>
-      <View style={styles.head} accessible accessibilityRole="header">
-        <Text style={[styles.title, { color: meter.ink }]} maxFontSizeMultiplier={1.3}>
-          {t('offer.cancel.title')}
-        </Text>
-        <Text style={[styles.ask, { color: meter.label }]} maxFontSizeMultiplier={1.3}>
-          {t('offer.cancel.question')}
-        </Text>
-      </View>
-      <View style={styles.rows}>
-        {REASONS.map(({ reason, label }) => (
-          <Pressable
-            key={reason}
-            accessibilityRole="button"
-            onPress={() => {
-              void Haptics.selectionAsync();
-              onAnswer(reason);
-            }}
-            style={({ pressed }) => [styles.row, { backgroundColor: meter.iconTile }, pressed && styles.pressed]}>
-            <Text style={[styles.rowLabel, { color: meter.ink }]} maxFontSizeMultiplier={1.3}>
-              {t(label)}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
-    </View>
+    <ScrollView style={styles.route} contentContainerStyle={styles.body}>
+      <QuestionDawn reasons={REASONS} onAnswer={answer} />
+    </ScrollView>
   );
 }
 
@@ -178,9 +132,6 @@ const RISE = 44;
  * exit has something to play on: see `StreakSheet`, whose transition this
  * is. */
 function CancelQuestionModal({ visible, onAnswer }: Omit<Props, 'inModal'>) {
-  const scheme = useColorScheme();
-  const colors = palette[scheme];
-  const v3 = useOnboardingArm() === 'v3';
   const insets = useSafeAreaInsets();
   const t = useT();
 
@@ -220,29 +171,21 @@ function CancelQuestionModal({ visible, onAnswer }: Omit<Props, 'inModal'>) {
   return (
     <Modal transparent animationType="none" visible statusBarTranslucent onRequestClose={() => onAnswer(null)}>
       <View style={StyleSheet.absoluteFill}>
-        <Animated.View style={[StyleSheet.absoluteFill, styles.scrim, v3 && { backgroundColor: cancelSheetV3.scrim }, backdrop]} pointerEvents="none" />
+        <Animated.View style={[StyleSheet.absoluteFill, styles.scrim, backdrop]} pointerEvents="none" />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('common.close')}
           style={StyleSheet.absoluteFill}
           onPress={() => onAnswer(null)}
         />
-        <Animated.View
-          style={[styles.dock, v3 ? styles.dockV3 : { paddingBottom: Math.max(insets.bottom, 16) }, dock]}
-          pointerEvents="box-none">
+        <Animated.View style={[styles.dock, dock]} pointerEvents="box-none">
           <ScrollView
-            style={[styles.card, v3 ? styles.cardV3 : { backgroundColor: colors.card }]}
-            contentContainerStyle={v3 ? [styles.v3Body, { paddingBottom: Math.max(insets.bottom, 16) + 16 }] : styles.cardBody}
+            style={styles.card}
+            contentContainerStyle={[styles.body, { paddingBottom: Math.max(insets.bottom, 16) + 16 }]}
             bounces={false}
             showsVerticalScrollIndicator={false}>
-            {v3 ? (
-              <>
-                <View style={styles.grabber} />
-                <QuestionV3 reasons={REASONS} onAnswer={onAnswer} />
-              </>
-            ) : (
-              <Question onAnswer={onAnswer} />
-            )}
+            <View style={styles.grabber} />
+            <QuestionDawn reasons={REASONS} onAnswer={onAnswer} />
           </ScrollView>
         </Animated.View>
       </View>
@@ -251,27 +194,17 @@ function CancelQuestionModal({ visible, onAnswer }: Omit<Props, 'inModal'>) {
 }
 
 const styles = StyleSheet.create({
-  scrim: { backgroundColor: 'rgba(0,0,0,0.4)' },
-  dock: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'flex-end', paddingHorizontal: 10 },
-  card: { borderRadius: 36, borderCurve: 'continuous', flexGrow: 0, maxHeight: '85%' },
-  cardBody: { padding: 16 },
-  dockV3: { paddingHorizontal: 0 },
-  v3Root: { flex: 1 },
-  v3Body: { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 32 },
-  cardV3: {
-    backgroundColor: cancelSheetV3.backgroundColor,
-    borderTopLeftRadius: cancelSheetV3.borderTopLeftRadius,
-    borderTopRightRadius: cancelSheetV3.borderTopRightRadius,
-    borderRadius: 0,
+  scrim: { backgroundColor: cancelSheetDawn.scrim },
+  dock: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'flex-end' },
+  card: {
+    backgroundColor: colors.bg,
+    borderTopLeftRadius: cancelSheetDawn.radius,
+    borderTopRightRadius: cancelSheetDawn.radius,
+    borderCurve: 'continuous',
+    flexGrow: 0,
+    maxHeight: '85%',
   },
-  grabber: { width: 40, height: 5, borderRadius: 3, backgroundColor: cancelSheetV3.grabber, alignSelf: 'center', marginBottom: 14 },
-  question: { gap: 8 },
-  rows: { gap: 8 },
-  head: { alignItems: 'center', gap: 4, paddingTop: 10, paddingBottom: 12, paddingHorizontal: 8 },
-  title: { ...fonts.heavy(24, -0.5), textAlign: 'center' },
-  ask: { ...fonts.semibold(17), textAlign: 'center' },
-  // 56pt tall at least: these are read and tapped by people in their sixties.
-  row: { minHeight: 56, borderRadius: 18, borderCurve: 'continuous', justifyContent: 'center', paddingHorizontal: 18, paddingVertical: 12 },
-  rowLabel: fonts.semibold(17),
-  pressed: { opacity: 0.6 },
+  route: { flex: 1, backgroundColor: colors.bg },
+  body: { paddingHorizontal: GUTTER, paddingTop: 20, paddingBottom: 32 },
+  grabber: { width: 40, height: 5, borderRadius: 3, backgroundColor: colors.separator, alignSelf: 'center', marginBottom: 18 },
 });

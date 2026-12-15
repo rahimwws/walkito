@@ -1,11 +1,10 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
 
 import { PROGRAM, TODAY_INDEX, recordSession, todayKey } from '@/entities/program';
 import { type Protocol } from '@/entities/protocols';
-import { palette } from '@/shared/config';
+import { colors } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
-import { useColorScheme } from '@/shared/lib/theme';
 import { SessionView, type PlaylistStep } from '@/widgets/session-player';
 
 type Props = {
@@ -25,11 +24,11 @@ type Props = {
  * plan session (section 5.3 of the plan spec, `PROTOCOLS_ADVANCE_PROGRAM`).
  *
  * Mounted only while running, so every run starts a fresh player: its
- * countdown, clip and closing sheet carry nothing over from the last one.
+ * countdown and closing sheet carry nothing over from the last one.
  */
 export function RoutinePlayer({ protocol, onClose, onFinished }: Props) {
-  const scheme = useColorScheme();
   const t = useT();
+  const [date] = useState(() => todayKey());
 
   /**
    * A day object for the player, which needs one for its header.
@@ -63,21 +62,27 @@ export function RoutinePlayer({ protocol, onClose, onFinished }: Props) {
     <Modal visible animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       {/* The modal is its own root view, outside the navigator, so nothing
           paints it unless it does. */}
-      <View style={[styles.player, { backgroundColor: palette[scheme].background }]}>
+      <View style={[styles.player, { backgroundColor: colors.bg }]}>
         <SessionView
           day={day}
           playlist={playlist}
+          library
           cue={t(protocol.cueKey)}
           title={t(protocol.titleKey)}
           free={protocol.free}
           everyone={protocol.everyone}
           onBack={onClose}
-          onFinish={({ skipped }) => {
+          onFinish={({ skipped, early }) => {
+            const completed = protocol.steps.filter((step) => !skipped.includes(step.exerciseId));
+            if (completed.length === 0) {
+              onClose();
+              return;
+            }
             recordSession({
-              date: todayKey(),
+              date,
               source: 'library',
               routineId: protocol.id,
-              minutes: protocol.minutes,
+              minutes: skipped.length === 0 ? protocol.minutes : Math.max(1, Math.round(completed.reduce((sum, step) => sum + step.seconds, 0) / 60)),
               exercises: protocol.steps.map((step) =>
                 skipped.includes(step.exerciseId)
                   ? { id: step.exerciseId, status: 'skipped' as const, skippedForToday: true as const }
@@ -87,7 +92,8 @@ export function RoutinePlayer({ protocol, onClose, onFinished }: Props) {
               inSessionPain: null,
               completedAt: Date.now(),
             });
-            onFinished();
+            if (early || skipped.length > 0) onClose();
+            else onFinished();
           }}
         />
       </View>

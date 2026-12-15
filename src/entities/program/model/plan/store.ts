@@ -282,6 +282,16 @@ export function sessions(): SessionRecord[] {
   return read<SessionRecord[]>(SESSIONS_KEY, []);
 }
 
+export function firstStepsStatus(
+  records: readonly Pick<SessionRecord, 'date' | 'routineId' | 'exercises'>[],
+  today: string,
+  showFreeRoutine: boolean,
+): 'ready' | 'done' | 'partial' | null {
+  const morning = records.filter((record) => record.date === today && record.routineId === 'first_steps');
+  if (morning.length === 0) return showFreeRoutine ? 'ready' : null;
+  return morning.some((record) => record.exercises.every((move) => move.status !== 'skipped')) ? 'done' : 'partial';
+}
+
 /**
  * Record a finished session.
  *

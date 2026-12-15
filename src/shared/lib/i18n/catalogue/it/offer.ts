@@ -133,7 +133,7 @@ export const OFFER_IT = {
   'offer.plans.showAll': 'Mostra tutti i piani',
   'offer.plans.tableTitle': 'Cosa ottieni',
   'offer.plans.rowPlan': 'Un piano quotidiano che si adatta a te',
-  'offer.plans.rowSessions': 'Tutte le sessioni guidate, con video',
+  'offer.plans.rowSessions': 'Tutte le sessioni guidate passo dopo passo',
   'offer.plans.rowTests': 'Un test dei progressi ogni due settimane',
   'offer.plans.rowMorning': 'Lo stretching del mattino',
   'offer.plans.ctaTrial': 'Inizia la prova gratuita',
@@ -193,8 +193,8 @@ export const OFFER_IT = {
   'widgets.sessionLockedBody':
     'Tutto quello che hai registrato è ancora qui da consultare. Per tornare ad allenarti, riprendi da dove avevi lasciato.',
   'widgets.sessionLockedCta': 'Vedi le opzioni',
-  'widgets.sessionLookingTitle': 'La sessione gratuita è il Giorno 1',
-  'widgets.sessionLookingBody': 'Le altre sessioni si aprono quando scegli un piano. Il tuo piano e i suoi esercizi puoi già guardarli.',
+  'widgets.sessionLookingTitle': 'Parte del tuo piano personale',
+  'widgets.sessionLookingBody': 'La prima sessione e le due routine mattutine restano gratuite. Il piano include sessioni guidate giornaliere e controlli dei progressi.',
   'widgets.sessionLookingCta': 'Vedi i piani',
 
   // ── Test day: the results ────────────────────────────────────────────────
@@ -230,7 +230,7 @@ export const OFFER_IT = {
   'widgets.sessionDoneSpoken': 'Fatto',
 
   // ── Session player: the card and the transport ───────────────────────────
-  'widgets.clipFailed': 'Il video non si è caricato. Le istruzioni restano valide.',
+  'widgets.clipFailed': 'Segui i passaggi qui sotto.',
   'widgets.lockScreenHint': 'Blocca il telefono: il timer continua',
   'widgets.expandDemo': 'Espandi la dimostrazione',
   'widgets.collapseDemo': 'Riduci la dimostrazione',
@@ -244,14 +244,14 @@ export const OFFER_IT = {
   // ── Session player: the end of a session ─────────────────────────────────
   'widgets.sessionDoneTitle': 'Ottimo lavoro.',
   'widgets.sessionStoppedTitle': 'Ci fermiamo qui.',
-  'widgets.sessionStoppedBlurb': 'Conta comunque come sessione di oggi. Domani si riparte con un livello più leggero.',
+  'widgets.sessionStoppedBlurb': 'Contano solo gli esercizi completati. La prossima sessione sarà più leggera.',
 
   'widgets.painButton': 'Fa male',
   'widgets.painTitle': 'Quanto, in questo momento?',
   'widgets.painCarryOn': 'Continua con delicatezza. Fermati se aumenta.',
   'widgets.painPick': 'Tocca un numero per vedere cosa succede dopo.',
   'widgets.painLowHint': 'Un leggero fastidio è normale in questo lavoro. La sessione riprende da dove l’hai messa in pausa - vai piano, e tocca di nuovo il cerotto se aumenta.',
-  'widgets.painHighHint': 'È troppo per continuare ad allenarsi. Chiudiamo la sessione qui - conta comunque per oggi - e domani il piano sarà un passo più leggero.',
+  'widgets.painHighHint': 'Fermati qui. Contano solo gli esercizi completati. La prossima sessione sarà più leggera.',
   'widgets.painResume': 'Continua con delicatezza',
   'widgets.painEnd': 'Termina la sessione',
   'widgets.painCancel': 'Lascia stare',

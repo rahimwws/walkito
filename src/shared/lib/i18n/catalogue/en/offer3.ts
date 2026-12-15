@@ -68,9 +68,9 @@ export const OFFER3_EN = {
   'offer3.state.loading': 'Loading prices…',
   'offer3.state.unreachableTitle': 'Can’t reach the App Store right now.',
   'offer3.state.unreachableTitleAndroid': 'Can’t reach Google Play right now.',
-  'offer3.state.unreachableBody': 'Check your connection and try again. Nothing was charged.',
+  'offer3.state.unreachableBody': 'Check your connection and try again.',
   'offer3.state.noPlansTitle': 'Prices aren’t available right now.',
-  'offer3.state.noPlansBody': 'Try again in a moment, or go on with Day 1 for free.',
+  'offer3.state.noPlansBody': 'Try again later or continue with the free morning routines.',
   'offer3.state.retry': 'Try again',
   'offer3.cancelSheet.hint': 'One tap. It helps us fix what’s unclear.',
 

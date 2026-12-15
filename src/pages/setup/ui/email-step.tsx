@@ -2,16 +2,17 @@ import Mail01Icon from '@hugeicons/core-free-icons/Mail01Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Animated, { Easing, FadeInDown, ReduceMotion } from 'react-native-reanimated';
 
 import { setProfileEmail } from '@/entities/profile';
-import { PRIMARY, fonts, meterColors, palette } from '@/shared/config';
+import { colors as ink, fonts, meterColors, palette } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
-import { PrimaryButton } from '@/shared/ui/primary-button';
+import { Action } from '@/shared/ui/dawn';
+import { REPLAY_MASK } from '@/shared/ui/replay-mask';
 
 /** Enough of an address to send to: something, an @, a dot after it. */
 const LOOKS_LIKE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -45,13 +46,13 @@ export function EmailStep({ onDone }: { onDone: () => void }) {
 
   return (
     <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={0} style={styles.root}>
-      <View style={styles.top}>
+      <ScrollView contentContainerStyle={styles.top} keyboardShouldPersistTaps="handled" {...REPLAY_MASK}>
         <Animated.View
           entering={FadeInDown.duration(380)
             .easing(Easing.bezier(0.23, 1, 0.32, 1).factory())
             .reduceMotion(ReduceMotion.System)}
-          style={[styles.badge, { backgroundColor: 'rgba(139,92,246,0.18)' }]}>
-          <HugeiconsIcon icon={Mail01Icon} size={26} color={PRIMARY} strokeWidth={2} />
+          style={[styles.badge, { backgroundColor: ink.accentSoft }]}>
+          <HugeiconsIcon icon={Mail01Icon} size={28} color={ink.accent} strokeWidth={2} />
         </Animated.View>
         <Text style={[styles.title, { color: colors.foreground }]}>{t('setup.email.title')}</Text>
         {/* The input is the field itself, padding and border included, with no
@@ -59,6 +60,7 @@ export function EmailStep({ onDone }: { onDone: () => void }) {
             a bordered box one border taller than its inside sat its text low on
             a phone. A bare UITextField centres its own text. */}
         <TextInput
+          accessibilityLabel={t('setup.email.title')}
           value={value}
           onChangeText={setValue}
           placeholder={t('setup.email.placeholder')}
@@ -70,21 +72,21 @@ export function EmailStep({ onDone }: { onDone: () => void }) {
           autoCorrect={false}
           returnKeyType="send"
           onSubmitEditing={send}
-          selectionColor={PRIMARY}
+          selectionColor={ink.accent}
           style={[
             styles.field,
             {
               color: colors.foreground,
               backgroundColor: colors.card,
-              borderColor: valid ? PRIMARY : 'transparent',
+              borderColor: valid ? ink.accent : ink.separator,
             },
           ]}
         />
         <Text style={[styles.note, { color: meter.caption }]}>{t('setup.email.note')}</Text>
-      </View>
+      </ScrollView>
 
       <View style={styles.bar}>
-        <PrimaryButton label={t('setup.email.send')} disabled={!valid} onPress={send} />
+        <Action label={t('setup.email.send')} disabled={!valid} onPress={send} />
         <Pressable
           accessibilityRole="button"
           onPress={() => {
@@ -103,27 +105,27 @@ export function EmailStep({ onDone }: { onDone: () => void }) {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  top: { flex: 1, justifyContent: 'center', gap: 14 },
+  top: { flexGrow: 1, justifyContent: 'center', gap: 14, paddingVertical: 16 },
   badge: {
     width: 56,
     height: 56,
-    borderRadius: 18,
+    borderRadius: 28,
     borderCurve: 'continuous',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: { ...fonts.heavy(28, -0.7), lineHeight: 33 },
+  title: { ...fonts.bold(30, -0.8) },
   field: {
     ...fonts.semibold(18, -0.2),
-    height: 58,
+    minHeight: 58,
     borderRadius: 18,
     borderCurve: 'continuous',
     borderWidth: 1.5,
     paddingHorizontal: 16,
-    paddingVertical: 0,
+    paddingVertical: 12,
   },
-  note: { ...fonts.medium(14), lineHeight: 19 },
+  note: fonts.regular(17),
   bar: { paddingTop: 12, gap: 4 },
-  later: { alignItems: 'center', paddingTop: 12, paddingBottom: 4 },
-  laterText: fonts.semibold(15, -0.2),
+  later: { alignItems: 'center', justifyContent: 'center', minHeight: 48 },
+  laterText: fonts.semibold(17, -0.2),
 });

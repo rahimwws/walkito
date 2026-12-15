@@ -1,5 +1,6 @@
-import { samePeriod, type PaywallPeriod, type Plan, type StorePeriod } from '@/entities/purchase';
+import type { PaywallPeriod, Plan, StorePeriod } from '@/entities/purchase';
 import type { Translate } from '@/shared/lib/i18n';
+import { samePeriod } from '@/shared/lib/money';
 
 /**
  * What the plans step says about each plan, from the store's own figures.
@@ -141,8 +142,11 @@ export function afterPeriod(from: number, period: StorePeriod): number {
   if (period.unit === 'day') return from + period.count * DAY_MS;
   if (period.unit === 'week') return from + period.count * 7 * DAY_MS;
   const date = new Date(from);
-  if (period.unit === 'month') date.setMonth(date.getMonth() + period.count);
-  else date.setFullYear(date.getFullYear() + period.count);
+  const day = date.getDate();
+  date.setDate(1);
+  date.setMonth(date.getMonth() + period.count * (period.unit === 'month' ? 1 : 12));
+  const last = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+  date.setDate(Math.min(day, last));
   return date.getTime();
 }
 

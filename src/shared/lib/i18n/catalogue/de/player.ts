@@ -3,6 +3,17 @@
 export const PLAYER_DE = {
   // ── The count-in ──────────────────────────────────────────────────────────
   'player.countIn.getReady': 'Mach dich bereit',
+  'player.coach.roll': 'Rolle den Ball langsam zur Ferse und dann zurück zu den Zehen.',
+  'player.coach.replay': 'Bewegung noch einmal zeigen',
+  'player.side.foot.left': 'Linker Fuß',
+  'player.side.foot.right': 'Rechter Fuß',
+  'player.side.leg.left': 'Linkes Bein',
+  'player.side.leg.right': 'Rechtes Bein',
+  'player.side.support.left': 'Standbein links',
+  'player.side.support.right': 'Standbein rechts',
+  'player.coach.eachFoot': 'Je Fuß',
+  'player.coach.switch': 'Seite wechseln',
+  'player.coach.replayShort': 'Wiederholen',
   'player.countIn.nextUp': 'Als Nächstes',
   'player.countIn.go': 'Los',
   'player.countIn.tapToStart': 'Tippen, um jetzt zu starten',
@@ -38,7 +49,7 @@ export const PLAYER_DE = {
   'player.skip.note': 'Für heute übersprungen. Die Übung bleibt in deinem Plan.',
   'player.load.backpack': 'Nimm einen Rucksack mit etwa 5-10% deines Körpergewichts. Fühlen sich 12 langsame Wiederholungen leicht an, nimm etwas mehr.',
   'player.painRule.title': 'Wie viel Schmerz ist okay?',
-  'player.painRule.body': '0-3 ist in Ordnung. 4-5 ist okay, wenn es bis zum nächsten Morgen abklingt. Ab 6 - aufhören.',
+  'player.painRule.body': '0–3 ist in Ordnung. 4–5 ist okay, wenn es bis zum nächsten Morgen abklingt. Ab 6 — aufhören.',
   'player.painRule.ok': 'Verstanden',
   'player.painRule.a11y': 'Wie viel Schmerz ist okay',
   'player.dayOne.title': 'Zwei leichte Übungen',
@@ -52,7 +63,7 @@ export const PLAYER_DE = {
 
   // ── The player's own chrome ───────────────────────────────────────────────
   'player.header.meta': '{minutes} · {moves}',
-  'player.media.video': 'Video',
+  'player.media.video': 'Bewegung',
   'player.media.pose': 'Haltung',
   'player.cta.pause': 'Pause',
   'player.cta.resume': 'Fortsetzen',

@@ -22,7 +22,7 @@ export const EXERCISES_IT = {
 
   'exercises.calfStretchBent.title': 'Allungamento del soleo',
   'exercises.calfStretchBent.rationale': 'Il muscolo più profondo del polpaccio cede solo con il ginocchio piegato.',
-  'exercises.calfStretchBent.cue': 'Piega un po’ entrambe le ginocchia. Il tallone dietro resta a terra.',
+  'exercises.calfStretchBent.cue': 'Piega un po’ entrambe le ginocchia. Tieni entrambi i talloni a terra.',
 
   'exercises.ankleRocks.title': 'Oscillazioni della caviglia',
   'exercises.ankleRocks.rationale': 'Una caviglia che si piega lascia il tallone appoggiato.',
@@ -161,6 +161,18 @@ export const EXERCISES_IT = {
   'exercises.dose.holdMinutes': '{minutes} min',
   'exercises.dose.sets': { one: '{count} serie', other: '{count} serie' },
   'exercises.dose.bothFeet': '{dose} · entrambi i piedi',
+  'exercises.dose.reps': {
+    one: '{count} ripetizione',
+    other: '{count} ripetizioni',
+  },
+  'exercises.dose.holds': {
+    one: '{count} tenuta di {seconds} s',
+    other: '{count} tenute di {seconds} s',
+  },
+  'exercises.dose.inSets': '{sets} × {amount}',
+  'exercises.dose.eachFoot': '{dose} · per piede',
+  'exercises.dose.eachLeg': '{dose} · per gamba',
+  'exercises.dose.eachSide': '{dose} · per lato',
   // BEGIN step cues (generated from the photo manifest; see scripts/exercise-photos.mjs)
   'exercises.stepLabel': 'Passo {n} di {total}',
   'exercises.calfStretchStraight.step1': 'Mettiti di fronte a un muro, con le mani appoggiate.',

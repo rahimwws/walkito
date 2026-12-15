@@ -1,111 +1,244 @@
-import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import BedIcon from '@hugeicons/core-free-icons/BedIcon';
+import { HugeiconsIcon } from '@hugeicons/react-native';
+import * as Haptics from 'expo-haptics';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, AppState, Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import {
+  firstStepAt,
+  firstStepPendingAt,
+  firstStepTimeOfDay,
+  notificationsAllowed,
   notificationsAskable,
-  refresh as refreshNotifications,
   requestNotificationAccess,
-  scheduleFirstStep,
+  setReminderEnabled,
+  useReminderEnabled,
   wakeLabel,
-  wakeMinutes,
 } from '@/entities/notifications';
-import { fonts } from '@/shared/config';
+import { colors, fonts, target } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useLanguage, useT } from '@/shared/lib/i18n';
-import { FluentIcon } from '@/shared/ui/fluent-icon';
+import { TimePicker } from '@/shared/ui/time-picker';
 
-import { Capsule, TextButton, cardStyle, ink } from './kit';
+import { quickTimes, scheduledTomorrow, tomorrowMode, type ReminderStatus } from '../../model/tomorrow-care';
+import { TextAction, dawnType } from './dawn-parts';
 
-type Props = {
-  /** The Day 1 done screen is up. */
-  visible: boolean;
-  /** The development preview: nothing is asked of the system. */
-  preview?: boolean;
-};
+async function readStatus(): Promise<ReminderStatus> {
+  if (await notificationsAllowed()) {
+    return { permission: 'granted', pendingAt: await firstStepPendingAt() };
+  }
+  return { permission: (await notificationsAskable()) ? 'ask' : 'blocked', pendingAt: null };
+}
 
-/**
- * The first session's ask for notifications, in its own words: tomorrow at
- * her wake time, two minutes in bed, "Remind you?" ("Remind me" opens the
- * system's dialog, "Not now" asks nothing). Shown once, only where the system
- * can still be asked: a granted or refused answer from before leaves nothing
- * to ask, and the card is not drawn. The existing asks stay as the fallback.
- */
-export function NotifyAsk({ visible, preview = false }: Props) {
+export function NotifyAsk({ dayOne }: { dayOne: boolean }) {
   const t = useT();
   const language = useLanguage();
-  const [state, setState] = useState<'checking' | 'ask' | 'asking' | 'granted' | 'passed' | 'none'>('checking');
+  const enabled = useReminderEnabled('morning');
+  const [status, setStatus] = useState<ReminderStatus | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<number | null>(null);
+  const [other, setOther] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const saving = useRef(false);
+  const shown = useRef(false);
+  const generation = useRef(0);
+  const { width, height, fontScale } = useWindowDimensions();
+  const short = height < 740;
+  const now = Date.now();
+  const mode = tomorrowMode(status, enabled, editing, now);
+  const saved = enabled ? scheduledTomorrow(status?.pendingAt ?? null, now) : null;
+  const base = saved ?? firstStepTimeOfDay();
+  const minutes = draft ?? base;
 
   useEffect(() => {
-    if (!visible) return undefined;
-    let live = true;
-    void (preview ? Promise.resolve(true) : notificationsAskable()).then((askable) => {
-      if (!live) return;
-      setState(askable ? 'ask' : 'none');
-      if (askable) track('notif_ask_day1_shown');
+    const inspect = async () => {
+      if (saving.current) return;
+      const id = ++generation.current;
+      const current = await readStatus();
+      if (id !== generation.current) return;
+      setStatus(current);
+      setFailed(false);
+    };
+    void inspect();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void inspect();
     });
     return () => {
-      live = false;
+      generation.current++;
+      subscription.remove();
     };
-  }, [visible, preview]);
+  }, []);
 
-  if (state === 'checking' || state === 'none') return null;
+  useEffect(() => {
+    if (dayOne && !shown.current && mode === 'choose' && status?.permission === 'ask') {
+      shown.current = true;
+      track('notif_ask_day1_shown');
+    }
+  }, [dayOne, mode, status]);
 
-  const answer = async (yes: boolean) => {
-    if (state === 'asking') return;
-    if (!yes) {
-      track('notif_ask_day1_answered', { granted: false });
-      setState('passed');
-      return;
+  const save = async () => {
+    if (saving.current || mode !== 'choose' || status == null) return;
+    saving.current = true;
+    generation.current++;
+    setBusy(true);
+    setFailed(false);
+    try {
+      if (status.permission === 'ask') {
+        const granted = await requestNotificationAccess(dayOne ? 'day1_done' : 'finish');
+        if (dayOne) track('notif_ask_day1_answered', { granted });
+        if (!granted) {
+          const current = await readStatus();
+          setStatus(current);
+          setFailed(current.permission !== 'blocked');
+          return;
+        }
+      }
+      const expected = firstStepAt(Date.now(), minutes);
+      await setReminderEnabled('morning', true, minutes);
+      const current = await readStatus();
+      setStatus(current);
+      if (current.pendingAt !== expected) {
+        setFailed(current.permission !== 'blocked');
+        return;
+      }
+      setDraft(null);
+      setOther(false);
+      setEditing(false);
+    } catch {
+      setFailed(true);
+    } finally {
+      saving.current = false;
+      setBusy(false);
     }
-    setState('asking');
-    const granted = preview ? true : await requestNotificationAccess('day1_done');
-    track('notif_ask_day1_answered', { granted });
-    if (granted && !preview) {
-      void scheduleFirstStep(wakeMinutes());
-      void refreshNotifications();
-    }
-    setState(granted ? 'granted' : 'passed');
   };
 
-  const time = wakeLabel(wakeMinutes(), language);
-  const answered = state === 'granted' || state === 'passed';
+  const change = () => {
+    setEditing(!editing);
+    setOther(false);
+    setDraft(null);
+    setFailed(false);
+  };
 
+  const options = quickTimes(base);
+  const compact = width < 370 || fontScale > 1.05 || (width < 402 && options.some((at) => wakeLabel(at, language).length > 7));
   return (
-    <View style={[styles.card, styles.root]}>
-      <View style={styles.head}>
-        <View style={styles.icon}>
-          <FluentIcon name="morning" size={34} />
-        </View>
-        <View style={styles.text}>
-          <Text style={styles.title} accessibilityRole="header">
-            {t('sessionDone.ask.title', { time })}
-          </Text>
-          <Text style={styles.body} accessibilityLiveRegion="polite">
-            {state === 'granted'
-              ? t('sessionDone.ask.granted')
-              : state === 'passed'
-                ? t('sessionDone.ask.passed')
-                : t('sessionDone.ask.body')}
-          </Text>
-        </View>
+    <View style={[styles.section, short && styles.shortSection]}>
+      <View style={styles.heading}>
+        <HugeiconsIcon icon={BedIcon} size={24} color={colors.accent} strokeWidth={1.8} />
+        <Text style={styles.title} accessibilityRole="header">{t('tomorrowCare.title')}</Text>
       </View>
-      {!answered && (
-        <View style={styles.actions}>
-          <Capsule label={t('sessionDone.ask.yes')} onPress={() => void answer(true)} disabled={state === 'asking'} />
-          <TextButton label={t('sessionDone.ask.no')} onPress={() => void answer(false)} disabled={state === 'asking'} />
-        </View>
+      <Text style={styles.body}>{t('tomorrowCare.body')}</Text>
+      {mode === 'checking' && <ActivityIndicator />}
+      {mode === 'settings' && (
+        <>
+          <Text style={styles.body} accessibilityLiveRegion="polite">{t('tomorrowCare.blocked')}</Text>
+          <TextAction
+            label={t('tomorrowCare.settings')}
+            textStyle={styles.link}
+            onPress={() => void Linking.openSettings().catch(() => setFailed(true))}
+          />
+        </>
+      )}
+      {mode === 'off' && (
+        <>
+          <Text style={styles.body}>{t('tomorrowCare.off')}</Text>
+          <TextAction label={t('tomorrowCare.choose')} textStyle={styles.link} onPress={change} />
+        </>
+      )}
+      {saved != null && (
+        <Text style={styles.confirmation} accessibilityLiveRegion="polite">
+          {t('tomorrowCare.scheduled', { time: wakeLabel(saved, language) })}
+        </Text>
+      )}
+      {mode === 'scheduled' && <TextAction label={t('home.today.firstStep.change')} textStyle={styles.link} onPress={change} />}
+      {mode === 'choose' && (
+        <>
+          <View style={[styles.chips, short && styles.shortChips]}>
+            {[...options, null].map((option) => {
+              const custom = option == null;
+              const selected = custom ? other || !options.includes(minutes) : !other && option === minutes;
+              return (
+                <Pressable
+                  key={option ?? 'other'}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected, disabled: busy, expanded: custom ? other : undefined }}
+                  disabled={busy}
+                  onPress={() => {
+                    void Haptics.selectionAsync();
+                    setFailed(false);
+                    setOther(custom && !other);
+                    if (!custom) setDraft(option);
+                  }}
+                  style={({ pressed }) => [
+                    styles.chip,
+                    compact && styles.wide,
+                    fontScale >= 1.9 && styles.full,
+                    selected && styles.chosen,
+                    pressed && styles.pressed,
+                  ]}>
+                  <Text style={[styles.time, selected && styles.link]}>
+                    {custom ? t('tomorrowCare.other') : wakeLabel(option, language)}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          {other && (
+            <View style={styles.picker} pointerEvents={busy ? 'none' : 'auto'}>
+              <TimePicker variant="wheel" minutes={minutes} onChange={setDraft} />
+            </View>
+          )}
+          {busy ? (
+            <ActivityIndicator style={styles.busy} />
+          ) : saved === minutes ? (
+            <TextAction label={t('common.cancel')} onPress={change} />
+          ) : (
+            <TextAction
+              label={t('sessionDone.ask.remindAt', { time: wakeLabel(minutes, language) })}
+              textStyle={styles.link}
+              onPress={() => void save()}
+            />
+          )}
+        </>
+      )}
+      {failed && (
+        <Text style={styles.body} accessibilityLiveRegion="polite">
+          {t(mode === 'settings' ? 'tomorrowCare.settingsFailed' : 'tomorrowCare.failed')}
+        </Text>
       )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: cardStyle,
-  root: { padding: 20, gap: 16 },
-  head: { flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
-  icon: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
-  text: { flex: 1, gap: 6 },
-  title: { ...fonts.bold(19), color: ink.text },
-  body: { ...fonts.regular(17), color: ink.grey },
-  actions: { gap: 4, alignItems: 'stretch' },
+  section: { gap: 8, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.separator, paddingTop: 14 },
+  shortSection: { gap: 6, paddingTop: 8 },
+  heading: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  title: { ...fonts.bold(19, -0.25), color: colors.text, flex: 1 },
+  body: { ...dawnType.body, color: colors.text2 },
+  confirmation: { ...dawnType.bodyStrong, color: colors.text },
+  link: { color: colors.accent },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
+  shortChips: { marginTop: 0 },
+  chip: {
+    flexBasis: '20%',
+    flexGrow: 1,
+    minHeight: target.min,
+    paddingVertical: 8,
+    paddingHorizontal: 3,
+    justifyContent: 'center',
+    borderRadius: 24,
+    borderCurve: 'continuous',
+    borderWidth: 1,
+    borderColor: colors.surface2,
+    backgroundColor: colors.surface2,
+  },
+  wide: { flexBasis: '45%' },
+  full: { flexBasis: '100%' },
+  chosen: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
+  pressed: { opacity: 0.6 },
+  time: { ...fonts.semibold(17, -0.25), color: colors.text, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  picker: { marginHorizontal: -24, alignItems: 'center' },
+  busy: { minHeight: target.min },
 });

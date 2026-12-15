@@ -3,7 +3,7 @@ import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { v3MaxScale, v3Palette, v3Radius, v3Size, v3Space, v3Type } from '@/shared/config';
+import { fonts, v3MaxScale, v3Palette, v3Size, v3Space } from '@/shared/config';
 
 export type V3RadioRowProps = {
   label: string;
@@ -40,26 +40,22 @@ export function V3RadioRow({ label, selected, onPress, mark = 'round', multi = f
   );
 }
 
-const MARK = 28;
+const MARK = 24;
 
 const styles = StyleSheet.create({
   row: {
-    minHeight: v3Size.target + 8,
+    minHeight: v3Size.target + 9,
     flexDirection: 'row',
     alignItems: 'center',
     gap: v3Space.md,
-    paddingHorizontal: v3Space.lg + 2,
-    paddingVertical: v3Space.sm + 4,
-    borderRadius: v3Radius.pill,
-    borderCurve: 'continuous',
-    borderWidth: 2,
-    borderColor: 'transparent',
-    backgroundColor: v3Palette.surface,
+    paddingVertical: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: v3Palette.line,
   },
-  rowOn: { borderColor: v3Palette.violet, backgroundColor: v3Palette.violetSoft },
-  pressed: { opacity: 0.7 },
-  label: { ...v3Type.label, flex: 1, color: v3Palette.ink, fontSize: 18 },
-  mark: { width: MARK, height: MARK, borderRadius: MARK / 2, backgroundColor: v3Palette.track, alignItems: 'center', justifyContent: 'center' },
+  rowOn: { borderBottomColor: v3Palette.violet },
+  pressed: { opacity: 0.7, transform: [{ scale: 0.98 }] },
+  label: { ...fonts.medium(17, -0.22), flex: 1, color: v3Palette.ink },
+  mark: { width: MARK, height: MARK, borderRadius: MARK / 2, borderWidth: 1.6, borderColor: v3Palette.markRing, alignItems: 'center', justifyContent: 'center' },
   markSquare: { borderRadius: 8 },
-  markOn: { backgroundColor: v3Palette.violet },
+  markOn: { backgroundColor: v3Palette.violet, borderColor: v3Palette.violet },
 });

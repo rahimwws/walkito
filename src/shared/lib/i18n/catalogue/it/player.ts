@@ -3,6 +3,17 @@
 export const PLAYER_IT = {
   // ── The count-in ──────────────────────────────────────────────────────────
   'player.countIn.getReady': 'Preparati',
+  'player.coach.roll': 'Fai rotolare la palla lentamente verso il tallone, poi di nuovo verso le dita.',
+  'player.coach.replay': 'Mostra di nuovo il movimento',
+  'player.side.foot.left': 'Piede sinistro',
+  'player.side.foot.right': 'Piede destro',
+  'player.side.leg.left': 'Gamba sinistra',
+  'player.side.leg.right': 'Gamba destra',
+  'player.side.support.left': 'Appoggio a sinistra',
+  'player.side.support.right': 'Appoggio a destra',
+  'player.coach.eachFoot': 'Ogni piede',
+  'player.coach.switch': 'Cambia lato',
+  'player.coach.replayShort': 'Rivedi',
   'player.countIn.nextUp': 'Il prossimo',
   'player.countIn.go': 'Via!',
   'player.countIn.tapToStart': 'Tocca per iniziare subito',
@@ -38,7 +49,7 @@ export const PLAYER_IT = {
   'player.skip.note': 'Saltato per oggi. Resta nel tuo piano.',
   'player.load.backpack': 'Aggiungi uno zaino con circa il 5-10% del tuo peso corporeo. Se 12 ripetizioni lente ti sembrano facili, aggiungi un po’ di peso.',
   'player.painRule.title': 'Quanto dolore va bene?',
-  'player.painRule.body': '0-3 va bene. 4-5 va bene se passa entro la mattina dopo. 6 o più: fermati.',
+  'player.painRule.body': '0–3 va bene. 4–5 va bene se passa entro la mattina dopo. 6 o più: fermati.',
   'player.painRule.ok': 'Ho capito',
   'player.painRule.a11y': 'Quanto dolore va bene',
   'player.dayOne.title': 'Due movimenti facili',
@@ -52,7 +63,7 @@ export const PLAYER_IT = {
 
   // ── The player's own chrome ───────────────────────────────────────────────
   'player.header.meta': '{minutes} · {moves}',
-  'player.media.video': 'Video',
+  'player.media.video': 'Movimento',
   'player.media.pose': 'Posizione',
   'player.cta.pause': 'Pausa',
   'player.cta.resume': 'Riprendi',

@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
 
+import { markDayOneOpen } from '@/entities/session';
 import { finishDayOne, leaveDayOneEarly, type DayOneRun } from '@/features/first-session';
 import { palette } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
@@ -32,21 +33,22 @@ export type DayOneSessionProps = {
 export function DayOneSession({ run, onClose }: DayOneSessionProps) {
   const scheme = useColorScheme();
   const t = useT();
+  const visible = run != null;
+  useLayoutEffect(() => (visible ? markDayOneOpen() : undefined), [visible]);
   /** The last move ran out. A sheet swiped away over the closing sheet after
    * that still files the session: the two minutes were done. */
   const completed = useRef(false);
   /** The moves passed over with Skip, filed as skipped rather than done. */
   const skipped = useRef<readonly string[]>([]);
-  /** The last move ended on a pain stop, which files the day as a stop does. */
-  const stoppedOnPain = useRef(false);
+  const dismissed = useRef(false);
   const openedAt = useRef(Date.now());
   useEffect(() => {
     completed.current = false;
-    stoppedOnPain.current = false;
+    dismissed.current = false;
     skipped.current = [];
     openedAt.current = Date.now();
   }, [run]);
-  const closed = (finished: boolean, via: SessionLeft['via'] | 'swipe' | 'finish' | 'pain', move: number) => {
+  const closed = (finished: boolean, via: SessionLeft['via'] | 'swipe' | 'finish', move: number) => {
     track('day1_session_closed', {
       move,
       finished,
@@ -55,25 +57,28 @@ export function DayOneSession({ run, onClose }: DayOneSessionProps) {
     });
   };
   const finish = () => {
-    if (run != null) {
-      finishDayOne(run, skipped.current);
-      closed(true, stoppedOnPain.current ? 'pain' : 'finish', run.steps.length);
-    }
-    onClose({ finished: run != null });
+    if (run == null || dismissed.current || !completed.current) return;
+    dismissed.current = true;
+    const finished = finishDayOne(run, skipped.current);
+    if (!finished) leaveDayOneEarly();
+    closed(finished && skipped.current.length === 0, 'finish', run.steps.length);
+    onClose({ finished });
   };
   const dismiss = (left?: SessionLeft) => {
+    if (run == null || dismissed.current) return;
     if (completed.current) {
       finish();
       return;
     }
     // Left before the end: nothing is filed and the card is not raised again;
     // where they were is kept for "Continue Day 1" on Home.
+    dismissed.current = true;
     closed(false, left?.via ?? 'swipe', left?.move ?? 0);
     leaveDayOneEarly();
     onClose({ finished: false });
   };
   return (
-    <Modal animationType="slide" presentationStyle="pageSheet" visible={run != null} onRequestClose={() => dismiss()}>
+    <Modal animationType="slide" presentationStyle="pageSheet" visible={visible} onRequestClose={() => dismiss()}>
       <View style={[styles.player, { backgroundColor: palette[scheme].background }]}>
         {run != null && (
           <SessionView
@@ -85,9 +90,8 @@ export function DayOneSession({ run, onClose }: DayOneSessionProps) {
             feedback
             onBack={dismiss}
             onComplete={(outcome) => {
-              completed.current = true;
+              completed.current = !outcome.early;
               skipped.current = outcome.skipped;
-              stoppedOnPain.current = outcome.early;
             }}
             onFinish={finish}
           />

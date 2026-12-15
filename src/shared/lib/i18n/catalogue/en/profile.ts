@@ -6,8 +6,10 @@ export const PROFILE_EN = {
   // ── The person ───────────────────────────────────────────────────────────
   /** Stands in for a first name the questionnaire never captured. */
   'profile.you': 'You',
-  'profile.dayStreak': 'Day streak',
-  'profile.sessionsDone': 'Sessions done',
+  'profile.namePrompt': 'What should we call you?',
+  'profile.nameSave': 'Save name',
+  'profile.dayStreak': { one: '{count} day in a row', other: '{count} days in a row' },
+  'profile.sessionsDone': { one: '{count} session done', other: '{count} sessions done' },
 
   // ── Sections ─────────────────────────────────────────────────────────────
   // Rendered in caps by the screen, so they are written here in sentence case

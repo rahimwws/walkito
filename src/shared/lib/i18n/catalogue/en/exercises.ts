@@ -40,7 +40,7 @@ export const EXERCISES_EN = {
 
   'exercises.calfStretchBent.title': 'Soleus stretch',
   'exercises.calfStretchBent.rationale': 'The deeper calf muscle only lets go with the knee bent.',
-  'exercises.calfStretchBent.cue': 'Bend both knees a little. Keep the back heel flat on the floor.',
+  'exercises.calfStretchBent.cue': 'Bend both knees a little. Keep both heels flat on the floor.',
 
   'exercises.ankleRocks.title': 'Ankle rocks',
   'exercises.ankleRocks.rationale': 'An ankle that bends lets the heel stay down.',
@@ -191,6 +191,18 @@ export const EXERCISES_EN = {
   'exercises.dose.holdMinutes': '{minutes} min',
   'exercises.dose.sets': { one: '{count} set', other: '{count} sets' },
   'exercises.dose.bothFeet': '{dose} · both feet',
+  'exercises.dose.reps': {
+    one: '{count} rep',
+    other: '{count} reps',
+  },
+  'exercises.dose.holds': {
+    one: '{count} hold of {seconds}s',
+    other: '{count} holds of {seconds}s',
+  },
+  'exercises.dose.inSets': '{sets} × {amount}',
+  'exercises.dose.eachFoot': '{dose} · each foot',
+  'exercises.dose.eachLeg': '{dose} · each leg',
+  'exercises.dose.eachSide': '{dose} · each side',
   // BEGIN step cues (generated from the photo manifest; see scripts/exercise-photos.mjs)
   'exercises.stepLabel': 'Step {n} of {total}',
   'exercises.calfStretchStraight.step1': 'Face a wall, hands on it.',

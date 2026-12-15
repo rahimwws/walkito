@@ -19,8 +19,8 @@ export const PROGRESS_IT = {
   'progress.scoreA11y': '{score} su 100',
   'progress.scoreTitle': 'Stai andando alla grande!',
   'progress.scoreStreak': { one: '{count} giorno di fila!', other: '{count} giorni di fila!' },
-  'progress.scoreNote': 'Continua così - questa settimana lavora su «{goal}».',
-  'progress.scoreNoteNoGoal': 'Continua così - il piano si adatta strada facendo.',
+  'progress.scoreNote': 'Continua così — questa settimana lavora su «{goal}».',
+  'progress.scoreNoteNoGoal': 'Continua così — il piano si adatta strada facendo.',
 
   // ── Performance card ─────────────────────────────────────────────────────
   'progress.performance': 'Prestazione',
@@ -60,7 +60,7 @@ export const PROGRESS_IT = {
   'progress.painTitle': 'Dolore al mattino',
   'progress.painNow': '{value} / 10 questa settimana',
   'progress.painEmpty': 'Qualche mattina di check-in e la linea prende forma.',
-  'progress.painCaption': 'Gli alti e bassi di ogni giorno sono normali - guarda la linea.',
+  'progress.painCaption': 'Gli alti e bassi di ogni giorno sono normali — guarda la linea.',
   'progress.goalsTitle': 'Obiettivi',
   'progress.goalsEmpty': 'I tuoi obiettivi compaiono dopo il primo test.',
   'progress.goalReached': 'Raggiunto',
@@ -72,7 +72,7 @@ export const PROGRESS_IT = {
   'progress.deltaQuarter': '{delta} rispetto ai 3 mesi prima',
   'progress.deltaSame': 'Come prima',
   'progress.startLine': 'Inizio {value}',
-  'progress.tooltipRange': '{from} - {to}',
+  'progress.tooltipRange': '{from} – {to}',
   'progress.painChartA11y': 'Grafico del dolore al mattino, media {value} su 10',
   'progress.painBarA11y': '{date}: {value} su 10',
   'progress.painBarEmptyA11y': '{date}: nessuna registrazione',

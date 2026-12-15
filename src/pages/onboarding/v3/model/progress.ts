@@ -25,9 +25,16 @@ export function saveV3Progress(progress: V3SavedProgress, now: number = Date.now
   kv.set(KEY, JSON.stringify({ ...progress, at: now }));
 }
 
-/** What was kept, or null: nothing kept, too old, or not something this
- * version wrote. */
-export function loadV3Progress(now: number = Date.now()): V3SavedProgress | null {
+/**
+ * What was kept, or null: nothing kept, too old, or not something this
+ * version wrote.
+ *
+ * Day 1 on record (`filed`, from `dayOneDone()`: the page passes it) is the truth over the answers kept: the
+ * session is filed the moment it ends, a beat before its answer is written
+ * down, and an app killed in between would offer the two minutes a second
+ * time. A return then lands past it, on a plan already started.
+ */
+export function loadV3Progress(now: number = Date.now(), filed = false): V3SavedProgress | null {
   const raw = kv.getString(KEY);
   if (raw == null) return null;
   try {
@@ -38,6 +45,10 @@ export function loadV3Progress(now: number = Date.now()): V3SavedProgress | null
     for (const [key, value] of Object.entries(parsed.answers)) {
       if (typeof value === 'string') answers[key] = value;
       else if (Array.isArray(value) && value.every((item) => typeof item === 'string')) answers[key] = value;
+    }
+    if (filed) {
+      if (answers['first-session'] !== 'passed') answers['first-session'] = 'done';
+      answers.programStarted = 'yes';
     }
     return { step: parsed.step, answers };
   } catch {

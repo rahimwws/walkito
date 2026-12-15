@@ -20,6 +20,8 @@ import { getLanguage } from '@/shared/lib/i18n';
 import { kv } from '@/shared/lib/storage';
 
 import { announceReminders } from './announce';
+import { currentAudience } from './audience';
+import { readDelivery, writeDelivery } from './delivery-store';
 import { messageFor, onFeetMessage, retestFollowUpBody, stepsCheckMessage, trialMessage } from './copy';
 import {
   ESSENTIAL_THROUGH,
@@ -31,7 +33,6 @@ import {
   type NotificationKind,
 } from './ladder';
 import {
-  EMPTY_DELIVERY,
   QUIET_FROM_MINUTES,
   forget,
   recordOpened,
@@ -39,10 +40,21 @@ import {
   withoutBackoff,
   type DeliveryState,
 } from './limits';
-import { firstStepPendingAt, layFirstStepIfOwed } from './first-step-push';
+import {
+  cancelFirstStep,
+  firstStepDueAt,
+  firstStepDueNow,
+  firstStepHandled,
+  firstStepPendingAt,
+  firstStepTimeOfDay,
+  layFirstStepIfOwed,
+  scheduleFirstStep,
+  setFirstStepTime,
+} from './first-step-push';
 import { CHANNEL_ID, ensureNotificationChannel, notificationsAllowed, onNotificationsGranted } from './notifications';
 import { layTrialReminder, trialEndingDay } from './offer-pushes';
 import { recordOpen } from './opens';
+import { reminderEnabled, saveReminderPreference, type Reminder } from './reminder-prefs';
 import { daysAway as signalsAway, doneSoFar, signalsFor, trialWeekFor, windowDays, winbackSignals } from './signals';
 import type { TrialReason } from './trial-week';
 import { STEP_CHECK, stepCheckBlocked, type StepCheckBlocked } from './steps-check';
@@ -71,36 +83,9 @@ export const PLAN_KIND = 'plan-notification';
  * system will hold, even once the offer flow adds its own two. */
 export const WINDOW_DAYS = 7;
 
-const STATE_KEY = 'notify/delivery';
 const SCHEDULED_KEY = 'notify/scheduled';
 /** What the last refresh laid down, with the times it laid them at. */
 const LAID_KEY = 'notify/laid';
-
-function readDelivery(): DeliveryState {
-  const raw = kv.getString(STATE_KEY);
-  if (raw == null) return EMPTY_DELIVERY;
-  try {
-    const parsed = JSON.parse(raw) as Partial<DeliveryState>;
-    return {
-      sentOn: Array.isArray(parsed.sentOn) ? parsed.sentOn : [],
-      sentByKind: typeof parsed.sentByKind === 'object' && parsed.sentByKind != null
-        ? (parsed.sentByKind as DeliveryState['sentByKind'])
-        : {},
-      unopenedStreak: Number(parsed.unopenedStreak) || 0,
-      pausedOn: typeof parsed.pausedOn === 'string' ? parsed.pausedOn : null,
-      reentrySent: parsed.reentrySent === true,
-    };
-  } catch (error) {
-    // An unreadable record costs the user a slightly chattier fortnight, not
-    // the app. Never throw on the read path.
-    console.warn('[notify] delivery record unreadable, starting fresh', error);
-    return EMPTY_DELIVERY;
-  }
-}
-
-function writeDelivery(state: DeliveryState): void {
-  kv.set(STATE_KEY, JSON.stringify(state));
-}
 
 export function deliveryState(): DeliveryState {
   return readDelivery();
@@ -267,6 +252,7 @@ export function planWindow(now: number = Date.now(), options: PlanOptions = {}):
 
   for (const dayNumber of windowDays(now, WINDOW_DAYS)) {
     const signals = signalsFor(dayNumber, now, today);
+    if (signals.dateKey === currentAudience().restOn) continue;
     const winbackDay = (WINBACK_DAYS as readonly number[]).includes(signals.daysAway);
     const decision = decide(signals, winbackDay ? withoutBackoff(projected) : projected);
     const push = trialByDate.get(signals.dateKey);
@@ -415,6 +401,20 @@ export function refresh(now: number = Date.now()): Promise<PlannedItem[]> {
   return run;
 }
 
+export async function setReminderEnabled(kind: Reminder, enabled: boolean, tomorrowMinutes?: number): Promise<void> {
+  const before = kind === 'renewal' ? trialEndingDay() : null;
+  saveReminderPreference(kind, enabled);
+  if (kind === 'renewal') {
+    await layTrialReminder();
+    if (before === trialEndingDay()) return;
+  }
+  if (kind === 'morning' && enabled) {
+    if (tomorrowMinutes == null) await setFirstStepTime(firstStepTimeOfDay());
+    else await scheduleFirstStep(tomorrowMinutes);
+  }
+  await refresh();
+}
+
 /** One refresh at a time: a permission answered and an app coming forward land
  * together, and two windows cancelling and laying over each other leave
  * neither whole. */
@@ -425,7 +425,11 @@ let refreshQueue: Promise<unknown> = Promise.resolve();
 const REPORTABLE: ReadonlySet<NotificationKind> = new Set(['trial', 'session', 'retest', 'winback', 'checkin', 'streak', 'block']);
 
 async function refreshNow(now: number): Promise<PlannedItem[]> {
-  if (!(await notificationsAllowed())) return [];
+  if (!reminderEnabled('morning')) await cancelFirstStep();
+  if (!(await notificationsAllowed())) {
+    if (!reminderEnabled('plan')) await clearAll();
+    return [];
+  }
 
   // Owed to somebody who said yes after the onboarding: the first-step morning
   // and the trial's reminder, which the purchase no longer asks permission for.
@@ -442,13 +446,13 @@ async function refreshNow(now: number): Promise<PlannedItem[]> {
   }
 
   // Cancelled above and not laid again: see `holdPlanNudgesWhile`.
-  if (nudgesHeld()) {
+  if (nudgesHeld() || !reminderEnabled('plan')) {
     kv.remove(SCHEDULED_KEY);
     kv.remove(LAID_KEY);
     return [];
   }
 
-  const firstStepAt = await firstStepPendingAt();
+  const firstStepAt = firstStepHandled() || firstStepDueNow(now) ? firstStepDueAt() : await firstStepPendingAt();
   const busyDays = [firstStepAt == null ? null : toDateKey(new Date(firstStepAt)), trialEndingDay()].filter(
     (day): day is string => day != null,
   );
@@ -696,6 +700,7 @@ export async function maybeSendOnFeetCheck(
   if (appActive) return 'in-app';
   const date = new Date(now);
   const dateKey = toDateKey(date);
+  if (dateKey === currentAudience().restOn) return 'not-allowed';
   const delivery = reconcile(now, readDelivery());
   writeDelivery(delivery);
   const stepCheckAt = Number(kv.getString(STEP_CHECK_AT_KEY) ?? 0);

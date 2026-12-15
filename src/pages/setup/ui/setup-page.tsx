@@ -1,22 +1,24 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated, { Easing, FadeIn, FadeInDown, ReduceMotion } from 'react-native-reanimated';
+import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { checkWidgetPresence, requestWidgetPin } from '@/features/home-widget';
 import { SignInOptions, type EmailSheetPreview } from '@/features/sign-in';
 import { healthAvailable, type HealthSummary } from '@/entities/health';
 import { firstName, profileEmail, setProfileEmail, useProfileName } from '@/entities/profile';
+import { isWeekTrial, trialDay, useTrialWindow, useWelcomeOwed } from '@/entities/purchase';
 import { accountSaved, deferAccount, finishSetup, settleAccount, useAccountOwed, useSetupPending } from '@/entities/session';
-import { PRIMARY, fonts, meterColors, palette } from '@/shared/config';
+import { fonts, meterColors, palette } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT, type Key } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
-import { PrimaryButton } from '@/shared/ui/primary-button';
+import { Action } from '@/shared/ui/dawn';
 
 import { EmailStep } from './email-step';
 import { HealthStep } from './health-step';
+import { TrialStart } from './trial-start';
 import { WidgetGuideArt, WidgetPreview, type GuideStep } from './widget-guide';
 import { WidgetNudgeSheet } from './widget-nudge-sheet';
 
@@ -79,6 +81,14 @@ const GUIDE: Readonly<Record<GuideStep, { title: Key; body: Key; n: number }>> =
  * cannot be known (a binary without the module) setup ends as it always did.
  */
 export function SetupPage() {
+  const trial = useTrialWindow();
+  const welcome = useWelcomeOwed();
+  const accountOwed = useAccountOwed();
+  if (!accountOwed && welcome && trial != null && isWeekTrial(trial) && trialDay() === 1) return <TrialStart />;
+  return <AccountSetup />;
+}
+
+function AccountSetup() {
   const insets = useSafeAreaInsets();
   const scheme = useColorScheme();
   const colors = palette[scheme];
@@ -309,24 +319,17 @@ export function SetupPage() {
   const guide = step === 'hold' || step === 'edit' || step === 'search' ? GUIDE[step] : null;
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top + 44, paddingBottom: Math.max(insets.bottom, 16) + 4 }]}>
-      <Animated.View key={step} entering={FadeIn.duration(260).reduceMotion(ReduceMotion.System)} style={styles.body}>
+    <View style={[styles.root, { paddingTop: insets.top + 18, paddingBottom: Math.max(insets.bottom, 16) + 4 }]}>
+      <Animated.View key={step} entering={FadeIn.duration(180).reduceMotion(ReduceMotion.System)} style={styles.body}>
         {step === 'save' && (
-          <View style={styles.center}>
-            <Animated.Text
-              entering={FadeInDown.delay(360)
-                .duration(420)
-                .easing(Easing.bezier(0.23, 1, 0.32, 1).factory())
-                .reduceMotion(ReduceMotion.System)}
-              style={[styles.title, styles.centerText, { color: colors.foreground }]}>
+          <ScrollView contentContainerStyle={styles.copy}>
+            <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>
               {name !== '' ? t('setup.save.keepNamed', { name }) : t('setup.save.keep')}
-            </Animated.Text>
-            <Animated.Text
-              entering={FadeIn.delay(520).duration(420).reduceMotion(ReduceMotion.System)}
-              style={[styles.blurb, styles.centerText, { color: meter.caption }]}>
+            </Text>
+            <Text style={[styles.blurb, { color: meter.caption }]}>
               {t('setup.save.blurb')}
-            </Animated.Text>
-          </View>
+            </Text>
+          </ScrollView>
         )}
 
         {step === 'email' && <EmailStep onDone={next} />}
@@ -339,20 +342,20 @@ export function SetupPage() {
         )}
 
         {step === 'widget' && (
-          <View style={styles.center}>
+          <ScrollView contentContainerStyle={styles.center}>
             <WidgetPreview />
             <Text style={[styles.title, styles.centerText, { color: colors.foreground }]}>{t('setup.widget.title')}</Text>
             <Text style={[styles.blurb, styles.centerText, { color: meter.caption }]}>{t('setup.widget.blurb')}</Text>
-          </View>
+          </ScrollView>
         )}
 
         {guide != null && (
-          <View style={styles.center}>
+          <ScrollView contentContainerStyle={styles.center}>
             <Text style={[styles.meta, { color: meter.caption }]}>{t('setup.widget.stepOf', { n: guide.n, total: 3 })}</Text>
             <WidgetGuideArt step={step as GuideStep} />
             <Text style={[styles.title, styles.centerText, { color: colors.foreground }]}>{t(guide.title)}</Text>
             <Text style={[styles.blurb, styles.centerText, { color: meter.caption }]}>{t(guide.body)}</Text>
-          </View>
+          </ScrollView>
         )}
       </Animated.View>
 
@@ -401,7 +404,7 @@ export function SetupPage() {
 
       {step === 'widget' && (
         <View style={styles.bar}>
-          <PrimaryButton label={t('setup.widget.add')} onPress={() => void addWidget()} />
+          <Action label={t('setup.widget.add')} onPress={() => void addWidget()} />
           <Later
             label={t('setup.skip')}
             onPress={() => {
@@ -414,7 +417,7 @@ export function SetupPage() {
 
       {guide != null && (
         <View style={styles.bar}>
-          <PrimaryButton
+          <Action
             label={step === 'search' ? t('setup.finish') : t('setup.next')}
             onPress={() => {
               if (step === 'search') {
@@ -454,17 +457,18 @@ const styles = StyleSheet.create({
   root: { flex: 1, paddingHorizontal: 24 },
   body: { flex: 1 },
   fill: { flex: 1, gap: 10 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14 },
+  copy: { flexGrow: 1, justifyContent: 'center', gap: 14, paddingVertical: 20 },
+  center: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 14, paddingVertical: 20 },
   centerText: { textAlign: 'center' },
-  title: { ...fonts.heavy(28, -0.7), lineHeight: 33 },
-  blurb: { ...fonts.regular(16), lineHeight: 22 },
-  meta: fonts.semibold(13),
+  title: fonts.bold(30, -0.8),
+  blurb: fonts.regular(19, -0.2),
+  meta: fonts.semibold(17),
   list: { gap: 10, paddingBottom: 12 },
   row: { borderRadius: 18, borderCurve: 'continuous', padding: 16, gap: 2, borderWidth: 2 },
   rowTitle: fonts.bold(17, -0.2),
   rowCaption: fonts.medium(14),
   bar: { paddingTop: 12, gap: 4 },
-  later: { alignItems: 'center', paddingTop: 12, paddingBottom: 4 },
-  note: { ...fonts.medium(14), lineHeight: 19, textAlign: 'center', marginBottom: 8 },
-  laterText: fonts.semibold(15, -0.2),
+  later: { alignItems: 'center', justifyContent: 'center', minHeight: 48 },
+  note: { ...fonts.regular(17), textAlign: 'center', marginBottom: 8 },
+  laterText: fonts.semibold(17, -0.2),
 });

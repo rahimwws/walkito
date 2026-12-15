@@ -30,7 +30,6 @@ export function formatSigned(value: number, language: string, digits = 1): strin
 export type DateShape = 'weekday' | 'weekdayName' | 'dayMonth' | 'full';
 
 const SHAPES: Record<DateShape, Intl.DateTimeFormatOptions> = {
-  /** The letter under a bar: "M", "П". */
   weekday: { weekday: 'narrow' },
   /** A day named in a sentence: "Tuesday", "вторник". */
   weekdayName: { weekday: 'long' },
@@ -42,12 +41,14 @@ const SHAPES: Record<DateShape, Intl.DateTimeFormatOptions> = {
 
 /** A `YYYY-MM-DD` key, read in local time like every key in the app. */
 export function formatDateKey(key: string, language: string, shape: DateShape): string {
+  const ruTick = language === 'ru' && shape === 'weekday';
   const id = `${language}|${shape}`;
   let format = dateCache.get(id);
   if (format == null) {
-    format = new Intl.DateTimeFormat(language, SHAPES[shape]);
+    format = new Intl.DateTimeFormat(language, ruTick ? { weekday: 'short' } : SHAPES[shape]);
     dateCache.set(id, format);
   }
   const [y, m, d] = key.split('-').map(Number);
-  return format.format(new Date(y, m - 1, d, 12));
+  const label = format.format(new Date(y, m - 1, d, 12));
+  return ruTick ? label[0].toUpperCase() + label.slice(1).replace(/\.$/, '') : label;
 }

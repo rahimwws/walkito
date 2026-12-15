@@ -1,5 +1,3 @@
-import type { VideoSource } from 'expo-video';
-
 import type { Translate } from '@/shared/lib/i18n';
 
 /** The two brands with a switch to find. Apple Watch needs nothing, and no
@@ -13,22 +11,7 @@ export type SyncGuide = {
   /** Deep link into the app that owns the switch, falling back to its store
    * page when it is not installed — which the OS does for us. */
   url: string;
-  /**
-   * A real recording of that app's own settings, or null.
-   *
-   * Null rather than a stand-in. This used to point at the calf-raise exercise
-   * clip, which was wrong on its own terms: a foot stretch playing under the
-   * words "turn on Health sync" teaches nothing and reads as a bug. The written
-   * steps carry the screen alone, and an absent card is honest where a borrowed
-   * one is not.
-   */
-  clip: VideoSource | null;
 };
-
-/** The clip is the same recording whatever language is reading it — it is a
- * screen capture of Whoop's own English interface, and that is what the user
- * will see when they get there. */
-const WHOOP_CLIP = require('@assets/guides/whoop-apple-health.mp4');
 
 /**
  * The guides, resolved for the current language.
@@ -50,21 +33,15 @@ export function syncGuides(t: Translate): Readonly<Record<WatchBrand, SyncGuide>
         t('onboarding.watchSync.garmin3'),
       ],
       url: 'https://apps.apple.com/app/garmin-connect/id583446403',
-      clip: null,
     },
     whoop: {
       label: t('onboarding.watchSync.whoopApp'),
-      // Read off the recording rather than from memory. The first step said "go
-      // to your profile", and the path in the clip is the More tab — a written
-      // step that disagrees with the video playing beside it is worse than no
-      // video, because the user trusts the words and then cannot find the screen.
       steps: [
         t('onboarding.watchSync.whoop1'),
         t('onboarding.watchSync.whoop2'),
         t('onboarding.watchSync.whoop3'),
       ],
       url: 'https://apps.apple.com/app/whoop/id1180012238',
-      clip: WHOOP_CLIP,
     },
   };
 }

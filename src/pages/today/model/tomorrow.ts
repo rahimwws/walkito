@@ -1,7 +1,4 @@
-import type { ImageSourcePropType } from 'react-native';
-
 import { weekIndexFor, type NextSession } from '@/entities/program';
-import { thumbFor } from '@/widgets/session-player';
 
 /** Sessions the week's goal asks for are never shown above this many: a seven-day
  * week of short moves is a plan, not a target to be short of. */
@@ -40,12 +37,6 @@ export function firstWeekLine(
 /** The week of the plan a date falls in, 1-based. */
 export function planWeek(planStart: string, today: string): number {
   return Math.max(1, weekIndexFor(planStart, today));
-}
-
-/** The picture beside tomorrow's session: the first move's still. The one place
- * Home asks for it, so the photos can replace it here and nowhere else. */
-export function tomorrowPhoto(exerciseId: string): ImageSourcePropType | null {
-  return thumbFor(exerciseId);
 }
 
 /** What names tomorrow's session: the move she has not done when it brings one,

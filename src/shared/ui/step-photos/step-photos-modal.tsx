@@ -2,6 +2,7 @@ import { Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'r
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CHROME_MAX_FONT_SCALE, colors, fonts, radius, stepsFor, target } from '@/shared/config';
+import type { ExerciseSide } from '@/shared/lib/exercise-side';
 import { useT } from '@/shared/lib/i18n';
 
 import { StepStage } from './step-stage';
@@ -11,7 +12,7 @@ export type StepPhotosModalProps = {
   exerciseId: string;
   visible: boolean;
   onClose: () => void;
-  mirrored?: boolean;
+  side?: ExerciseSide;
 };
 
 /**
@@ -19,13 +20,13 @@ export type StepPhotosModalProps = {
  * that has room for only a corner of them. Its own cycle, mounted only while
  * open, so nothing runs behind a closed one.
  */
-export function StepPhotosModal({ exerciseId, visible, onClose, mirrored }: StepPhotosModalProps) {
+export function StepPhotosModal({ exerciseId, visible, onClose, side }: StepPhotosModalProps) {
   const insets = useSafeAreaInsets();
   const t = useT();
   return (
     <Modal visible={visible} animationType="fade" presentationStyle="overFullScreen" transparent onRequestClose={onClose} statusBarTranslucent>
       <View style={[styles.scrim, { paddingTop: insets.top + 12, paddingBottom: Math.max(insets.bottom, 16) }]}>
-        {visible && <Sheet exerciseId={exerciseId} mirrored={mirrored} />}
+        {visible && <Sheet exerciseId={exerciseId} side={side} />}
         <Pressable
           accessibilityRole="button"
           onPress={onClose}
@@ -40,14 +41,14 @@ export function StepPhotosModal({ exerciseId, visible, onClose, mirrored }: Step
   );
 }
 
-function Sheet({ exerciseId, mirrored }: { exerciseId: string; mirrored?: boolean }) {
+function Sheet({ exerciseId, side }: { exerciseId: string; side?: ExerciseSide }) {
   const { width } = useWindowDimensions();
   const count = stepsFor(exerciseId)?.length ?? 0;
   const { index, select } = useStepCycle(count, { running: true, resetKey: exerciseId, intervalMs: 3500 });
   const inner = Math.min(width - 32, 560) - 32;
   return (
     <View style={styles.card}>
-      <StepStage exerciseId={exerciseId} index={index} onSelect={select} width={inner} mirrored={mirrored} />
+      <StepStage exerciseId={exerciseId} index={index} onSelect={select} width={inner} side={side} annotated />
     </View>
   );
 }

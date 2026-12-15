@@ -3,6 +3,17 @@
 export const PLAYER_RU = {
   // ── The count-in ──────────────────────────────────────────────────────────
   'player.countIn.getReady': 'Приготовьтесь',
+  'player.coach.roll': 'Медленно катите мяч к пятке, затем обратно к пальцам.',
+  'player.coach.replay': 'Показать движение ещё раз',
+  'player.side.foot.left': 'Левая стопа',
+  'player.side.foot.right': 'Правая стопа',
+  'player.side.leg.left': 'Левая нога',
+  'player.side.leg.right': 'Правая нога',
+  'player.side.support.left': 'Опора на левую',
+  'player.side.support.right': 'Опора на правую',
+  'player.coach.eachFoot': 'Каждая стопа',
+  'player.coach.switch': 'Смените сторону',
+  'player.coach.replayShort': 'Повторить',
   'player.countIn.nextUp': 'Далее',
   'player.countIn.go': 'Старт',
   'player.countIn.tapToStart': 'Нажмите, чтобы начать сразу',
@@ -38,7 +49,7 @@ export const PLAYER_RU = {
   'player.skip.note': 'Пропустили на сегодня. В плане оно останется.',
   'player.load.backpack': 'Наденьте рюкзак весом около 5-10% от вашего веса. Если 12 медленных повторов даются легко, добавьте ещё немного.',
   'player.painRule.title': 'Какая боль допустима?',
-  'player.painRule.body': '0-3 - нормально. 4-5 - допустимо, если к следующему утру проходит. 6 и выше - остановитесь.',
+  'player.painRule.body': '0–3 — нормально. 4–5 — допустимо, если к следующему утру проходит. 6 и выше — остановитесь.',
   'player.painRule.ok': 'Понятно',
   'player.painRule.a11y': 'Какая боль допустима',
   'player.dayOne.title': 'Два лёгких движения',
@@ -52,7 +63,7 @@ export const PLAYER_RU = {
 
   // ── The player's own chrome ───────────────────────────────────────────────
   'player.header.meta': '{minutes} · {moves}',
-  'player.media.video': 'Видео',
+  'player.media.video': 'Движение',
   'player.media.pose': 'Поза',
   'player.cta.pause': 'Пауза',
   'player.cta.resume': 'Продолжить',

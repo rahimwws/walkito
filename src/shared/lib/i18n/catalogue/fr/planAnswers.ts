@@ -1,0 +1,17 @@
+export const planAnswers = {
+  'planAnswers.insoles': 'Les semelles apportent un soutien. Ton programme comprend aussi des exercices de renforcement du pied.',
+  'planAnswers.stretching': 'Tu as déjà essayé les étirements. Ton programme inclut aussi du renforcement musculaire.',
+  'planAnswers.shoes': 'Tu as déjà changé de chaussures. Le programme cible la force et la mobilité des pieds.',
+  'planAnswers.rest': 'Tu as déjà essayé le repos. Tu peux faire une pause sans perdre tes bilans.',
+  'planAnswers.physio': 'Si tu suis une kinésithérapie, les conseils de ton kiné passent en premier.',
+  'planAnswers.why': 'Pourquoi travailler [la force] ?',
+  'planAnswers.noPain': 'Le programme travaille la force et la mobilité des pieds. Cette étude portait sur la douleur au talon, pas sur sa prévention.',
+  'planAnswers.study': 'Une étude a suivi 48 personnes souffrant du talon. Après 3 mois, le groupe qui faisait des montées sur la pointe des pieds avec des poids avait de meilleurs scores de fonction du pied que celui qui faisait des étirements. Walkito n’a pas fait l’objet d’un essai clinique.',
+  'planAnswers.source': 'Lire l’étude sur PubMed',
+  'planAnswers.unavailable': 'Impossible d’ouvrir l’étude. Recherche le numéro 25145882 sur PubMed.',
+  'planAnswers.goals': 'Choisis un ou plusieurs objectifs. Retrouve-les tous dans « {progress} ».',
+  'planAnswers.onPlan': 'Aussi dans « {plan} »',
+  'planAnswers.skip': 'On saute l’essai d’étirement et les tests qui demandent de bouger.',
+  'planAnswers.high': 'Avec une douleur matinale de 6 sur 10 ou plus, on saute l’essai d’étirement et les tests de mouvement.',
+  'planAnswers.protected': 'Ton programme exclut les sauts et les exercices d’équilibre les yeux fermés.',
+} as const;

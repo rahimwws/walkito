@@ -19,17 +19,39 @@ export type HeroFacts = {
   sessionCount: number;
   /** A first session left half-done. */
   resumable: boolean;
+  afterFirstDay?: boolean;
   /** Today's plan session is done, or the plan rests today. */
   planOff: boolean;
   /** The first-steps routine was finished today. */
   firstStepsToday: boolean;
   /** Any session was finished today, the free first one included. */
   sessionToday: boolean;
+  afterRating?: boolean;
+  planInProgress?: boolean;
+  testToday?: boolean;
 };
 
 export function heroOf(facts: HeroFacts): HeroKind {
-  if (facts.sessionCount === 0) return facts.resumable ? 'resume' : 'day1';
+  if (facts.sessionCount === 0) {
+    if (facts.resumable) return 'resume';
+    if (facts.firstStepsToday) return 'done';
+    if (facts.entitled || !facts.afterFirstDay) return 'day1';
+  }
+  if (facts.entitled && !facts.planOff && (facts.testToday || facts.planInProgress)) return 'plan';
+  if (facts.sessionToday && (facts.planOff || facts.afterRating)) return 'done';
+  if (facts.afterRating && !facts.firstStepsToday) return 'firstSteps';
   if (facts.entitled && !facts.planOff) return 'plan';
   if (!facts.entitled && facts.sessionToday) return 'done';
   return facts.firstStepsToday ? 'done' : 'firstSteps';
+}
+
+export function freeStartOf({ hero, looking, gentle, state }: {
+  hero: HeroKind;
+  looking: boolean;
+  gentle: boolean;
+  state: 'pending' | 'quiet' | null;
+}) {
+  const quiet = looking && state != null;
+  const start = quiet && !gentle && hero === 'day1';
+  return { quiet, start, ask: start && state === 'pending' };
 }

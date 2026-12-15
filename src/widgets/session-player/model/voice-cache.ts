@@ -58,6 +58,7 @@ export function surveyVoice(): void {
 }
 
 function remoteUrl(name: string): string | null {
+  if (!/^voice\/[a-z]{2}-[a-z0-9_]+\.m4a$/.test(name)) return null;
   const client = supabase;
   if (client == null) return null;
   return client.storage.from(VOICE_BUCKET).getPublicUrl(name).data.publicUrl;

@@ -18,9 +18,15 @@ describe('a single choice moving on by itself', () => {
   });
 
   test('a tap on the answer already chosen skips the wait; any other starts it again', () => {
-    expect(pickResult(['a'], 'a')).toBe('skip');
-    expect(pickResult(['a'], 'b')).toBe('wait');
-    expect(pickResult([], 'a')).toBe('wait');
-    expect(pickResult(['a', 'b'], 'a')).toBe('wait');
+    expect(pickResult(['a'], 'a', true)).toBe('skip');
+    expect(pickResult(['a'], 'b', true)).toBe('wait');
+    expect(pickResult([], 'a', true)).toBe('wait');
+    expect(pickResult(['a', 'b'], 'a', true)).toBe('wait');
+  });
+
+  test('after Back, tapping the saved source schedules an advance just like a different answer', () => {
+    expect(pickResult(['friend'], 'friend', false)).toBe('wait');
+    expect(pickResult(['friend'], 'google', false)).toBe('wait');
+    expect(pickResult(['friend'], 'friend', true)).toBe('skip');
   });
 });

@@ -36,7 +36,7 @@ export type NotificationOpenType =
 
 /** Where the notification permission was asked from: the onboarding's notify
  * step, the free trial's reminder, the Day 1 done screen, or Settings. */
-export type NotificationPlacement = 'onboarding' | 'trial_reminder' | 'day1_done' | 'settings' | 'first_session';
+export type NotificationPlacement = 'onboarding' | 'trial_reminder' | 'day1_done' | 'settings' | 'first_session' | 'finish';
 
 /** What brought the app to the front. */
 export type AppSource = 'icon' | 'notification' | 'widget' | 'deeplink';
@@ -112,7 +112,7 @@ export type AnalyticsEvents = {
    * a return after the process was dropped, not a second start. */
   onboarding_resumed: { step: string; index: number };
   /** A step appeared. `step` is its stable key from `STEPS`, never its title. */
-  onboarding_step_viewed: { step: string; index: number; act: number; kind?: string; of?: number };
+  onboarding_step_viewed: { step: string; index: number; act: number; kind?: string; of?: number; layout?: 'grouped' };
   /** v3: she took her shoe off for the two checks, or said she could not right now. Not health data. */
   onboarding_hands_on: { accepted: boolean };
   /** v3: how the first move ended: finished, ended early, or skipped, with the holds she did. */
@@ -269,6 +269,7 @@ export type AnalyticsEvents = {
    * the app; it is a hard paywall). Once per person, sent by `skipPaywall()`
    * in `entities/purchase` (never by a screen). */
   paywall_skipped: Record<string, never>;
+  paywall_skip_reason: { reason: 'try' | 'price' | 'unsure' | 'other' };
   /** The offer screen for somebody who skipped the paywall: the one-time
    * trial, the comeback price while its 15 minutes run, or the standard plans
    * after them. The name is from when it stood over Home; kept, as an
@@ -411,6 +412,9 @@ export type AnalyticsEvents = {
   day_one_reminder_scheduled: { reminders: number };
   /** One of the two was tapped, and the app opened on Day 1. */
   day_one_reminder_opened: { reminder: 1 | 2 };
+  notification_observed: { type: NotificationOpenType; via: 'foreground' | 'tray' };
+  streak_sheet_opened: Record<string, never>;
+  streak_hidden: Record<string, never>;
 
   // ── Notification taps ────────────────────────────────────────────────────
   /** Any notification the app laid (or the referral push) was tapped: once
@@ -467,9 +471,6 @@ export type AnalyticsEvents = {
    * relief after a check-in, or the session player's own lock. */
   /** The plans over Home. `after_day1`: the once-only offer after Day 1,
    * raised by the app rather than a locked tap. */
-  /** The free first run opened the app on Home with no paywall in front of it
-   * (`startFree`, once per person). Nobody declined a price: none was shown. */
-  free_start_opened: Record<string, never>;
   /** The first-steps routine, free for everybody, was started. `from` is the
    * door: Home's card, the morning push, the routines list or its own page. */
   free_routine_started: { from: 'home' | 'push' | 'library' | 'routine' };
@@ -482,7 +483,7 @@ export type AnalyticsEvents = {
   /** How the first steps feel against the first morning's number, on the
    * progress screen: only which of the five states it showed, never a score. */
   progress_trend_viewed: { state: 'empty' | 'baseline' | 'same' | 'better' | 'worse' };
-  locked_plans_opened: { from: 'session' | 'task' | 'test' | 'routine' | 'relief' | 'player' | 'first_step' | 'after_day1' | 'week' };
+  locked_plans_opened: { from: 'session' | 'task' | 'test' | 'routine' | 'relief' | 'player' | 'first_step' | 'after_day1' | 'week' | 'settings' };
 
   // ── Program ──────────────────────────────────────────────────────────────
   session_started: SessionProps;

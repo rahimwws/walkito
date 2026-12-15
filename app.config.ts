@@ -165,20 +165,6 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       // дольше, но это единственный способ гарантировать, что каждый модуль
       // слинкован с тем ExpoModulesCore, который в проекте реально лежит.
       //
-      // Это второй раз, когда флаг ломает приложение, и оба раза одинаково:
-      // сперва expo-image, теперь expo-video. Их предсобранные бинарники
-      // собраны против более нового ExpoModulesCore и требуют символ
-      // `BaseModule.willDestroy`, которого в нашем 57.0.8 нет, — dyld
-      // останавливает процесс ещё до старта JS:
-      //
-      //   Symbol not found: _$s15ExpoModulesCore10BaseModuleC11willDestroyyyFTj
-      //   Referenced from: .../ExpoVideo.framework/ExpoVideo
-      //
-      // Тогда пакет удалили и причина ушла вместе с ним; в этот раз видео —
-      // это сам экран сессии, так что уходит флаг. Обратно в true можно только
-      // после апгрейда expo, и проверять надо запуском на симуляторе: падение
-      // происходит в dyld, поэтому ни tsc, ни сборка Metro его не увидят.
-      //
       // Плагин пишет EXPO_USE_PRECOMPILED_MODULES в Podfile.properties.json на
       // каждом prebuild, так что руками после регенерации ios/ ничего делать
       // не надо.

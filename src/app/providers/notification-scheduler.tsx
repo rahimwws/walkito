@@ -15,8 +15,10 @@ import {
   trialWeekWhen,
 } from '@/entities/notifications';
 import { useIntake } from '@/entities/profile';
-import { useLogsVersion } from '@/entities/program';
+import { todayKey, useLogsVersion } from '@/entities/program';
 import { purchases } from '@/entities/purchase';
+import { useCareStreakVisible } from '@/features/care-week';
+import { useGentleDay } from '@/features/gentle-day';
 import { subscribeToLanguage } from '@/shared/lib/i18n';
 
 // The first week's own pushes (`trial-week.ts`) are for everybody with a plan.
@@ -44,7 +46,9 @@ export function useNotificationScheduler(): void {
    * moment onboarding finishes.
    */
   const intake = useIntake();
-  setAudience({ sport: intake?.sport ?? null });
+  const showStreak = useCareStreakVisible();
+  const restOn = useGentleDay() ? todayKey() : null;
+  setAudience({ sport: intake?.sport ?? null, showStreak, restOn });
   useEffect(() => {
     if (intake != null && AppState.currentState !== 'background') void onAppOpen();
   }, [intake]);
@@ -53,11 +57,13 @@ export function useNotificationScheduler(): void {
   // laid again, since the first week's pushes are timed from the last session
   // (23.5 hours on) and the reasons they name depend on what was done.
   const logs = useLogsVersion();
-  const firstLogs = useRef(logs);
+  const previous = useRef({ logs, showStreak, restOn });
   useEffect(() => {
-    if (logs === firstLogs.current) return;
+    const before = previous.current;
+    if (before.logs === logs && before.showStreak === showStreak && before.restOn === restOn) return;
+    previous.current = { logs, showStreak, restOn };
     if (AppState.currentState === 'active') void refresh();
-  }, [logs]);
+  }, [logs, showStreak, restOn]);
 
   useEffect(() => {
     // Only when someone is actually looking. HealthKit now relaunches the app
@@ -118,13 +124,7 @@ export function useNotificationScheduler(): void {
      * routine, straight away. From a cold start too, once the router exists.
      */
     const openOnFeet = (response: Notifications.NotificationResponse | null) => {
-      const data = response?.notification.request.content.data as { kind?: string; open?: string } | undefined;
-      // The first week's morning score opens Home on it (`?morningScore`, which
-      // Home answers). Once per tap, like every other.
-      if (data?.kind === PLAN_KIND && data.open === 'morning-score') {
-        setTimeout(() => router.navigate({ pathname: '/', params: { morningScore: '1' } }), 400);
-        return;
-      }
+      const data = response?.notification.request.content.data;
       if (data?.kind !== ON_FEET_KIND) return;
       setTimeout(() => router.push({ pathname: '/routine/[id]', params: { id: 'at_work' } }), 400);
     };

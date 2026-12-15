@@ -3,76 +3,55 @@ import ClothesIcon from '@hugeicons/core-free-icons/ClothesIcon';
 import Dumbbell01Icon from '@hugeicons/core-free-icons/Dumbbell01Icon';
 import EntranceStairsIcon from '@hugeicons/core-free-icons/EntranceStairsIcon';
 import Location01Icon from '@hugeicons/core-free-icons/Location01Icon';
-import Notification01Icon from '@hugeicons/core-free-icons/Notification01Icon';
 import TennisBallIcon from '@hugeicons/core-free-icons/TennisBallIcon';
 import { type IconSvgElement } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
-import { Modal, StyleSheet, Switch, Text, View, type ColorValue } from 'react-native';
+import { Modal, StyleSheet, Text, View } from 'react-native';
 
 import { LegMap, ZONE_LABEL_KEYS, painAreasOf, toggleZone, type LegZone } from '@/entities/leg-zone';
-import { wakeMinutes } from '@/entities/notifications';
-import { getIntake, saveIntake, useIntake } from '@/entities/profile';
+import { GOAL_LABEL, LIFE, getIntake, goalsInOrder, saveIntake, toggleStoryGoal, useIntake, useStory } from '@/entities/profile';
 import {
   EQUIPMENT,
-  OUTCOME_KINDS,
-  outcome as readOutcome,
   planSettings,
   rebuildRestOfWeek,
   setOutcomeAreas,
-  setOutcomeKind,
   setPlanSettings,
   usePlanVersion,
-  usualStartMinute,
   type DaysPerWeek,
   type Equipment,
   type SessionMinutes,
 } from '@/entities/program';
-import { lastSyncAt } from '@/entities/program/sync';
-import { bitepal, bodyColors, colors, fonts } from '@/shared/config';
-import { useLanguage, useT } from '@/shared/lib/i18n';
-import { GroupedRow, GroupedSection } from '@/shared/ui/grouped-list';
-import { PrimaryButton } from '@/shared/ui/primary-button';
+import { colors, fonts } from '@/shared/config';
+import { useT } from '@/shared/lib/i18n';
+import { Action } from '@/shared/ui/dawn';
 import { REPLAY_MASK } from '@/shared/ui/replay-mask';
-import { TimePicker } from '@/shared/ui/time-picker';
 
-import { AccountRow } from './account-row';
 import { Choice } from './choice';
+import { Row, Section, SwitchRow } from './dawn-list';
 
 const DAYS: readonly DaysPerWeek[] = [3, 5, 7];
 const MINUTES: readonly SessionMinutes[] = [3, 5, 10];
 const SIDES = ['left', 'right', 'both'] as const;
 const SIDE_KEYS = { left: 'settings.footLeft', right: 'settings.footRight', both: 'settings.footBoth' } as const;
 
-/** Each kit item's row icon and colour. */
-const EQUIPMENT_LOOK: Record<Equipment, { icon: IconSvgElement; tone: ColorValue }> = {
-  step: { icon: EntranceStairsIcon, tone: bodyColors.heel },
-  band: { icon: Dumbbell01Icon, tone: bodyColors.arch },
-  towel: { icon: ClothesIcon, tone: bodyColors.calf },
-  pillow: { icon: BedIcon, tone: bodyColors.ankle },
-  ball: { icon: TennisBallIcon, tone: bodyColors.toes },
+/** Each kit item's row icon. */
+const EQUIPMENT_LOOK: Record<Equipment, { icon: IconSvgElement }> = {
+  step: { icon: EntranceStairsIcon },
+  band: { icon: Dumbbell01Icon },
+  towel: { icon: ClothesIcon },
+  pillow: { icon: BedIcon },
+  ball: { icon: TennisBallIcon },
 };
 
-/**
- * What onboarding asked, answerable again, in BitePal's white cards: the goal,
- * days, minutes and foot as pills, where it hurts and the reminder as rows
- * with their round icons, and the kit as switches. Any change re-plans the
- * rest of this week straight away: `setPlanSettings` rebuilds from today on,
- * and the foot and the zones rebuild explicitly.
- */
 export function PlanSettings() {
   const t = useT();
   usePlanVersion();
   const intake = useIntake();
   const settings = planSettings();
-  const outcome = readOutcome();
-  const language = useLanguage();
-  const synced = lastSyncAt();
+  const story = useStory();
   const [mapOpen, setMapOpen] = useState(false);
   const [zones, setZones] = useState<readonly LegZone[]>([]);
-  // The reminder: set by hand, or the habit (the median of the last ten
-  // session starts), or a quarter of an hour after waking before there is one.
-  const reminderAt = settings.reminderMinutes ?? usualStartMinute() ?? wakeMinutes() + 15;
 
   const pain = (intake?.pain ?? []).filter((zone): zone is LegZone => zone in ZONE_LABEL_KEYS);
   const painLine =
@@ -90,15 +69,13 @@ export function PlanSettings() {
   return (
     // Hidden from session recordings: which foot and where it hurts.
     <View style={styles.root} {...REPLAY_MASK}>
-      <GroupedSection title={t('settings.planSection')}>
-        {outcome != null && (
-          <Choice
-            label={t('settings.outcome')}
-            options={OUTCOME_KINDS.map((kind) => ({ value: kind, label: t(`settings.outcome.${kind}`) }))}
-            selected={outcome.kind}
-            onSelect={setOutcomeKind}
-          />
-        )}
+      <Section title={t('settings.planSection')}>
+        <Choice
+          label={t('story.goals.title')}
+          options={LIFE.map(({ goal }) => ({ value: goal, label: t(GOAL_LABEL[goal]) }))}
+          selected={goalsInOrder(story?.goals ?? []).map(({ goal }) => goal)}
+          onSelect={toggleStoryGoal}
+        />
         <Choice
           label={t('settings.daysPerWeek')}
           options={DAYS.map((days) => ({ value: days, label: String(days) }))}
@@ -117,9 +94,8 @@ export function PlanSettings() {
           selected={(intake?.side ?? 'both') as (typeof SIDES)[number]}
           onSelect={saveSide}
         />
-        <GroupedRow
+        <Row
           icon={Location01Icon}
-          tone={bodyColors.heel}
           label={t('settings.whereItHurts')}
           hint={painLine}
           onPress={() => {
@@ -127,52 +103,22 @@ export function PlanSettings() {
             setMapOpen(true);
           }}
         />
-        <GroupedRow
-          icon={Notification01Icon}
-          tone={bodyColors.ankle}
-          label={t('settings.reminder')}
-          accessory={<TimePicker minutes={reminderAt} onChange={(minutes) => setPlanSettings({ reminderMinutes: minutes })} />}
-        />
-      </GroupedSection>
+      </Section>
 
-      <GroupedSection title={t('settings.equipment')}>
+      <Section title={t('settings.equipment')}>
         {EQUIPMENT.map((item) => (
-          <GroupedRow
+          <SwitchRow
             key={item}
             icon={EQUIPMENT_LOOK[item].icon}
-            tone={EQUIPMENT_LOOK[item].tone}
             label={t(`settings.equipment.${item}`)}
-            accessory={
-              <Switch
-                value={haveIt(item)}
-                trackColor={{ true: bitepal.selected }}
-                // Android tints the thumb with the theme's accent otherwise.
-                thumbColor="#FFFFFF"
-                accessibilityLabel={t(`settings.equipment.${item}`)}
-                onValueChange={(has) => {
-                  void Haptics.selectionAsync();
-                  const missing = settings.equipmentMissing.filter((m) => m !== item);
-                  setPlanSettings({ equipmentMissing: has ? missing : [...missing, item] });
-                }}
-              />
-            }
+            value={haveIt(item)}
+            onChange={(has) => {
+              const missing = settings.equipmentMissing.filter((m) => m !== item);
+              setPlanSettings({ equipmentMissing: has ? missing : [...missing, item] });
+            }}
           />
         ))}
-      </GroupedSection>
-
-      <AccountRow />
-
-      {/* Whether the plan is reaching the server, said plainly: a sync that
-          stopped working should be visible to anyone who looks here. */}
-      <Text style={styles.syncLine}>
-        {synced == null
-          ? t('settings.lastSyncNever')
-          : t('settings.lastSync', {
-              time: new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(
-                new Date(synced),
-              ),
-            })}
-      </Text>
+      </Section>
 
       <Modal visible={mapOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setMapOpen(false)}>
         <View style={styles.mapSheet} {...REPLAY_MASK}>
@@ -193,7 +139,7 @@ export function PlanSettings() {
               }}
             />
           </View>
-          <PrimaryButton
+          <Action
             label={t('common.done')}
             onPress={() => {
               const current = getIntake();
@@ -211,9 +157,8 @@ export function PlanSettings() {
 }
 
 const styles = StyleSheet.create({
-  root: { gap: 24 },
-  syncLine: { ...fonts.medium(17), color: colors.text3, textAlign: 'center' },
-  mapSheet: { flex: 1, padding: 20, gap: 16, backgroundColor: bitepal.page },
-  mapTitle: { ...fonts.heavy(28, -0.6), color: colors.text },
+  root: { gap: 32 },
+  mapSheet: { flex: 1, paddingHorizontal: 24, paddingVertical: 24, gap: 16, backgroundColor: colors.bg },
+  mapTitle: { ...fonts.bold(32, -0.85), color: colors.text },
   map: { flex: 1, alignItems: 'center' },
 });

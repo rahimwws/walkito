@@ -24,6 +24,7 @@ import Animated, {
 
 import type { ExercisePreviewHandle } from '@/widgets/session-player';
 import { classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
+import type { ExerciseSide } from '@/shared/lib/exercise-side';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
@@ -137,7 +138,7 @@ export type WeekDeckProps = {
   daysPerWeek: number;
   minutes: number;
   /** The clips flipped for a left foot. */
-  mirrored: boolean;
+  side: ExerciseSide;
   /** The page's button squash. */
   squash: SharedValue<number>;
   onViewerChange?: (open: boolean) => void;
@@ -157,7 +158,7 @@ export type WeekDeckProps = {
  * scroller is a gesture fight. The card takes whatever height is left, so the
  * button underneath is never covered.
  */
-export function WeekDeck({ cards, daysPerWeek, minutes, mirrored, squash, onViewerChange }: WeekDeckProps) {
+export function WeekDeck({ cards, daysPerWeek, minutes, side, squash, onViewerChange }: WeekDeckProps) {
   const scheme = useColorScheme();
   const colors = palette[scheme];
   const meter = meterColors[scheme];
@@ -528,7 +529,7 @@ export function WeekDeck({ cards, daysPerWeek, minutes, mirrored, squash, onView
                         peekIn={peekIn}
                         reduceMotion={reduceMotion}
                         playing={playing}
-                        mirrored={mirrored}
+                        side={side}
                         previewRef={i === active ? previewRef : undefined}
                         onPress={
                           i > active

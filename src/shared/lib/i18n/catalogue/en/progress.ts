@@ -26,8 +26,8 @@ export const PROGRESS_EN = {
   'progress.scoreStreak': { one: '{count} day streak!', other: '{count} days streak!' },
   /** `{block}` is the block's name, which `blockName()` in `entities/program`
    * still returns in English only. See the report note. */
-  'progress.scoreNote': 'Keep it up - this week works on {goal}.',
-  'progress.scoreNoteNoGoal': 'Keep it up - the plan adjusts as you go.',
+  'progress.scoreNote': 'Keep it up — this week works on {goal}.',
+  'progress.scoreNoteNoGoal': 'Keep it up — the plan adjusts as you go.',
 
   // ── Performance card ─────────────────────────────────────────────────────
   'progress.performance': 'Performance',
@@ -70,7 +70,7 @@ export const PROGRESS_EN = {
   'progress.painTitle': 'Morning pain',
   'progress.painNow': '{value} / 10 this week',
   'progress.painEmpty': 'A few mornings of check-ins draw the line.',
-  'progress.painCaption': 'Day-to-day ups and downs are normal - watch the line.',
+  'progress.painCaption': 'Day-to-day ups and downs are normal — watch the line.',
   'progress.goalsTitle': 'Goals',
   'progress.goalsEmpty': 'Your goals appear after your first test.',
   'progress.goalReached': 'Reached',
@@ -87,7 +87,7 @@ export const PROGRESS_EN = {
   /** The dashed line across the chart: where the first week sat. */
   'progress.startLine': 'Start {value}',
   /** A weekly bar's dates, both already formatted. */
-  'progress.tooltipRange': '{from} - {to}',
+  'progress.tooltipRange': '{from} – {to}',
   'progress.painChartA11y': 'Morning pain chart, average {value} out of 10',
   'progress.painBarA11y': '{date}: {value} out of 10',
   'progress.painBarEmptyA11y': '{date}: no check-in',

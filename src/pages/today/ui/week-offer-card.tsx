@@ -8,7 +8,7 @@ import { askForPlans } from '@/entities/purchase';
 import { colors, fonts, target } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
-import { FluentIcon } from '@/shared/ui/fluent-icon';
+import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
 
 import { dismissWeekOffer } from '../model/week-offer';
 
@@ -27,7 +27,6 @@ export function WeekOfferCard() {
   return (
     <View style={styles.card}>
       <View style={styles.head}>
-        <FluentIcon name="calendar" size={34} />
         <Text style={styles.title} accessibilityRole="header" maxFontSizeMultiplier={1.4}>
           {t('home.weekOffer.title')}
         </Text>
@@ -55,21 +54,20 @@ export function WeekOfferCard() {
           askForPlans('week');
         }}
         style={({ pressed }) => [styles.cta, pressed && styles.pressed]}>
-        <Text style={styles.ctaText} maxFontSizeMultiplier={1.3}>
-          {t('home.weekOffer.cta')}
-        </Text>
+        <Text style={styles.ctaText}>{t('home.weekOffer.cta')}</Text>
+        <HugeiconsIcon icon={ArrowRight01Icon} color={colors.accent} size={19} strokeWidth={2.3} />
       </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.surface, borderRadius: 24, borderCurve: 'continuous', padding: 20, gap: 10 },
+  card: { marginTop: 20, paddingTop: 16, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.separator },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  title: { ...fonts.heavy(22, -0.3), color: colors.text, flex: 1 },
+  title: { ...fonts.bold(22, -0.45), color: colors.text, flex: 1 },
   close: { width: target.min, height: target.min, marginRight: -10, marginTop: -10, alignItems: 'center', justifyContent: 'center' },
-  body: { ...fonts.regular(19), color: colors.text2 },
-  cta: { minHeight: 52, borderRadius: 999, borderWidth: 2, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
-  ctaText: { ...fonts.bold(19), color: colors.text },
+  body: { ...fonts.regular(17, -0.2), color: colors.text2 },
+  cta: { flexDirection: 'row', minHeight: 46, gap: 4, alignItems: 'center', alignSelf: 'flex-start' },
+  ctaText: { ...fonts.semibold(17), color: colors.accent },
   pressed: { opacity: 0.7 },
 });

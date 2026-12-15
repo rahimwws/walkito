@@ -30,13 +30,14 @@ import {
   useQuickActions,
   useDevLinks,
   useForegroundEvents,
-  useNotificationOpens,
+  useTrialReviewPresenter,
   useOneLinks,
   usePendingLink,
 } from '@/app/providers';
 import { AppUpdateHost, updateRestartHoldMs } from '@/features/app-update';
 import { dayOneWentWell, devPreviewOfferWall, useDevOfferWall } from '@/features/first-session';
 import { HomeWidgetSync } from '@/features/home-widget';
+import { useRenewalAlertSync } from '@/features/renewal-alert';
 import { endResumeActivities } from '@/pages/onboarding';
 import { PassSetPreview } from '@/widgets/pass-checkout';
 import { SessionDonePreview } from '@/widgets/session-player';
@@ -164,9 +165,6 @@ function RootLayoutInner() {
   // than on the sheet: the tap can be what launches the app, in which case no
   // screen has mounted yet to hear it.
   useOfferNotifications();
-  // Counts every notification tap (`notification_opened`), the launching one
-  // included.
-  useNotificationOpens();
   // `app_foregrounded` and `trial_day_opened`: what brought her back, and which
   // day of the trial it was.
   useForegroundEvents();
@@ -199,6 +197,7 @@ function RootLayoutInner() {
   // there — so the paywall is reachable in development rather than bypassed. See
   // the note in `entities/purchase/model/store.ts`.
   usePurchases();
+  useRenewalAlertSync();
   // OneLinks (AppsFlyer, production builds): opened on arrival when the tabs
   // are reachable — the same condition as the tabs' own guard below — and
   // otherwise kept and opened once they are. Email links tapped before the
@@ -239,6 +238,7 @@ function RootLayoutInner() {
   usePendingLink(tabsReachable);
   // The first-step routine's morning: the notification's tap, or the first
   // open that morning.
+  const routinesReachable = tabsReachable || (onboarded && !entitled);
   useFirstStep(onboarded, tabsReachable);
   // The onboarding's Lock Screen reminder has done its job once they have
   // bought or are inside the app.
@@ -251,6 +251,7 @@ function RootLayoutInner() {
   // so does any offer to update the app: somebody on the paywall is not yet a
   // customer, and "update first" there is a reason to leave.
   const homeIsTheirs = tabsReachable && entitled && !offerWall;
+  useTrialReviewPresenter(homeIsTheirs);
   // And only after a good Day 1: done, and not answered "Hard".
   useReviewOnThirdSession(homeIsTheirs && dayOneWentWell());
   // Clears a Live Activity left pinned to the Dynamic Island by a crash. At the
@@ -383,15 +384,18 @@ function RootLayoutInner() {
                   />
                 </Stack.Protected>
 
+                <Stack.Protected redirectTo={door} guard={routinesReachable}>
+                  <Stack.Screen name="routine/[id]" options={{ headerShown: false }} />
+                </Stack.Protected>
+
                 {/* The tabs: paid and past setup, or browsing after access
                     ended (above). `tabsReachable`, so the links wait for the
                     same thing. */}
                 <Stack.Protected redirectTo={door} guard={tabsReachable}>
                   <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                  {/* A routine from the Quick tab or Home's row: a pushed
-                      page over the tabs, under the same guard, so it goes
-                      wherever the tabs go. */}
-                  <Stack.Screen name="routine/[id]" options={{ headerShown: false }} />
+                  <Stack.Protected redirectTo={door} guard={entitled}>
+                    <Stack.Screen name="trial-review" options={{ headerShown: false, presentation: 'modal' }} />
+                  </Stack.Protected>
                   {/* One move: its clip, how to do it and "Can't do this", as
                       a native sheet over Session detail or the plan. */}
                   <Stack.Screen

@@ -24,7 +24,7 @@ export const EXERCISES_FR = {
   'exercises.calfStretchBent.rationale':
     'Le muscle profond du mollet ne se relâche que genou fléchi.',
   'exercises.calfStretchBent.cue':
-    'Fléchis un peu les deux genoux. Garde le talon arrière bien à plat au sol.',
+    'Fléchis un peu les deux genoux. Garde les deux talons bien à plat au sol.',
 
   'exercises.ankleRocks.title': 'Bascules de cheville',
   'exercises.ankleRocks.rationale': 'Une cheville qui plie laisse le talon rester au sol.',
@@ -181,6 +181,18 @@ export const EXERCISES_FR = {
   'exercises.dose.holdMinutes': '{minutes} min',
   'exercises.dose.sets': { one: '{count} série', other: '{count} séries' },
   'exercises.dose.bothFeet': '{dose} · les deux pieds',
+  'exercises.dose.reps': {
+    one: '{count} répétition',
+    other: '{count} répétitions',
+  },
+  'exercises.dose.holds': {
+    one: '{count} maintien de {seconds} s',
+    other: '{count} maintiens de {seconds} s',
+  },
+  'exercises.dose.inSets': '{sets} × {amount}',
+  'exercises.dose.eachFoot': '{dose} · par pied',
+  'exercises.dose.eachLeg': '{dose} · par jambe',
+  'exercises.dose.eachSide': '{dose} · de chaque côté',
   // BEGIN step cues (generated from the photo manifest; see scripts/exercise-photos.mjs)
   'exercises.stepLabel': 'Étape {n} sur {total}',
   'exercises.calfStretchStraight.step1': 'Place-toi face à un mur, les mains dessus.',

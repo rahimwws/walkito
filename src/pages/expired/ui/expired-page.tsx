@@ -1,3 +1,5 @@
+import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
+import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useState } from 'react';
 import { AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -6,7 +8,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { programSummary, type ProgramSummary } from '@/entities/program';
 import {
   OFFERINGS,
-  PRINTED_PRICES as PRINTED,
   clearBrowsingLapsed,
   discountPercent,
   fetchShelf,
@@ -20,13 +21,14 @@ import {
   type Shelf,
   markWelcomeOwed,
 } from '@/entities/purchase';
-import { fonts, meterColors, palette } from '@/shared/config';
+import { colors, fonts, meterColors } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { usePaywall } from '@/shared/lib/paywall';
 import { formatPrice } from '@/shared/lib/money';
 import { useColorScheme } from '@/shared/lib/theme';
+import { Action } from '@/shared/ui/dawn';
 import { PlanOption } from '@/shared/ui/plan-option';
-import { PrimaryButton } from '@/shared/ui/primary-button';
+import { REPLAY_MASK } from '@/shared/ui/replay-mask';
 import { LegalLinks, SubscriptionTerms, type DisclosedPlan } from '@/shared/ui/subscription-terms';
 
 /**
@@ -73,7 +75,6 @@ export function ExpiredPage({ onUnlocked, onDismiss }: Props) {
   }, []);
 
   const scheme = useColorScheme();
-  const colors = palette[scheme];
   const meter = meterColors[scheme];
   const insets = useSafeAreaInsets();
   const t = useT();
@@ -151,23 +152,8 @@ export function ExpiredPage({ onUnlocked, onDismiss }: Props) {
   const currency = annualPlan?.product.currencyCode ?? plans.weekly?.product.currencyCode;
   const money = (amount: number) => formatPrice(amount, currency);
 
-  /**
-   * No store at all (a build without a usable key): the first line-up's
-   * printed figures hold the layout, as they always did. With a store, no
-   * figure is quoted until it has answered, so nobody sees a price the store
-   * would not charge.
-   */
-  const noStore = !purchases.configured;
-  /** A plan's billed amount, the store's own string, or null until there is one. */
-  const priceText = (kind: PaywallPeriod): string | null => {
-    const plan = plans[kind];
-    if (plan != null) return plan.priceString;
-    if (!noStore) return null;
-    if (kind === 'annual') return money(PRINTED.annual);
-    if (kind === 'weekly') return money(PRINTED.weekly);
-    return null;
-  };
-  const annualAmount = annualPlan?.product.price ?? (noStore ? PRINTED.annual : null);
+  const priceText = (kind: PaywallPeriod) => plans[kind]?.priceString ?? null;
+  const annualAmount = annualPlan?.product.price ?? null;
   const annualText = priceText('annual');
   /** The plans offered under the annual one: whatever the offering holds (iOS
    * sells monthly and lifetime, Android still weekly). */
@@ -213,12 +199,16 @@ export function ExpiredPage({ onUnlocked, onDismiss }: Props) {
     // package. Reporting a failed charge here would describe a transaction
     // that was never attempted.
     if (plan == null) {
-      if (purchases.configured && !loaded) {
+      if (purchases.configured) {
         // Ask again now — see the same branch on the paywall. A fresh answer
         // fills the prices in; buying waits for a second tap.
         setBusy(true);
         try {
-          stock(await fetchShelf(wanted));
+          const result = await fetchShelf(wanted);
+          stock(result);
+          if (!(['annual', ...OTHERS] as const).some((kind) => planOn(result, kind) != null)) {
+            setNotice(t('offer3.state.noPlansTitle'));
+          }
           setBusy(false);
           Haptics.selectionAsync();
           return;
@@ -233,7 +223,7 @@ export function ExpiredPage({ onUnlocked, onDismiss }: Props) {
     }
 
     setBusy(true);
-    const result = await purchases.buy(plan);
+    const result = await purchases.buy(plan).catch(() => ({ status: 'unavailable' as const }));
     setBusy(false);
 
     if (result.status === 'purchased') {
@@ -264,7 +254,7 @@ export function ExpiredPage({ onUnlocked, onDismiss }: Props) {
     if (busy) return;
     setNotice(null);
     setBusy(true);
-    const result = await purchases.restore();
+    const result = await purchases.restore().catch(() => ({ status: 'failed' as const }));
     setBusy(false);
 
     if (result.status === 'restored') {
@@ -278,6 +268,8 @@ export function ExpiredPage({ onUnlocked, onDismiss }: Props) {
     if (result.status === 'failed') {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       setNotice(t('offer.restoreFailed'));
+    } else {
+      setNotice(t('offer.storeUnreachable'));
     }
   };
 
@@ -292,21 +284,16 @@ export function ExpiredPage({ onUnlocked, onDismiss }: Props) {
     setTier(period);
   };
 
-  /** A store price, or no store at all — see `priced` on the paywall. The
-   * disclosure and the line over the button never quote a fallback figure
-   * while a real store has not answered. */
-  const priced = (plan: Plan | null) => plan != null || !purchases.configured;
-
   const disclosed: DisclosedPlan[] = (['annual', ...others] as const).flatMap((kind) => {
     const price = priceText(kind);
-    if (price == null || !priced(plans[kind]) || (kind === 'annual' && annualMissing)) return [];
+    if (price == null) return [];
     return [{ period: kind, price }];
   });
   /** The line over the button, for the plan chosen: what it charges, and that
    * it renews (or that it is one payment). */
   const ctaLine = (() => {
     const price = priceText(tier);
-    if (price == null || !priced(plans[tier])) return null;
+    if (price == null) return null;
     switch (tier) {
       case 'annual':
         return t('offer.ctaAnnual', { price });
@@ -331,10 +318,12 @@ export function ExpiredPage({ onUnlocked, onDismiss }: Props) {
         return { title: t('offer.annualTitle'), price: t('offer.annualPrice', { price }), note: undefined };
     }
   };
-  const shownNotice = notice ?? (unreachable ? t('offer.storeUnreachable') : null);
+  const shownNotice = notice ?? (!purchases.configured || unreachable
+    ? t('offer.storeUnreachable')
+    : !loaded ? t('offer3.state.loading') : disclosed.length === 0 ? t('offer3.state.noPlansTitle') : null);
 
   return (
-    <View style={styles.host}>
+    <View style={styles.host} {...REPLAY_MASK}>
       <ScrollView
         contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 32, paddingBottom: 24 }]}
         showsVerticalScrollIndicator={false}>
@@ -347,13 +336,13 @@ export function ExpiredPage({ onUnlocked, onDismiss }: Props) {
             : t('pages.expired.ledeNoSessions')}
         </Text>
 
-        <View style={[styles.card, { backgroundColor: colors.card }]}>
+        <View style={styles.card}>
           {summary.calf != null ? (
             <Change
               label={t('pages.expired.calfRaises')}
               from={String(summary.calf.from)}
               to={String(summary.calf.to)}
-              tint={meter.positive}
+              tint={meter.ink}
               caption={meter.caption}
             />
           ) : null}
@@ -362,7 +351,7 @@ export function ExpiredPage({ onUnlocked, onDismiss }: Props) {
               label={t('pages.expired.morningPain')}
               from={String(summary.pain.from)}
               to={String(summary.pain.to)}
-              tint={meter.positive}
+              tint={meter.ink}
               caption={meter.caption}
             />
           ) : null}
@@ -375,11 +364,13 @@ export function ExpiredPage({ onUnlocked, onDismiss }: Props) {
 
         <Text style={[styles.keeps, { color: meter.caption }]}>{t('pages.expired.keeps')}</Text>
 
-        <Text style={[styles.plansTitle, { color: meter.ink }]}>
-          {t('pages.expired.plansTitle')}
-        </Text>
+        {disclosed.length > 0 && (
+          <Text style={[styles.plansTitle, { color: meter.ink }]}>
+            {t('pages.expired.plansTitle')}
+          </Text>
+        )}
         <View accessibilityRole="radiogroup">
-          <PlanOption
+          {annualText != null && <PlanOption
             title={t('offer.annualTitle')}
             badge={offerPct != null ? t('offer.badgeOff', { percent: offerPct }) : undefined}
             // Blank until the store has answered: no figure it has not given.
@@ -390,10 +381,10 @@ export function ExpiredPage({ onUnlocked, onDismiss }: Props) {
                 ? t('offer.annualNote', { perWeek: annualPlan?.pricePerWeekString ?? money(perWeek(annualAmount)) })
                 : undefined
             }
-            disabled={annualMissing}
+            disabled={busy}
             selected={tier === 'annual' && !annualMissing}
             onPress={() => select('annual')}
-          />
+          />}
           {others.map((kind) => {
             const row = rowFor(kind, priceText(kind) ?? '');
             return (
@@ -402,6 +393,7 @@ export function ExpiredPage({ onUnlocked, onDismiss }: Props) {
                 title={row.title}
                 price={row.price}
                 note={row.note}
+                disabled={busy}
                 selected={tier === kind}
                 onPress={() => select(kind)}
               />
@@ -409,7 +401,7 @@ export function ExpiredPage({ onUnlocked, onDismiss }: Props) {
           })}
         </View>
 
-        <SubscriptionTerms plans={disclosed} style={styles.terms} />
+        {disclosed.length > 0 && <SubscriptionTerms plans={disclosed} style={styles.terms} />}
       </ScrollView>
 
       <View style={[styles.foot, { paddingBottom: insets.bottom + 8 }]}>
@@ -418,9 +410,9 @@ export function ExpiredPage({ onUnlocked, onDismiss }: Props) {
         ) : null}
         {ctaLine != null ? <Text style={[styles.ctaTerms, { color: meter.label }]}>{ctaLine}</Text> : null}
 
-        <PrimaryButton
+        <Action
           label={
-            busy ? t('pages.expired.busy') : passEnded ? t('pages.expired.keepGoing') : t('pages.expired.renew')
+            busy ? t('pages.expired.busy') : plans[tier] == null ? t('offer3.state.retry') : passEnded ? t('pages.expired.keepGoing') : t('pages.expired.renew')
           }
           onPress={() => void buy()}
           disabled={busy}
@@ -463,7 +455,7 @@ function Change({
       <Text style={[styles.changeLabel, { color: caption }]}>{label}</Text>
       <View style={styles.changeRow}>
         <Text style={[styles.from, { color: caption }]}>{from}</Text>
-        <Text style={[styles.arrow, { color: caption }]}>→</Text>
+        <HugeiconsIcon icon={ArrowRight01Icon} size={24} color={caption} strokeWidth={2} />
         <Text style={[styles.to, { color: tint }]}>{to}</Text>
       </View>
     </View>
@@ -474,21 +466,20 @@ const styles = StyleSheet.create({
   host: { flex: 1 },
   scroll: { paddingHorizontal: 24, gap: 8 },
   title: { ...fonts.heavy(30, -0.8), lineHeight: 34 },
-  lede: fonts.medium(15, -0.2),
-  card: { marginTop: 20, borderRadius: 20, padding: 20, gap: 18 },
+  lede: fonts.medium(17, -0.2),
+  card: { marginTop: 14, paddingVertical: 18, gap: 18, borderColor: colors.separator, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth },
   change: { gap: 4 },
-  changeLabel: fonts.semibold(13, -0.1),
-  changeRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
+  changeLabel: fonts.semibold(17, -0.1),
+  changeRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   from: fonts.semibold(24, -0.6),
-  arrow: fonts.medium(17),
   to: fonts.heavy(32, -0.8),
-  empty: fonts.medium(15, -0.2),
-  keeps: { marginTop: 16, ...fonts.medium(13, -0.1) },
+  empty: fonts.medium(17, -0.2),
+  keeps: { marginTop: 16, ...fonts.regular(17, -0.1) },
   plansTitle: { marginTop: 24, marginBottom: 4, ...fonts.bold(20, -0.4) },
   terms: { marginTop: 12 },
   foot: { paddingHorizontal: 24, paddingTop: 8, gap: 8 },
-  notice: { ...fonts.medium(13), lineHeight: 17, textAlign: 'center' },
-  ctaTerms: { ...fonts.medium(13), lineHeight: 17, textAlign: 'center' },
-  tertiary: { alignItems: 'center', paddingVertical: 6 },
-  tertiaryLabel: fonts.medium(15, -0.2),
+  notice: { ...fonts.medium(17), textAlign: 'center' },
+  ctaTerms: { ...fonts.medium(17), textAlign: 'center' },
+  tertiary: { alignItems: 'center', justifyContent: 'center', minHeight: 48 },
+  tertiaryLabel: fonts.medium(17, -0.2),
 });

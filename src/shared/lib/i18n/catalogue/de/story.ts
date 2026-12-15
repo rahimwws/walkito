@@ -39,6 +39,8 @@ export const STORY_DE = {
   'story.compare.cta': 'Los geht’s!',
   'story.reviews.title': 'Gemacht für Menschen wie dich',
   'story.reviews.ahmetaz': 'Really liked this app. The interface is clean and easy to navigate, and programs are easy to follow. Helped with my heel pain. Would recommend',
+  'story.reviews.great': 'Had some issues with my heel. Looked through different apps to help. This one is the best so far',
+  'story.reviews.kolodi': 'honestly didn\'t expect much but it\'s pretty nice. answered a few questions about my feet and it made me a daily plan, takes like a few min. gonna try it for a couple weeks and see',
   'story.reviews.from': 'Aus dem App Store',
   'story.reviews.stars': '5 Sterne im App Store',
   'story.goals.title': 'Was möchtest du zurück?',

@@ -54,6 +54,7 @@ export type PainEntry = {
   score: number;
   /** Epoch milliseconds — the day says which day, this says when inside it. */
   at: number;
+  question?: 'firstSteps' | 'day';
   /** Zone ids from the leg map. Absent when nobody pointed at anything. */
   zones?: string[];
   /**
@@ -330,16 +331,6 @@ export function startProgram(
   });
 }
 
-/**
- * The plan refitted to what she has told us since it began (`startProgram`):
- * the first free session runs on a plan started with the safety answer alone,
- * and the questions after it make it hers. The start date stays, so the
- * session already filed under day 1 is still day 1.
- */
-export function fitProgram(plan: Pick<ProgramState, 'planLength' | 'progressionOffset' | 'focus'>): ProgramState {
-  return setProgramState(plan);
-}
-
 export function useProgramState(): ProgramState {
   return useSyncExternalStore(subscribeState, snapshotState, snapshotState);
 }
@@ -515,13 +506,17 @@ export function logPain(
   score: number,
   zones: readonly string[] = [],
   now: number = Date.now(),
+  question?: PainEntry['question'],
 ): DayLog {
   const existing = logs[dayNumber];
   const prior = entriesOf(existing);
   const index = prior.findIndex((entry) => entry.kind !== 'flare');
+  const previous = prior[index];
+  const asked = question ?? previous?.question;
   const entry: PainEntry = {
     score,
-    at: index < 0 ? now : prior[index].at,
+    at: previous == null || (previous.at === 0 && question != null) ? now : previous.at,
+    ...(asked != null ? { question: asked } : {}),
     ...(zones.length > 0 ? { zones: [...zones] } : {}),
   };
   const entries = index < 0 ? [...prior, entry] : prior.map((old, i) => (i === index ? entry : old));
@@ -572,7 +567,7 @@ export function logFlare(
 
 /** A log's readings, with one written before readings were a list back-filled. */
 function entriesOf(log: DayLog | undefined): PainEntry[] {
-  if (log?.painEntries != null) return log.painEntries;
+  if (log?.painEntries?.length) return log.painEntries;
   if (log?.painMorning != null) return [{ score: log.painMorning, at: 0 }];
   return [];
 }
@@ -668,28 +663,20 @@ export function isFirstStepTime(at: number): boolean {
   return new Date(at).getHours() < FIRST_STEP_CUTOFF_HOUR;
 }
 
-/**
- * The first-step reading for a day: the first check-in made before noon, or
- * null when the day's only answers came later. Logs written before check-ins
- * were a list carry their one reading as the morning's, as they always did.
- */
 export function firstStepOn(dayNumber: number): number | null {
   const log = logs[dayNumber];
   if (log == null) return null;
   const entries = log.painEntries;
   if (entries == null || entries.length === 0) return log.painMorning ?? null;
-  const morning = entries.find((entry) => entry.kind !== 'flare' && (entry.at === 0 || isFirstStepTime(entry.at)));
+  const morning = entries.find((entry) =>
+    entry.kind !== 'flare' && (entry.question == null ? entry.at === 0 || isFirstStepTime(entry.at) : entry.question === 'firstSteps'),
+  );
   return morning?.score ?? null;
 }
 
 /** Every check-in made on a day, oldest first. */
 export function painEntriesOn(dayNumber: number): readonly PainEntry[] {
-  const log = logs[dayNumber];
-  if (log?.painEntries != null) return log.painEntries;
-  // Back-fill the shape for an entry written before the list existed, so
-  // callers never need to know which era a log came from.
-  if (log?.painMorning != null) return [{ score: log.painMorning, at: 0 }];
-  return [];
+  return entriesOf(logs[dayNumber]);
 }
 
 /**

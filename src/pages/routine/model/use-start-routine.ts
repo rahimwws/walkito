@@ -1,9 +1,10 @@
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { askForPlans, browsingLapsed, clearBrowsingLapsed, useEntitled, useLookingAround } from '@/entities/purchase';
 import { routineLocked, type Protocol } from '@/entities/protocols';
+import { gentleDayToday, useGentleDay } from '@/features/gentle-day';
 
 /**
  * What the routine page's Start does, and whether it is running.
@@ -15,18 +16,23 @@ import { routineLocked, type Protocol } from '@/entities/protocols';
  * Clearing the flag brings the expiry screen back, which sells the same plans,
  * the way the session player's locked state does it.
  */
-export function useStartRoutine(protocol: Protocol | null) {
+export function useStartRoutine(protocol: Protocol | null, startImmediately = false) {
   const router = useRouter();
   const entitled = useEntitled();
   const looking = useLookingAround();
-  const [running, setRunning] = useState(false);
+  const gentle = useGentleDay();
 
   // Looking around without buying, the free routines are locked too: only
   // Day 1 and the first-steps routine are open before a purchase.
   const locked = protocol != null && routineLocked(protocol, { entitled, looking });
+  const [running, setRunning] = useState(() => !gentle && startImmediately && protocol?.everyone === true && !locked);
+
+  useEffect(() => {
+    if (gentle) setRunning(false);
+  }, [gentle]);
 
   const start = () => {
-    if (protocol == null) return;
+    if (protocol == null || gentleDayToday()) return;
     Haptics.selectionAsync();
     if (locked) {
       if (browsingLapsed()) clearBrowsingLapsed();
@@ -37,5 +43,5 @@ export function useStartRoutine(protocol: Protocol | null) {
     setRunning(true);
   };
 
-  return { locked, running, start, stop: () => setRunning(false) };
+  return { gentle, locked, running: !gentle && running, start, stop: () => setRunning(false) };
 }

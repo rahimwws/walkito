@@ -33,11 +33,11 @@ export const EXERCISES_RU = {
   'exercises.calfStretchStraight.rationale': 'Расслабленная икра снимает часть нагрузки с пятки.',
   'exercises.calfStretchStraight.cue': 'Задняя нога прямая, пятка на полу, таз вперёд.',
 
-  'exercises.calfStretchBent.title': 'Растяжка камбаловидной',
+  'exercises.calfStretchBent.title': 'Растяжка камбаловидной мышцы',
   'exercises.calfStretchBent.rationale':
     'Камбаловидная мышца лежит глубже и отпускает только при согнутом колене.',
   'exercises.calfStretchBent.cue':
-    'Слегка согните оба колена. Пятка задней ноги стоит на полу.',
+    'Слегка согните оба колена. Не отрывайте пятки от пола.',
 
   'exercises.ankleRocks.title': 'Качания в голеностопе',
   'exercises.ankleRocks.rationale': 'Подвижный голеностоп позволяет пятке оставаться на полу.',
@@ -194,6 +194,20 @@ export const EXERCISES_RU = {
     many: '{count} подходов',
   },
   'exercises.dose.bothFeet': '{dose} · на обе стопы',
+  'exercises.dose.reps': {
+    one: '{count} повтор',
+    few: '{count} повтора',
+    many: '{count} повторов',
+  },
+  'exercises.dose.holds': {
+    one: '{count} удержание на {seconds} с',
+    few: '{count} удержания по {seconds} с',
+    many: '{count} удержаний по {seconds} с',
+  },
+  'exercises.dose.inSets': '{sets} × {amount}',
+  'exercises.dose.eachFoot': '{dose} · на каждую стопу',
+  'exercises.dose.eachLeg': '{dose} · на каждой ноге',
+  'exercises.dose.eachSide': '{dose} · на каждую сторону',
   // BEGIN step cues (generated from the photo manifest; see scripts/exercise-photos.mjs)
   'exercises.stepLabel': 'Шаг {n} из {total}',
   'exercises.calfStretchStraight.step1': 'Встаньте лицом к стене, руки на стене.',

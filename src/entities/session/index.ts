@@ -37,6 +37,8 @@ export {
   takeDayOneStart,
   useDayOneAsked,
   useDayOneStartRequested,
+  markDayOneOpen,
+  useDayOneOpen,
   devRestartHomeTour,
   finishHomeTour,
   homeTourStage,

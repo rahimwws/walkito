@@ -187,7 +187,7 @@ export const HOME_PT = {
   'home.rangeAboveChip': 'Acima do habitual',
   'home.rangeBelowChip': 'Abaixo do habitual',
   'home.rangeWithinChip': 'Dentro do habitual',
-  'home.usualRangeLegend': 'Faixa habitual {low}-{high}',
+  'home.usualRangeLegend': 'Faixa habitual {low}–{high}',
   'home.usualRangeA11y': 'Faixa habitual, de {low} a {high}',
 
   /**

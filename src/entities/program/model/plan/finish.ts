@@ -54,13 +54,15 @@ export type CompletePlanSessionInput = {
  * `build` in `store.ts`), and re-planning it here was the bug.
  *
  * Once per day for the plan: a day whose plan session is already done returns
- * null and writes nothing. The celebration's Done can be pressed twice while it
+ * null and writes nothing; so does one whose every move was passed over. The celebration's Done can be pressed twice while it
  * fades, and each press used to file the session again — two records, two
  * rows on the server, one "Too easy" read as the two that move the plan up, and
  * a step back paid off twice. Home already asked first; now nobody has to.
  */
 export function completePlanSession(input: CompletePlanSessionInput): SessionRecord | null {
   if (input.source === 'plan' && planSessionDone(input.date)) return null;
+  // Every move passed over: nothing was done, so no session and no streak day.
+  if (input.exerciseIds.length > 0 && input.exerciseIds.every((id) => input.skippedIds?.includes(id) === true)) return null;
   const saved = recordSession({
     date: input.date,
     source: input.source,

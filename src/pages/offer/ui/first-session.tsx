@@ -97,9 +97,14 @@ export function FirstSession({ name, onDone }: FirstSessionProps) {
     setPlaying(true);
   };
   const finish = () => {
-    finishDayOne(run, skipped.current);
-    markFirstSession('done');
+    const filed = finishDayOne(run, skipped.current);
     setPlaying(false);
+    if (!filed) {
+      markFirstSession('declined');
+      onDone();
+      return;
+    }
+    markFirstSession('done');
     setStage('felt');
   };
   const dismiss = () => {

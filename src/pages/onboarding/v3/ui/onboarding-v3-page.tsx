@@ -8,20 +8,27 @@ import { useT } from '@/shared/lib/i18n';
 import { useHoldLight } from '@/shared/lib/theme';
 import { requestTracking, trackingStatus } from '@/shared/lib/tracking';
 import { V3Progress } from '@/shared/ui/v3/progress';
-import { V3Button } from '@/shared/ui/v3/button';
 import { V3Header, V3Screen } from '@/shared/ui/v3/screen';
 import { V3StepTransition } from '@/shared/ui/v3/step-transition';
 
 import { parseDevLink } from '../model/dev-link';
-import { beginFirstRun, finishOnboardingV3 } from '../model/finish';
-import { answered, landingIndex, listOf, progressOf, stepAfter } from '../model/flow';
+import { finishOnboardingV3 } from '../model/finish';
+import { listOf, progressOf, stepAfter } from '../model/flow';
+import {
+  INTAKE_SCREENS as screens,
+  INTAKE_SEED,
+  intakeAnswer,
+  resumeAnswers,
+  resumeScreen,
+  screenAnswered,
+  screenIndex,
+  screenQuestions,
+} from '../model/intake-screens';
 import { loadV3Progress, saveV3Progress } from '../model/progress';
 import {
   V3_ANSWERS_TRACKED,
   V3_CHAPTERS,
-  V3_SEED,
-  V3_STEPS,
-  answersAfter,
+  hurts,
   type V3Answer,
   type V3Answers,
   type V3Step,
@@ -30,13 +37,6 @@ import {
 import { tintOf } from '../model/tint';
 import { V3_STEP_VIEWS } from './registry';
 
-/**
- * App Tracking Transparency, asked once: the system sheet alone, with
- * nothing of ours in front of it and nothing offered for the answer, exactly
- * as the classic flow asks it (see `askTracking` there for why it is asked
- * on the first tap and not before the price). AppsFlyer does not start until
- * it is answered; allowed, RevenueCat gets the IDFA too.
- */
 async function askTracking(): Promise<void> {
   const asking = (await trackingStatus()) === 'undetermined';
   const status = await requestTracking();
@@ -52,6 +52,12 @@ function reportAnswer(step: V3Step, answers: V3Answers): void {
   const value = listOf(answers[step.key])[0];
   if (value == null) return;
   track('onboarding_answered', { step: step.key as V3TrackedAnswer, answer: value });
+  if (step.key === 'source') {
+    const source = value as AcquisitionSource;
+    track('acquisition_source_selected', { source });
+    setPersonOnce({ acquisition_source: source });
+    recordAcquisitionSource(source);
+  }
 }
 
 /**
@@ -73,8 +79,6 @@ function reportAnswer(step: V3Step, answers: V3Answers): void {
  *   `onboarding_answered` for `role`, `runner` and `source` only, and
  *   `onboarding_completed` at the end (`finishOnboardingV3`). Never an answer
  *   about a body.
- * - **Tracking permission.** Asked on the way out of the welcome, and the
- *   flow moves on once it is answered, whatever the answer.
  * - **The end.** `finishOnboardingV3`, which starts the plan and flips the
  *   root's guard: the paywall takes this screen's place.
  *
@@ -92,17 +96,17 @@ export function OnboardingV3Page() {
   const [resumed] = useState(() => {
     const saved = loadV3Progress();
     if (saved == null) return null;
-    const given = { ...V3_SEED, ...saved.answers };
-    const index = landingIndex(V3_STEPS, saved.step, given);
+    const given = resumeAnswers(saved.step, saved.answers);
+    const index = resumeScreen(saved.step, given);
     return index == null ? null : { index, answers: given };
   });
   const [index, setIndex] = useState(resumed?.index ?? 0);
-  const [answers, setAnswers] = useState<V3Answers>(() => resumed?.answers ?? V3_SEED);
+  const [answers, setAnswers] = useState<V3Answers>(() => resumed?.answers ?? INTAKE_SEED);
   const [direction, setDirection] = useState<1 | -1>(1);
   /** The end is under way: the last button shows it. */
   const [busy, setBusy] = useState(false);
   /** The step on screen, which trails the step asked for by the exit. */
-  const [shownKey, setShownKey] = useState<string>(V3_STEPS[index].key);
+  const [shownKey, setShownKey] = useState<string>(screens[index].key);
 
   // The same, ahead of the render that shows them: two taps in one frame, or
   // a tap and then the button, each build on the one before.
@@ -110,14 +114,12 @@ export function OnboardingV3Page() {
   const answersRef = useRef(answers);
   answersRef.current = answers;
   const shownRef = useRef(shownKey);
-  /** Set from the welcome's tap until the tracking sheet is answered, and
-   * from the last tap for good: nothing moves the flow meanwhile. */
   const leaving = useRef(false);
 
-  const step = V3_STEPS[index];
+  const step = screens[index];
 
   const go = useCallback((to: number, forward: boolean) => {
-    Keyboard.dismiss();
+    if (screens[to].key !== 'name') Keyboard.dismiss();
     indexRef.current = to;
     setDirection(forward ? 1 : -1);
     setIndex(to);
@@ -129,7 +131,7 @@ export function OnboardingV3Page() {
   }, []);
 
   const setAnswer = useCallback((value: V3Answer, key?: string) => {
-    const next = answersAfter(answersRef.current, key ?? V3_STEPS[indexRef.current].key, value);
+    const next = intakeAnswer(answersRef.current, key ?? screens[indexRef.current].key, value);
     answersRef.current = next;
     setAnswers(next);
   }, []);
@@ -137,44 +139,29 @@ export function OnboardingV3Page() {
   const next = useCallback(
     (patch?: V3Answers) => {
       const at = indexRef.current;
-      const current = V3_STEPS[at];
+      const current = screens[at];
       // A tap on a step that is already on its way out is not for the next one.
       if (leaving.current || shownRef.current !== current.key) return;
       let given = answersRef.current;
       if (patch != null) {
-        given = { ...given, ...patch };
+        for (const [key, value] of Object.entries(patch)) given = intakeAnswer(given, key, value);
         answersRef.current = given;
         setAnswers(given);
       }
-      if (!answered(current, given)) return;
-
-      const to = stepAfter(V3_STEPS, at, true, given);
-      const move = () => {
-        reportAnswer(current, given);
-        if (to != null) go(to, true);
-      };
-
-      // The end. Once: a second tap would start the plan twice. Tracking is
-      // asked for again only for an install that got past the welcome
-      // without being asked (a link straight to a later step).
+      if (!screenAnswered(at, given)) return;
+      for (const question of screenQuestions(at, given)) reportAnswer(question, given);
+      const to = stepAfter(screens, at, true, given);
       if (to == null) {
         leaving.current = true;
         setBusy(true);
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        reportAnswer(current, given);
-        void askTracking().finally(() => finishOnboardingV3(given));
+        void askTracking().catch(() => undefined).then(() => finishOnboardingV3(given));
         return;
       }
-      // The safety answer is all the free first session needs: the plan it
-      // is filed in starts here, and is refitted after the questions that
-      // follow it.
-      if (current.key === 'safety' && given.programStarted !== 'yes') {
-        beginFirstRun(given);
-        given = { ...given, programStarted: 'yes' };
-        answersRef.current = given;
-        setAnswers(given);
-      }
-      move();
+      // That she answered, never the time itself.
+      if (current.key === 'wake') track('wake_time_set');
+      if (current.key === 'hands-on') track('onboarding_hands_on', { accepted: listOf(given['hands-on'])[0] !== 'later' });
+      go(to, true);
     },
     [go],
   );
@@ -182,17 +169,18 @@ export function OnboardingV3Page() {
   const back = useCallback(() => {
     if (leaving.current) return;
     const given = answersRef.current;
-    let to = stepAfter(V3_STEPS, indexRef.current, false, given);
+    let to = stepAfter(screens, indexRef.current, false, given);
     // A screen that moves on by itself is not somewhere to go back to.
-    while (to != null && V3_STEPS[to].noBack === true) to = stepAfter(V3_STEPS, to, false, given);
+    while (to != null && screens[to].noBack === true) to = stepAfter(screens, to, false, given);
     if (to == null) return;
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     go(to, false);
   }, [go]);
 
-  // One event per screen shown, keyed by the step's stable key.
   const started = useRef(false);
+  const viewed = useRef({ index: -1, keys: new Set<string>() });
   useEffect(() => {
+    if (shownKey !== step.key) return;
     if (index === 0 && !started.current) {
       started.current = true;
       track('onboarding_started', { flow: 'v3' });
@@ -200,15 +188,21 @@ export function OnboardingV3Page() {
       // arrives instead of after a wait.
       if (purchases.configured) void fetchShelf(OFFERINGS.trial).catch(() => undefined);
     }
-    const place = progressOf(V3_STEPS, index, answersRef.current);
-    track('onboarding_step_viewed', { step: step.key, index: place.at - 1, act: V3_CHAPTERS.indexOf(step.chapter), kind: step.kind, of: place.of });
-    // `step` follows `index`.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index]);
+    if (viewed.current.index !== index) viewed.current = { index, keys: new Set() };
+    const place = progressOf(screens, index, answers);
+    for (const question of screenQuestions(index, answers)) {
+      if (viewed.current.keys.has(question.key)) continue;
+      viewed.current.keys.add(question.key);
+      track('onboarding_step_viewed', {
+        step: question.key, index: place.at - 1, act: V3_CHAPTERS.indexOf(question.chapter),
+        kind: question.kind, of: place.of, layout: 'grouped',
+      });
+    }
+  }, [index, step.key, shownKey, answers]);
 
   // A return to the flow, not a second start.
   useEffect(() => {
-    if (resumed != null) track('onboarding_resumed', { step: V3_STEPS[resumed.index].key, index: resumed.index });
+    if (resumed != null) track('onboarding_resumed', { step: screens[resumed.index].key, index: resumed.index });
     // Once, as the screen mounts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -233,7 +227,7 @@ export function OnboardingV3Page() {
   useEffect(() => {
     if (!__DEV__) return undefined;
     const jump = (key: string) => {
-      const at = V3_STEPS.findIndex((candidate) => candidate.key === key);
+      const at = screenIndex(key);
       if (at >= 0 && at !== indexRef.current) go(at, at > indexRef.current);
     };
     (globalThis as { __onboardingV3?: unknown }).__onboardingV3 = {
@@ -257,11 +251,11 @@ export function OnboardingV3Page() {
     return () => subscription.remove();
   }, [go, setAnswer]);
 
-  const progress = progressOf(V3_STEPS, index, answers);
+  const progress = progressOf(screens, index, answers);
   const canGoBack = index > 0 && !busy && step.noBack !== true;
   /** The header belongs to the step on screen: it changes at the swap. */
-  const shown = V3_STEPS.find((candidate) => candidate.key === shownKey) ?? step;
-  const StepView = V3_STEP_VIEWS[step.key];
+  const shown = screens.find((candidate) => candidate.key === shownKey) ?? step;
+  const StepView = V3_STEP_VIEWS[step.key === 'tried' && !hurts(answers) ? 'proof-research' : step.key];
   /** The chapter she is in, from 1, for a screen reader's "Part 2 of 4". */
   const part = Math.max(progress.chapters.filter((fill) => fill > 0).length, 1);
 
@@ -272,18 +266,19 @@ export function OnboardingV3Page() {
       tint={tint.pastel}
       tintFull={tint.full}
       header={
-        <V3Header
-          onBack={canGoBack ? back : undefined}
-          backLabel={t('common.back')}
-          progress={
-            <V3Progress value={progress.value} accessibilityLabel={t('v3.chrome.progress', { part, total: progress.chapters.length })} />
-          }
-          trailing={
-            shown.optional === true ? (
-              <V3Button label={t('setup.skip')} variant="ghost" size="small" onPress={() => next()} />
-            ) : undefined
-          }
-        />
+        shown.bare === true ? undefined : (
+          <V3Header
+            onBack={canGoBack ? back : undefined}
+            backLabel={t('common.back')}
+            progress={
+              <V3Progress
+                chapters={progress.chapters}
+                accessibilityLabel={t('v3.chrome.progress', { part, total: progress.chapters.length })}
+                stampLabel={t('v3.stamp.a11y')}
+              />
+            }
+          />
+        )
       }>
       <V3StepTransition stepKey={step.key} direction={direction} onShown={onShown}>
         <StepView
@@ -294,9 +289,9 @@ export function OnboardingV3Page() {
           setAnswer={setAnswer}
           next={next}
           back={back}
-          canContinue={answered(step, answers)}
+          canContinue={screenAnswered(index, answers)}
           busy={busy}
-          isLast={stepAfter(V3_STEPS, index, true, answers) == null}
+          isLast={stepAfter(screens, index, true, answers) == null}
           position={{ at: progress.at, of: progress.of }}
         />
       </V3StepTransition>

@@ -131,7 +131,7 @@ export function signalsFor(dayNumber: number, now: number, today: number): DaySi
 
     painLoggedToday: isToday ? painOn(dayNumber) != null : false,
     openedAppToday: isToday ? openedOn(toDateKey(new Date(now))) : false,
-    streak: streak.current,
+    streak: audience.showStreak ? streak.current : 0,
     // A week already covered by a freeze has nothing left for a notification to
     // protect, so the row that would mention the streak stands down. This used
     // to be hard-coded false because nothing recorded a freeze being spent —

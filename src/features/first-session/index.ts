@@ -9,6 +9,7 @@ export {
   DAY_ONE_CLIPS,
   DAY_ONE_MINUTES,
   answerLockedPlanTap,
+  dayOneDone,
   dayOneRun,
   dayOneWentWell,
   finishDayOne,

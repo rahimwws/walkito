@@ -132,7 +132,7 @@ export const OFFER_DE = {
   'offer.plans.showAll': 'Alle Pläne anzeigen',
   'offer.plans.tableTitle': 'Das bekommst du',
   'offer.plans.rowPlan': 'Ein täglicher Plan, der sich dir anpasst',
-  'offer.plans.rowSessions': 'Alle angeleiteten Einheiten, mit Video',
+  'offer.plans.rowSessions': 'Alle Einheiten mit Schritt-für-Schritt-Anleitung',
   'offer.plans.rowTests': 'Alle zwei Wochen ein Fortschrittstest',
   'offer.plans.rowMorning': 'Die Morgendehnung',
   'offer.plans.ctaTrial': 'Gratis-Testphase starten',
@@ -192,8 +192,8 @@ export const OFFER_DE = {
   'widgets.sessionLockedBody':
     'Alles, was du eingetragen hast, kannst du weiter lesen. Um wieder Einheiten zu machen, mach da weiter, wo du aufgehört hast.',
   'widgets.sessionLockedCta': 'Optionen ansehen',
-  'widgets.sessionLookingTitle': 'Die kostenlose Einheit ist Tag 1',
-  'widgets.sessionLookingBody': 'Alle anderen Einheiten öffnen sich, sobald du einen Plan wählst. Deinen Plan und seine Übungen kannst du dir schon ansehen.',
+  'widgets.sessionLookingTitle': 'Teil deines persönlichen Plans',
+  'widgets.sessionLookingBody': 'Die erste Einheit und beide Morgenroutinen bleiben kostenlos. Der Plan bietet tägliche angeleitete Einheiten und Fortschrittstests.',
   'widgets.sessionLookingCta': 'Pläne ansehen',
 
   // ── Test day: the results ────────────────────────────────────────────────
@@ -228,7 +228,7 @@ export const OFFER_DE = {
   'widgets.sessionDoneSpoken': 'Fertig',
 
   // ── Session player: the card and the transport ───────────────────────────
-  'widgets.clipFailed': 'Das Video hat nicht geladen. Die Anleitung gilt trotzdem.',
+  'widgets.clipFailed': 'Folge der Anleitung unten.',
   'widgets.lockScreenHint': 'Sperr dein Handy - der Timer läuft weiter',
   'widgets.expandDemo': 'Vorführung vergrößern',
   'widgets.collapseDemo': 'Vorführung verkleinern',
@@ -242,7 +242,7 @@ export const OFFER_DE = {
   // ── Session player: the end of a session ─────────────────────────────────
   'widgets.sessionDoneTitle': 'Gut gemacht.',
   'widgets.sessionStoppedTitle': 'Wir hören hier auf.',
-  'widgets.sessionStoppedBlurb': 'Das zählt trotzdem als heutige Einheit. Morgen geht es eine Stufe leichter weiter.',
+  'widgets.sessionStoppedBlurb': 'Nur abgeschlossene Übungen zählen. Deine nächste Einheit wird leichter.',
 
   // ── Session player: "it hurts" ───────────────────────────────────────────
   'widgets.painButton': 'Tut weh',
@@ -250,7 +250,7 @@ export const OFFER_DE = {
   'widgets.painCarryOn': 'Mach sanft weiter. Hör auf, wenn es stärker wird.',
   'widgets.painPick': 'Tippe auf eine Zahl, um zu sehen, wie es weitergeht.',
   'widgets.painLowHint': 'Leichte Beschwerden sind bei diesem Training in Ordnung. Die Einheit geht da weiter, wo du pausiert hast - mach einfach sanft weiter und tippe wieder aufs Pflaster, wenn es stärker wird.',
-  'widgets.painHighHint': 'Das ist zu viel, um weiterzutrainieren. Wir beenden die Einheit hier - sie zählt trotzdem für heute - und der Plan für morgen wird eine Stufe leichter.',
+  'widgets.painHighHint': 'Hör hier auf. Nur abgeschlossene Übungen zählen. Deine nächste Einheit wird leichter.',
   'widgets.painResume': 'Sanft weitermachen',
   'widgets.painEnd': 'Einheit beenden',
   'widgets.painCancel': 'Doch nicht',

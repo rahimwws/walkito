@@ -1,4 +1,4 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import {
   addDays,
@@ -13,12 +13,12 @@ import {
   usualStartMinute,
   type NextSession,
 } from '@/entities/program';
-import { wakeLabel, wakeMinutes } from '@/entities/notifications';
+import { planReminderMinutes, wakeLabel, wakeMinutes } from '@/entities/notifications';
 import { colors, fonts } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
-import { FluentIcon } from '@/shared/ui/fluent-icon';
+import { ExerciseThumbnail } from '@/shared/ui/step-photos';
 
-import { FIRST_WEEK_DAYS, firstWeekLine, planWeek, tomorrowMove, tomorrowPhoto, weekLine } from '../model/tomorrow';
+import { FIRST_WEEK_DAYS, firstWeekLine, planWeek, tomorrowMove, weekLine } from '../model/tomorrow';
 import { TodayCard } from './today-card';
 
 const PHOTO = 72;
@@ -48,8 +48,7 @@ export function TomorrowCard({ next }: { next: NextSession | null }) {
   );
   const line = firstWeek ?? weekLine(planWeek(start, today), goal.done, goal.goal);
   const move = next == null ? null : tomorrowMove(next);
-  const photo = move == null ? null : tomorrowPhoto(move.id);
-  const time = wakeLabel(planSettings().reminderMinutes ?? usualStartMinute() ?? wakeMinutes() + 15, language);
+  const time = wakeLabel(planReminderMinutes(planSettings().reminderMinutes, usualStartMinute(), wakeMinutes()), language);
   const when =
     next == null
       ? null
@@ -82,13 +81,7 @@ export function TomorrowCard({ next }: { next: NextSession | null }) {
       </View>
       {next != null && name != null && (
         <View style={styles.next}>
-          {photo != null ? (
-            <Image source={photo} style={styles.photo} resizeMode="cover" accessibilityIgnoresInvertColors />
-          ) : (
-            <View style={[styles.photo, styles.noPhoto]}>
-              <FluentIcon name="foot" size={36} />
-            </View>
-          )}
+          {move != null && <ExerciseThumbnail exerciseId={move.id} width={PHOTO} />}
           <View style={styles.nextText}>
             <Text style={styles.when}>{when}</Text>
             <Text style={styles.name} numberOfLines={2} maxFontSizeMultiplier={1.4}>
@@ -110,8 +103,6 @@ const styles = StyleSheet.create({
   dot: { flex: 1, maxWidth: 48, height: 10, borderRadius: 5, backgroundColor: colors.surface2 },
   dotDone: { backgroundColor: colors.accent },
   next: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  photo: { width: PHOTO, height: PHOTO, borderRadius: 16, borderCurve: 'continuous', backgroundColor: colors.surface2 },
-  noPhoto: { alignItems: 'center', justifyContent: 'center' },
   nextText: { flex: 1, gap: 2 },
   when: { ...fonts.medium(17), color: colors.text3 },
   name: { ...fonts.bold(19), color: colors.text },

@@ -1,125 +1,64 @@
-import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react-native';
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View, useWindowDimensions, type ColorValue, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
-import { bitepal, colors, fonts } from '@/shared/config';
-import { FluentIcon, type FluentName } from '@/shared/ui/fluent-icon';
-import { cardStyle, soft } from '@/widgets/session-player';
+import { colors, fonts } from '@/shared/config';
+import { TITLE_SCALE } from '@/widgets/session-player';
 
-/** Big figures stop growing here, so a number never pushes its card apart. */
+/** Big figures stop growing here, so a number never pushes its row apart. */
 export const NUMBER_SCALE = 1.7;
 /** Chart labels and calendar days stop here: they sit in fixed slots. */
 export const SLOT_SCALE = 1.35;
+/** The page's side margin; Dawn's 22 to 24 pt gutter. */
+export const GUTTER = 24;
 
-/** From this text size a card's head stacks and its columns become rows. */
+/** From this text size a row's columns become lines of their own. */
 export function useLargeText(): boolean {
   return useWindowDimensions().fontScale >= 1.35;
 }
 
-/** BitePal's white card on the grey page (#99, #102). */
-export function ProgressCard({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View style={[styles.card, style]}>{children}</View>;
+/** A hairline, for the line between groups and between rows. */
+export function Rule({ style }: { style?: StyleProp<ViewStyle> }) {
+  return <View style={[styles.rule, style]} />;
 }
 
 /**
- * A card's top: the label and the big number on the left, the ring or the
- * round action at the top right. At large text the right-hand piece goes
- * above, so the number keeps the whole width.
+ * One group of the page: a header, then its content, set off from the group
+ * above by a hairline. No box; the page is the surface.
  */
-export function CardHead({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
-  const large = useLargeText();
-  return (
-    <View style={[styles.head, large && styles.headStacked]}>
-      <View style={styles.headText}>{children}</View>
-      {aside}
-    </View>
-  );
-}
-
-/** A colourful Fluent drawing on a pastel disc: BitePal's round row icons. */
-export function IconDisc({ name, tone, size = 52 }: { name: FluentName; tone: ColorValue; size?: number }) {
-  return (
-    <View
-      style={[styles.disc, { width: size, height: size, borderRadius: size / 2, backgroundColor: soft(tone, 0.22) }]}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants">
-      <FluentIcon name={name} size={Math.round(size * 0.52)} />
-    </View>
-  );
-}
-
-/**
- * A change as a small capsule: green only for an improvement, grey otherwise.
- * With an icon it is the figure alone ("↓ 1.2"), and `accessibilityLabel`
- * says what it is measured against.
- */
-export function Chip({
-  label,
-  icon,
-  improving = false,
-  accessibilityLabel,
+export function Section({
+  title,
+  children,
+  first = false,
+  aside,
 }: {
-  label: string;
-  icon?: IconSvgElement;
-  improving?: boolean;
-  accessibilityLabel?: string;
+  title: string;
+  children: ReactNode;
+  first?: boolean;
+  aside?: ReactNode;
 }) {
   return (
-    <View
-      style={[styles.chip, improving && styles.chipGood]}
-      accessible={accessibilityLabel != null}
-      accessibilityLabel={accessibilityLabel}>
-      {icon != null && (
-        <HugeiconsIcon icon={icon} size={18} color={improving ? colors.good : colors.text2} strokeWidth={2.2} />
-      )}
-      <Text style={[styles.chipText, improving && styles.chipTextGood]}>{label}</Text>
-    </View>
-  );
-}
-
-/** A line under the big number (#99 "Steps 136"): grey label, bold figure,
- * and an icon on the right. */
-export function SubRow({ label, value, icon }: { label: string; value: string; icon?: ReactNode }) {
-  return (
-    <View style={styles.sub} accessible accessibilityLabel={label + ', ' + value}>
-      <View style={styles.subText}>
-        <Text style={styles.subLabel}>{label}</Text>
-        <Text style={styles.subValue} maxFontSizeMultiplier={NUMBER_SCALE}>
-          {value}
+    <View style={[styles.section, !first && styles.sectionRuled]}>
+      <View style={styles.sectionHead}>
+        <Text style={styles.sectionTitle} accessibilityRole="header" maxFontSizeMultiplier={TITLE_SCALE}>
+          {title}
         </Text>
+        {aside}
       </View>
-      {icon}
+      {children}
     </View>
   );
 }
 
-/** Grey words at the foot of a card (#99 "Goal: 317 kcal"). */
-export function CardFoot({ children }: { children: ReactNode }) {
-  return <Text style={styles.foot}>{children}</Text>;
+/** Quiet metadata: 15 pt, muted. */
+export function Meta({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
+  return <Text style={[styles.meta, style]}>{children}</Text>;
 }
 
 const styles = StyleSheet.create({
-  card: { ...cardStyle, padding: 20, gap: 14 },
-  head: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  headStacked: { flexDirection: 'column-reverse', alignItems: 'flex-start' },
-  headText: { flexGrow: 1, flexShrink: 1, alignSelf: 'stretch', gap: 2 },
-  disc: { alignItems: 'center', justifyContent: 'center' },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    alignSelf: 'flex-start',
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    backgroundColor: bitepal.well,
-  },
-  chipGood: { backgroundColor: soft(colors.good, 0.14) },
-  chipText: { ...fonts.semibold(17), color: colors.text2, fontVariant: ['tabular-nums'] },
-  chipTextGood: { color: colors.good },
-  sub: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  subText: { flex: 1, gap: 2 },
-  subLabel: { ...fonts.medium(17), color: colors.text3 },
-  subValue: { ...fonts.heavy(22), color: colors.text, fontVariant: ['tabular-nums'] },
-  foot: { ...fonts.medium(17), color: colors.text3 },
+  rule: { height: StyleSheet.hairlineWidth, backgroundColor: colors.separator },
+  section: { gap: 14, paddingTop: 4, paddingBottom: 28 },
+  sectionRuled: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.separator, paddingTop: 28 },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  sectionTitle: { ...fonts.bold(22, -0.45), color: colors.text, flexShrink: 1 },
+  meta: { ...fonts.regular(15), color: colors.text2 },
 });

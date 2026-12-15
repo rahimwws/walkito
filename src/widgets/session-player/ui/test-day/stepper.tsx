@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 
-import { NUMERAL_SCALE, ink } from '../player/kit';
+import { NUMERAL_SCALE } from '../player/dawn-parts';
 
 export type StepperProps = {
   value: number;
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  sign: { ...fonts.regular(30), lineHeight: 34, color: ink.text },
+  sign: { ...fonts.regular(30), lineHeight: 34, color: colors.text },
   spent: { opacity: 0.3 },
   pressed: { opacity: 0.55 },
   value: {
@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     ...fonts.bold(80, -2),
     lineHeight: 88,
-    color: ink.text,
+    color: colors.accent,
     fontVariant: ['tabular-nums'],
   },
 });

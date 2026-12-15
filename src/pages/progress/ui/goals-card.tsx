@@ -1,12 +1,12 @@
-import { StyleSheet, Text, View, type ColorValue } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { GOAL_LABEL, goalsInOrder, leadGoal, useStory } from '@/entities/profile';
 import { GOAL_SPECS, goalProgress, type Goal } from '@/entities/program';
-import { bodyColors, colors, fonts } from '@/shared/config';
+import { colors, fonts } from '@/shared/config';
 import { useLanguage, useT, type Key } from '@/shared/lib/i18n';
-import { CardLabel, Ring } from '@/widgets/session-player';
 
 import { formatNumber } from '../model/format';
-import { Chip, ProgressCard, SLOT_SCALE, useLargeText } from './kit';
+import { Rule, SLOT_SCALE, Section } from './kit';
 
 const LINE_KEY = {
   pain_free_mornings: 'pages.week.line.pain_free_mornings',
@@ -16,76 +16,90 @@ const LINE_KEY = {
   symmetry: 'pages.week.line.symmetry',
 } as const satisfies Record<Goal['type'], Key>;
 
-/** The colour of what each goal measures, as its test's card wears it. */
-const GOAL_COLOR: Record<Goal['type'], ColorValue> = {
-  pain_free_mornings: bodyColors.heel,
-  arch_hold: bodyColors.arch,
-  calf_raises: bodyColors.calf,
-  balance: bodyColors.ankle,
-  symmetry: bodyColors.toes,
-};
-
-const RING = 76;
-
 /**
- * The goals as BitePal's score rings (#100, #102): each a ring in its
- * metric's colour closing as it nears its target, the share inside, the name
- * and its figures beside it. The colour is the metric's at every value.
+ * The goals as rows: the name and its figures, a thin line toward the target.
+ * One accent for every goal, at every value; nothing judges how far along it is.
  */
-export function GoalsCard({ goals }: { goals: readonly Goal[] }) {
+export function GoalsList({ goals }: { goals: readonly Goal[] }) {
   const t = useT();
+  const chosen = useStory()?.goals ?? [];
+  const selected = goalsInOrder(chosen);
+  const lead = leadGoal(chosen);
   return (
-    <ProgressCard>
-      <CardLabel>{t('progress.goalsTitle')}</CardLabel>
-      {goals.length === 0 ? (
-        <Text style={styles.empty}>{t('progress.goalsEmpty')}</Text>
-      ) : (
-        goals.map((goal) => <GoalRow key={goal.type} goal={goal} />)
+    <>
+      {selected.length > 0 && (
+        <Section title={t(selected.length === 1 ? 'pages.plan.goalEyebrow' : 'progress.goalsTitle')}>
+          {selected.map(({ goal }) => (
+            <Text key={goal} style={goal === lead ? styles.name : styles.secondary}>{t(GOAL_LABEL[goal])}</Text>
+          ))}
+        </Section>
       )}
-    </ProgressCard>
+      {goals.length > 0 && (
+        <Section title={t('dawnProgress.milestones')}>
+          <View>
+            {goals.map((goal, i) => (
+              <View key={goal.type}>
+                {i > 0 && <Rule />}
+                <GoalRow goal={goal} />
+              </View>
+            ))}
+          </View>
+        </Section>
+      )}
+    </>
   );
 }
 
 function GoalRow({ goal }: { goal: Goal }) {
   const t = useT();
   const language = useLanguage();
-  const large = useLargeText();
-  const measured = goal.current != null;
-  const pct = Math.round(goalProgress(goal) * 100);
   const name = t(`pages.week.goal.${goal.type}`);
+  if (goal.current == null) {
+    return (
+      <View accessible style={styles.row}>
+        <Text style={styles.name}>{name}</Text>
+        {goal.status !== 'active' ? (
+          <Text style={styles.reached}>{t('progress.goalReached')}</Text>
+        ) : (
+          <Text style={styles.line}>
+            {t(goal.type === 'pain_free_mornings' ? 'dawnProgress.needMornings' : 'dawnProgress.needTest')}
+          </Text>
+        )}
+      </View>
+    );
+  }
+  const pct = Math.round(goalProgress(goal) * 100);
   const digits = goal.type === 'pain_free_mornings' ? 1 : 0;
-  const line = measured
-    ? t(LINE_KEY[goal.type], {
-        current: formatNumber(goal.current ?? 0, language, digits),
-        target: formatNumber(GOAL_SPECS[goal.type].target, language, 0),
-      })
-    : t('pages.week.lineUnmeasured', { goal: name });
+  const line = t(LINE_KEY[goal.type], {
+    current: formatNumber(goal.current, language, digits),
+    target: formatNumber(GOAL_SPECS[goal.type].target, language, 0),
+  });
 
   return (
-    <View
-      accessible
-      accessibilityLabel={t('progress.goalA11y', { goal: name, pct }) + '. ' + line}
-      style={[styles.row, large && styles.rowStacked]}>
-      <Ring size={RING} stroke={7} value={pct / 100} color={GOAL_COLOR[goal.type]}>
-        <Text style={styles.pct} maxFontSizeMultiplier={SLOT_SCALE} numberOfLines={1} adjustsFontSizeToFit>
-          {measured ? t('progress.goalPercent', { pct }) : '–'}
-        </Text>
-      </Ring>
-      <View style={styles.copy}>
+    <View accessible accessibilityLabel={t('progress.goalA11y', { goal: name, pct }) + '. ' + line} style={styles.row}>
+      <View style={styles.head}>
         <Text style={styles.name}>{name}</Text>
-        <Text style={styles.line}>{line}</Text>
-        {goal.status !== 'active' && <Chip label={t('progress.goalReached')} improving />}
+        <Text style={styles.pct} maxFontSizeMultiplier={SLOT_SCALE}>
+          {t('progress.goalPercent', { pct })}
+        </Text>
       </View>
+      <View style={styles.track}>
+        <View style={[styles.fill, { width: `${Math.max(0, Math.min(100, pct))}%` }]} />
+      </View>
+      <Text style={styles.line}>{line}</Text>
+      {goal.status !== 'active' && <Text style={styles.reached}>{t('progress.goalReached')}</Text>}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  empty: { ...fonts.medium(19), color: colors.text2 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  rowStacked: { flexDirection: 'column', alignItems: 'flex-start', gap: 8 },
-  pct: { ...fonts.heavy(17), color: colors.text, fontVariant: ['tabular-nums'], paddingHorizontal: 10 },
-  copy: { flexGrow: 1, flexShrink: 1, gap: 4, alignSelf: 'stretch' },
-  name: { ...fonts.bold(19), color: colors.text },
-  line: { ...fonts.medium(17), color: colors.text2 },
+  secondary: { ...fonts.regular(19), color: colors.text },
+  row: { paddingVertical: 16, gap: 8 },
+  head: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 },
+  name: { ...fonts.semibold(19), color: colors.text, flexShrink: 1 },
+  pct: { ...fonts.semibold(19), color: colors.text, fontVariant: ['tabular-nums'] },
+  track: { height: 4, borderRadius: 2, backgroundColor: colors.separator, overflow: 'hidden' },
+  fill: { height: 4, borderRadius: 2, backgroundColor: colors.accent },
+  line: { ...fonts.regular(17), color: colors.text2 },
+  reached: { ...fonts.semibold(17), color: colors.good },
 });

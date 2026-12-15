@@ -12,6 +12,12 @@ export const QUICK_EN = {
   'quick.fromPlan': 'From your plan',
   'quick.otherMoves': 'More moves',
   'quick.showAll': 'Show all',
+  'quick.part.hip': 'Hip',
+  'quick.part.shin': 'Shin',
+  'quick.part.knee': 'Knee',
+  'quick.exampleDose': 'Example: {dose}',
+  'quick.findSwap': 'Can’t do this? Find a swap',
+  'quick.alternative': 'Alternative: {move}',
 
   // ── The five ──────────────────────────────────────────────────────────────
   'quick.flare.title': 'Hurts right now',
@@ -79,16 +85,7 @@ export const QUICK_EN = {
   'quick.morning.why':
     'The first steps of the day are often the hardest. Stretching the sole before you stand gives it a gentle start.',
   'quick.moves': { one: '{count} move', other: '{count} moves' },
-  // One move's line in the list: how long it runs.
-  'quick.stepSeconds': { one: '{count} sec', other: '{count} sec' },
-  // A move that switches feet halfway, as one line.
-  'quick.stepSwitch': {
-    one: '{count} sec, switch legs halfway',
-    other: '{count} sec, switch legs halfway',
-  },
-  // The page's one button: what it starts and how long it takes.
-  'quick.startMinutes': {
-    one: 'Start · {count} min',
-    other: 'Start · {count} min',
-  },
-} satisfies Record<string, SourceEntry>;
+  'quick.minutesSeconds': '{minutes} min {seconds} s',
+  'quick.stepSwitch': '{duration}, switch sides halfway',
+  'quick.startDuration': 'Start · {duration}',
+} as const satisfies Record<string, SourceEntry>;

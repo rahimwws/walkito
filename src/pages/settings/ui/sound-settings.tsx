@@ -1,12 +1,10 @@
 import Mic01Icon from '@hugeicons/core-free-icons/Mic01Icon';
 import VolumeHighIcon from '@hugeicons/core-free-icons/VolumeHighIcon';
-import * as Haptics from 'expo-haptics';
-import { Switch } from 'react-native';
 
-import { bitepal, bodyColors } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { setSoundPrefs, useSoundPrefs } from '@/shared/lib/sound';
-import { GroupedRow, GroupedSection } from '@/shared/ui/grouped-list';
+
+import { Section, SwitchRow } from './dawn-list';
 
 /**
  * The session's sounds. Tempo sounds are the beat a tempo move is done to; the
@@ -18,43 +16,15 @@ export function SoundSettings() {
   const sound = useSoundPrefs();
 
   return (
-    <GroupedSection>
-      <GroupedRow
-        icon={VolumeHighIcon}
-        tone={bodyColors.arch}
-        label={t('settings.sound.tempo')}
-        accessory={
-          <Switch
-            value={sound.tempo}
-            trackColor={{ true: bitepal.selected }}
-            thumbColor="#FFFFFF"
-            accessibilityLabel={t('settings.sound.tempo')}
-            onValueChange={(on) => {
-              void Haptics.selectionAsync();
-              setSoundPrefs({ tempo: on });
-            }}
-          />
-        }
-      />
-      <GroupedRow
+    <Section>
+      <SwitchRow icon={VolumeHighIcon} label={t('settings.sound.tempo')} value={sound.tempo} onChange={(on) => setSoundPrefs({ tempo: on })} />
+      <SwitchRow
         icon={Mic01Icon}
-        tone={bodyColors.calf}
         label={t('settings.sound.voice')}
+        value={sound.voice}
         disabled={!sound.tempo}
-        accessory={
-          <Switch
-            value={sound.voice}
-            disabled={!sound.tempo}
-            trackColor={{ true: bitepal.selected }}
-            thumbColor="#FFFFFF"
-            accessibilityLabel={t('settings.sound.voice')}
-            onValueChange={(on) => {
-              void Haptics.selectionAsync();
-              setSoundPrefs({ voice: on });
-            }}
-          />
-        }
+        onChange={(on) => setSoundPrefs({ voice: on })}
       />
-    </GroupedSection>
+    </Section>
   );
 }

@@ -2,21 +2,20 @@ import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
 import ArrowRight02Icon from '@hugeicons/core-free-icons/ArrowRight02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fonts } from '@/shared/config';
+import { colors, fonts, target } from '@/shared/config';
 import { useLanguage, useT, type Key } from '@/shared/lib/i18n';
-import { Button } from '@/shared/ui/button';
-import { Card } from '@/shared/ui/card';
-import { FluentIcon, type FluentName } from '@/shared/ui/fluent-icon';
+import { Action } from '@/shared/ui/dawn';
 import { ReplayMask } from '@/shared/ui/replay-mask';
 
 import type { Change, ChangeMetric } from '../model/cancel-math';
 
 /**
- * The pieces every screen of the cancel flow is built from: a heading, a card
- * for an offer with its button inside it, a pressable card for something to
- * do, and the card of their own numbers. All opaque: the screens cross-fade,
+ * The pieces every screen of the cancel flow is built from: a heading, an
+ * offer with its button under it, a pressable row for something to do, and
+ * their own numbers, all unboxed and split by hairlines. All opaque: the screens cross-fade,
  * and an animated opacity over a `GlassView` leaves the glass drawn at full
  * strength under a fading page.
  */
@@ -39,7 +38,6 @@ export function Hero({ title, body }: { title: string; body?: string }) {
  * A store's refusal is said under the button, in the app's words.
  */
 export function OfferCard({
-  art,
   title,
   body,
   note,
@@ -49,7 +47,6 @@ export function OfferCard({
   problem,
   onPress,
 }: {
-  art: FluentName;
   title: string;
   body: string;
   /** A second line under the body: a saving, worked out from two store prices. */
@@ -61,58 +58,67 @@ export function OfferCard({
   onPress: () => void;
 }) {
   return (
-    <Card style={styles.offer}>
-      <View style={styles.offerHead}>
-        <FluentIcon name={art} size={40} />
-        <Text style={[styles.offerTitle, { color: colors.text }]}>{title}</Text>
-      </View>
-      <Text style={[styles.offerBody, { color: colors.text }]}>{body}</Text>
-      {note != null && <Text style={[styles.offerNote, { color: colors.text }]}>{note}</Text>}
-      <Button label={cta} onPress={onPress} loading={busy} />
-      {terms != null && <Text style={[styles.terms, { color: colors.text2 }]}>{terms}</Text>}
+    <View style={styles.offer}>
+      <Text accessibilityRole="header" style={styles.offerTitle}>
+        {title}
+      </Text>
+      <Text style={styles.offerBody}>{body}</Text>
+      {note != null && <Text style={styles.offerNote}>{note}</Text>}
+      <Action label={cta} onPress={onPress} disabled={busy} />
+      {terms != null && <Text style={styles.terms}>{terms}</Text>}
       {problem != null && (
-        <Text accessibilityLiveRegion="polite" style={[styles.problem, { color: colors.text }]}>
+        <Text accessibilityLiveRegion="polite" style={styles.problem}>
           {problem}
         </Text>
       )}
-    </Card>
+    </View>
   );
 }
 
 /**
- * Something to do instead: a raised card the whole of which is the button,
- * with what it is about, a line saying what happens, and a chevron. With
+ * Something to do instead: a row the whole of which is the button, with what
+ * it is about, a line saying what happens, and a chevron. With
  * `trailing` (a control of its own, such as the time picker) the card is not
  * pressable, so the control is never inside another button.
  */
 export function ActionCard({
-  art,
   title,
   caption,
   onPress,
   trailing,
 }: {
-  art: FluentName;
   title: string;
   caption: string;
   onPress?: () => void;
   trailing?: ReactNode;
 }) {
-  return (
-    <Card onPress={trailing == null ? onPress : undefined} padding={16} style={styles.action}>
-      <FluentIcon name={art} size={34} />
+  const content = (
+    <>
       <View style={styles.actionText}>
-        <Text style={[styles.actionTitle, { color: colors.text }]}>{title}</Text>
-        <Text style={[styles.actionCaption, { color: colors.text2 }]}>{caption}</Text>
+        <Text style={styles.actionTitle}>{title}</Text>
+        <Text style={styles.actionCaption}>{caption}</Text>
       </View>
-      {trailing ?? <HugeiconsIcon icon={ArrowRight01Icon} size={18} color={colors.text3} strokeWidth={2.2} />}
-    </Card>
+      {trailing ?? <HugeiconsIcon icon={ArrowRight01Icon} size={20} color={colors.text3} strokeWidth={1.8} />}
+    </>
+  );
+  if (trailing != null || onPress == null) return <View style={styles.action}>{content}</View>;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={title + ', ' + caption}
+      onPress={() => {
+        void Haptics.selectionAsync();
+        onPress();
+      }}
+      style={({ pressed }) => [styles.action, pressed && styles.pressed]}>
+      {content}
+    </Pressable>
   );
 }
 
 /** A plain line of the screen's own, between its cards. */
 export function Line({ children }: { children: string }) {
-  return <Text style={[styles.line, { color: colors.text2 }]}>{children}</Text>;
+  return <Text style={styles.line}>{children}</Text>;
 }
 
 /** What each of their numbers is called, and what its two ends were. */
@@ -136,7 +142,7 @@ export function ChangesCard({ changes }: { changes: readonly Change[] }) {
 
   return (
     <ReplayMask>
-      <Card style={styles.changes}>
+      <View style={styles.changes}>
         {changes.map((change, index) => {
           const words = METRIC[change.metric];
           const from = number.format(change.from);
@@ -147,47 +153,55 @@ export function ChangesCard({ changes }: { changes: readonly Change[] }) {
               accessible
               accessibilityLabel={t('cancel.better.changeA11y', { label: t(words.label), from, to })}
               style={[styles.change, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.separator }]}>
-              <Text style={[styles.changeLabel, { color: colors.text }]}>{t(words.label)}</Text>
+              <Text style={styles.changeLabel}>{t(words.label)}</Text>
               <View style={styles.changeRow}>
                 <View style={styles.changeEnd}>
-                  <Text style={[styles.changeFigure, { color: colors.text }]}>{from}</Text>
-                  <Text style={[styles.changeCaption, { color: colors.text2 }]}>{t(words.from)}</Text>
+                  <Text style={styles.changeFigure}>{from}</Text>
+                  <Text style={styles.changeCaption}>{t(words.from)}</Text>
                 </View>
                 <HugeiconsIcon icon={ArrowRight02Icon} size={22} color={colors.text3} strokeWidth={2.2} />
                 <View style={styles.changeEnd}>
-                  <Text style={[styles.changeFigure, { color: colors.text }]}>{to}</Text>
-                  <Text style={[styles.changeCaption, { color: colors.text2 }]}>{t(words.to)}</Text>
+                  <Text style={styles.changeFigure}>{to}</Text>
+                  <Text style={styles.changeCaption}>{t(words.to)}</Text>
                 </View>
               </View>
             </View>
           );
         })}
-      </Card>
+      </View>
     </ReplayMask>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: 'center', gap: 8, paddingTop: 8 },
-  title: { ...fonts.bold(28), lineHeight: 34, textAlign: 'center', color: colors.text },
-  body: { ...fonts.regular(19), lineHeight: 26, textAlign: 'center', paddingHorizontal: 8, color: colors.text2 },
-  offer: { gap: 12 },
-  offerHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  offerTitle: { flex: 1, ...fonts.semibold(20), lineHeight: 25 },
-  offerBody: { ...fonts.regular(17), lineHeight: 24 },
-  offerNote: { ...fonts.semibold(17), lineHeight: 23 },
-  terms: { ...fonts.regular(15), lineHeight: 20 },
-  problem: { ...fonts.semibold(15), lineHeight: 20 },
-  action: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  hero: { gap: 8, paddingTop: 8 },
+  title: { ...fonts.bold(32, -0.85), color: colors.text },
+  body: { ...fonts.regular(17), color: colors.text2 },
+  offer: { gap: 12, paddingTop: 20, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.separator },
+  offerTitle: { ...fonts.bold(22, -0.45), color: colors.text },
+  offerBody: { ...fonts.regular(17), color: colors.text },
+  offerNote: { ...fonts.semibold(17), color: colors.text },
+  terms: { ...fonts.regular(15), color: colors.text2 },
+  problem: { ...fonts.semibold(15), color: colors.text },
+  action: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: target.primary,
+    paddingVertical: 14,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.separator,
+  },
   actionText: { flex: 1, gap: 2 },
-  actionTitle: fonts.semibold(17),
-  actionCaption: { ...fonts.regular(15), lineHeight: 20 },
-  line: { ...fonts.regular(17), lineHeight: 24, textAlign: 'center', paddingHorizontal: 8 },
+  actionTitle: { ...fonts.regular(17), color: colors.text },
+  actionCaption: { ...fonts.regular(15), color: colors.text2 },
+  pressed: { opacity: 0.6 },
+  line: { ...fonts.regular(17), color: colors.text2 },
   changes: { gap: 0 },
-  change: { gap: 8, paddingVertical: 12 },
-  changeLabel: fonts.semibold(17),
+  change: { gap: 8, paddingVertical: 14 },
+  changeLabel: { ...fonts.semibold(17), color: colors.text },
   changeRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   changeEnd: { flex: 1, gap: 2 },
-  changeFigure: { ...fonts.bold(30), lineHeight: 36 },
-  changeCaption: fonts.regular(15),
+  changeFigure: { ...fonts.bold(32, -0.85), color: colors.text },
+  changeCaption: { ...fonts.regular(15), color: colors.text2 },
 });

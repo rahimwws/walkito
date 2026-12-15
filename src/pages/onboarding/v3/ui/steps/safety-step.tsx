@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Modal, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Modal, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, {
   Easing,
   ReduceMotion,
@@ -13,15 +13,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { v3MaxScale, v3Motion, v3Palette, v3Shadow, v3Space, v3Type } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
-import { heartRig } from '@/shared/ui/mascot';
+import { heartRig, pointingRig, thumbsUpRig } from '@/shared/ui/mascot';
+import { REPLAY_MASK } from '@/shared/ui/replay-mask';
+import { V3Ask, useV3AskReply } from '@/shared/ui/v3/ask';
 import { V3Button } from '@/shared/ui/v3/button';
 import { V3MascotStage } from '@/shared/ui/v3/mascot-stage';
-import { toggleOption } from '@/shared/ui/v3/option-card';
-import { V3RadioRow } from '@/shared/ui/v3/radio-row';
-import { V3Body, useV3ScreenTint } from '@/shared/ui/v3/screen';
+import { V3OptionCard, toggleOption } from '@/shared/ui/v3/option-card';
 
 import { listOf } from '../../model/flow';
-import { safetyOutcome } from '../../model/pain-block';
+import { safetyFeedback } from '../../model/plan-answers';
 import { V3_QUESTIONS } from '../../model/questions';
 import type { V3StepProps } from '../step-props';
 
@@ -41,46 +41,107 @@ const SHEET_TRAVEL = 640;
  * and what to do, with no warning haptic, no red and no alarm, and "I
  * understand" goes on. Nothing or numbness alone gets a reply in the bubble.
  */
-export function SafetyStep({ answer, setAnswer, next, busy }: V3StepProps) {
+export function SafetyStep({ answers, answer, setAnswer, next, busy }: V3StepProps) {
   const t = useT();
   const question = V3_QUESTIONS.safety;
   const chosen = listOf(answer).filter((value) => value !== 'none');
+  const latest = useRef(chosen);
+  latest.current = chosen;
+  const feedback = safetyFeedback(answers, chosen);
+  const { stage, screenReader, pick } = useV3AskReply();
   const [sheet, setSheet] = useState<'doctor' | 'seated' | null>(null);
-  useV3ScreenTint(undefined);
+  const [pending, setPending] = useState(false);
+  const waiting = useRef(false);
+  /** With a screen reader the reply is read first and Continue is pressed again. */
+  const [replied, setReplied] = useState(false);
 
   const onContinue = () => {
-    setAnswer(chosen.length === 0 ? ['none'] : chosen);
-    const outcome = safetyOutcome(chosen);
+    if (busy || waiting.current) return;
+    const safety = latest.current.length === 0 ? ['none'] : latest.current;
+    const { outcome, skip, high } = safetyFeedback(answers, safety);
+    if (replied && outcome.kind === 'reply') {
+      next({ safety });
+      return;
+    }
+    setAnswer(safety, 'safety');
     if (outcome.kind === 'sheet') {
+      waiting.current = true;
       setSheet(outcome.sheet);
       return;
     }
-    next(chosen.length === 0 ? { safety: ['none'] } : undefined);
+    setReplied(screenReader);
+    waiting.current = !screenReader;
+    setPending(!screenReader);
+    const line = high && safety.includes('none') ? t('planAnswers.skip') : t(outcome.line);
+    pick({ rig: skip ? heartRig : thumbsUpRig, state: skip ? 'idle' : 'happy', line, ms: v3Motion.timing.pickAdvance + 100 }, () => {
+      waiting.current = false;
+      setPending(false);
+      next({ safety });
+    });
   };
 
   return (
     <>
-      <V3Body
+      <V3Ask
+        tint="sky"
+        rig={pointingRig}
+        line={t('v3.safety.ask')}
+        stage={stage}
         masked
-        title={t('v3.safety.ask')}
-        subtitle={t('firstRun.safety.sub')}
-        centered
-        footer={<V3Button label={chosen.length === 0 ? t('v3.safety.ctaNone') : t('firstRun.continue')} onPress={onContinue} loading={busy} />}>
+        footer={
+          <V3Button
+            label={chosen.length === 0 && !replied ? t('v3.safety.ctaNone') : t('v3.chrome.next')}
+            onPress={onContinue}
+            disabled={pending || sheet != null}
+            loading={busy}
+          />
+        }>
+        {feedback.high && (
+          <Text style={styles.text} maxFontSizeMultiplier={v3MaxScale.body}>{t('planAnswers.high')}</Text>
+        )}
         <View style={styles.options}>
           {question.options
             .filter((option) => option.value !== 'none')
             .map((option) => (
-              <V3RadioRow
+              <V3OptionCard
                 key={option.value}
-                multi
                 label={option.label(t)}
+                emoji={option.emoji}
+                multi
+                disabled={busy || pending || sheet != null}
                 selected={chosen.includes(option.value)}
-                onPress={() => setAnswer(toggleOption(chosen, option.value, { multi: true }) ?? chosen)}
+                onPress={() => {
+                  if (busy || waiting.current) return;
+                  stage.current?.settle();
+                  setReplied(false);
+                  const updated = toggleOption(latest.current, option.value, { multi: true });
+                  if (updated == null) return;
+                  latest.current = updated;
+                  setAnswer(updated, 'safety');
+                }}
               />
             ))}
         </View>
-      </V3Body>
-      <SafetySheet kind={sheet} onDone={() => next()} />
+        {feedback.skip && !feedback.high && (
+          <Text accessibilityLiveRegion="polite" style={styles.text} maxFontSizeMultiplier={v3MaxScale.body}>
+            {t('planAnswers.skip')}
+          </Text>
+        )}
+        {feedback.protectFeet && (
+          <Text style={styles.text} maxFontSizeMultiplier={v3MaxScale.body}>{t('planAnswers.protected')}</Text>
+        )}
+      </V3Ask>
+      {sheet != null && (
+        <SafetySheet
+          kind={sheet}
+          protectFeet={feedback.protectFeet}
+          onDone={() => {
+            waiting.current = false;
+            setSheet(null);
+            next({ safety: latest.current });
+          }}
+        />
+      )}
     </>
   );
 }
@@ -90,46 +151,56 @@ export function SafetyStep({ answer, setAnswer, next, busy }: V3StepProps) {
  * by its button alone (not by the scrim, a swipe or the back button), so the
  * advice is read. The mascot stands in a disc, never on the white.
  */
-function SafetySheet({ kind, onDone }: { kind: 'doctor' | 'seated' | null; onDone: () => void }) {
+function SafetySheet({ kind, protectFeet, onDone }: { kind: 'doctor' | 'seated'; protectFeet: boolean; onDone: () => void }) {
   const t = useT();
   const reduceMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
+  const { height, fontScale } = useWindowDimensions();
   const [leaving, setLeaving] = useState(false);
+  const exit = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shown = useSharedValue(0);
   const rise = useSharedValue(1);
 
   useEffect(() => {
-    if (kind == null) return;
     shown.value = withTiming(1, { duration: v3Motion.timing.fade, reduceMotion: ReduceMotion.Never });
-    rise.value = reduceMotion
-      ? withTiming(0, { duration: v3Motion.timing.fade, reduceMotion: ReduceMotion.Never })
-      : withSpring(0, { ...v3Motion.spring.settle, reduceMotion: ReduceMotion.Never });
-  }, [kind, reduceMotion, shown, rise]);
+    if (!reduceMotion) rise.value = withSpring(0, { ...v3Motion.spring.settle, reduceMotion: ReduceMotion.Never });
+  }, [reduceMotion, shown, rise]);
+
+  useEffect(() => () => {
+    if (exit.current != null) clearTimeout(exit.current);
+  }, []);
 
   const scrim = useAnimatedStyle(() => ({ opacity: shown.value }));
-  const body = useAnimatedStyle(() => ({ opacity: reduceMotion ? shown.value : 1, transform: [{ translateY: rise.value * SHEET_TRAVEL }] }));
+  const body = useAnimatedStyle(() => ({ opacity: shown.value, transform: reduceMotion ? [] : [{ translateY: rise.value * SHEET_TRAVEL }] }));
 
   const close = () => {
-    if (leaving) return;
+    if (exit.current != null) return;
     setLeaving(true);
     shown.value = withTiming(0, { duration: v3Motion.timing.fade, easing: Easing.out(Easing.quad), reduceMotion: ReduceMotion.Never });
-    setTimeout(onDone, v3Motion.timing.fade);
+    exit.current = setTimeout(onDone, v3Motion.timing.fade);
   };
 
-  if (kind == null) return null;
   return (
     <Modal transparent animationType="none" statusBarTranslucent onRequestClose={() => undefined}>
       <Animated.View style={[styles.scrim, scrim]} />
-      <View style={styles.anchor} pointerEvents="box-none">
-        <Animated.View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, v3Space.lg) + v3Space.sm }, body]}>
-          <V3MascotStage rig={heartRig} size={DISC} disc="sky" surface={v3Palette.surface} />
-          <Text accessibilityRole="header" style={styles.title} maxFontSizeMultiplier={v3MaxScale.title}>
-            {t('v3.safety.sheetTitle')}
-          </Text>
-          <Text style={styles.text} maxFontSizeMultiplier={v3MaxScale.body}>
-            {kind === 'doctor' ? t('v3.safety.sheetDoctor') : t('v3.safety.sheetSeated')}
-          </Text>
-          <V3Button label={t('v3.safety.sheetCta')} onPress={close} loading={leaving} style={styles.cta} />
+      <View style={[styles.anchor, { paddingTop: insets.top + v3Space.md }]} pointerEvents="box-none" {...REPLAY_MASK}>
+        <Animated.View accessibilityViewIsModal style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, v3Space.lg) + v3Space.sm }, body]}>
+          <ScrollView style={styles.scroll} contentContainerStyle={styles.advice}>
+            {height >= 740 && fontScale < 1.35 && (
+              <V3MascotStage rig={heartRig} size={DISC} disc="sky" surface={v3Palette.surface} />
+            )}
+            <Text accessibilityRole="header" style={styles.title} maxFontSizeMultiplier={v3MaxScale.title}>
+              {t('v3.safety.sheetTitle')}
+            </Text>
+            <Text style={styles.text} maxFontSizeMultiplier={v3MaxScale.body}>
+              {kind === 'doctor' ? t('v3.safety.sheetDoctor') : t('v3.safety.sheetSeated')}
+            </Text>
+            <Text style={styles.text} maxFontSizeMultiplier={v3MaxScale.body}>{t('planAnswers.skip')}</Text>
+            {protectFeet && (
+              <Text style={styles.text} maxFontSizeMultiplier={v3MaxScale.body}>{t('planAnswers.protected')}</Text>
+            )}
+            <V3Button label={t('v3.safety.sheetCta')} onPress={close} loading={leaving} style={styles.cta} />
+          </ScrollView>
         </Animated.View>
       </View>
     </Modal>
@@ -140,9 +211,10 @@ const styles = StyleSheet.create({
   options: { gap: v3Space.md - 2 },
   scrim: { ...StyleSheet.absoluteFill, backgroundColor: SCRIM },
   anchor: { flex: 1, justifyContent: 'flex-end' },
+  scroll: { flexGrow: 0, flexShrink: 1 },
+  advice: { alignItems: 'flex-start', gap: v3Space.md },
   sheet: {
-    alignItems: 'flex-start',
-    gap: v3Space.md,
+    flexShrink: 1,
     paddingTop: v3Space.xl + v3Space.xs,
     paddingHorizontal: v3Space.xl,
     borderTopLeftRadius: SHEET_RADIUS,

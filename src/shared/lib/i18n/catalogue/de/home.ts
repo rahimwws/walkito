@@ -195,7 +195,7 @@ export const HOME_DE = {
   'home.rangeAboveChip': 'Darüber',
   'home.rangeBelowChip': 'Darunter',
   'home.rangeWithinChip': 'Wie üblich',
-  'home.usualRangeLegend': 'Üblich {low}-{high}',
+  'home.usualRangeLegend': 'Üblich {low}–{high}',
   'home.usualRangeA11y': 'Üblicher Bereich, {low} bis {high}',
 
   /** What each score means, as what the pain stops you doing. They describe,

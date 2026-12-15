@@ -9,6 +9,12 @@ export const QUICK_DE = {
   'quick.fromPlan': 'Aus deinem Plan',
   'quick.otherMoves': 'Weitere Übungen',
   'quick.showAll': 'Alle zeigen',
+  'quick.part.hip': 'Hüfte',
+  'quick.part.shin': 'Schienbein',
+  'quick.part.knee': 'Knie',
+  'quick.exampleDose': 'Beispiel: {dose}',
+  'quick.findSwap': 'Geht nicht? Alternative suchen',
+  'quick.alternative': 'Alternative: {move}',
 
   'quick.flare.title': 'Tut gerade weh',
   'quick.preRun.title': 'Vor dem Laufen',
@@ -60,13 +66,7 @@ export const QUICK_DE = {
   'quick.morning.why':
     'Die ersten Schritte am Tag sind oft die schwersten. Die Sohle vor dem Aufstehen zu dehnen, gibt ihr einen sanften Start.',
   'quick.moves': { one: '{count} Übung', other: '{count} Übungen' },
-  'quick.stepSeconds': { one: '{count} Sek.', other: '{count} Sek.' },
-  'quick.stepSwitch': {
-    one: '{count} Sek., nach der Hälfte Bein wechseln',
-    other: '{count} Sek., nach der Hälfte Bein wechseln',
-  },
-  'quick.startMinutes': {
-    one: 'Starten · {count} Min.',
-    other: 'Starten · {count} Min.',
-  },
+  'quick.minutesSeconds': '{minutes} Min. {seconds} Sek.',
+  'quick.stepSwitch': '{duration}, nach der Hälfte die Seite wechseln',
+  'quick.startDuration': 'Starten · {duration}',
 };

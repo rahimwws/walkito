@@ -35,7 +35,7 @@ export const EXERCISES_ES = {
   'exercises.calfStretchBent.rationale':
     'El sóleo está más profundo y solo cede con la rodilla flexionada.',
   'exercises.calfStretchBent.cue':
-    'Flexiona un poco las dos rodillas. El talón de atrás, apoyado en el suelo.',
+    'Flexiona un poco las dos rodillas. Mantén ambos talones en el suelo.',
 
   'exercises.ankleRocks.title': 'Movilidad de tobillo',
   'exercises.ankleRocks.rationale': 'Un tobillo que flexiona deja que el talón siga apoyado.',
@@ -191,6 +191,18 @@ export const EXERCISES_ES = {
   'exercises.dose.holdMinutes': '{minutes} min',
   'exercises.dose.sets': { one: '{count} serie', other: '{count} series' },
   'exercises.dose.bothFeet': '{dose} · ambos pies',
+  'exercises.dose.reps': {
+    one: '{count} repetición',
+    other: '{count} repeticiones',
+  },
+  'exercises.dose.holds': {
+    one: '{count} vez manteniendo {seconds} s',
+    other: '{count} veces manteniendo {seconds} s',
+  },
+  'exercises.dose.inSets': '{sets} × {amount}',
+  'exercises.dose.eachFoot': '{dose} · por pie',
+  'exercises.dose.eachLeg': '{dose} · por pierna',
+  'exercises.dose.eachSide': '{dose} · por lado',
   // BEGIN step cues (generated from the photo manifest; see scripts/exercise-photos.mjs)
   'exercises.stepLabel': 'Paso {n} de {total}',
   'exercises.calfStretchStraight.step1': 'Colócate de cara a una pared, con las manos apoyadas en ella.',

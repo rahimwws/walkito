@@ -27,6 +27,9 @@ const KNOWN: ReadonlySet<NotificationOpenType> = new Set<NotificationOpenType>([
 /** Must match `PREVIEW_KIND` in `preview.ts`, which imports the module this file stays clear of. */
 const PREVIEW = 'dev-preview';
 
+const PLAN_TYPES = new Set(['session', 'retest', 'winback', 'checkin', 'streak', 'block', 'trial']);
+const REASONS = new Set(['ready', 'note', 'new', 'check', 'checkToday', 'score', 'progress', 'weekIn', 'rest', 'plain']);
+
 export type NotificationOpen = { type: NotificationOpenType; reminder?: 1 | 2; plan?: string; reason?: string };
 
 /**
@@ -47,8 +50,8 @@ export function notificationOpenOf(data: Readonly<Record<string, unknown>> | nul
   if (kind === PREVIEW) return null;
   const type: NotificationOpenType = kind != null && KNOWN.has(kind as NotificationOpenType) ? (kind as NotificationOpenType) : 'other';
   if (type === 'day-one') return { type, reminder: data?.reminder === 2 ? 2 : 1 };
-  if (type === 'plan-notification' && typeof data?.notification === 'string') {
-    return typeof data.reason === 'string'
+  if (type === 'plan-notification' && typeof data?.notification === 'string' && PLAN_TYPES.has(data.notification)) {
+    return data.notification === 'trial' && typeof data.reason === 'string' && REASONS.has(data.reason)
       ? { type, plan: data.notification, reason: data.reason }
       : { type, plan: data.notification };
   }

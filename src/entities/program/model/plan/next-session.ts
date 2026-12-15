@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { fromDateKey, toDateKey, useLogsVersion, useProgramState } from '../state';
-import { planSessionDone, planWeekOf, usePlanVersion } from './store';
+import { planSessionDone, planWeekOf, testDue, usePlanVersion } from './store';
 import { addDays, weekStartOf, type PlanDay, type WeekPlan } from './week';
 
 /**
@@ -27,6 +27,22 @@ export type NextSession = {
 
 /** How far ahead to look. Three weeks covers any week shape with a day in it. */
 export const NEXT_SESSION_HORIZON_DAYS = 21;
+
+export function nextTestDate(
+  days: readonly Pick<PlanDay, 'date' | 'type'>[],
+  from: string,
+  due?: string,
+): string | null {
+  const scheduled = days.find((day) => day.date >= from && day.type === 'test');
+  if (scheduled != null) return scheduled.date;
+  const last = days[days.length - 1];
+  return last != null && due != null && due > last.date && due >= from ? due : null;
+}
+
+export function plannedTest(today: string, week = planWeekOf(today), next = planWeekOf(addDays(week.weekStart, 7))) {
+  const from = planSessionDone(today) ? addDays(today, 1) : today;
+  return nextTestDate([...week.days, ...next.days], from, testDue());
+}
 
 export type NextSessionInput = {
   now: number;

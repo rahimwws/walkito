@@ -22,7 +22,7 @@ export const EXERCISES_DE = {
 
   'exercises.calfStretchBent.title': 'Soleus-Dehnung',
   'exercises.calfStretchBent.rationale': 'Der tiefere Wadenmuskel lässt nur mit gebeugtem Knie los.',
-  'exercises.calfStretchBent.cue': 'Beug beide Knie leicht. Die hintere Ferse bleibt flach am Boden.',
+  'exercises.calfStretchBent.cue': 'Beug beide Knie leicht. Beide Fersen bleiben flach am Boden.',
 
   'exercises.ankleRocks.title': 'Knöchel-Wippen',
   'exercises.ankleRocks.rationale': 'Ein beweglicher Knöchel lässt die Ferse unten bleiben.',
@@ -161,6 +161,18 @@ export const EXERCISES_DE = {
   'exercises.dose.holdMinutes': '{minutes} Min.',
   'exercises.dose.sets': { one: '{count} Satz', other: '{count} Sätze' },
   'exercises.dose.bothFeet': '{dose} · beide Füße',
+  'exercises.dose.reps': {
+    one: '{count} Wiederholung',
+    other: '{count} Wiederholungen',
+  },
+  'exercises.dose.holds': {
+    one: '{count} Mal {seconds} s halten',
+    other: '{count} Mal je {seconds} s halten',
+  },
+  'exercises.dose.inSets': '{sets} × {amount}',
+  'exercises.dose.eachFoot': '{dose} · pro Fuß',
+  'exercises.dose.eachLeg': '{dose} · pro Bein',
+  'exercises.dose.eachSide': '{dose} · pro Seite',
   // BEGIN step cues (generated from the photo manifest; see scripts/exercise-photos.mjs)
   'exercises.stepLabel': 'Schritt {n} von {total}',
   'exercises.calfStretchStraight.step1': 'Stell dich vor eine Wand und stütz die Hände dagegen.',

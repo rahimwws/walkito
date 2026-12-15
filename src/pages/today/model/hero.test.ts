@@ -13,6 +13,16 @@ describe('heroOf', () => {
   test('a half-done first session is continued', () => {
     expect(heroOf({ ...base, resumable: true })).toBe('resume');
   });
+  test('a completed first-steps routine does not immediately lead back into the same stretch', () => {
+    expect(heroOf({ ...base, firstStepsToday: true, sessionToday: true })).toBe('done');
+  });
+  test('passing Day 1 does not hide tomorrow’s free morning or displace a saved session', () => {
+    const morning = { ...base, afterFirstDay: true };
+    expect(heroOf(morning)).toBe('firstSteps');
+    expect(heroOf({ ...morning, resumable: true })).toBe('resume');
+    expect(heroOf({ ...morning, firstStepsToday: true })).toBe('done');
+    expect(heroOf({ ...morning, entitled: true })).toBe('day1');
+  });
   test('after the first session somebody who has not bought gets the free morning routine, never the locked plan', () => {
     expect(heroOf({ ...base, sessionCount: 1 })).toBe('firstSteps');
     expect(heroOf({ ...base, sessionCount: 3, firstStepsToday: true })).toBe('done');

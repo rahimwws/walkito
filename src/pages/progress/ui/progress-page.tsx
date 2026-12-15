@@ -2,29 +2,33 @@ import UserIcon from '@hugeicons/core-free-icons/UserIcon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { useAnimatedRef, useScrollOffset } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { healthAvailable } from '@/entities/health';
+import { useIntake } from '@/entities/profile';
 import {
-  addDays,
-  currentDay,
+  dateKeyForDay,
   fromDateKey,
   goals as planGoals,
+  morningCopy,
+  morningHistory,
   painSeries,
+  plannedTest,
   programState,
   retestResults,
-  testDue,
+  sessions,
   todayKey,
   useLogsVersion,
   usePlanVersion,
   useStreak,
   weekAttendance,
 } from '@/entities/program';
-import { colors, fonts, space, target } from '@/shared/config';
-import { useT } from '@/shared/lib/i18n';
-import { useTabBarClearance } from '@/shared/lib/tab-bar';
+import { colors, fonts, target } from '@/shared/config';
+import { useLanguage, useT } from '@/shared/lib/i18n';
+import { TabBarEdge, TabStatusEdge } from '@/shared/ui/dawn';
 import { NavGlass } from '@/shared/ui/glass';
 import { REPLAY_MASK } from '@/shared/ui/replay-mask';
 import { IntroReveal } from '@/shared/ui/splash';
@@ -35,75 +39,80 @@ import { useDevOnFeetWeek } from '../model/on-feet-dev';
 import {
   RANGES,
   RANGE_ORDER,
-  countReadings,
-  painBars,
-  painCounts,
-  painStart,
-  painSummary,
+  adaptationsOf,
+  morningProgress,
   strengthTrends,
+  type RangeKey,
 } from '../model/progress-data';
 import { useSeedDemoTrigger } from '../model/seed-demo';
 import { weekRecap } from '../model/week-recap';
 import { AnkleCard } from './ankle-card';
 import { GaitCard, PatternsCard, ShoesCard, hasGaitData } from './body-cards';
-import { FootCheckCards } from './foot-check-cards';
-import { GoalsCard } from './goals-card';
-import { MonthCard } from './month-card';
+import { FootCheckRows } from './foot-check-cards';
+import { GoalsList } from './goals-card';
+import { GUTTER, Section } from './kit';
 import { MonthSheet } from './month-sheet';
 import { MorningsCard } from './mornings-card';
 import { OnFeetCard } from './on-feet-card';
-import { SessionsCard } from './sessions-card';
-
-/** How far back "mornings logged so far" looks, for the empty chart. */
-const HISTORY_DAYS = 730;
+import { PlanSection } from './plan-section';
+import { ShowingUp } from './showing-up';
 
 /**
- * Progress as BitePal's home cards (#99, #98, #102): a big "Progress" over a
- * stack of white cards on the grey, each a grey label, a big number, a ring
- * or a round action and thin bars. Sessions first, then the days done this
- * month (which opens the month as BitePal's streak sheet, #108), mornings,
- * what the days say and the time on foot, the Foot Check tests, the ankles,
- * the goals, and the walk and the shoes.
+ * Progress, in Dawn's editorial layout: no boxes, hairlines between groups.
+ * First the first steps of the day, the one hero: the check-ins as they were
+ * given, or an honest empty state. Then where the start was, how the plan has
+ * adapted, the Foot Check reports with the goals and the ankles, showing up
+ * with the month's calendar, and the days on foot. Every number on it is one
+ * the person logged or measured.
  */
 export function ProgressPage() {
   const t = useT();
+  const language = useLanguage();
+  const scroll = useAnimatedRef<Animated.ScrollView>();
+  const offset = useScrollOffset(scroll);
+  const intake = useIntake();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const clearance = useTabBarClearance();
-  usePlanVersion();
-  useLogsVersion();
+  const planVersion = usePlanVersion();
+  const logsVersion = useLogsVersion();
   useSeedDemoTrigger();
   const devOnFeet = useDevOnFeetWeek();
   const streak = useStreak();
 
-  const [rangeIndex, setRangeIndex] = useState(0);
+  const [range, setRange] = useState<RangeKey>(RANGE_ORDER[0]);
   const [monthOpen, setMonthOpen] = useState(false);
 
   const now = Date.now();
   const today = todayKey(now);
-  const range = RANGE_ORDER[rangeIndex];
   const { days } = RANGES[range];
 
-  const twice = painSeries(today, days * 2);
-  const summary = painSummary(twice, days);
-  const bars = painBars(twice.slice(-days), today, range);
-  const counts = painCounts(twice.slice(-days), currentDay(now));
-  const total = countReadings(painSeries(today, Math.max(1, Math.min(HISTORY_DAYS, currentDay(now)))));
-  const start = painStart(painSeries(addDays(programState().startDate, 6), 7));
+  const ratings = morningHistory(intake, now);
+  const { day } = ratings;
+  const { result, comparison, highlight } = morningCopy(ratings, language, t);
+  const readings = ratings.readings.map(({ day, value }) => ({ date: dateKeyForDay(day), value }));
+  const mornings = morningProgress(painSeries(today, days * 2), today, range, day, ratings.baseline, readings);
+  const showDelta = range !== 'week' || (ratings.weekCount >= 3 && ratings.previousCount >= 3);
 
   const results = retestResults();
   const trends = strengthTrends(results);
-  const nextTest = results.length > 0 ? testDue() : null;
+  const nextTest = useMemo(
+    () => results.length > 0 ? plannedTest(today) : null,
+    [results.length, today, planVersion, logsVersion],
+  );
   const recap = weekRecap(weekAttendance(now, 1, now));
   const [year, month] = monthOf(today);
   const monthDone = doneDaysIn(year, month, today);
+  const adaptations = adaptationsOf(programState());
 
   return (
     <View style={styles.screen} {...REPLAY_MASK}>
-      <ScrollView
+      <Animated.ScrollView
+        ref={scroll}
+        scrollEventThrottle={16}
         contentInsetAdjustmentBehavior="never"
+        style={{ marginTop: insets.top }}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.content, { paddingTop: (Platform.OS === 'ios' ? 0 : insets.top) + 12, paddingBottom: clearance + 40 }]}>
+        contentContainerStyle={styles.content}>
         <IntroReveal order={0} fade={false}>
           <View style={styles.header}>
             <Text style={styles.title} accessibilityRole="header" maxFontSizeMultiplier={TITLE_SCALE}>
@@ -124,39 +133,51 @@ export function ProgressPage() {
           </View>
         </IntroReveal>
 
-        <IntroReveal order={1} style={styles.stack}>
-          <SessionsCard total={streak.total} recap={recap} />
-          <MonthCard today={today} done={monthDone} longest={streak.longest} onOpen={() => setMonthOpen(true)} />
+        <IntroReveal order={1}>
+          <Section title={t('dawnProgress.firstSteps.title')} first>
+            {result != null && <Text style={styles.result}>{result}</Text>}
+            {comparison != null && <Text style={styles.comparison}>{comparison}</Text>}
+            {highlight != null && <Text style={styles.comparison}>{highlight}</Text>}
+            <MorningsCard
+              range={range}
+              onRange={setRange}
+              {...mornings}
+              summary={showDelta ? mornings.summary : { ...mornings.summary, delta: null }}
+            />
+          </Section>
         </IntroReveal>
 
-        <IntroReveal order={2} style={styles.stack}>
-          <MorningsCard
-            range={range}
-            onNextRange={() => setRangeIndex((index) => (index + 1) % RANGE_ORDER.length)}
-            bars={bars}
-            summary={summary}
-            start={start}
-            total={total}
-            counts={counts}
-          />
-          <PatternsCard />
-          {(healthAvailable() || (__DEV__ && devOnFeet != null)) && <OnFeetCard />}
-        </IntroReveal>
-
-        <IntroReveal order={3} style={styles.stack}>
-          <Text style={styles.section} accessibilityRole="header" maxFontSizeMultiplier={TITLE_SCALE}>
-            {t('footCheck.metaOne')}
-          </Text>
-          <FootCheckCards trends={trends} nextTest={nextTest} today={today} />
+        <IntroReveal order={2}>
+          <PlanSection adaptations={adaptations} />
+          <Section title={t('dawnProgress.tests.title')}>
+            <FootCheckRows trends={trends} nextTest={nextTest} today={today} />
+          </Section>
           <AnkleCard nextTestAt={nextTest != null ? fromDateKey(nextTest).getTime() : null} />
-          <GoalsCard goals={planGoals()} />
+          <GoalsList goals={planGoals()} />
         </IntroReveal>
 
-        <IntroReveal order={4} style={styles.stack}>
+        <IntroReveal order={3}>
+          <Section title={t('dawnProgress.showing.title')}>
+            <ShowingUp
+              total={sessions().length}
+              recap={recap}
+              today={today}
+              done={monthDone}
+              longest={streak.longest}
+              onOpen={() => setMonthOpen(true)}
+            />
+          </Section>
+        </IntroReveal>
+
+        <IntroReveal order={4}>
+          {(healthAvailable() || (__DEV__ && devOnFeet != null)) && <OnFeetCard />}
+          <PatternsCard readings={readings} />
           {hasGaitData() && <GaitCard />}
           <ShoesCard />
         </IntroReveal>
-      </ScrollView>
+      </Animated.ScrollView>
+      <TabStatusEdge offset={offset} title={t('tabs.progress')} />
+      <TabBarEdge />
 
       <MonthSheet
         visible={monthOpen}
@@ -170,12 +191,12 @@ export function ProgressPage() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { paddingHorizontal: space.screen - 4, gap: 12 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 4, marginBottom: 4 },
-  title: { ...fonts.heavy(34, -0.8), color: colors.text, flex: 1 },
+  result: { ...fonts.semibold(19), color: colors.text, fontVariant: ['tabular-nums'] },
+  comparison: { ...fonts.regular(17), color: colors.text2, fontVariant: ['tabular-nums'] },
+  content: { paddingHorizontal: GUTTER, paddingTop: 12, paddingBottom: 16 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 20 },
+  title: { ...fonts.bold(32, -0.85), color: colors.text, flex: 1 },
   avatar: { width: target.min, height: target.min, borderRadius: target.min / 2, overflow: 'hidden' },
   avatarHit: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.7 },
-  stack: { gap: 12 },
-  section: { ...fonts.heavy(24, -0.4), color: colors.text, marginTop: 12, paddingHorizontal: 4 },
 });

@@ -1,146 +1,183 @@
-import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
-import { HugeiconsIcon } from '@hugeicons/react-native';
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { AppState, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
-import { leadGoal } from '@/entities/profile';
-import { planSessionDone, usePlanVersion, useLogsVersion, weekPlan, type DayType } from '@/entities/program';
-import { v3MaxScale, v3Palette, v3Radius, v3Shadow, v3Space, v3Type } from '@/shared/config';
-import { useLanguage, useT, type Key } from '@/shared/lib/i18n';
-import { FluentIcon } from '@/shared/ui/fluent-icon';
+import { wakeLabel } from '@/entities/notifications';
+import { todayKey } from '@/entities/program';
+import { FIRST_STEPS } from '@/entities/protocols';
+import { DAY_ONE_MINUTES } from '@/features/first-session';
+import { v3MaxScale, v3Palette, v3Pastels, v3Radius, v3Shadow, v3Space, v3Type } from '@/shared/config';
+import { useLanguage, useT } from '@/shared/lib/i18n';
+import { dayLabel } from '@/shared/lib/plan-checks';
+import { FluentIcon, type FluentName } from '@/shared/ui/fluent-icon';
+import { heartRig, trophyRig } from '@/shared/ui/mascot';
 import { V3Button } from '@/shared/ui/v3/button';
+import { V3MascotStage } from '@/shared/ui/v3/mascot-stage';
 import { V3Body, useV3ScreenTint } from '@/shared/ui/v3/screen';
 
-import { listOf } from '../../model/flow';
+import { planCardTitle, rhythmOf } from '../../model/plan-card';
 import { V3Enter } from '../enter';
 import type { V3StepProps } from '../step-props';
+import { yourPlan } from './your-plan';
 
-const KIND_KEY: Partial<Record<DayType, Key>> = {
-  strength: 'pages.program.kindStrength',
-  mobility: 'pages.program.kindMobility',
-  balance: 'pages.program.kindBalance',
-  recovery: 'pages.program.kindRecovery',
-  test: 'testday.intro.title',
-};
+function useStartDate() {
+  const [start, setStart] = useState(() => todayKey());
+  useEffect(() => {
+    const refresh = () => setStart(todayKey());
+    const timer = setTimeout(refresh, new Date().setHours(24, 0, 0, 250) - Date.now());
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refresh();
+    });
+    return () => {
+      clearTimeout(timer);
+      subscription.remove();
+    };
+  }, [start]);
+  return start;
+}
 
-const GOAL_KEY = {
-  mornings: 'story.goals.mornings',
-  walk: 'story.goals.walk',
-  shift: 'story.goals.shift',
-  runs: 'story.goals.runs',
-  shoes: 'story.goals.shoes',
-  evenings: 'story.goals.evenings',
-} as const satisfies Record<string, Key>;
-
-/**
- * Screen `plan-reveal`: her week. Fitbit's plan screen, which says in a
- * paragraph what the week is and why, over a card of what is in it: the goal
- * she gave in her own words, the plan engine's own line for a first week, the
- * seven days as the plan really has them (kind, minutes, Day 1 ticked), and
- * the promise that makes the day after tomorrow worth opening the app: the
- * morning first-steps routine is free, every morning. The button is the
- * engine's `next` on the last step: it starts her plan and opens Home.
- */
-export function PlanRevealStep({ answers, next, busy }: V3StepProps) {
+export function PlanRevealStep({ answers, next, busy, canContinue }: V3StepProps) {
   const t = useT();
   const language = useLanguage();
-  usePlanVersion();
-  useLogsVersion();
+  const { width, height, fontScale } = useWindowDimensions();
+  const compact = width < 375 || height < 740 || fontScale > 1.15;
+  const start = useStartDate();
+  const plan = yourPlan(answers, start);
+  const date = (day: Date) => dayLabel(day.getTime(), language);
+  const place = plan.place ? t(plan.place) : null;
   useV3ScreenTint('mint');
-  const week = weekPlan();
-  const lead = leadGoal(listOf(answers.goals)) as keyof typeof GOAL_KEY;
-  const goal = t(GOAL_KEY[lead] ?? GOAL_KEY.walk);
-  const done = answers['first-session'] === 'done';
-  const days = week.days.filter((day) => day.type !== 'rest');
-  const weekday = new Intl.DateTimeFormat(language, { weekday: 'long' });
 
   return (
-    <V3Body masked contentStyle={styles.content} footer={<V3Button label={t('firstRun.week.cta')} onPress={() => next()} loading={busy} />}>
-      <V3Enter style={styles.head}>
-        <View style={styles.chip}>
-          <FluentIcon name={done ? 'check' : 'sparkles'} size={20} />
-          <Text style={styles.chipText} maxFontSizeMultiplier={v3MaxScale.chrome}>
-            {done ? t('firstRun.week.chipDone') : t('firstRun.week.chipReady')}
+    <V3Body
+      masked
+      contentStyle={styles.content}
+      footer={
+        <>
+          <Text style={styles.note} maxFontSizeMultiplier={v3MaxScale.chrome}>
+            {t('yourPlanCare.noCharge')}
+          </Text>
+          <V3Button label={t('yourPlanCare.options')} onPress={() => next()} loading={busy} disabled={!canContinue} />
+        </>
+      }>
+      <View style={styles.head}>
+        <View style={styles.headText}>
+          <View style={styles.chip}>
+            <FluentIcon name={plan.rest ? 'heart' : 'sparkles'} size={20} />
+            <Text style={styles.chipText} maxFontSizeMultiplier={v3MaxScale.chrome}>
+              {planCardTitle(answers, t)}
+            </Text>
+          </View>
+          <Text style={styles.goal} accessibilityRole="header" maxFontSizeMultiplier={v3MaxScale.title}>
+            {plan.goal?.label(t) ?? t('v3.reveal.eyebrow')}
           </Text>
         </View>
-        <Text accessibilityRole="header" style={styles.title} maxFontSizeMultiplier={v3MaxScale.title}>
-          {t('firstRun.week.title')}
-        </Text>
-        <Text style={styles.explain} maxFontSizeMultiplier={v3MaxScale.body}>
-          {t('firstRun.week.explain', { goal })}
-        </Text>
-      </V3Enter>
+        {fontScale <= 1.3 && (
+          <V3Enter kind="pop">
+            <V3MascotStage
+              rig={plan.rest ? heartRig : trophyRig}
+              state={plan.rest ? 'idle' : 'happy'}
+              size={compact ? 76 : 102}
+              surface={v3Pastels.mint}
+            />
+          </V3Enter>
+        )}
+      </View>
 
-      <V3Enter delay={80} style={styles.card}>
-        <Text style={styles.cardTitle} maxFontSizeMultiplier={v3MaxScale.body}>
-          {t('firstRun.week.listTitle')}
+      <View style={styles.card}>
+        <Text style={styles.heading} accessibilityRole="header" maxFontSizeMultiplier={v3MaxScale.body}>
+          {t('v3.reveal.cardTitle')}
         </Text>
-        {days.map((day, i) => {
-          const finished = planSessionDone(day.date);
-          const kind = KIND_KEY[day.type];
-          return (
-            <View key={day.date} style={[styles.row, i > 0 && styles.rowLine]}>
-              <View style={[styles.dot, finished && styles.dotDone]}>
-                {finished && <HugeiconsIcon icon={Tick02Icon} size={16} color={v3Palette.onViolet} strokeWidth={3} />}
-              </View>
-              <View style={styles.rowText}>
-                <Text style={styles.rowTitle} maxFontSizeMultiplier={v3MaxScale.body}>
-                  {weekday.format(new Date(day.date + 'T12:00:00'))}
-                </Text>
-                <Text style={styles.rowSub} maxFontSizeMultiplier={v3MaxScale.body}>
-                  {finished
-                    ? t('firstRun.week.dayOneDone')
-                    : [kind != null ? t(kind) : null, t('quick.minutes', { count: day.minutes })].filter(Boolean).join(' · ')}
-                </Text>
-              </View>
-            </View>
-          );
-        })}
-      </V3Enter>
-
-      <V3Enter delay={160} style={[styles.card, styles.free]}>
-        <FluentIcon name="sunrise" size={32} />
-        <View style={styles.rowText}>
-          <Text style={styles.rowTitle} maxFontSizeMultiplier={v3MaxScale.body}>
-            {t('firstRun.week.freeTitle')}
+        {place != null && (
+          <Text style={styles.detail} maxFontSizeMultiplier={v3MaxScale.body}>
+            {plan.duration ? t('yourPlanCare.where', { place, duration: plan.duration.label(t) }) : place}
           </Text>
-          <Text style={styles.rowSub} maxFontSizeMultiplier={v3MaxScale.body}>
-            {t('firstRun.week.freeBody')}
+        )}
+        {plan.rhythm && (
+          <Text style={styles.target} maxFontSizeMultiplier={v3MaxScale.body}>
+            {t('yourPlanCare.week', { rhythm: rhythmOf(answers, t) })}
           </Text>
-        </View>
-      </V3Enter>
+        )}
+        <Milestone
+          icon={plan.rest ? 'rest' : 'timer'}
+          title={plan.rest ? t('yourPlanCare.checkIn') : t('yourPlanCare.today', { duration: t('quick.minutes', { count: DAY_ONE_MINUTES }) })}
+          body={t(plan.today)}
+        />
+        {plan.rest && (
+          <Text style={styles.detail} maxFontSizeMultiplier={v3MaxScale.body}>
+            {t('gentleCare.safety')}
+          </Text>
+        )}
+      </View>
 
-      <Text style={styles.fine} maxFontSizeMultiplier={v3MaxScale.body}>
-        {t('firstRun.week.fine')}
-      </Text>
+      <View style={styles.card}>
+        <Text style={styles.heading} accessibilityRole="header" maxFontSizeMultiplier={v3MaxScale.body}>
+          {t('v3.reveal.aheadTitle')}
+        </Text>
+        <Milestone
+          icon="sunrise"
+          title={plan.wake == null ? t('yourPlanCare.tomorrow') : t('yourPlanCare.wake', { time: wakeLabel(plan.wake, language) })}
+          body={plan.rest ? t('tomorrowCare.body') : t('yourPlanCare.morning', { duration: t('quick.minutes', { count: FIRST_STEPS.minutes }) })}
+        />
+        <Milestone icon="book" title={date(plan.third)} body={t('yourPlanCare.three')} />
+        <Milestone
+          icon="calendar"
+          title={t('yourPlanCare.subscription')}
+          body={plan.check ? t('yourPlanCare.check', { date: date(plan.check) }) : t('yourPlanCare.sessions')}
+        />
+        <Milestone icon="target" title={date(plan.review)} body={t('yourPlanCare.review')} />
+      </View>
     </V3Body>
   );
 }
 
+function Milestone({ icon, title, body }: { icon: FluentName; title: string; body: string }) {
+  return (
+    <View style={styles.milestone} accessible>
+      <FluentIcon name={icon} size={24} />
+      <View style={styles.copy}>
+        <Text style={styles.label} maxFontSizeMultiplier={v3MaxScale.body}>{title}</Text>
+        <Text style={styles.detail} maxFontSizeMultiplier={v3MaxScale.body}>{body}</Text>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  content: { gap: v3Space.lg, paddingTop: v3Space.xs },
-  head: { gap: v3Space.sm },
+  content: { paddingTop: v3Space.xs, gap: v3Space.lg },
+  head: { flexDirection: 'row', alignItems: 'center', gap: v3Space.sm },
+  headText: { flex: 1, gap: v3Space.md },
   chip: {
     alignSelf: 'flex-start',
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: v3Space.sm - 2,
-    height: 32,
+    gap: v3Space.sm,
+    paddingVertical: v3Space.sm,
     paddingHorizontal: v3Space.md,
-    borderRadius: v3Radius.pill,
+    borderRadius: v3Radius.option,
     backgroundColor: v3Palette.surface,
   },
-  chipText: { ...v3Type.label, color: v3Palette.ink },
-  title: { ...v3Type.display, color: v3Palette.ink },
-  explain: { ...v3Type.body, color: v3Palette.ink },
-  card: { gap: 0, padding: v3Space.lg, borderRadius: v3Radius.card, borderCurve: 'continuous', backgroundColor: v3Palette.surface, boxShadow: v3Shadow.small },
-  cardTitle: { ...v3Type.bodyStrong, color: v3Palette.ink, paddingBottom: v3Space.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: v3Space.md, paddingVertical: v3Space.sm + 2 },
-  rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: v3Palette.line },
-  dot: { width: 28, height: 28, borderRadius: 14, backgroundColor: v3Palette.track, alignItems: 'center', justifyContent: 'center' },
-  dotDone: { backgroundColor: v3Palette.violet },
-  rowText: { flex: 1, gap: 2 },
-  rowTitle: { ...v3Type.label, color: v3Palette.ink },
-  rowSub: { ...v3Type.caption, color: v3Palette.inkMuted },
-  free: { flexDirection: 'row', alignItems: 'center', gap: v3Space.md },
-  fine: { ...v3Type.caption, color: v3Palette.inkMuted, paddingHorizontal: v3Space.xs },
+  chipText: { ...v3Type.label, flexShrink: 1, color: v3Palette.ink },
+  goal: { ...v3Type.title, color: v3Palette.ink },
+  card: {
+    gap: v3Space.xs,
+    padding: v3Space.lg,
+    borderRadius: v3Radius.card,
+    borderCurve: 'continuous',
+    backgroundColor: v3Palette.surface,
+    boxShadow: v3Shadow.card,
+  },
+  heading: { ...v3Type.bodyStrong, color: v3Palette.ink },
+  target: { ...v3Type.label, color: v3Palette.violet },
+  milestone: {
+    flexDirection: 'row',
+    gap: v3Space.md,
+    marginTop: v3Space.sm,
+    paddingTop: v3Space.md,
+    borderTopColor: v3Palette.line,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  copy: { flex: 1, gap: 2 },
+  label: { ...v3Type.label, color: v3Palette.ink },
+  detail: { ...v3Type.caption, color: v3Palette.inkMuted },
+  note: { ...v3Type.caption, color: v3Palette.inkMuted, textAlign: 'center' },
 });

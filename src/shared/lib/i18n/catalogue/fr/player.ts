@@ -3,6 +3,17 @@
 export const PLAYER_FR = {
   // ── The count-in ──────────────────────────────────────────────────────────
   'player.countIn.getReady': 'Prépare-toi',
+  'player.coach.roll': 'Faites rouler la balle lentement vers le talon, puis vers les orteils.',
+  'player.coach.replay': 'Revoir le mouvement',
+  'player.side.foot.left': 'Pied gauche',
+  'player.side.foot.right': 'Pied droit',
+  'player.side.leg.left': 'Jambe gauche',
+  'player.side.leg.right': 'Jambe droite',
+  'player.side.support.left': 'Appui à gauche',
+  'player.side.support.right': 'Appui à droite',
+  'player.coach.eachFoot': 'Chaque pied',
+  'player.coach.switch': 'Change de côté',
+  'player.coach.replayShort': 'Revoir',
   'player.countIn.nextUp': 'Ensuite',
   'player.countIn.go': 'Top !',
   'player.countIn.tapToStart': 'Touche pour commencer',
@@ -38,7 +49,7 @@ export const PLAYER_FR = {
   'player.skip.note': 'Passé pour aujourd’hui. Il reste dans ton plan.',
   'player.load.backpack': 'Ajoute un sac à dos d’environ 5-10 % de ton poids. Si 12 répétitions lentes sont faciles, ajoute un peu plus.',
   'player.painRule.title': 'Quelle douleur est acceptable ?',
-  'player.painRule.body': '0-3 : ça va. 4-5 : acceptable si la douleur s’est calmée le lendemain matin. 6 ou plus : arrête.',
+  'player.painRule.body': '0–3 : ça va. 4–5 : acceptable si la douleur s’est calmée le lendemain matin. 6 ou plus : arrête.',
   'player.painRule.ok': 'Compris',
   'player.painRule.a11y': 'Quelle douleur est acceptable',
   'player.dayOne.title': 'Deux mouvements faciles',
@@ -52,7 +63,7 @@ export const PLAYER_FR = {
 
   // ── The player's own chrome ───────────────────────────────────────────────
   'player.header.meta': '{minutes} · {moves}',
-  'player.media.video': 'Vidéo',
+  'player.media.video': 'Mouvement',
   'player.media.pose': 'Posture',
   'player.cta.pause': 'Pause',
   'player.cta.resume': 'Reprendre',

@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
 import { AppState, Linking } from 'react-native';
 
-import { Notifications, foregroundSource, notificationTimeMs } from '@/entities/notifications';
+import { foregroundSource } from '@/entities/notifications';
 import { trialDay } from '@/entities/purchase';
 import { track } from '@/shared/lib/analytics';
 import { kv } from '@/shared/lib/storage';
+
+import { useNotificationOpens } from './notification-opens';
 
 /** The last trial day `trial_day_opened` was sent for. */
 const TRIAL_DAY_KEY = 'analytics/trial-day-opened';
@@ -26,24 +28,14 @@ let cold = true;
  * and put away) is not a return either: only from `background`.
  */
 export function useForegroundEvents(): void {
+  const tapAt = useNotificationOpens();
   useEffect(() => {
-    let tapAt: number | null = null;
     let link: { at: number; url: string } | null = null;
-    let previous = AppState.currentState;
+    let away = AppState.currentState === 'background';
     let alive = true;
 
-    // A tap that launched the app is already there when this mounts.
-    try {
-      const last = Notifications.getLastNotificationResponse();
-      if (last != null && Date.now() - notificationTimeMs(last.notification.date) < 60_000) tapAt = Date.now();
-    } catch {
-      // A binary whose notification module cannot answer at once.
-    }
     void Linking.getInitialURL().then((url) => {
       if (alive && url != null) link = { at: Date.now(), url };
-    });
-    const taps = Notifications.addNotificationResponseReceivedListener(() => {
-      tapAt = Date.now();
     });
     const links = Linking.addEventListener('url', ({ url }) => {
       link = { at: Date.now(), url };
@@ -55,7 +47,7 @@ export function useForegroundEvents(): void {
       cold = false;
       setTimeout(() => {
         if (!alive) return;
-        track('app_foregrounded', { source: foregroundSource(at, tapAt, link), cold: firstInProcess });
+        track('app_foregrounded', { source: foregroundSource(at, tapAt.current, link), cold: firstInProcess });
         const day = trialDay();
         if (day != null && kv.getNumber(TRIAL_DAY_KEY) !== day) {
           kv.set(TRIAL_DAY_KEY, day);
@@ -64,17 +56,19 @@ export function useForegroundEvents(): void {
       }, SETTLE_MS);
     };
 
-    if (previous !== 'background') cameForward();
+    if (!away) cameForward();
     const app = AppState.addEventListener('change', (next) => {
-      if (next === 'active' && previous === 'background') cameForward();
-      previous = next;
+      if (next === 'background') away = true;
+      if (next === 'active' && away) {
+        away = false;
+        cameForward();
+      }
     });
 
     return () => {
       alive = false;
       app.remove();
-      taps.remove();
       links.remove();
     };
-  }, []);
+  }, [tapAt]);
 }

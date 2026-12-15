@@ -154,6 +154,21 @@ export function useDayOneStartRequested(): boolean {
   return useSyncExternalStore(subscribe, () => dayOneStart, () => dayOneStart);
 }
 
+let dayOneSheets = 0;
+
+export function markDayOneOpen(): () => void {
+  dayOneSheets++;
+  emit();
+  return () => {
+    dayOneSheets--;
+    emit();
+  };
+}
+
+export function useDayOneOpen(): boolean {
+  return useSyncExternalStore(subscribe, () => dayOneSheets > 0, () => false);
+}
+
 /** Set by `?previewTour` in development: the card is shown even on a phone
  * with history, which a real first run skips. This launch only. */
 let devForced = false;

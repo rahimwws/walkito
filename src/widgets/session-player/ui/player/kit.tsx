@@ -3,7 +3,6 @@ import * as Haptics from 'expo-haptics';
 import { useIsFocused } from 'expo-router';
 import { useEffect, useRef, type ReactNode } from 'react';
 import {
-  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -16,13 +15,10 @@ import {
 import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 
-import { EXERCISES_BY_ID, exerciseById, moveLook, planMeta } from '@/entities/program';
+import { EXERCISES_BY_ID, planMeta } from '@/entities/program';
 import { bitepal, bodyColors, colors, derive, fonts, target, themes, type BodyPart } from '@/shared/config';
 import { mix } from '@/shared/lib/color';
-import { FluentIcon } from '@/shared/ui/fluent-icon';
 import { Mascot, MascotStill, type MascotHandle, type MascotRig, type MascotShot } from '@/shared/ui/mascot';
-
-import { illustrationFor, posterFor } from '../../config/exercise-posters';
 
 /** BitePal's page: every screen of the session sits on the cool grey with
  * white cards on it. */
@@ -58,19 +54,6 @@ export function soft(color: ColorValue, amount = 0.24): ColorValue {
   return derive(color, (hex, scheme) => mix(themes[scheme].colors.surface, hex, amount));
 }
 
-/**
- * The disc behind a move's drawing. The drawings have a white ground that is
- * multiplied into the disc, so a dark disc would sink the figure with it: in
- * dark it stays the light pastel, dimmed a little so it does not glare off the
- * black page.
- */
-export function pastel(color: ColorValue): ColorValue {
-  return derive(color, (hex, scheme) => {
-    const light = mix('#FFFFFF', hex, 0.24);
-    return scheme === 'dark' ? mix(light, themes.dark.colors.surface, 0.18) : light;
-  });
-}
-
 /** BitePal's header scene (#108): the warm card the character stands in. */
 export const sceneStyle = {
   ...cardStyle,
@@ -92,12 +75,6 @@ export function bodyPartOf(exerciseId: string | null | undefined): BodyPart | nu
   if (meta.tags.includes('arch') || meta.chain === 'arch') return 'arch';
   if (meta.kind === 'balance' || meta.chain === 'hip' || meta.tags.includes('balance')) return 'ankle';
   return 'heel';
-}
-
-/** A move's colour: the part it works, or the brand violet for no move. */
-export function moveColor(exerciseId: string | null | undefined): ColorValue {
-  const part = bodyPartOf(exerciseId);
-  return part == null ? colors.accent : bodyColors[part];
 }
 
 type ButtonProps = {
@@ -383,53 +360,6 @@ export function Bar({ value, color, style }: { value: number; color: ColorValue;
 }
 
 /**
- * A move's picture: the figure on a pastel disc in the colour of the part it
- * works. The drawing is multiplied into the disc, so its white ground takes
- * the colour and the figure keeps its own. Falls back to the still from the
- * clip, cropped round, and then to the kind's emoji.
- */
-export function MoveCircle({
-  exerciseId,
-  size,
-  children,
-  style,
-}: {
-  exerciseId: string | null | undefined;
-  size: number;
-  children?: ReactNode;
-  style?: StyleProp<ViewStyle>;
-}) {
-  const drawing = exerciseId == null ? null : illustrationFor(exerciseId);
-  const still = drawing == null && exerciseId != null ? posterFor(exerciseId) : null;
-  const known = exerciseId != null && EXERCISES_BY_ID[exerciseId] != null;
-  return (
-    <View
-      style={[styles.disc, { width: size, height: size, borderRadius: size / 2, backgroundColor: pastel(moveColor(exerciseId)) }, style]}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants">
-      {drawing != null ? (
-        <Image
-          source={drawing}
-          resizeMode="contain"
-          style={[styles.drawing, { width: size * 1.6, height: size * 0.9 }]}
-          accessibilityIgnoresInvertColors
-        />
-      ) : still != null ? (
-        <Image
-          source={still}
-          resizeMode="cover"
-          style={{ width: Math.round((size * 4) / 3), height: size }}
-          accessibilityIgnoresInvertColors
-        />
-      ) : known ? (
-        <FluentIcon name={moveLook(exerciseId, exerciseById(exerciseId).category).art} size={size * 0.5} />
-      ) : null}
-      {children}
-    </View>
-  );
-}
-
-/**
  * The mascot as BitePal stands its character in a screen's header: alive
  * while its screen is in front, still behind another one, and the still art
  * with Reduce Motion. `shot` plays once after it lands. Silent: the screen's
@@ -520,8 +450,6 @@ const styles = StyleSheet.create({
   chipText: { ...fonts.semibold(17), color: ink.grey },
   bar: { height: 6, borderRadius: 3, backgroundColor: bitepal.track, overflow: 'hidden' },
   barFill: { height: 6, borderRadius: 3 },
-  disc: { overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  drawing: { mixBlendMode: 'multiply' },
   hairline: { height: StyleSheet.hairlineWidth, backgroundColor: ink.rule, alignSelf: 'stretch' },
   pressed: { opacity: 0.55 },
   off: { opacity: 0.35 },

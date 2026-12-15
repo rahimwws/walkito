@@ -1,10 +1,10 @@
 import Note02Icon from '@hugeicons/core-free-icons/Note02Icon';
 import { useState } from 'react';
 
-import { accents } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
-import { GroupedRow } from '@/shared/ui/grouped-list';
 import { NoteSheet } from '@/shared/ui/note-sheet';
+
+import { Row } from './dawn-list';
 
 /**
  * Opens the founder's note on demand. Development builds only.
@@ -33,9 +33,8 @@ export function NotePreviewRow() {
 
   return (
     <>
-      <GroupedRow
+      <Row
         icon={Note02Icon}
-        tone={accents.light.amber.fill}
         label={t('profile.notePreviewLabel')}
         onPress={() => setOpen(true)}
       />

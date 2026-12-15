@@ -21,11 +21,11 @@ export function useRoutineLocked(): (id: ProtocolId) => boolean {
  * over Home while looking around, the expiry screen for somebody browsing
  * after access ended, the paywall otherwise.
  */
-export function useOpenRoutine(): (id: ProtocolId) => void {
+export function useOpenRoutine(): (id: ProtocolId, start?: boolean) => void {
   const router = useRouter();
   const looking = useLookingAround();
   const locked = useRoutineLocked();
-  return (id) => {
+  return (id, start) => {
     void Haptics.selectionAsync();
     if (locked(id)) {
       if (browsingLapsed()) clearBrowsingLapsed();
@@ -33,6 +33,6 @@ export function useOpenRoutine(): (id: ProtocolId) => void {
       else router.push('/offer');
       return;
     }
-    router.push({ pathname: '/routine/[id]', params: { id } });
+    router.push({ pathname: '/routine/[id]', params: start ? { id, from: 'home' } : { id } });
   };
 }

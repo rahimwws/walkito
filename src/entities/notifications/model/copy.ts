@@ -24,6 +24,7 @@
 
 import { MORNING_STRETCH_COPY } from '@/entities/program';
 import { getLanguage, translatorFor, type Language, type Translate } from '@/shared/lib/i18n';
+import { comparisonDate, dayLabel } from '@/shared/lib/plan-checks';
 
 import type { DaySignals, NotificationKind } from './ladder';
 import type { TrialPush } from './trial-week';
@@ -317,12 +318,15 @@ export function trialMessage(
         body: t('notifications.trialNewBody', { count: facts.minutes }),
       };
     case 'check':
-      return {
-        title: t('notifications.trialCheckTitle', { count: facts.checkInDays ?? 1 }),
-        body: t('notifications.trialCheckBody'),
-      };
     case 'checkToday':
-      return { title: t('notifications.trialCheckTodayTitle'), body: t('notifications.trialCheckBody') };
+      return {
+        title: push.reason === 'checkToday'
+          ? t('notifications.trialCheckTodayTitle')
+          : t('notifications.trialCheckTitle', { count: facts.checkInDays ?? 1 }),
+        body: t('notifications.trialCheckBody', {
+          date: dayLabel(comparisonDate(facts.dateKey, dayNumber).getTime(), language),
+        }),
+      };
     case 'note':
       return { title: t('notifications.trialNoteTitle'), body: t('notifications.trialNoteBody', { email }) };
     case 'score':

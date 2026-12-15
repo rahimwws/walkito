@@ -9,6 +9,8 @@ import { JOURNEY_PT } from './journey';
 import { ONBOARDING_PT } from './onboarding';
 import { PAGES_PT } from './pages';
 import { PROFILE_PT } from './profile';
+import { DAWN_PROGRESS_PT } from './dawn-progress';
+import { DAWN_OFFER_PT } from './dawn-offer';
 import { PROGRESS_PT } from './progress';
 import { QUICK_PT } from './quick';
 import { PLAYER_PT } from './player';
@@ -33,6 +35,23 @@ import { V3_D_PT } from './v3-d';
 import { OFFER3_PT } from './offer3';
 import { FIRST72_PT } from './first72';
 import { FIRST_RUN_PT } from './first-run';
+import { paymentCare } from './paymentCare';
+import { trialRecap } from './trialRecap';
+import { renewalAlert } from './renewalAlert';
+import { personalOffer } from './personalOffer';
+import { freeStart } from './freeStart';
+import { trialPath } from './trialPath';
+import { yourPlanCare } from './yourPlanCare';
+import { planAnswers } from './planAnswers';
+import { sampleCare } from './sampleCare';
+import { openingCare } from './openingCare';
+import { everydayCare } from './everydayCare';
+import { planHabit } from './planHabit';
+import { morningCare } from './morningCare';
+import { careWeek } from './careWeek';
+import { gentleCare } from './gentleCare';
+import { restCare } from './restCare';
+import { tomorrowCare } from './tomorrowCare';
 
 /**
  * Assembled from its domain files, then checked against English as a whole.
@@ -48,6 +67,8 @@ export const pt: CatalogueFor<'pt'> = {
   ...JOURNEY_PT,
   ...HOME_PT,
   ...PROGRESS_PT,
+  ...DAWN_OFFER_PT,
+  ...DAWN_PROGRESS_PT,
   ...QUICK_PT,
   ...PROFILE_PT,
   ...OFFER_PT,
@@ -76,4 +97,21 @@ export const pt: CatalogueFor<'pt'> = {
   ...OFFER3_PT,
   ...FIRST72_PT,
   ...FIRST_RUN_PT,
+  ...paymentCare,
+  ...trialRecap,
+  ...renewalAlert,
+  ...personalOffer,
+  ...freeStart,
+  ...trialPath,
+  ...yourPlanCare,
+  ...planAnswers,
+  ...sampleCare,
+  ...openingCare,
+  ...everydayCare,
+  ...planHabit,
+  ...morningCare,
+  ...careWeek,
+  ...gentleCare,
+  ...restCare,
+  ...tomorrowCare,
 };

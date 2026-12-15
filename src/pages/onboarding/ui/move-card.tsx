@@ -2,13 +2,15 @@ import Calendar03Icon from '@hugeicons/core-free-icons/Calendar03Icon';
 import SunriseIcon from '@hugeicons/core-free-icons/SunriseIcon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import type { Ref } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
-import { CLIP_BACKDROP, ExercisePreview, posterFor, type ExercisePreviewHandle } from '@/widgets/session-player';
-import { classicFonts as fonts } from '@/shared/config';
+import { CLIP_BACKDROP, ExercisePreview, type ExercisePreviewHandle } from '@/widgets/session-player';
+import { classicFonts as fonts, stepsFor } from '@/shared/config';
+import type { ExerciseSide } from '@/shared/lib/exercise-side';
 import { useColorScheme } from '@/shared/lib/theme';
 import { Raised, faceFor } from '@/shared/ui/raised';
+import { StepImage } from '@/shared/ui/step-photos';
 
 import type { DeckWhen } from '../model/first-week-deck';
 
@@ -50,7 +52,7 @@ export type MoveCardProps = {
   reduceMotion: boolean;
   /** The photographs change by themselves: the screen is in focus and the app in front. */
   playing: boolean;
-  mirrored: boolean;
+  side: ExerciseSide;
   /** Reaches the active card's preview, so the deck can open it full screen. */
   previewRef?: Ref<ExercisePreviewHandle>;
   /** A cover was tapped: bring it to the front. Absent on cards already passed. */
@@ -93,14 +95,14 @@ export function MoveCard({
   peekIn,
   reduceMotion,
   playing,
-  mirrored,
+  side,
   previewRef,
   onPress,
   onFirstFrame,
   onViewerChange,
 }: MoveCardProps) {
   const scheme = useColorScheme();
-  const poster = posterFor(card.id);
+  const poster = stepsFor(card.id)?.[0];
 
   // White cards behind the front one dim further on the dark page, where
   // white at 70% still reads as a lit card competing with the one playing.
@@ -134,7 +136,7 @@ export function MoveCard({
             ref={previewRef}
             exerciseId={card.id}
             aspectRatio={CLIP_SHAPE}
-            mirrored={mirrored}
+            side={side}
             playing={playing}
             expandable
             expandPlacement="top-right"
@@ -148,14 +150,7 @@ export function MoveCard({
             disabled={onPress == null}
             onPress={onPress}
             style={[styles.face, styles.cover, { width, height }]}>
-            {poster != null && (
-              <Image
-                source={poster}
-                resizeMode="contain"
-                style={[{ width, height }, mirrored && styles.mirrored]}
-                accessibilityIgnoresInvertColors
-              />
-            )}
+            {poster?.image != null && <StepImage step={poster} width={width} height={height} side={side} />}
             {top}
           </Pressable>
         )}
@@ -235,5 +230,4 @@ const styles = StyleSheet.create({
     ...fonts.heavy(13, 0.1),
     lineHeight: 16,
   },
-  mirrored: { transform: [{ scaleX: -1 }] },
 });

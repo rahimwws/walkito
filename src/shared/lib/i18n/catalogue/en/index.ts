@@ -7,6 +7,8 @@ import { JOURNEY_EN } from './journey';
 import { ONBOARDING_EN } from './onboarding';
 import { PAGES_EN } from './pages';
 import { PROFILE_EN } from './profile';
+import { DAWN_PROGRESS_EN } from './dawn-progress';
+import { DAWN_OFFER_EN } from './dawn-offer';
 import { PROGRESS_EN } from './progress';
 import { QUICK_EN } from './quick';
 import { PLAYER_EN } from './player';
@@ -31,6 +33,23 @@ import { V3_D_EN } from './v3-d';
 import { OFFER3_EN } from './offer3';
 import { FIRST72_EN } from './first72';
 import { FIRST_RUN_EN } from './first-run';
+import { paymentCare } from './paymentCare';
+import { trialRecap } from './trialRecap';
+import { renewalAlert } from './renewalAlert';
+import { personalOffer } from './personalOffer';
+import { freeStart } from './freeStart';
+import { trialPath } from './trialPath';
+import { yourPlanCare } from './yourPlanCare';
+import { planAnswers } from './planAnswers';
+import { sampleCare } from './sampleCare';
+import { openingCare } from './openingCare';
+import { everydayCare } from './everydayCare';
+import { planHabit } from './planHabit';
+import { morningCare } from './morningCare';
+import { careWeek } from './careWeek';
+import { gentleCare } from './gentleCare';
+import { restCare } from './restCare';
+import { tomorrowCare } from './tomorrowCare';
 
 /**
  * English, assembled from its domain files.
@@ -50,6 +69,8 @@ export const en = {
   ...JOURNEY_EN,
   ...HOME_EN,
   ...PROGRESS_EN,
+  ...DAWN_OFFER_EN,
+  ...DAWN_PROGRESS_EN,
   ...QUICK_EN,
   ...PROFILE_EN,
   ...OFFER_EN,
@@ -78,4 +99,21 @@ export const en = {
   ...OFFER3_EN,
   ...FIRST72_EN,
   ...FIRST_RUN_EN,
+  ...paymentCare,
+  ...trialRecap,
+  ...renewalAlert,
+  ...personalOffer,
+  ...freeStart,
+  ...trialPath,
+  ...yourPlanCare,
+  ...planAnswers,
+  ...sampleCare,
+  ...openingCare,
+  ...everydayCare,
+  ...planHabit,
+  ...morningCare,
+  ...careWeek,
+  ...gentleCare,
+  ...restCare,
+  ...tomorrowCare,
 };

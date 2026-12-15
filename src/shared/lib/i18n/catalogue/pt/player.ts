@@ -4,6 +4,17 @@
 export const PLAYER_PT = {
   // ── The count-in ──────────────────────────────────────────────────────────
   'player.countIn.getReady': 'Prepare-se',
+  'player.coach.roll': 'Role a bola devagar em direção ao calcanhar e depois de volta aos dedos.',
+  'player.coach.replay': 'Mostrar o movimento de novo',
+  'player.side.foot.left': 'Pé esquerdo',
+  'player.side.foot.right': 'Pé direito',
+  'player.side.leg.left': 'Perna esquerda',
+  'player.side.leg.right': 'Perna direita',
+  'player.side.support.left': 'Apoio à esquerda',
+  'player.side.support.right': 'Apoio à direita',
+  'player.coach.eachFoot': 'Cada pé',
+  'player.coach.switch': 'Troque de lado',
+  'player.coach.replayShort': 'Rever',
   'player.countIn.nextUp': 'A seguir',
   'player.countIn.go': 'Já!',
   'player.countIn.tapToStart': 'Toque para começar agora',
@@ -39,7 +50,7 @@ export const PLAYER_PT = {
   'player.skip.note': 'Pulado por hoje. Continua no seu plano.',
   'player.load.backpack': 'Coloque uma mochila com cerca de 5-10% do seu peso corporal. Se 12 repetições lentas ficarem fáceis, coloque um pouco mais.',
   'player.painRule.title': 'Quanta dor é aceitável?',
-  'player.painRule.body': '0-3 tudo bem. 4-5 é aceitável se a dor diminuir até a manhã seguinte. 6 ou mais - pare.',
+  'player.painRule.body': '0–3 tudo bem. 4–5 é aceitável se a dor diminuir até a manhã seguinte. 6 ou mais — pare.',
   'player.painRule.ok': 'Entendi',
   'player.painRule.a11y': 'Quanta dor é aceitável',
   'player.dayOne.title': 'Dois movimentos fáceis',
@@ -53,7 +64,7 @@ export const PLAYER_PT = {
 
   // ── The player's own chrome ───────────────────────────────────────────────
   'player.header.meta': '{minutes} · {moves}',
-  'player.media.video': 'Vídeo',
+  'player.media.video': 'Movimento',
   'player.media.pose': 'Postura',
   'player.cta.pause': 'Pausar',
   'player.cta.resume': 'Retomar',

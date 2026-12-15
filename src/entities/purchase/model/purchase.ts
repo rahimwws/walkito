@@ -1,3 +1,5 @@
+import type { StorePeriod } from '@/shared/lib/money';
+
 /**
  * The seam between the paywall and a store.
  *
@@ -96,12 +98,7 @@ export type PlanPeriod = 'annual' | 'monthly' | 'weekly' | 'lifetime' | 'pass';
  */
 export type PaywallPeriod = Exclude<PlanPeriod, 'pass'>;
 
-/** A stretch of time as the store states it: "1 week", "1 year". */
-export type StorePeriod = {
-  readonly unit: 'day' | 'week' | 'month' | 'year';
-  /** How many `unit`s, at least 1. */
-  readonly count: number;
-};
+export type { StorePeriod };
 
 /**
  * An App Store (or Google Play) introductory offer on a subscription, as the

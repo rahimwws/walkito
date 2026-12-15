@@ -2,15 +2,13 @@ import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 
 import { cancelComebackPushes, scheduleTrialReminder } from '@/entities/notifications';
-import { purchases, type Plan, type PurchaseResult } from '@/entities/purchase';
+import { isTrialWindowKnown, purchases, trialWindow, type Plan, type PurchaseResult } from '@/entities/purchase';
 import { accountSaved, armSetup } from '@/entities/session';
 import { useT } from '@/shared/lib/i18n';
 
-import { priceOf, renewalOf, trialEndsAt, type FreeTrial } from './plan-terms';
+import { priceOf, renewalOf, type FreeTrial } from './plan-terms';
 
-/** How many days before a free trial ends its reminder lands. The trial
- * offer's own line ("We'll remind you 3 days before…") reads this number. */
-export const TRIAL_REMINDER_DAYS = 2;
+export { TRIAL_REMINDER_DAYS } from '@/entities/notifications';
 
 /** Set while a store sheet is in flight, and when the legal line under the
  * button was last touched. */
@@ -178,14 +176,10 @@ export function useOfferPurchase(guard: MutableRefObject<OfferGuard>, options: O
   return { busy, notice, buy, buyPass, restore };
 }
 
-/** The reminder the trial offer promised, `TRIAL_REMINDER_DAYS` before the
- * trial ends. `period` is the one the plan renews on. Never asks for
- * permission: it is laid now if already given, and when it is given later. */
 export async function remindBeforeTrialEnds(
-  trial: FreeTrial,
-  price: string,
-  period: 'week' | 'month' | 'year',
+  _trial: FreeTrial,
+  _price: string,
+  _period: 'week' | 'month' | 'year',
 ): Promise<void> {
-  const endsAt = trialEndsAt(trial, Date.now());
-  await scheduleTrialReminder({ trialEndsAt: endsAt, price, daysBefore: TRIAL_REMINDER_DAYS, period });
+  if (isTrialWindowKnown()) await scheduleTrialReminder(trialWindow());
 }

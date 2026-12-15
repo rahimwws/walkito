@@ -195,7 +195,7 @@ export const HOME_IT = {
   'home.rangeAboveChip': 'Sopra il solito',
   'home.rangeBelowChip': 'Sotto il solito',
   'home.rangeWithinChip': 'Come al solito',
-  'home.usualRangeLegend': 'Abituale {low}-{high}',
+  'home.usualRangeLegend': 'Abituale {low}–{high}',
   'home.usualRangeA11y': 'Intervallo abituale, da {low} a {high}',
 
   /** What each score means in terms of what the pain stops you doing. They

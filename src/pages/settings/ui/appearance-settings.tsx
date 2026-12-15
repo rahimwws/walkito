@@ -6,7 +6,7 @@ import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { bitepal, colors, fonts, target } from '@/shared/config';
+import { colors, fonts, target } from '@/shared/config';
 import { useT, type Key } from '@/shared/lib/i18n';
 import {
   THEME_PREFERENCES,
@@ -15,6 +15,8 @@ import {
   type ThemePreference,
 } from '@/shared/lib/theme';
 
+import { Section } from './dawn-list';
+
 const LOOK: Record<ThemePreference, { label: Key; icon: IconSvgElement }> = {
   system: { label: 'settings.appearance.system', icon: SmartPhone01Icon },
   light: { label: 'settings.appearance.light', icon: Sun03Icon },
@@ -22,23 +24,18 @@ const LOOK: Record<ThemePreference, { label: Key; icon: IconSvgElement }> = {
 };
 
 /**
- * System, Light or Dark, as the language list above it: an icon and a check
- * on the chosen row. Remembered on this phone.
- *
- * Android restarts the app to switch (the colours are resolved once there),
- * so it says so under the list rather than surprising anyone.
+ * System, Light or Dark: a glyph and a violet tick on the chosen row.
+ * Remembered on this phone. Android restarts the app to switch (the colours
+ * are resolved once there), so it says so under the list.
  */
 export function AppearanceSettings() {
   const t = useT();
   const preference = useThemePreference();
 
   return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle} accessibilityRole="header">
-        {t('settings.appearance.title')}
-      </Text>
-      <View style={styles.list} accessibilityRole="radiogroup">
-        {THEME_PREFERENCES.map((option, index) => {
+    <View style={styles.root}>
+      <Section title={t('settings.appearance.title')}>
+        {THEME_PREFERENCES.map((option) => {
           const selected = option === preference;
           const label = t(LOOK[option].label);
           return (
@@ -52,45 +49,26 @@ export function AppearanceSettings() {
                 void Haptics.selectionAsync();
                 setThemePreference(option);
               }}
-              style={({ pressed }) => [styles.row, index > 0 && styles.divided, pressed && styles.pressed]}>
-              <HugeiconsIcon icon={LOOK[option].icon} size={24} color={colors.text} strokeWidth={1.8} />
-              <View style={styles.rowText}>
-                <Text style={styles.rowLabel}>{label}</Text>
-              </View>
-              {/* Always present so the rows do not reflow as the check moves. */}
+              style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+              <HugeiconsIcon icon={LOOK[option].icon} size={24} color={colors.text} strokeWidth={1.7} />
+              <Text style={styles.label}>{label}</Text>
               <View style={styles.checkSlot}>
-                {selected && <HugeiconsIcon icon={Tick02Icon} size={22} color={colors.accent} strokeWidth={2.4} />}
+                {selected && <HugeiconsIcon icon={Tick02Icon} size={22} color={colors.accent} strokeWidth={2.2} />}
               </View>
             </Pressable>
           );
         })}
-      </View>
+      </Section>
       {Platform.OS === 'android' && <Text style={styles.note}>{t('settings.appearance.restart')}</Text>}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  section: { gap: 8 },
-  sectionTitle: { ...fonts.semibold(17), color: colors.text3, paddingHorizontal: 4 },
-  list: {
-    borderRadius: bitepal.cardRadius,
-    borderCurve: 'continuous',
-    overflow: 'hidden',
-    backgroundColor: bitepal.card,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    minHeight: target.primary,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-  },
-  divided: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.separator },
+  root: { gap: 8 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: target.primary, paddingVertical: 12 },
   pressed: { opacity: 0.6 },
-  rowText: { flex: 1, minHeight: target.min - 24, justifyContent: 'center' },
-  rowLabel: { ...fonts.semibold(19), color: colors.text },
+  label: { ...fonts.regular(17), color: colors.text, flex: 1 },
   checkSlot: { width: 24, alignItems: 'center' },
-  note: { ...fonts.medium(17), color: colors.text3, paddingHorizontal: 4 },
+  note: { ...fonts.regular(15), color: colors.text2 },
 });

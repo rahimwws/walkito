@@ -23,7 +23,6 @@ import { colors } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 
-import { mirroredFor } from '../../model/mirror';
 import {
   NOTHING_TAKEN,
   STATIONS,
@@ -189,7 +188,7 @@ export function TestDayFlow({ onClose, onSaved, review = false }: TestDayFlowPro
       <TestRunner
         station={station}
         legLabel={measuredLeg == null ? null : legLabel(t, measuredLeg, soreKnown && measuredLeg === legs[0])}
-        mirrored={measuredLeg == null ? mirroredFor(side) : measuredLeg === 'left'}
+        side={measuredLeg ?? side}
         // The second calf set is timed off the first: see `testWindowMs`.
         windowMs={testWindowMs(kind, GOAL_SPECS, kind === 'calf' && leg === 1 ? taken.calf[0] : null)}
         autoStart={autoStart}

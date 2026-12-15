@@ -5,28 +5,13 @@ import type { FluentName } from '@/shared/ui/fluent-icon';
 
 import type { ProtocolId } from '../model/protocols';
 
-/**
- * One bright still per protocol, behind its card: the same model, room and light
- * as the step photographs of the moves inside it, so a routine and its moves
- * read as one set. They come from the photo manifest
- * (`scripts/exercise-photos.mjs`, `ROUTINE_STILLS`), 4:3, with the subject
- * centred because the card crops from the centre in both of its shapes.
- *
- * A routine the manifest has no still for wears another routine's rather than
- * an empty frame.
- */
-function still(id: string): ImageSourcePropType {
-  return ROUTINE_STILLS[id] ?? Object.values(ROUTINE_STILLS)[0];
-}
-
 export const PROTOCOL_ART: Readonly<Record<ProtocolId, ImageSourcePropType>> = {
-  flare: still('flare'),
-  pre_run: still('pre_run'),
-  post_run: still('post_run'),
-  at_work: still('at_work'),
-  morning: still('morning'),
-  // The morning's other routine has its own still; the morning's until it does.
-  first_steps: ROUTINE_STILLS.first_steps ?? still('morning'),
+  flare: ROUTINE_STILLS.flare,
+  pre_run: ROUTINE_STILLS.pre_run,
+  post_run: ROUTINE_STILLS.post_run,
+  at_work: ROUTINE_STILLS.at_work,
+  morning: ROUTINE_STILLS.morning,
+  first_steps: ROUTINE_STILLS.first_steps,
 };
 
 /**

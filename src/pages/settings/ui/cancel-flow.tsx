@@ -3,7 +3,7 @@ import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
   ReduceMotion,
@@ -25,14 +25,12 @@ import {
   type PurchaseResult,
   type Subscription,
 } from '@/entities/purchase';
-import { meterColors, palette } from '@/shared/config';
+import { colors, fonts, target } from '@/shared/config';
 import { track, type CancelOffer, type CancelReason } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { SETTLE_EASING } from '@/shared/lib/motion';
 import { usePaywall } from '@/shared/lib/paywall';
 import { reviewNow } from '@/shared/lib/review';
-import { useColorScheme } from '@/shared/lib/theme';
-import { Button } from '@/shared/ui/button';
 import { usePassCheckout } from '@/widgets/pass-checkout';
 
 import { writeToUs } from '../lib/write-to-us';
@@ -128,9 +126,6 @@ export type CancelFlowProps = {
  * passes over a `GlassView`.
  */
 export function CancelFlow({ visible, held, preview, onClose, onCancelAnyway, onDismissed }: CancelFlowProps) {
-  const scheme = useColorScheme();
-  const colors = palette[scheme];
-  const meter = meterColors[scheme];
   const insets = useSafeAreaInsets();
   const t = useT();
   const reduced = useReducedMotion();
@@ -462,8 +457,8 @@ export function CancelFlow({ visible, held, preview, onClose, onCancelAnyway, on
       presentationStyle="pageSheet"
       onRequestClose={requestClose}
       onDismiss={onDismissed}>
-      <View style={[styles.root, { backgroundColor: colors.background }]}>
-        <View style={[styles.grabber, { backgroundColor: meter.track }]} />
+      <View style={styles.root}>
+        <View style={styles.grabber} />
         <View style={styles.header}>
           {stage.kind === 'reply' ? (
             <RoundButton icon={ArrowLeft01Icon} label={t('common.back')} onPress={back} />
@@ -485,13 +480,17 @@ export function CancelFlow({ visible, held, preview, onClose, onCancelAnyway, on
         {/* Outside the fading stage, on every screen: cancelling is never
             more than this one tap away. */}
         <View style={[styles.dock, { paddingBottom: Math.max(insets.bottom, 16) + 4 }]}>
-          <Button
-            variant="ghost"
-            size="md"
-            label={t('cancel.anyway')}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('cancel.anyway')}
             accessibilityHint={t(Platform.OS === 'ios' ? 'cancel.anywayHintIos' : 'cancel.anywayHintAndroid')}
-            onPress={cancelAnyway}
-          />
+            onPress={() => {
+              void Haptics.selectionAsync();
+              cancelAnyway();
+            }}
+            style={({ pressed }) => [styles.anyway, pressed && styles.pressed]}>
+            <Text style={styles.anywayLabel}>{t('cancel.anyway')}</Text>
+          </Pressable>
         </View>
       </View>
       {/* Inside this modal, so they rise over the flow rather than under it. */}
@@ -502,31 +501,28 @@ export function CancelFlow({ visible, held, preview, onClose, onCancelAnyway, on
 }
 
 function RoundButton({ icon, label, onPress }: { icon: IconSvgElement; label: string; onPress: () => void }) {
-  const scheme = useColorScheme();
-  const colors = palette[scheme];
-  const meter = meterColors[scheme];
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
       hitSlop={10}
-      style={({ pressed }) => [styles.round, { backgroundColor: meter.iconTile }, pressed && styles.pressed]}>
-      <HugeiconsIcon icon={icon} size={18} color={colors.foreground} strokeWidth={2.2} />
+      style={({ pressed }) => [styles.round, pressed && styles.pressed]}>
+      <HugeiconsIcon icon={icon} size={24} color={colors.text} strokeWidth={1.8} />
     </Pressable>
   );
 }
 
-const ROUND = 36;
+const ROUND = target.min;
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
-  grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, marginTop: 8 },
+  root: { flex: 1, backgroundColor: colors.bg },
+  grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, marginTop: 8, backgroundColor: colors.separator },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
+    paddingHorizontal: 24,
     paddingTop: 10,
     paddingBottom: 4,
   },
@@ -534,12 +530,13 @@ const styles = StyleSheet.create({
   round: {
     width: ROUND,
     height: ROUND,
-    borderRadius: ROUND / 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
   pressed: { opacity: 0.6 },
   stage: { flex: 1 },
-  content: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 24, gap: 16 },
-  dock: { paddingHorizontal: 20, paddingTop: 4, alignItems: 'center' },
+  content: { paddingHorizontal: 24, paddingTop: 4, paddingBottom: 24, gap: 20 },
+  dock: { paddingHorizontal: 24, paddingTop: 4, alignItems: 'center' },
+  anyway: { minHeight: target.min, justifyContent: 'center', paddingHorizontal: 16 },
+  anywayLabel: { ...fonts.semibold(17), color: colors.text2 },
 });

@@ -2,14 +2,13 @@ import ArrowExpandDiagonal01Icon from '@hugeicons/core-free-icons/ArrowExpandDia
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
-import { Pressable, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useIntake } from '@/entities/profile';
-import { radius, stepsFor } from '@/shared/config';
+import { colors, fonts, stepsFor } from '@/shared/config';
+import type { ExerciseSide } from '@/shared/lib/exercise-side';
 import { useT } from '@/shared/lib/i18n';
-import { CLIP_BACKDROP, StepDots, StepImage, StepPhotosModal, useStepCycle } from '@/shared/ui/step-photos';
-
-import { mirroredFor } from '../model/mirror';
+import { CLIP_BACKDROP, StepArtwork, StepDots, StepPhotosModal, useStepCycle } from '@/shared/ui/step-photos';
 
 /** What a host can ask of a preview: open it large, as a tap would. For a host
  * that is one accessible element and takes the double-tap itself. */
@@ -23,11 +22,11 @@ export type ExercisePreviewProps = {
   /** The frame's shape, width over height. The photographs' own 4:3 by default. */
   aspectRatio?: number;
   /**
-   * Flipped for the left foot. Defaults to the saved intake; a host that knows
+   * Defaults to the saved intake; a host that knows
    * the side before the intake is saved (onboarding saves it at the very end)
    * passes it.
    */
-  mirrored?: boolean;
+  side?: ExerciseSide;
   /** Whether the photographs change by themselves. A host pauses them for what
    * it can see and this cannot: its screen out of focus, the app in the
    * background. */
@@ -44,17 +43,17 @@ export type ExercisePreviewProps = {
 };
 
 /**
- * An exercise's step photographs on their own, one at a time, the start and the
- * end of the movement in turn, each with its number and its arrow. The preview
- * a chip opens on the plan screen and the cards of the first week: the same
- * photographs, flipping and order as the player.
+ * An exercise's drawn steps on their own, one at a time, the start and the end
+ * of the movement in turn. The preview a chip opens
+ * on the plan screen and the cards of the first week: the same drawings,
+ * flipping and order as the player.
  */
 export function ExercisePreview({
   exerciseId,
   style,
   expandable = false,
   aspectRatio = 4 / 3,
-  mirrored: mirroredProp,
+  side: sideProp,
   playing = true,
   onFirstFrame,
   expandPlacement = 'bottom-right',
@@ -66,7 +65,7 @@ export function ExercisePreview({
   const [open, setOpen] = useState(false);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const intake = useIntake();
-  const mirrored = mirroredProp ?? mirroredFor(intake?.side);
+  const side = sideProp === undefined ? intake?.side : sideProp;
   const steps = stepsFor(exerciseId);
   const { index, select } = useStepCycle(steps?.length ?? 0, { running: playing && !open, resetKey: exerciseId });
 
@@ -101,8 +100,13 @@ export function ExercisePreview({
 
   const card = (
     <View style={[styles.frame, { aspectRatio }, style]} onLayout={onLayout}>
-      {size != null && step != null && (
-        <StepImage step={step} width={size.width} height={size.height} mirrored={mirrored} />
+      {size != null && steps != null && (
+        <StepArtwork steps={steps} index={index} width={size.width} height={size.height} side={side} />
+      )}
+      {size != null && step != null && step.image == null && size.width >= 210 && size.height >= 130 && (
+        <View style={styles.textOnly}>
+          <Text style={styles.cue}>{t(step.cueKey)}</Text>
+        </View>
       )}
       {steps != null && steps.length > 1 && (
         <View style={styles.dots} pointerEvents={expandable ? 'none' : 'box-none'}>
@@ -114,7 +118,7 @@ export function ExercisePreview({
         <View
           style={[styles.expand, expandPlacement === 'top-right' ? styles.expandTop : styles.expandBottom]}
           pointerEvents="none">
-          <HugeiconsIcon icon={ArrowExpandDiagonal01Icon} size={18} color="#111114" strokeWidth={2.2} />
+          <HugeiconsIcon icon={ArrowExpandDiagonal01Icon} size={18} color={colors.text} strokeWidth={2} />
         </View>
       )}
     </View>
@@ -131,7 +135,7 @@ export function ExercisePreview({
         }}>
         {card}
       </Pressable>
-      <StepPhotosModal exerciseId={exerciseId} mirrored={mirrored} visible={open} onClose={() => setViewer(false)} />
+      <StepPhotosModal exerciseId={exerciseId} side={side} visible={open} onClose={() => setViewer(false)} />
     </>
   );
 }
@@ -139,21 +143,18 @@ export function ExercisePreview({
 export { CLIP_BACKDROP };
 
 const styles = StyleSheet.create({
-  frame: {
-    borderRadius: radius.photo,
-    borderCurve: 'continuous',
-    overflow: 'hidden',
-    backgroundColor: CLIP_BACKDROP,
-  },
+  frame: { overflow: 'hidden' },
+  textOnly: { flex: 1, paddingHorizontal: 16, paddingBottom: 44, justifyContent: 'center' },
+  cue: { ...fonts.medium(19), color: colors.text, textAlign: 'center' },
   dots: { position: 'absolute', left: 0, right: 0, bottom: 4, alignItems: 'center' },
-  dotsPill: { backgroundColor: 'rgba(255,255,255,0.78)', borderRadius: 999, paddingHorizontal: 6 },
+  dotsPill: { paddingHorizontal: 6 },
   expand: {
     position: 'absolute',
     right: 12,
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: 'rgba(255,255,255,0.92)',
+    backgroundColor: colors.bg,
     alignItems: 'center',
     justifyContent: 'center',
   },
