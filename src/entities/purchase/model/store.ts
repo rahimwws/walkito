@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
-import { Platform } from 'react-native';
+import { Platform, Settings } from 'react-native';
 
 import { compAccess, grantDevAccess, subscribeComp } from './comp';
 import { devGrantPass, passAccess, passEverBought, passServerEnd, subscribePass, syncPassFromServer } from './pass';
@@ -114,6 +114,13 @@ if (__DEV__ && isSecretKey) {
 export const onSimulator = !Device.isDevice;
 
 /**
+ * A launch by Shotik's walk (its marker in the iOS defaults): the simulator
+ * is then not unlocked, so the walk meets the paywall a new user meets. No
+ * real user's launch carries it.
+ */
+const shotikWalk = Platform.OS === 'ios' && Boolean(Settings.get('ShotikWalk'));
+
+/**
  * The paid product, handed out free, where it cannot be bought.
  *
  * StoreKit has no purchase flow on the simulator — there is no Apple ID signed
@@ -168,11 +175,11 @@ function pick(): Store {
       // is having no usable store at all.
       return revenueCatStore;
     } catch {
-      return onSimulator ? simulator : unconfigured;
+      return onSimulator && !shotikWalk ? simulator : unconfigured;
     }
   }
 
-  return onSimulator ? simulator : unconfigured;
+  return onSimulator && !shotikWalk ? simulator : unconfigured;
 }
 
 /**

@@ -54,7 +54,7 @@ export default function PrivacidadEs() {
           </li>
           <li>
             Algunos servicios reciben datos para que la app funcione: Supabase
-            (tu cuenta y tu plan), PostHog (analítica de uso), RevenueCat
+            (tu cuenta y tu plan), PostHog y Shotik (analítica de uso), RevenueCat
             (compras), Superwall (pantallas de suscripción), Expo (notificaciones, actualizaciones de la app e
             informes de velocidad y de errores), Apple (inicio de sesión, pagos
             y notificaciones), Google (inicio de sesión en Android) y Resend (correos).
@@ -223,6 +223,24 @@ export default function PrivacidadEs() {
           <b>Nunca se envía:</b> puntuaciones de dolor, zonas de dolor,
           resultados de pruebas, lecturas de Apple Salud, edad ni peso. No se
           registra nada de lo que aparece en tu pantalla.
+        </p>
+        <p>
+          <b>Por qué:</b> para ver dónde se atasca la gente y mejorar la app.
+        </p>
+
+        <h3>Shotik: analítica de uso</h3>
+        <p>
+          <b>Qué:</b> esta app usa la analítica de Shotik. Envía eventos del
+          producto y nombres de pantallas (toques, desplazamientos y compras),
+          pasos del onboarding y variantes de experimentos, información del
+          dispositivo y de la app (plataforma, versión del sistema y de la app,
+          modelo del dispositivo, idioma, zona horaria y tamaño de pantalla) y
+          un identificador de instalación aleatorio. No envía nombres ni correos
+          salvo que la app identifique a sus usuarios, y no registra errores,
+          fallos ni solicitudes de red salvo que la app lo active. Walkito lo
+          vincula solo al mismo identificador aleatorio que usa RevenueCat,
+          nunca a tu nombre ni a tu correo, y no activa nada de eso. No se graba
+          nada de tu pantalla.
         </p>
         <p>
           <b>Por qué:</b> para ver dónde se atasca la gente y mejorar la app.

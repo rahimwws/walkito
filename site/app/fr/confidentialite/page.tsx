@@ -58,7 +58,7 @@ export default function ConfidentialiteFr() {
           <li>
             Quelques services reçoivent des données pour que l’application
             fonctionne : Supabase (votre compte et votre plan), PostHog
-            (statistiques d’utilisation), RevenueCat (achats), Superwall (écrans
+            et Shotik (statistiques d’utilisation), RevenueCat (achats), Superwall (écrans
             d’abonnement), Expo (notifications, mises à jour de l’application,
             rapports de vitesse et de plantage), Apple (connexion, paiements et
             notifications), Google (connexion sur Android) et Resend (e-mails).
@@ -244,6 +244,26 @@ export default function ConfidentialiteFr() {
           <b>Jamais envoyés :</b> scores de douleur, zones douloureuses,
           résultats de tests, données d’Apple Santé, âge ou poids. Rien de ce
           qui est à l’écran n’est enregistré.
+        </p>
+        <p>
+          <b>Pourquoi :</b> voir où les gens bloquent et améliorer l’application.
+        </p>
+
+        <h3>Shotik : statistiques d’utilisation</h3>
+        <p>
+          <b>Quoi :</b> cette application utilise les statistiques de Shotik.
+          Elle envoie des événements produit et des noms d’écrans (touchers,
+          défilements et achats), les étapes de l’accueil et les variantes
+          d’expériences, des informations sur l’appareil et l’application
+          (plateforme, versions du système et de l’application, modèle de
+          l’appareil, langue, fuseau horaire et taille d’écran) et un
+          identifiant d’installation aléatoire. Elle n’envoie ni noms ni
+          adresses e-mail sauf si l’application identifie ses utilisateurs, et
+          n’enregistre ni erreurs, ni plantages, ni requêtes réseau sauf si
+          l’application l’active. Walkito ne les relie qu’au même identifiant
+          aléatoire que celui de RevenueCat, jamais à votre nom ni à votre
+          e-mail, et n’active rien de tout cela. Rien de votre écran n’est
+          enregistré.
         </p>
         <p>
           <b>Pourquoi :</b> voir où les gens bloquent et améliorer l’application.

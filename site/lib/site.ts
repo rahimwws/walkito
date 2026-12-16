@@ -128,7 +128,7 @@ export const PAGE_UPDATED = {
   faq: '2026-10-27',
   about: '2026-10-27',
   support: '2026-10-01',
-  privacy: '2026-10-09',
+  privacy: '2026-12-16',
   // Nov 19: refunds for plans bought at walkito.site/go (English page).
   terms: '2026-11-19',
   footMap: '2026-10-24',

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, Keyboard, Linking } from 'react-native';
 
 import { OFFERINGS, collectAdIdentifiers, fetchShelf, purchases, recordAcquisitionSource } from '@/entities/purchase';
-import { setPersonOnce, track, type AcquisitionSource } from '@/shared/lib/analytics';
+import { FlowStepReport, flowStepOf, setPersonOnce, track, type AcquisitionSource } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { useHoldLight } from '@/shared/lib/theme';
 import { requestTracking, trackingStatus } from '@/shared/lib/tracking';
@@ -322,6 +322,8 @@ export function OnboardingV3Page() {
           position={{ at: progress.at, of: progress.of }}
         />
       </V3StepTransition>
+      {/* Shotik's funnel: draws nothing. */}
+      <FlowStepReport step={flowStepOf(step.key)} />
     </V3Screen>
   );
 }

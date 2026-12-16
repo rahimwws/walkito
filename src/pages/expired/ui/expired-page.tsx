@@ -23,6 +23,7 @@ import {
 import { fonts, meterColors, palette } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { usePaywall } from '@/shared/lib/paywall';
+import { FlowStepReport } from '@/shared/lib/analytics';
 import { formatPrice } from '@/shared/lib/money';
 import { useColorScheme } from '@/shared/lib/theme';
 import { PlanOption } from '@/shared/ui/plan-option';
@@ -438,6 +439,8 @@ export function ExpiredPage({ onUnlocked, onDismiss }: Props) {
 
         <LegalLinks onRestore={() => void restore()} disabled={busy} />
       </View>
+      {/* Shotik's funnel: draws nothing. */}
+      <FlowStepReport step="expired" />
     </View>
   );
 }

@@ -20,6 +20,13 @@ import { createHold } from './held';
  */
 const KEY = process.env.EXPO_PUBLIC_POSTHOG_KEY;
 const HOST = process.env.EXPO_PUBLIC_POSTHOG_HOST ?? 'https://us.i.posthog.com';
+/**
+ * Shotik, the second sink: the same events, and the funnel from the
+ * onboarding to the paywall. One key for iOS and Android, public like
+ * PostHog's (it can only send events and read published config).
+ */
+const SHOTIK_KEY = process.env.EXPO_PUBLIC_SHOTIK_KEY;
+const SHOTIK_SERVER = 'https://shotik.app';
 
 /**
  * Which build sent the event: `development`, `preview`, or `production`.
@@ -96,6 +103,14 @@ export function markInternal(on: boolean): void {
  * for a whole visit.
  */
 const hold = createHold();
+
+/** The hold opens: Shotik's own hold first, so what it kept goes out before
+ * what ours kept, then ours. */
+function open(): void {
+  releaseShotik();
+  hold.release();
+}
+
 let appState: typeof import('react-native').AppState | null = null;
 let watching = false;
 
@@ -106,7 +121,7 @@ function seen(): boolean {
     // Under the test runner there is no React Native (its `__DEV__` global is
     // how the stores that call `track` tell) and no client: nothing to hold.
     if (typeof __DEV__ === 'undefined') {
-      hold.release();
+      open();
       return true;
     }
     try {
@@ -114,14 +129,14 @@ function seen(): boolean {
       const subscription = appState.addEventListener('change', (next) => {
         if (next !== 'active') return;
         subscription.remove();
-        hold.release();
+        open();
       });
     } catch {
-      hold.release();
+      open();
       return true;
     }
   }
-  if (appState != null && appState.currentState !== 'background') hold.release();
+  if (appState != null && appState.currentState !== 'background') open();
   return hold.released();
 }
 
@@ -184,6 +199,79 @@ function posthog(): PostHog | null {
   }
 }
 
+type ShotikModule = typeof import('@shotik/react-native/analytics');
+type ShotikSwitchModule = typeof import('@shotik/react-native/switch');
+
+let shotikSdk: ShotikModule | null | undefined;
+let shotikSwitch: ShotikSwitchModule | null = null;
+
+/**
+ * Shotik's SDK, started on first use, or null without a key.
+ *
+ * Started with `hold: true`, so it sends nothing (no event, no identify) until
+ * our own hold opens (`open`, above): it keeps to the same rule as PostHog, and
+ * a launch iOS made in the background sends nothing to it either. What it held
+ * is dropped with a process that never comes forward.
+ *
+ * What it may collect is narrowed to what the health-data rule allows: no
+ * wireframes or replay (`snapshots: 0`, `replay: false`, like PostHog's
+ * `enableSessionReplay: false`), no tap labels (`labels: 'none'`: its own
+ * health-word filter knows English and Russian only, and a label in another
+ * of the app's languages could name where it hurts), and no errors or
+ * network requests (off by default, left off). Screens it sees are route
+ * patterns, never their filled-in segments. `REPLAY_MASK` masks for it too.
+ *
+ * Required lazily, as PostHog is, and never under the test runner: the stores
+ * that call `track` load under bun, where React Native does not exist.
+ */
+export function shotik(): ShotikModule | null {
+  if (shotikSdk !== undefined) return shotikSdk;
+  shotikSdk = null;
+  if (typeof __DEV__ === 'undefined') return null;
+  if (SHOTIK_KEY == null || SHOTIK_KEY.length === 0) return null;
+  // App Store screenshots: a seeded user must never reach analytics.
+  if (process.env.EXPO_PUBLIC_STORE_SHOTS === '1' && __DEV__) return null;
+  try {
+    const sdk = require('@shotik/react-native/analytics') as ShotikModule;
+    sdk.ShotikAnalytics.init({
+      appKey: SHOTIK_KEY,
+      serverUrl: SHOTIK_SERVER,
+      hold: true,
+      replay: false,
+      snapshots: 0,
+      labels: 'none',
+    });
+    const flags = require('@shotik/react-native/switch') as ShotikSwitchModule;
+    // Its experiment and flow events go through our gate to Shotik alone:
+    // they are Shotik's own names, not ours, and not declared in `events.ts`.
+    flags.ShotikSwitch.configure({
+      appKey: SHOTIK_KEY,
+      serverUrl: SHOTIK_SERVER,
+      hold: true,
+      track: (name, props) => whenSeen(() => sdk.ShotikAnalytics.track(name, props)),
+    });
+    shotikSdk = sdk;
+    shotikSwitch = flags;
+    // Started after somebody already had the app in front: nothing to wait for.
+    if (hold.released()) releaseShotik();
+    return sdk;
+  } catch (error) {
+    if (__DEV__) console.warn('[analytics] Shotik unavailable, events are dropped', error);
+    return null;
+  }
+}
+
+/** Shotik may send: called where our own hold opens. Safe to call again. */
+function releaseShotik(): void {
+  if (shotikSdk == null) return;
+  try {
+    shotikSwitch?.releaseShotik();
+    shotikSdk.ShotikAnalytics.release();
+  } catch {
+    // Analytics must never take the app down with it.
+  }
+}
+
 /** Send one event. Silently nothing when analytics is not configured. */
 export function track<E extends AnalyticsEvent>(
   event: E,
@@ -192,6 +280,7 @@ export function track<E extends AnalyticsEvent>(
   const attributes = props[0] as Record<string, string | number | boolean> | undefined;
   whenSeen(() => {
     posthog()?.capture(event, attributes);
+    shotik()?.ShotikAnalytics.track(event, attributes);
     // And to EAS Observe, so the performance dashboard has the same timeline of
     // what people were doing. Same names, same health-free properties.
     logObserveEvent(event, attributes);
@@ -217,6 +306,8 @@ export function register(props: Record<string, string | number | boolean>): void
  */
 export function identify(id: string): void {
   whenSeen(() => {
+    // The same id as PostHog's, so the two funnels are the same people.
+    shotik()?.ShotikAnalytics.identify(id);
     const ph = posthog();
     if (ph == null) return;
     // The build variant as a *person* property too, not only on events.
