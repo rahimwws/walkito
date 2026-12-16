@@ -23,7 +23,7 @@ export const JOURNEY_EN = {
   /** One tappable line, so it stays one sentence in every language. */
   'onboarding.intro.haveAccount': 'Already have an account? Sign in',
   'onboarding.signIn.title': 'Welcome back',
-  'onboarding.signIn.blurb': 'Sign in to the account your plan is saved to.',
+  'onboarding.signIn.blurb': 'Sign in to see your progress.',
   'onboarding.signIn.apple': 'Continue with Apple',
   'onboarding.signIn.google': 'Continue with Google',
   'onboarding.signIn.email': 'Use email instead',
@@ -276,7 +276,7 @@ export const JOURNEY_EN = {
   'setup.save.deferredNote': 'We couldn’t sign you in right now. We’ll ask again next time you open Walkito.',
   // After the purchase, for anyone with no address on file: the welcome and
   // the first fortnight's emails go to it.
-  'setup.email.title': 'Send your plan to your email?',
+  'setup.email.title': 'Get foot care tips by email?',
   'setup.email.placeholder': 'you@example.com',
   'setup.email.note': 'Optional. A few short emails in the first two weeks.',
   'setup.email.send': 'Send it',

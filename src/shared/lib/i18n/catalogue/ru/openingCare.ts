@@ -10,5 +10,5 @@ export const openingCare = {
   'openingCare.compare': 'Завтра можно ещё раз оценить боль и сравнить результат с сегодняшним.',
   'openingCare.later': 'Оценить боль при первых шагах можно и в другое утро.',
   'openingCare.lighter': 'В начале плана нагрузка будет меньше.',
-  'openingCare.withoutRating': 'План можно составить и без оценки боли.',
+  'openingCare.withoutRating': 'Оценка не нужна.',
 } as const;

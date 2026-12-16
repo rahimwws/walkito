@@ -1,11 +1,12 @@
 import type { SourceEntry } from '../entry';
 
 export const trialRecap = {
-  'trialRecap.week': 'Your free week [so far]',
+  'trialRecap.summary': '{sessions} · {mornings}',
+  'trialRecap.week': 'Your free week so far',
   'trialRecap.title': 'Your trial [so far]',
   'trialRecap.day': '{date} · Day {day}',
-  'trialRecap.end': 'Your free trial ends on {date}.',
-  'trialRecap.renewal.on': 'Auto-renewal is on. Check the amount in your store subscriptions.',
+  'trialRecap.end': 'Trial ends {date}.',
+  'trialRecap.renewal.on': 'Auto-renews.',
   'trialRecap.renewal.off': 'Auto-renewal is off. You don’t need to cancel.',
   'trialRecap.renewal.family': 'This trial is shared with you. Only the family member who subscribed can change renewal.',
   'trialRecap.renewal.unknown': 'Check your store subscriptions for the renewal status and amount.',
@@ -17,10 +18,11 @@ export const trialRecap = {
   'trialRecap.other': 'Open subscriptions in the store where you signed up. Select Walkito and follow the steps to cancel.',
   'trialRecap.checking': 'Checking your subscription',
   'trialRecap.unavailable': 'We can’t confirm an active trial. Check your subscriptions for dates, charges and cancellation options.',
-  'trialRecap.pause': 'Pause your plan and see a doctor.',
+  'trialRecap.pause': 'Stop exercising and see a doctor.',
   'trialRecap.sessions': 'Sessions',
   'trialRecap.mornings': 'Mornings',
   'trialRecap.minutes': 'Minutes',
   'trialRecap.point': '{date}: {score}/10',
   'trialRecap.empty': 'No first-step ratings recorded during this trial.',
+  'trialRecap.countMornings': { one: '{count} morning', other: '{count} mornings' },
 } as const satisfies Record<string, SourceEntry>;

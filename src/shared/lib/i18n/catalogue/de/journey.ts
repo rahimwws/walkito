@@ -11,7 +11,7 @@ export const JOURNEY_DE = {
   'onboarding.intro.ctaStart': 'Los geht’s',
   'onboarding.intro.haveAccount': 'Schon ein Konto? Anmelden',
   'onboarding.signIn.title': 'Schön, dass du wieder da bist',
-  'onboarding.signIn.blurb': 'Melde dich bei dem Konto an, in dem dein Plan gespeichert ist.',
+  'onboarding.signIn.blurb': 'Melde dich an, um deinen Fortschritt zu sehen.',
   'onboarding.signIn.apple': 'Mit Apple fortfahren',
   'onboarding.signIn.google': 'Weiter mit Google',
   'onboarding.signIn.email': 'Lieber per E-Mail',
@@ -253,7 +253,7 @@ export const JOURNEY_DE = {
   'setup.save.deferredNote': 'Die Anmeldung hat gerade nicht geklappt. Wir fragen beim nächsten Öffnen von Walkito noch einmal.',
   // After the purchase, for anyone with no address on file: the welcome and
   // the first fortnight's emails go to it.
-  'setup.email.title': 'Deinen Plan per E-Mail schicken?',
+  'setup.email.title': 'Tipps für deine Füße per E-Mail erhalten?',
   'setup.email.placeholder': 'du@beispiel.de',
   'setup.email.note': 'Freiwillig. Ein paar kurze E-Mails in den ersten zwei Wochen.',
   'setup.email.send': 'Schicken',

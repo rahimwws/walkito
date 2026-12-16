@@ -1,101 +1,48 @@
-import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
-import SquareLock02Icon from '@hugeicons/core-free-icons/SquareLock02Icon';
 import UserIcon from '@hugeicons/core-free-icons/UserIcon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import Animated, { useAnimatedRef, useScrollOffset } from 'react-native-reanimated';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useHealthSignals } from '@/entities/health';
 import {
   EXERCISE_LIST,
-  currentDay,
   doseSeconds,
   exerciseCategoryLabel,
   libraryDose,
-  painOn,
-  usePlanVersion,
-  weekPlan,
+  libraryPartOf,
+  partLabel,
   type Exercise,
+  type LibraryPart,
 } from '@/entities/program';
 import { askForPlans, browsingLapsed, clearBrowsingLapsed, useEntitled, useLookingAround } from '@/entities/purchase';
-import {
-  PROTOCOLS,
-  PROTOCOL_ART,
-  FIRST_STEPS,
-  clearProtocolRequest,
-  formatProtocolDuration,
-  protocolById,
-  protocolSeconds,
-  recommendProtocol,
-  routineLocked,
-  useProtocolRequest,
-  type Protocol,
-} from '@/entities/protocols';
-import { GentleDay, gentleDayToday, useGentleDay } from '@/features/gentle-day';
-import { colors, fonts, hasPhotos, target } from '@/shared/config';
+import { clearProtocolRequest, protocolById, routineLocked, useProtocolRequest, type Protocol } from '@/entities/protocols';
+import { colors, fonts, hasPhotos, stepsFor } from '@/shared/config';
 import { useT, type Translate } from '@/shared/lib/i18n';
-import { TabBarEdge, TabStatusEdge } from '@/shared/ui/dawn';
-import { NavGlass } from '@/shared/ui/glass';
-import { ExerciseThumbnail } from '@/shared/ui/step-photos';
+import { SIDE, Square, Wash } from '@/shared/ui/ref-kit';
 
-import { libraryPartOf, PARTS, partLabel, type LibraryPart } from '../model/library-parts';
 
 type Move = { exercise: Exercise; part: LibraryPart | null; seconds: number | null };
 
+/** The tabs along the top, as Alan's back areas: the parts of the foot. */
+const TABS: readonly LibraryPart[] = ['heel', 'arch', 'calf', 'toes', 'ankle'];
+
+/**
+ * The Exercises tab, as Alan's exercise list: a tinted bar with the title,
+ * the parts of the foot as tabs, and every move as a big picture, its name and
+ * what it is.
+ */
 export function QuickPage() {
   const t = useT();
-  const scroll = useAnimatedRef<Animated.ScrollView>();
-  const offset = useScrollOffset(scroll);
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const entitled = useEntitled();
-  const [part, setPart] = useState<LibraryPart | null>(null);
-  const planVersion = usePlanVersion();
-
-  // Subscribed rather than read once: logging pain on Home while this tab is
-  // mounted has to change what is featured here.
-  const gentle = useGentleDay();
-  const health = useHealthSignals();
-
-  /**
-   * Which routine leads, worked out from the clock and today's log. The run
-   * comes from the health cache, never from a query here: this tab must never
-   * be the thing that asks for a HealthKit permission.
-   */
-  const now = new Date();
-  const featured = protocolById(
-    recommendProtocol(
-      {
-        painToday: painOn(currentDay()),
-        checkedInToday: painOn(currentDay()) != null,
-        lastRunEndedAt: health.lastRunEndedAt,
-        hour: now.getHours(),
-        weekday: now.getDay(),
-      },
-      now.getTime(),
-    ),
-  );
-
-
   const looking = useLookingAround();
-  const locked = (protocol: Protocol) => routineLocked(protocol, { entitled, looking });
-
-  const morning = protocolById('morning');
-  const picks = entitled ? [featured, ...PROTOCOLS.filter((p) => p.id !== featured.id).slice(0, 1)] : [FIRST_STEPS, morning];
-  const more = gentle ? [...PROTOCOLS, FIRST_STEPS] : [featured, ...PROTOCOLS, FIRST_STEPS].filter((p, i, rows) =>
-    !picks.some((item) => item.id === p.id) && rows.findIndex((item) => item.id === p.id) === i,
-  );
+  const [part, setPart] = useState<LibraryPart | null>(null);
 
   const openProtocol = (protocol: Protocol) => {
-    if (!gentleDayToday() && locked(protocol)) {
-      // Somebody whose subscription ended and who is browsing read-only gets
-      // the expiry screen back, which sells the same plans: `/offer` is not a
-      // route for them.
+    if (routineLocked(protocol, { entitled, looking })) {
       if (browsingLapsed()) clearBrowsingLapsed();
       else if (looking) askForPlans('routine');
       else router.push('/offer');
@@ -104,7 +51,7 @@ export function QuickPage() {
     router.push({ pathname: '/routine/[id]', params: { id: protocol.id } });
   };
 
-  /** A routine asked for from elsewhere (the plan, an email link) opens as a tap here would, lock included. */
+  /** A routine asked for from elsewhere (a notification, an email link) opens as before, lock included. */
   const asked = useProtocolRequest();
   useEffect(() => {
     if (asked == null) return;
@@ -114,12 +61,6 @@ export function QuickPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [asked]);
 
-  const inPlan = useMemo(
-    () => new Set(weekPlan().days.flatMap((day) => day.exercises.map((exercise) => exercise.id))),
-    // The plan moves with her log.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [currentDay(), planVersion],
-  );
   const moves = useMemo<Move[]>(
     () =>
       EXERCISE_LIST.filter((e) => hasPhotos(e.id)).map((exercise) => {
@@ -128,113 +69,53 @@ export function QuickPage() {
       }),
     [],
   );
-  const counts = PARTS.reduce(
-    (all, p) => ({ ...all, [p]: moves.filter((m) => m.part === p).length }),
-    {} as Record<LibraryPart, number>,
-  );
   const shown = part == null ? moves : moves.filter((m) => m.part === part);
-  const planned = gentle ? [] : shown.filter((m) => inPlan.has(m.exercise.id));
-  const others = gentle ? shown : shown.filter((m) => !inPlan.has(m.exercise.id));
   const openMove = (id: string) => router.push({ pathname: '/move/[id]', params: { id } });
 
-  const cover = Math.min(310, Math.round(width * 0.67));
-  const smallCover = Math.min(195, Math.round(width * 0.4));
-  const collection = (label: string, items: Protocol[], large: boolean) => {
-    const size = large ? cover : smallCover;
-    return (
-      <View style={styles.collection}>
-        <Text style={styles.section} accessibilityRole="header">{label}</Text>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          snapToInterval={size + 14}
-          decelerationRate="fast"
-          contentContainerStyle={styles.covers}>
-          {items.map((protocol) => {
-            const closed = !gentle && locked(protocol);
-            const length = formatProtocolDuration(t, protocolSeconds(protocol));
-            const access = closed ? t('quick.locked') : !gentle && !entitled ? t('firstRun.session.free') : null;
-            return (
-              <Pressable
-                key={protocol.id}
-                accessibilityRole="button"
-                accessibilityLabel={[t(protocol.titleKey), length, access].filter(Boolean).join(', ')}
-                onPress={() => { void Haptics.selectionAsync(); openProtocol(protocol); }}
-                style={({ pressed }) => [{ width: size }, large && styles.feature, pressed && styles.pressed]}>
-                <Image
-                  source={PROTOCOL_ART[protocol.id]}
-                  resizeMode="cover"
-                  accessibilityIgnoresInvertColors
-                  style={[styles.cover, { width: size, height: Math.round(size * (large ? 0.86 : 0.92)) }]}
-                />
-                <View style={large ? styles.featureText : styles.smallText}>
-                  <View style={styles.caption}>
-                    <Text style={large ? styles.featureName : styles.routine}>{t(protocol.titleKey)}</Text>
-                    {closed && <HugeiconsIcon icon={SquareLock02Icon} color={large ? colors.onInk : colors.text2} size={18} />}
-                  </View>
-                  <Text style={large ? styles.featureMeta : styles.meta}>{[length, access].filter(Boolean).join(' · ')}</Text>
-                </View>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-      </View>
-    );
-  };
-  const rail = (label: string, rows: Move[]) => rows.length === 0 ? null : (
-    <View style={styles.group}>
-      <Text style={styles.section} accessibilityRole="header">{label}</Text>
-      {rows.map((item) => <MoveRow key={item.exercise.id} move={item} onPress={() => openMove(item.exercise.id)} />)}
-    </View>
-  );
   return (
     <View style={styles.screen}>
-      <Animated.ScrollView
-        ref={scroll}
-        scrollEventThrottle={16}
-        contentInsetAdjustmentBehavior="never"
-        showsVerticalScrollIndicator={false}
-        style={{ marginTop: insets.top }}
-        contentContainerStyle={{ paddingTop: 8, paddingBottom: 16 }}>
-        <View style={styles.heading}>
-          <Text style={styles.title} accessibilityRole="header">{t('tabs.exercises')}</Text>
-          <NavGlass interactive style={styles.avatar}>
+      <View style={[styles.bar, { paddingTop: insets.top }]}>
+        <Wash top from={1} strength={1} />
+        <View style={styles.barRow}>
+          <View style={styles.squareSpace} />
+          <Text style={styles.title} accessibilityRole="header">
+            {t('tabs.exercises')}
+          </Text>
+          <Square label={t('common.profile')} onPress={() => router.push('/profile')}>
+            <HugeiconsIcon icon={UserIcon} size={20} color={colors.text2} strokeWidth={2} />
+          </Square>
+        </View>
+      </View>
+      <ScrollView
+        horizontal
+        accessibilityRole="radiogroup"
+        showsHorizontalScrollIndicator={false}
+        style={styles.tabsScroll}
+        contentContainerStyle={styles.tabs}>
+        {[null, ...TABS].map((key) => {
+          const selected = part === key;
+          return (
             <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('home.today.profile')}
-              onPress={() => { void Haptics.selectionAsync(); router.push('/profile'); }}
-              style={({ pressed }) => [styles.avatarHit, pressed && styles.pressed]}>
-              <HugeiconsIcon icon={UserIcon} size={24} color={colors.text} strokeWidth={1.8} />
+              key={key ?? 'all'}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected }}
+              onPress={() => {
+                void Haptics.selectionAsync();
+                setPart(key);
+              }}
+              style={[styles.tab, selected && styles.tabOn]}>
+              <Text style={[styles.tabText, selected && styles.tabTextOn]} maxFontSizeMultiplier={1.4}>
+                {key == null ? t('relief.lib.all') : partLabel(t, key)}
+              </Text>
             </Pressable>
-          </NavGlass>
-        </View>
-        {gentle ? (
-          <View style={styles.care}>
-            <GentleDay />
-          </View>
-        ) : collection(t('home.today.quickTitle'), picks, true)}
-        {collection(t(gentle ? 'gentleCare.reference' : 'quick.situations'), more, false)}
-        <View style={styles.filters}>
-          <ScrollView horizontal accessibilityRole="radiogroup" showsHorizontalScrollIndicator={false} contentContainerStyle={styles.parts}>
-            {[null, ...PARTS].map((key) => {
-              const selected = part === key;
-              const name = key == null ? t('quick.showAll') : partLabel(t, key);
-              return (
-                <Pressable key={key ?? 'all'} accessibilityRole="radio" accessibilityState={{ checked: selected }}
-                  accessibilityLabel={key == null ? name : t('home.today.partMoves', { part: name, count: counts[key] })}
-                  onPress={() => { void Haptics.selectionAsync(); setPart(selected ? null : key); }}
-                  style={({ pressed }) => [styles.filter, selected && styles.selected, pressed && styles.pressed]}>
-                  <Text style={[styles.filterText, selected && styles.selectedText]}>{name}</Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-        </View>
-        {rail(t('quick.fromPlan'), planned)}
-        {rail(part != null ? partLabel(t, part) : t(planned.length > 0 ? 'quick.otherMoves' : 'quick.allMoves'), others)}
-      </Animated.ScrollView>
-      <TabStatusEdge offset={offset} title={t('tabs.exercises')} />
-      <TabBarEdge />
+          );
+        })}
+      </ScrollView>
+      <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
+        {shown.map((move) => (
+          <MoveRow key={move.exercise.id} move={move} onPress={() => openMove(move.exercise.id)} />
+        ))}
+      </ScrollView>
     </View>
   );
 }
@@ -248,7 +129,8 @@ function lengthLabel(t: Translate, seconds: number): string {
 
 function MoveRow({ move, onPress }: { move: Move; onPress: () => void }) {
   const t = useT();
-  const length = move.seconds == null ? exerciseCategoryLabel(move.exercise.category) : lengthLabel(t, move.seconds);
+  const kind = exerciseCategoryLabel(move.exercise.category);
+  const still = stepsFor(move.exercise.id)?.find((pose) => pose.image != null)?.image;
   return (
     <Pressable
       accessibilityRole="button"
@@ -257,46 +139,35 @@ function MoveRow({ move, onPress }: { move: Move; onPress: () => void }) {
         onPress();
       }}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-      <ExerciseThumbnail exerciseId={move.exercise.id} width={64} />
+      <View style={styles.thumb}>{still != null && <Image source={still} resizeMode="cover" style={styles.thumbImage} fadeDuration={0} />}</View>
       <View style={styles.rowText}>
         <Text style={styles.rowName}>{t(move.exercise.titleKey)}</Text>
-        <Text style={styles.meta}>
-          {[length, move.part == null ? null : partLabel(t, move.part)].filter(Boolean).join(' · ')}
-        </Text>
+        <Text style={styles.meta}>{move.seconds == null ? kind : `${kind} · ${lengthLabel(t, move.seconds)}`}</Text>
       </View>
-      <HugeiconsIcon icon={ArrowRight01Icon} size={18} color={colors.text3} />
     </Pressable>
   );
 }
 
+const THUMB = 100;
+
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  heading: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 22, gap: 12 },
-  care: { marginTop: 24, marginHorizontal: 22 },
-  title: { ...fonts.bold(34, -0.9), flex: 1, color: colors.text },
-  avatar: { width: target.min, height: target.min, borderRadius: target.min / 2, overflow: 'hidden' },
-  avatarHit: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  collection: { gap: 12, marginTop: 24 },
-  section: { ...fonts.bold(22, -0.45), color: colors.text, marginHorizontal: 22 },
-  group: { marginTop: 21, gap: 6 },
-  covers: { paddingHorizontal: 22, gap: 14 },
-  feature: { borderRadius: 18, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: colors.ink },
-  cover: { borderRadius: 12, borderCurve: 'continuous', backgroundColor: colors.surface2 },
-  featureText: { paddingHorizontal: 16, paddingTop: 13, paddingBottom: 18, gap: 4 },
-  featureName: { ...fonts.semibold(21, -0.35), color: colors.onInk, flexShrink: 1 },
-  featureMeta: { ...fonts.regular(17), color: colors.onInk },
-  smallText: { gap: 3, paddingTop: 9 },
-  caption: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  routine: { ...fonts.semibold(17, -0.25), color: colors.text, flexShrink: 1 },
+  bar: { overflow: 'hidden' },
+  barRow: { height: 72, paddingHorizontal: SIDE, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  squareSpace: { width: 40 },
+  title: { ...fonts.medium(17), color: colors.text },
+  tabsScroll: { flexGrow: 0 },
+  tabs: { paddingHorizontal: SIDE - 8, paddingVertical: 12, gap: 4 },
+  tab: { minHeight: 40, paddingHorizontal: 12, borderRadius: 20, justifyContent: 'center' },
+  tabOn: { backgroundColor: colors.accentSoft },
+  tabText: { ...fonts.regular(17), color: colors.text2 },
+  tabTextOn: { ...fonts.medium(17), color: colors.accent },
+  list: { paddingHorizontal: SIDE, paddingTop: 14, paddingBottom: 120, gap: 16 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  thumb: { width: THUMB, height: THUMB, borderRadius: 14, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: colors.surface2 },
+  thumbImage: { width: THUMB, height: THUMB },
+  rowText: { flex: 1, gap: 4 },
+  rowName: { ...fonts.semibold(17), color: colors.text },
   meta: { ...fonts.regular(17), color: colors.text2 },
-  filters: { marginTop: 22 },
-  parts: { paddingHorizontal: 24, gap: 8 },
-  filter: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 17, borderRadius: 24, backgroundColor: colors.surface2 },
-  filterText: { ...fonts.medium(17), color: colors.text },
-  selected: { backgroundColor: colors.ink },
-  selectedText: { color: colors.onInk },
-  row: { marginHorizontal: 24, gap: 14, flexDirection: 'row', alignItems: 'center', minHeight: 74, paddingVertical: 9, borderBottomColor: colors.separator, borderBottomWidth: StyleSheet.hairlineWidth },
-  rowText: { gap: 4, flex: 1 },
-  rowName: { ...fonts.semibold(17, -0.18), color: colors.text },
-  pressed: { opacity: 0.75, transform: [{ scale: 0.98 }] },
+  pressed: { opacity: 0.75 },
 });

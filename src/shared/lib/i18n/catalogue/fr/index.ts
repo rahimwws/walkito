@@ -13,6 +13,7 @@ import { DAWN_PROGRESS_FR } from './dawn-progress';
 import { DAWN_OFFER_FR } from './dawn-offer';
 import { PROGRESS_FR } from './progress';
 import { QUICK_FR } from './quick';
+import { RELIEF_FR } from './relief';
 import { PLAYER_FR } from './player';
 import { TESTDAY_FR } from './testday';
 import { WIDGET_FR } from './widget';
@@ -70,6 +71,7 @@ export const fr: CatalogueFor<'fr'> = {
   ...DAWN_OFFER_FR,
   ...DAWN_PROGRESS_FR,
   ...QUICK_FR,
+  ...RELIEF_FR,
   ...PROFILE_FR,
   ...OFFER_FR,
   ...NOTIFICATIONS_FR,

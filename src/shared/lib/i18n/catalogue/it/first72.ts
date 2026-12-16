@@ -20,6 +20,6 @@ export const FIRST72_IT = {
   'home.today.score.yesterday': 'Dolore ai primi passi: ieri {from} su 10, oggi {to}.',
   'home.today.score.compare': 'Dolore ai primi passi: {from} su 10 il {date}, {to} oggi.',
   'home.today.score.lighter': 'È più alto della tua ultima risposta, quindi la sessione di domani sarà più leggera.',
-  'setup.save.keepNamed': 'Salva il tuo piano, {name}',
-  'setup.save.keep': 'Salva il tuo piano',
+  'setup.save.keepNamed': 'Salva i tuoi progressi, {name}',
+  'setup.save.keep': 'Salva i tuoi progressi',
 };

@@ -13,5 +13,5 @@ export const planAnswers = {
   'planAnswers.onPlan': 'Também na aba {plan}',
   'planAnswers.skip': 'Vamos pular o alongamento de teste e as avaliações que exigem movimento.',
   'planAnswers.high': 'Como a dor desta manhã foi de 6 ou mais em 10, vamos pular o alongamento de teste e as avaliações de movimento.',
-  'planAnswers.protected': 'O plano não terá saltos nem exercícios de equilíbrio com os olhos fechados.',
+  'planAnswers.protected': 'Vamos evitar saltos e exercícios de equilíbrio com os olhos fechados.',
 } as const;

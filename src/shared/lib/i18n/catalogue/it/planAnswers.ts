@@ -13,5 +13,5 @@ export const planAnswers = {
   'planAnswers.onPlan': 'Anche in «{plan}»',
   'planAnswers.skip': 'Salteremo lo stretching di prova e i controlli che richiedono movimento.',
   'planAnswers.high': 'Con un dolore mattutino di almeno 6 su 10, salteremo lo stretching di prova e i test di movimento.',
-  'planAnswers.protected': 'Il piano esclude i saltelli e gli esercizi di equilibrio a occhi chiusi.',
+  'planAnswers.protected': 'Eviteremo salti ed esercizi di equilibrio a occhi chiusi.',
 } as const;

@@ -129,13 +129,12 @@ export const NOTIFICATIONS_FR = {
   'notifications.nextDayNamed': '{name}, le jour {day} est prêt',
   'notifications.nextDayBody': 'Le jour 1 est fait. Le suivant prend quelques minutes.',
   // The Day 1 reminder, for somebody who left the paywall. See `en`.
-  'notifications.dayOneReady': 'Ton plan est prêt',
-  'notifications.dayOneReadyNamed': 'Ton plan est prêt, {name}',
-  'notifications.dayOneReadyBody': 'Le jour 1 prend 2 minutes.',
-  'notifications.dayOneStill': 'Le jour 1 est là quand tu veux',
-  'notifications.dayOneStillNamed': '{name}, le jour 1 est là quand tu veux',
-  'notifications.dayOneStillBody': 'Deux minutes, sur une chaise.',
-
+  'notifications.dayOneReady': 'Comment vont vos pieds aujourd’hui ?',
+  'notifications.dayOneReadyNamed': 'Comment vont vos pieds aujourd’hui, {name} ?',
+  'notifications.dayOneReadyBody': 'Choisissez une séance courte.',
+  'notifications.dayOneStill': 'Un moment pour vos pieds ?',
+  'notifications.dayOneStillNamed': '{name}, un moment pour vos pieds ?',
+  'notifications.dayOneStillBody': 'Quelques minutes, quand ça vous arrange.',
   // ── Programme expiry ─────────────────────────────────────────────────────
   'notifications.expiryTitle': 'Ton Pass 3 mois se termine dans une semaine',
   'notifications.expiryBody': 'Tes progrès restent, quoi qu’il arrive.',

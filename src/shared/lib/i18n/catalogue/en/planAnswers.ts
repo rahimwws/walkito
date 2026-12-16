@@ -13,5 +13,5 @@ export const planAnswers = {
   'planAnswers.onPlan': 'Also shown in {plan}',
   'planAnswers.skip': 'We’ll skip the practice stretch and the checks that require movement.',
   'planAnswers.high': 'With morning pain at 6 or more out of 10, we’ll skip the practice stretch and movement checks.',
-  'planAnswers.protected': 'Your plan leaves out hops and balance exercises with your eyes closed.',
+  'planAnswers.protected': 'We’ll skip hops and balancing with your eyes closed.',
 } as const;

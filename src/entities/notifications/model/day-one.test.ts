@@ -99,10 +99,10 @@ describe('what has gone out', () => {
 
 describe('what the Day 1 reminders say', () => {
   test('the English reads as written, with and without a name', () => {
-    expect(dayOneMessage(1, 'Maria', 'en')).toEqual({ title: 'Your plan is ready, Maria', body: 'Day 1 takes 2 minutes.' });
-    expect(dayOneMessage(1, null, 'en')).toEqual({ title: 'Your plan is ready', body: 'Day 1 takes 2 minutes.' });
-    expect(dayOneMessage(2, 'Maria', 'en').title).toBe('Maria, Day 1 is here when you want it');
-    expect(dayOneMessage(2, '  ', 'en').title).toBe('Day 1 is here when you want it');
+    expect(dayOneMessage(1, 'Maria', 'en')).toEqual({ title: 'How are your feet today, Maria?', body: 'Choose a short session.' });
+    expect(dayOneMessage(1, null, 'en')).toEqual({ title: 'How are your feet today?', body: 'Choose a short session.' });
+    expect(dayOneMessage(2, 'Maria', 'en')).toEqual({ title: 'Maria, a moment for your feet?', body: 'A few minutes, whenever it suits you.' });
+    expect(dayOneMessage(2, '  ', 'en')).toEqual({ title: 'A moment for your feet?', body: 'A few minutes, whenever it suits you.' });
   });
 
   test('every language has all four lines, whole, with the name where it is known', () => {

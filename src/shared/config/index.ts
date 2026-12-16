@@ -27,6 +27,7 @@ export {
   type ExerciseStepKey,
   type StepRole,
 } from './exercise-photos';
+export { DEFAULT_PAPER, EXERCISE_PAPER } from './exercise-paper';
 export { PHOTOGRAPHED, hasPhotos } from './photos';
 export { VOICE, VOICE_BUCKET, VOICE_TOTAL_BYTES, voiceEntry, type VoiceEntry } from './voice-manifest';
 export {

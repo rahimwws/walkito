@@ -1,4 +1,4 @@
-import type { LegZone } from '../model/leg-zones';
+import type { LegZone } from './leg-zones';
 
 /**
  * The drawing, as data.
@@ -6,7 +6,7 @@ import type { LegZone } from '../model/leg-zones';
  * The leg itself is a render — `assets/leg-map/leg.webp`, in the same white
  * écorché style as the exercise clips — and what lives here is only what sits
  * on top of it: one outline per zone, traced over the render, which fills red
- * when that zone is marked. Nothing here is drawn when nothing is marked.
+ * when that zone is marked.
  *
  * It was a hand-built SVG plate before: gradients, fibres and a sheen per
  * muscle. That got as far as vector art gets, which is not far enough — next to
@@ -50,6 +50,17 @@ const OUTLINES: Readonly<Record<LegZone, readonly Point[]>> = {
 
 /** Draw order for the tints — the order of `OUTLINES`. */
 export const ZONE_ORDER = Object.keys(OUTLINES) as LegZone[];
+
+export function containsPoint(zone: LegZone, x: number, y: number): boolean {
+  const points = OUTLINES[zone];
+  let inside = false;
+  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+    const [x1, y1] = points[i];
+    const [x2, y2] = points[j];
+    if ((y1 > y) !== (y2 > y) && x < x1 + (x2 - x1) * (y - y1) / (y2 - y1)) inside = !inside;
+  }
+  return inside;
+}
 
 /**
  * A closed Catmull-Rom curve through the points, as cubic Béziers.

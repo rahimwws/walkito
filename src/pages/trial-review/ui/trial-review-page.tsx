@@ -1,36 +1,31 @@
-import ArrowUpRight01Icon from '@hugeicons/core-free-icons/ArrowUpRight01Icon';
-import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
+import ArrowLeft02Icon from '@hugeicons/core-free-icons/ArrowLeft02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useReducer } from 'react';
 import { ActivityIndicator, Alert, AppState, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-import { allLogs, isFirstStepTime, sessions, usePlanVersion } from '@/entities/program';
+import { useIntake } from '@/entities/profile';
+import { allLogs, gentleDayToday, isFirstStepTime, sessions, usePlanVersion } from '@/entities/program';
 import { openStoreSubscriptions, trialDay, useSubscription, useTrialWindow } from '@/entities/purchase';
-import { useGentleDay } from '@/features/gentle-day';
-import { colors, fonts, radius, space, target, v3Pastels } from '@/shared/config';
+import { fonts } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
-import { useColorScheme, useTokens } from '@/shared/lib/theme';
-import { Action } from '@/shared/ui/dawn';
-import { FluentIcon } from '@/shared/ui/fluent-icon';
-import { heartRig, MascotStill, waveRig } from '@/shared/ui/mascot';
+import { idleRig } from '@/shared/ui/mascot';
 import { ReplayMask } from '@/shared/ui/replay-mask';
-import { plainOf, splitMarked } from '@/shared/ui/v3/display';
+import { plainOf } from '@/shared/ui/v3/display';
 
 import { currentTrial, recapOf } from '../model/recap';
-import { TrialHistory } from './trial-history';
 
 export function TrialReviewPage() {
   const t = useT();
   const language = useLanguage();
-  const { height, fontScale } = useWindowDimensions();
+  const { height, width, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const theme = useTokens();
-  const tint = useColorScheme() === 'dark' ? theme.colors.accentSoft : v3Pastels.butter;
   const held = useSubscription();
-  const gentle = useGentleDay();
+  const gentle = gentleDayToday(Date.now(), useIntake());
   usePlanVersion();
   const [, refresh] = useReducer((version: number) => version + 1, 0);
   const now = Date.now();
@@ -74,68 +69,74 @@ export function TrialReviewPage() {
   const canCancel = trial?.renewal === 'on' || trial?.renewal === 'unknown';
   const title = trial == null ? t('cancel.row.section') : trial.week ? t('trialRecap.week') : t('trialRecap.title');
   const date = new Intl.DateTimeFormat(language, { weekday: 'short', month: 'short', day: 'numeric' });
-  const end = new Intl.DateTimeFormat(language, { month: 'long', day: 'numeric', year: 'numeric' });
+  const end = new Intl.DateTimeFormat(language, {
+    month: 'short', day: 'numeric',
+    year: expiry && new Date(now).getFullYear() !== new Date(expiry).getFullYear() ? 'numeric' : undefined,
+  });
   const dockInScroll = height < 520 || fontScale > 1.65;
-
   const actions = (
-    <View style={[s.actions, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-      {canKeep ? <Action label={t('trialRecap.keep')} onPress={close} /> : <Action label={manageLabel} onPress={manage} />}
+    <View style={[s.footer, { paddingBottom: insets.bottom + 16 }]}>
+      <Pressable accessibilityRole="button" onPress={canKeep ? close : manage}
+        style={({ pressed }) => [s.button, s.primary, pressed && s.dim]}>
+        <Text style={s.primaryLabel}>{canKeep ? t('trialRecap.keep') : manageLabel}</Text>
+      </Pressable>
       {canCancel && (
-        <Pressable accessibilityRole="button" onPress={howToCancel} style={({ pressed }) => [s.link, pressed && s.pressed]}>
-          <Text style={s.linkLabel}>{t('trialRecap.how')}</Text>
+        <Pressable accessibilityRole="button" onPress={howToCancel} style={({ pressed }) => [s.button, pressed && s.dim]}>
+          <Text style={s.secondaryLabel}>{t('trialRecap.how')}</Text>
         </Pressable>
       )}
     </View>
   );
 
   return (
-    <ReplayMask style={s.fill}>
-      <View pointerEvents="none" style={[s.wash, { experimental_backgroundImage: `linear-gradient(to bottom, ${tint}, ${theme.colors.bg})` }]} />
-      <ScrollView style={s.fill} contentContainerStyle={{ paddingTop: insets.top + 8 }} contentInsetAdjustmentBehavior="never">
+    <ReplayMask style={s.page}>
+      <StatusBar style="dark" />
+      <ScrollView style={s.full} contentContainerStyle={s.scroll} contentInsetAdjustmentBehavior="never">
+        <View>
+          <Svg width="100%" height={Math.min(width * 227 / 393, 300)} viewBox="0 0 393 227" preserveAspectRatio="xMidYMax slice">
+            <Rect width={393} height={227} fill="#D6C3FF" />
+            <Circle cx={197} cy={170} r={112} fill="#AD8AF1" />
+            <Circle cx={197} cy={170} r={85} fill="#8058DB" />
+            <Path fill="#201733" transform="translate(0 19) scale(.19 .128)" d={[...idleRig.faces.rest.eyes, idleRig.faces.rest.mouth].join(' ')} />
+            <Path fill="#FFFFFF" d="M108 64Q110 60 112 64L118 79 133 84Q137 86 133 89L118 94 112 109Q110 113 108 109L102 94 88 89Q84 86 88 84L102 79Z" />
+            <Path fill="#EDE4FF" d="M295 149l3 5 5 3-5 2-3 5-3-5-5-2 5-3Z" />
+            <Circle cx={295} cy={175} r={2.4} fill="#FFFFFF" />
+            <Path d="M0 226Q196 164 393 226V227H0Z" fill="#FFFFFF" />
+          </Svg>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={close}
+            style={({ pressed }) => [s.back, { top: insets.top + 14 }, pressed && s.dim]}>
+            <HugeiconsIcon icon={ArrowLeft02Icon} color="#393837" size={24} strokeWidth={2.6} />
+          </Pressable>
+        </View>
         <View style={s.content}>
-          <View style={s.bar}>
-            {trial != null && (
-              <View style={s.date}>
-                <FluentIcon name="book" size={20} />
-                <Text style={s.day}>{t('trialRecap.day', { date: date.format(now), day: trial.day })}</Text>
-              </View>
-            )}
-            <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={close} style={({ pressed }) => [s.close, pressed && s.pressed]}>
-              <HugeiconsIcon icon={Cancel01Icon} color={colors.text} size={24} strokeWidth={2} />
-            </Pressable>
-          </View>
-          <View style={s.heading}>
-            <Text style={s.title} accessibilityRole="header" accessibilityLabel={plainOf(title)}>
-              {splitMarked(title).map((run, i) => run.lit ? <Text key={i} style={s.accent}>{run.text}</Text> : run.text)}
-            </Text>
-            {trial != null && fontScale < 1.25 && (
-              <MascotStill rig={stats?.pause ? heartRig : waveRig} size={height < 740 ? 64 : 80} surface={tint} />
-            )}
-          </View>
-          {stats?.pause && (
-            <View style={s.safety}>
-              <Text style={s.strong} accessibilityRole="header">{t('trialRecap.pause')}</Text>
-              <Text style={s.body}>{t('gentleCare.safety')}</Text>
-            </View>
-          )}
+          <Text accessibilityRole="header" style={s.title}>{plainOf(title)}</Text>
           {trial != null && stats != null ? (
             <>
-              <View style={s.terms}>
-                <Text style={s.strong}>{t('trialRecap.end', { date: end.format(trial.expiresAt).replace(/\.$/, '') })}</Text>
-                <Text style={s.body}>{t(`trialRecap.renewal.${trial.renewal}`)}</Text>
-                {canKeep && (
-                  <Pressable accessibilityRole="button" onPress={manage} style={({ pressed }) => [s.manage, pressed && s.pressed]}>
-                    <Text style={[s.strong, s.accent]}>{manageLabel}</Text>
-                    <HugeiconsIcon icon={ArrowUpRight01Icon} color={colors.accent} size={20} strokeWidth={2} />
-                  </Pressable>
-                )}
+              <View style={[s.card, { marginHorizontal: width < 360 || fontScale > 1.15 ? 0 : 32 }]}>
+                <Text style={s.date}>{t('trialRecap.day', { date: date.format(now), day: trial.day })}</Text>
+                <Text style={s.summary}>{t('trialRecap.summary', {
+                  sessions: t('pages.plan.sessionCount', { count: stats.sessions }),
+                  mornings: t('trialRecap.countMornings', { count: stats.readings.length }),
+                })}</Text>
               </View>
-              <TrialHistory stats={stats} />
+              {stats.pause && (
+                <View style={s.safety}>
+                  <Text accessibilityRole="header" style={s.warning}>{t('trialRecap.pause')}</Text>
+                  <Text style={s.copy}>{t('gentleCare.safety')}</Text>
+                </View>
+              )}
+              <Text style={s.copy}>{t('trialRecap.end', { date: end.format(trial.expiresAt).replace(/\.$/, '') })}</Text>
+              <Text style={s.copy}>{t(`trialRecap.renewal.${trial.renewal}`)}</Text>
+              {canKeep && (
+                <Pressable accessibilityRole="button" onPress={manage} style={({ pressed }) => [s.manage, pressed && s.dim]}>
+                  <Text style={s.manageLink}>{manageLabel}</Text>
+                </Pressable>
+              )}
             </>
           ) : held === undefined ? (
-            <ActivityIndicator accessibilityLabel={t('trialRecap.checking')} size="large" color={colors.accent} />
+            <ActivityIndicator accessibilityLabel={t('trialRecap.checking')} style={s.empty} size="large" color="#5940C7" />
           ) : (
-            <Text style={s.body}>{t('trialRecap.unavailable')}</Text>
+            <Text style={[s.copy, s.empty]}>{t('trialRecap.unavailable')}</Text>
           )}
         </View>
         {dockInScroll && actions}
@@ -146,23 +147,25 @@ export function TrialReviewPage() {
 }
 
 const s = StyleSheet.create({
-  fill: { flex: 1 },
-  wash: { position: 'absolute', top: 0, left: 0, right: 0, height: '65%' },
-  content: { gap: 16, paddingHorizontal: space.screen, paddingBottom: space.card },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  date: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1, paddingVertical: 8, paddingHorizontal: 12, borderRadius: radius.card, backgroundColor: colors.surface },
-  day: { ...fonts.semibold(17), color: colors.text, flexShrink: 1 },
-  close: { alignItems: 'center', justifyContent: 'center', marginLeft: 'auto', width: target.min, height: target.min, borderRadius: target.min / 2, backgroundColor: colors.surface },
-  heading: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { ...fonts.bold(32, -0.85), color: colors.text, flex: 1 },
-  accent: { color: colors.accent },
-  safety: { gap: 8, padding: 16, backgroundColor: colors.surface, borderRadius: radius.card },
-  terms: { gap: 4 },
-  strong: { ...fonts.semibold(19), color: colors.text, flexShrink: 1 },
-  body: { ...fonts.regular(17), color: colors.text, lineHeight: 24 },
-  manage: { flexDirection: 'row', gap: 6, alignItems: 'center', minHeight: target.min },
-  actions: { paddingHorizontal: space.screen, paddingTop: 12, gap: 4, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.separator },
-  link: { alignItems: 'center', justifyContent: 'center', minHeight: target.min, paddingVertical: 8 },
-  linkLabel: { ...fonts.semibold(18), color: colors.text, textAlign: 'center' },
-  pressed: { opacity: 0.65 },
+  page: { flex: 1, backgroundColor: '#FFFFFF' },
+  full: { flex: 1 },
+  scroll: { flexGrow: 1 },
+  back: { position: 'absolute', left: 14, height: 44, width: 44, alignItems: 'center', justifyContent: 'center' },
+  content: { paddingHorizontal: 24, paddingBottom: 20, marginTop: -4, flexGrow: 1 },
+  title: { ...fonts.bold(23, -0.45), lineHeight: 29, textAlign: 'center', color: '#363534' },
+  card: { marginVertical: 30, minHeight: 74, gap: 4, paddingHorizontal: 10, paddingVertical: 12, justifyContent: 'center', borderRadius: 16, borderCurve: 'continuous', backgroundColor: '#EDF5F1' },
+  date: { ...fonts.regular(14), lineHeight: 18, color: '#666866', textAlign: 'center' },
+  summary: { ...fonts.bold(19, -0.35), lineHeight: 24, color: '#347E4B', textAlign: 'center', fontVariant: ['tabular-nums'] },
+  copy: { ...fonts.regular(16), lineHeight: 24, textAlign: 'center', color: '#4C4B49' },
+  safety: { gap: 6, marginBottom: 18 },
+  warning: { ...fonts.semibold(17), textAlign: 'center', color: '#393837' },
+  manage: { alignSelf: 'center', justifyContent: 'center', minHeight: 44, marginTop: 18 },
+  manageLink: { ...fonts.regular(14), color: '#5940C7', textAlign: 'center' },
+  empty: { marginTop: 30 },
+  footer: { paddingTop: 16, paddingHorizontal: 24, backgroundColor: '#FFFFFF', boxShadow: '0 -2px 6px rgba(0,0,0,0.05)', gap: 8 },
+  button: { minHeight: 48, paddingHorizontal: 16, paddingVertical: 10, alignItems: 'center', justifyContent: 'center', borderRadius: 26, backgroundColor: '#FFFFFF', boxShadow: '0 2px 0 #D1D1D0' },
+  primary: { backgroundColor: '#393837' },
+  primaryLabel: { ...fonts.semibold(16), textAlign: 'center', color: '#FFFFFF' },
+  secondaryLabel: { ...fonts.semibold(16), textAlign: 'center', color: '#393837' },
+  dim: { opacity: 0.6 },
 });

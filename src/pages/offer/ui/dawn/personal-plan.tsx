@@ -7,9 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { painAreasOf, whereKey } from '@/entities/leg-zone';
 import { useIntake, useStory } from '@/entities/profile';
-import { firstStepOn, intakeScore, planSettings, usePlanVersion, useProgramState } from '@/entities/program';
-import { DAY_ONE_MINUTES, dayOneDone } from '@/features/first-session';
-import { useGentleDay } from '@/features/gentle-day';
+import { firstStepOn, gentleDayToday, intakeScore, useLogsVersion, usePlanVersion, useProgramState } from '@/entities/program';
+import { dayOneDone } from '@/features/first-session';
 import { colors, target } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { useColorScheme, useTokens } from '@/shared/lib/theme';
@@ -40,16 +39,16 @@ export function PersonalPlan({ name, freeDays, busy, onNext, onSkip }: PersonalP
   const intake = useIntake();
   const story = useStory();
   const program = useProgramState();
-  const gentle = useGentleDay();
+  useLogsVersion();
   usePlanVersion();
 
   const plan = personalPlanOf({
     name,
     freeDays,
     goals: story?.goals ?? [],
-    settings: program.phase === 'program' && (story != null || intake != null) ? planSettings() : null,
+    settings: null,
     done: dayOneDone(),
-    resting: gentle,
+    resting: gentleDayToday(Date.now(), intake),
     safety: intake?.safety,
   });
   const areas = intake != null && !intake.pain.includes('none') ? painAreasOf(intake.pain) : [];
@@ -57,9 +56,7 @@ export function PersonalPlan({ name, freeDays, busy, onNext, onSkip }: PersonalP
   const first = firstStepOn(1);
   const score = first == null ? null : intakeScore(intake, program.startDate, first);
   const headline = plan.goal ? t('personalOffer.goal', { goal: t(plan.goal) }) : t('personalOffer.title');
-  const free = plan.free === 'personalOffer.freeStart'
-    ? t(plan.free, { duration: t('quick.minutes', { count: DAY_ONE_MINUTES }) })
-    : t(plan.free);
+  const free = t(plan.free);
 
   return (
     <View style={styles.full}>
@@ -95,7 +92,7 @@ export function PersonalPlan({ name, freeDays, busy, onNext, onSkip }: PersonalP
             <View style={styles.ready}>
               <MascotStill rig={thumbsUpRig} size={56} surface={hex.accentSoft} />
               <Text style={styles.label}>
-                {plan.name ? t('offer3.eyebrowNamed', { name: plan.name }) : t('offer3.eyebrow')}
+                {plan.name ? t('personalOffer.forName', { name: plan.name }) : t('onboarding.notify.bannerApp')}
               </Text>
             </View>
             <Text style={styles.title} accessibilityRole="header">
@@ -103,11 +100,7 @@ export function PersonalPlan({ name, freeDays, busy, onNext, onSkip }: PersonalP
                 <Text key={i} style={run.lit && styles.lit}>{run.text}</Text>
               ))}
             </Text>
-            {plan.target != null && (
-              <Text style={styles.label} accessibilityLabel={t('onboarding.week.cadence', { count: plan.target.days, minutes: plan.target.minutes })}>
-                {t('personalOffer.target', plan.target)}
-              </Text>
-            )}
+            <Text style={styles.label}>{t('personalOffer.when')}</Text>
             {places.length > 0 && (
               <View style={styles.chips}>
                 {places.map((key) => (
@@ -140,7 +133,7 @@ export function PersonalPlan({ name, freeDays, busy, onNext, onSkip }: PersonalP
               </View>
               <Text style={dawnStyles.soft}>{t('personalOffer.reviewBy', { name: PLAN_REVIEW.author })}</Text>
             </View>
-            <Text style={dawnStyles.body} accessibilityLanguage="en-US">{t(PLAN_REVIEW.quote)}</Text>
+            <Text style={dawnStyles.body}>{t('v3.intake.review')}</Text>
           </View>
         </ReplayMask>
       </ScrollView>

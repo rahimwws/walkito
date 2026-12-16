@@ -8,9 +8,11 @@ import { armSetup, completeOnboarding, markFirstSession } from '@/entities/sessi
 import { chooseRest } from '@/features/gentle-day';
 import { track } from '@/shared/lib/analytics';
 import { logAppsFlyerEvent } from '@/shared/lib/appsflyer';
+import { kv } from '@/shared/lib/storage';
 
 import { webLeadSeated } from '../../model/web-lead';
 
+import { listOf } from './flow';
 import { outcomeOf } from './outcome';
 import { clearV3Progress } from './progress';
 import { safetyFlagged, type V3Answers } from './steps';
@@ -37,6 +39,8 @@ export function finishOnboardingV3(answers: V3Answers): void {
 
   // What she told us, and the plan built from it.
   saveIntake(outcome.intake);
+  kv.remove('relief/last-how');
+  kv.set('relief/last-zones', JSON.stringify(listOf(answers.pain).filter((zone) => zone !== 'none')));
   startProgram(outcome.plan);
   if (outcome.wake != null) setWakeMinutes(outcome.wake);
   const settings = seedPlanSettings(outcome.settings);
@@ -66,7 +70,9 @@ export function finishOnboardingV3(answers: V3Answers): void {
   saveStory(outcome.story);
   markFirstSession('declined');
   if (answers.motionStopped === 'yes' || safetyFlagged(answers)) chooseRest(todayKey());
-  void setReminderEnabled('morning', answers.notify === 'yes', outcome.wake ?? wakeMinutes());
+  if (answers.notify === 'yes' || answers.notify === 'no') {
+    void setReminderEnabled('morning', answers.notify === 'yes', outcome.wake ?? wakeMinutes());
+  }
   clearV3Progress();
   completeOnboarding();
 }

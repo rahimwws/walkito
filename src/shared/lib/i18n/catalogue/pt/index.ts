@@ -13,6 +13,7 @@ import { DAWN_PROGRESS_PT } from './dawn-progress';
 import { DAWN_OFFER_PT } from './dawn-offer';
 import { PROGRESS_PT } from './progress';
 import { QUICK_PT } from './quick';
+import { RELIEF_PT } from './relief';
 import { PLAYER_PT } from './player';
 import { TESTDAY_PT } from './testday';
 import { WIDGET_PT } from './widget';
@@ -70,6 +71,7 @@ export const pt: CatalogueFor<'pt'> = {
   ...DAWN_OFFER_PT,
   ...DAWN_PROGRESS_PT,
   ...QUICK_PT,
+  ...RELIEF_PT,
   ...PROFILE_PT,
   ...OFFER_PT,
   ...NOTIFICATIONS_PT,

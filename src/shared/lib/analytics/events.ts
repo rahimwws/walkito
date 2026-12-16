@@ -505,6 +505,11 @@ export type AnalyticsEvents = {
   goal_reached: { goal: 'pain_free_mornings' | 'arch_hold' | 'calf_raises' | 'balance' | 'symmetry' };
   /** A Library routine finished. Counts for the streak, not for the plan. */
   library_routine_completed: { routine: string };
+  /** A session started from the relief flow. No spot, protocol or answer. */
+  relief_started: { free_once: boolean };
+  /** "How does your foot feel now?" was answered. The answer is health data
+   * and stays on the phone. */
+  relief_rated: Record<string, never>;
   /** How a finished session felt — the answer that moves progression.
    * `feedback` is the plan's reading ("About right" and "Hard" are both `ok`,
    * "It hurt" is `hard`); `feel` is the answer as given. "It hurt" carries no

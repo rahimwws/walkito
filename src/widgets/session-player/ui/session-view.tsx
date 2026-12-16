@@ -1,7 +1,4 @@
 import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
-import MoreHorizontalIcon from '@hugeicons/core-free-icons/MoreHorizontalIcon';
-import VolumeHighIcon from '@hugeicons/core-free-icons/VolumeHighIcon';
-import VolumeOffIcon from '@hugeicons/core-free-icons/VolumeOffIcon';
 import { useIsFocused } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { AccessibilityInfo, AppState, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -9,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { planMeta } from '@/entities/program';
 import { askForPlans, clearBrowsingLapsed, useLookingAround, useSessionsLocked } from '@/entities/purchase';
-import { CHROME_MAX_FONT_SCALE, colors, fonts } from '@/shared/config';
+import { colors, fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { setSoundPrefs } from '@/shared/lib/sound';
 
@@ -73,7 +70,6 @@ function SessionLocked({ onBack, looking }: { onBack: () => void; looking: boole
 function SessionRun(props: SessionViewProps) {
   const { day, onBack, moves: override, title, onFinish, feedback = true } = props;
   const run = useSessionRun(props);
-  const t = useT();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const rootRef = useRef<ComponentRef<typeof View>>(null);
@@ -107,8 +103,7 @@ function SessionRun(props: SessionViewProps) {
     };
   }, []);
   const active = focused && foreground && !menuOpen && !run.askingClose && !run.resting && !run.askingCantDo && !run.ruleOpen && !run.celebrating;
-  const { current, finished, moveCount } = run;
-  const index = run.step + 1;
+  const { current, finished } = run;
   const exerciseId = current?.exercise?.id ?? null;
   const [frame, setFrame] = useState({ w: width, h: height });
   const available = frame.h - floor;
@@ -124,39 +119,9 @@ function SessionRun(props: SessionViewProps) {
     }} style={styles.root}>
       <View
         style={styles.controls}
-        pointerEvents={run.resting ? 'none' : 'auto'}
-        accessibilityElementsHidden={run.resting}
-        importantForAccessibility={run.resting ? 'no-hide-descendants' : 'auto'}>
-        <View style={styles.header}>
-          <RoundButton icon={Cancel01Icon} size={44} label={t('player.close.a11y')} onPress={run.askClose} />
-          {moveCount > 1 ? (
-            <View
-              style={styles.position}
-              accessible
-              accessibilityRole="header"
-              accessibilityLabel={t('widgets.sessionPositionLong', { index, total: moveCount })}>
-              <Text style={styles.positionTitle} maxFontSizeMultiplier={1.3}>{index} / {moveCount}</Text>
-            </View>
-          ) : (
-            <Text
-              accessibilityRole="header"
-              style={[styles.position, styles.positionTitle]}
-              numberOfLines={1}
-              maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}>
-              {title ?? ''}
-            </Text>
-          )}
-          <View style={styles.headerRight}>
-            <RoundButton
-              icon={run.sound.tempo ? VolumeHighIcon : VolumeOffIcon}
-              size={44}
-              label={run.sound.tempo ? t('player.tempo.on') : t('player.tempo.off')}
-              onPress={() => setSoundPrefs({ tempo: !run.sound.tempo })}
-            />
-            <RoundButton icon={MoreHorizontalIcon} size={44} label={t('player.more.a11y')} onPress={() => ask(() => setMenuOpen(true))} />
-          </View>
-        </View>
-
+        pointerEvents={run.resting || run.celebrating ? 'none' : 'auto'}
+        accessibilityElementsHidden={run.resting || run.celebrating}
+        importantForAccessibility={run.resting || run.celebrating ? 'no-hide-descendants' : 'auto'}>
         <Coach
           run={run}
           active={active && !infoOpen}
@@ -168,6 +133,8 @@ function SessionRun(props: SessionViewProps) {
           isNew={props.playlist?.[run.step]?.isNew === true}
           onInfo={() => ask(() => setInfoOpen(true))}
           onPain={run.stopForRest}
+          onClose={run.askClose}
+          onMenu={() => ask(() => setMenuOpen(true))}
         />
       </View>
 
@@ -223,7 +190,12 @@ function SessionRun(props: SessionViewProps) {
         }}
       />
 
-      <RestCareSheet visible={run.resting} onFinish={run.finishRest} />
+      <RestCareSheet
+        visible={run.resting}
+        onFinish={run.finishRest}
+        exerciseId={exerciseId}
+        pausedAt={`${Math.floor(run.remaining / 60)}:${String(run.remaining % 60).padStart(2, '0')}`}
+      />
 
       <PainRuleSheet visible={run.ruleOpen && props.dayOne !== true} onClose={run.closeRule} />
       <DayOneIntro
@@ -239,6 +211,7 @@ function SessionRun(props: SessionViewProps) {
         visible={run.celebrating}
         partial={run.skipped.length > 0}
         moves={run.completedPlan.length}
+        exerciseIds={run.completedPlan.flatMap((entry) => (entry.exercise?.id != null ? [entry.exercise.id] : []))}
         sets={run.completedPlan.reduce((sum, entry) => sum + (entry.timeline?.find((segment) => segment.kind === 'work')?.sets ?? 1), 0)}
         minutes={run.doseMinutes}
         dayNumber={override == null && (title == null || props.dayOne === true) ? day.day : null}

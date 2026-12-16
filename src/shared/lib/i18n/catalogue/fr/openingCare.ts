@@ -10,5 +10,5 @@ export const openingCare = {
   'openingCare.compare': 'Demain, ajoute une deuxième note pour comparer les deux matins.',
   'openingCare.later': 'Tu peux évaluer la douleur aux premiers pas un autre matin.',
   'openingCare.lighter': 'Ton programme commencera avec une charge plus légère.',
-  'openingCare.withoutRating': 'Tu peux créer ton programme sans noter la douleur.',
+  'openingCare.withoutRating': 'Pas besoin de noter la douleur.',
 } as const;

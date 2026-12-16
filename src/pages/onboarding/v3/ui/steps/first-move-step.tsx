@@ -1,40 +1,39 @@
-import InformationCircleIcon from '@hugeicons/core-free-icons/InformationCircleIcon';
-import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
+import BandageIcon from '@hugeicons/core-free-icons/BandageIcon';
+import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { AccessibilityInfo, AppState, Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, AppState, BackHandler, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, {
   Easing,
-  FadeIn,
-  FadeOut,
-  LinearTransition,
   ReduceMotion,
-  ZoomIn,
   cancelAnimation,
-  useAnimatedStyle,
+  useAnimatedProps,
   useReducedMotion,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Circle, ClipPath, Defs, Image as SvgImage, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
+import { DEFAULT_PAPER, EXERCISE_PAPER, colors, fonts, stepsFor, themes } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
-import { stepsFor, v3Fonts, v3MaxScale, v3Motion, v3Palette, v3Radius, v3Size, v3Space, v3Type } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
-import { FluentIcon } from '@/shared/ui/fluent-icon';
-import { StepStage, useStepCycle } from '@/shared/ui/step-photos';
-import { V3Button } from '@/shared/ui/v3/button';
-import { V3Body, useV3ScreenTint } from '@/shared/ui/v3/screen';
+import { MotionStage } from '@/shared/ui/motion-stage';
+import { SIDE, Square } from '@/shared/ui/ref-kit';
+import { ReplayMask } from '@/shared/ui/replay-mask';
 
 import { HOLDS, TOTAL_MS, announcesAt, moveAt, resumeFrom, ringAt, type MoveState } from '../../model/hold-sequence';
 import { sampleExit, sampleResult, type SampleExit } from '../../model/sample-care';
 import type { V3StepProps } from '../step-props';
+import { Invitation } from './hands-on-step';
 import { RewardStep } from './reward-step';
 
 const MOVE_ID = 'fascia_stretch';
+const STEPS = stepsFor(MOVE_ID) ?? [];
+const PAPER = EXERCISE_PAPER[MOVE_ID] ?? DEFAULT_PAPER;
+const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-const DOT = 44;
 const TICK_MS = 100;
 const FLASH_MS = 200;
 const ON_TO_NEXT_MS = 500;
@@ -49,16 +48,13 @@ export function FirstMoveStep(props: V3StepProps) {
   return <GuidedMove {...props} />;
 }
 
-function GuidedMove({ answers, next, busy }: V3StepProps) {
+function GuidedMove({ answers, next, busy, startSample }: V3StepProps) {
   const t = useT();
   const reduceMotion = useReducedMotion();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [run, setRun] = useState<Run>('ready');
   const [now, setNow] = useState<MoveState>(() => moveAt(0));
-  const [why, setWhy] = useState(false);
-  useV3ScreenTint('butter');
 
   const clock = useSharedValue(0);
   const runRef = useRef<Run>('ready');
@@ -71,13 +67,10 @@ function GuidedMove({ answers, next, busy }: V3StepProps) {
   const leaving = useRef(false);
   const tickRef = useRef<() => void>(() => undefined);
 
-  const bottom = Math.max(insets.bottom, v3Space.lg);
-  const usableHeight = height - insets.top - bottom;
-  const compact = usableHeight < 680;
-  const pictureHeight = compact ? v3Size.statPicture : usableHeight * (run === 'ready' ? 0.23 : 0.3);
-  const picture = Math.min(width - 2 * v3Space.gutter, Math.round(pictureHeight * 4 / 3));
-  const side = typeof answers.side === 'string' ? answers.side : Array.isArray(answers.side) ? answers.side[0] : undefined;
-  const stepOne = side === 'left' ? t('v3.move.stepLeft') : side === 'right' ? t('v3.move.stepRight') : t('v3.move.stepAny');
+  const choice = Array.isArray(answers.side) ? answers.side[0] : answers.side;
+  const side = choice === 'left' || choice === 'right' ? choice : null;
+  const bottom = Math.max(insets.bottom, 16);
+  const size = Math.min(width, Math.max(0, ((height - insets.top - bottom - 260) * 4) / 3));
 
   const stop = () => {
     if (interval.current != null) clearInterval(interval.current);
@@ -122,12 +115,6 @@ function GuidedMove({ answers, next, busy }: V3StepProps) {
     }, FLASH_MS + ON_TO_NEXT_MS);
   };
 
-  useEffect(() => {
-    if (!leaving.current || leave.current != null) return;
-    leaving.current = false;
-    setRunning('ready');
-  }, [answers]);
-
   const phaseLabel = (state: MoveState) =>
     state.phase === 'hold' ? t('v3.move.hold', { n: state.n, total: HOLDS }) : t('v3.move.rest');
 
@@ -161,7 +148,6 @@ function GuidedMove({ answers, next, busy }: V3StepProps) {
 
   const start = () => {
     if (busy || leaving.current || runRef.current !== 'ready') return;
-    scroll.current?.scrollTo({ y: 0, animated: false });
     holds.current = 0;
     setNow(moveAt(0));
     setRunning('running');
@@ -188,226 +174,171 @@ function GuidedMove({ answers, next, busy }: V3StepProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // The photographs: the start and the stretch in turn while it waits, the
-  // stretch for a hold and the start for the rest between.
-  const holding = run === 'running' && now.phase === 'hold';
-  const stepCount = stepsFor(MOVE_ID)?.length ?? 0;
-  const { index: stepIndex, select: selectStep } = useStepCycle(stepCount, {
-    running: run === 'ready',
-    intervalMs: 3000,
-  });
-
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    if (startSample) {
+      runRef.current = 'ready';
+      start();
+    }
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (runRef.current !== 'running') return false;
+      leaveWith('stop');
+      return true;
+    });
+    return () => {
+      back.remove();
       stop();
       if (leave.current != null) clearTimeout(leave.current);
-    },
-    // Cleanup only.
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  );
+  }, []);
 
-  const remaining = useAnimatedStyle(() => ({ transform: [{ scaleX: ringAt(clock.value) }] }));
+  const dial = useAnimatedProps(() => {
+    const fraction = Math.min(0.999, ringAt(clock.value));
+    const angle = fraction * 2 * Math.PI;
+    const x = 9 + 9 * Math.sin(angle);
+    const y = 9 - 9 * Math.cos(angle);
+    return { d: `M9 9 L9 0 A9 9 0 ${fraction > 0.5 ? 1 : 0} 1 ${x} ${y} Z` };
+  });
 
-  const picked = run !== 'ready';
-  const dotIndex = Math.min(now.holdsDone, HOLDS - 1);
-  const pose = !picked ? stepIndex : holding && stepCount > 1 ? stepCount - 1 : 0;
-  const phase = phaseLabel(now);
-
+  if (run === 'ready' && !startSample) return <Invitation start={start} skip={() => leaveWith('skip')} />;
+  const holding = now.phase === 'hold' && !now.done;
+  const sideLabel = side == null ? t('v3.intake.either') : t(`player.side.foot.${side}`);
   return (
-    <>
-      <V3Body
-        masked
-        scrollRef={scroll}
-        contentStyle={styles.content}
-        footer={
-          run === 'ready' ? (
-            <>
-              <Text style={styles.safety} maxFontSizeMultiplier={v3MaxScale.body}>
-                {t('sampleCare.caution')}
-              </Text>
-              <V3Button label={t('v3.move.cta')} onPress={start} loading={busy} />
-              <V3Button label={t('v3.move.skip')} variant="ghost" disabled={busy} onPress={() => leaveWith('skip')} />
-            </>
-          ) : run === 'running' ? (
-            <>
-              <V3Button label={t('sampleCare.stop')} haptic="none" onPress={() => leaveWith('stop')} />
-              <V3Button label={t('sampleCare.pain')} variant="secondary" haptic="none" onPress={() => leaveWith('pain')} />
-            </>
-          ) : (
-            <View style={styles.finished}>
-              <Text style={styles.finishedLabel} maxFontSizeMultiplier={v3MaxScale.button}>
-                {t('v3.move.rest')}
-              </Text>
-            </View>
-          )
-        }>
-        {!picked && (
-          <Animated.View exiting={FadeOut.duration(v3Motion.timing.fade).reduceMotion(ReduceMotion.System)} style={styles.head}>
-            <View style={styles.chip}>
-              <FluentIcon name="timer" size={20} />
-              <Text style={styles.chipText} maxFontSizeMultiplier={v3MaxScale.chrome}>
-                {t('sampleCare.preview')}
-              </Text>
-            </View>
-            <View style={styles.titleRow}>
-              <Text accessibilityRole="header" style={[styles.title, compact && v3Type.heading]} maxFontSizeMultiplier={v3MaxScale.title}>
-                {t('sampleCare.stretch')}
-              </Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('v3.move.why')}
-                hitSlop={10}
-                onPress={() => setWhy(true)}
-                style={styles.info}>
-                <HugeiconsIcon icon={InformationCircleIcon} size={24} color={v3Palette.inkMuted} strokeWidth={1.8} />
-              </Pressable>
-            </View>
-          </Animated.View>
-        )}
-
-        <Animated.View
-          layout={LinearTransition.duration(v3Motion.timing.fade).reduceMotion(ReduceMotion.System)}
-          accessibilityElementsHidden={picked}
-          importantForAccessibility={picked ? 'no-hide-descendants' : 'auto'}
-          style={styles.picture}>
-          <StepStage
+    <ReplayMask style={[s.screen, { paddingTop: insets.top + 20, paddingBottom: bottom }]}>
+      <View style={s.top}>
+        <Square label={t('sampleCare.stop')} onPress={() => leaveWith('stop')}>
+          <HugeiconsIcon icon={Cancel01Icon} size={20} strokeWidth={2} color={colors.text2} />
+        </Square>
+        <View style={s.dots} accessibilityElementsHidden>
+          {Array.from({ length: HOLDS }, (_, i) => (
+            <View key={i} style={[s.dot, i < now.holdsDone && s.done, i + 1 === now.n && holding && s.active]} />
+          ))}
+        </View>
+        <View
+          style={s.timer}
+          accessible
+          accessibilityRole="timer"
+          accessibilityLabel={phaseLabel(now)}
+          accessibilityValue={{ text: t('v3.move.a11ySeconds', { count: now.secondsLeft }) }}>
+          <Text maxFontSizeMultiplier={1.4} style={s.seconds}>
+            {now.secondsLeft}
+          </Text>
+          <Svg width={18} height={18} viewBox="0 0 18 18">
+            <Circle cx={9} cy={9} r={9} fill="rgba(255,255,255,0.35)" />
+            <AnimatedPath animatedProps={dial} fill="#FFFFFF" />
+          </Svg>
+        </View>
+      </View>
+      <View style={s.stage}>
+        <View style={{ width: size, height: Math.round(size * 0.75) }}>
+          <MotionStage
             exerciseId={MOVE_ID}
-            index={pose}
-            onSelect={selectStep}
-            width={picture}
-            side={side === 'left' || side === 'right' ? side : null}
-            caption={false}
-            controls={!picked}
+            steps={STEPS}
+            width={size}
+            index={holding ? 2 : 0}
+            side={side}
+            phase={holding ? 'pose' : 'relax'}
+            reducedMotion={reduceMotion}
+            active={run === 'running'}
           />
-        </Animated.View>
-
-        {!picked && (
-          <Animated.View exiting={FadeOut.duration(v3Motion.timing.fade).reduceMotion(ReduceMotion.System)} style={styles.steps}>
-            {[stepOne, t('v3.move.stepPull'), t('v3.move.stepFeel')].map((text, i) => (
-              <View key={i} style={styles.step}>
-                <View style={styles.number}>
-                  <Text style={styles.numberText} maxFontSizeMultiplier={v3MaxScale.chrome}>
-                    {i + 1}
-                  </Text>
-                </View>
-                <Text style={styles.stepText} maxFontSizeMultiplier={v3MaxScale.body}>
-                  {text}
-                </Text>
-              </View>
-            ))}
-          </Animated.View>
-        )}
-
-        {picked && run !== 'stopped' && (
-          <Animated.View
-            entering={ZoomIn.duration(v3Motion.timing.stepEnter).reduceMotion(ReduceMotion.System)}
-            style={styles.running}>
-            <View
-              accessible
-              accessibilityRole="timer"
-              accessibilityLabel={run === 'finished' ? t('v3.move.rest') : phase}
-              accessibilityValue={run === 'running' ? { text: t('v3.move.a11ySeconds', { count: now.secondsLeft }) } : undefined}
-              style={styles.timer}>
-              <View style={styles.inside}>
-                {run === 'finished' ? (
-                  <Animated.View entering={ZoomIn.duration(FLASH_MS).reduceMotion(ReduceMotion.System)}>
-                    <HugeiconsIcon icon={Tick02Icon} size={64} color={v3Palette.violet} strokeWidth={3} />
-                  </Animated.View>
-                ) : (
-                  <>
-                    <Text style={styles.seconds} maxFontSizeMultiplier={v3MaxScale.display}>
-                      {now.secondsLeft}
-                    </Text>
-                    <Text style={styles.phase} maxFontSizeMultiplier={v3MaxScale.title}>
-                      {phase}
-                    </Text>
-                  </>
-                )}
-              </View>
-              <View style={styles.track}>
-                <Animated.View style={[styles.bar, remaining]} />
-              </View>
-            </View>
-
-            <View style={styles.dots} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              {Array.from({ length: HOLDS }, (_, i) =>
-                i < now.holdsDone ? (
-                  <View key={`done${i}`} style={[styles.dot, styles.dotDone]}>
-                    <HugeiconsIcon icon={Tick02Icon} size={22} color={v3Palette.onViolet} strokeWidth={3} />
-                  </View>
-                ) : (
-                  <View key={i} style={[styles.dot, i === dotIndex && holding ? styles.dotNow : styles.dotNext]}>
-                    {i === dotIndex && holding && <FluentIcon name="foot" size={22} />}
-                  </View>
-                ),
-              )}
-            </View>
-            {holding && (
-              <Animated.Text entering={FadeIn.duration(v3Motion.timing.fade).reduceMotion(ReduceMotion.System)} style={styles.cue} maxFontSizeMultiplier={v3MaxScale.body}>
-                {t('v3.move.stepPull')}
-              </Animated.Text>
-            )}
-          </Animated.View>
-        )}
-      </V3Body>
-
-      <Modal visible={why} transparent animationType="fade" onRequestClose={() => setWhy(false)}>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} style={styles.scrim} onPress={() => setWhy(false)}>
-          <View style={styles.sheet}>
-            <ScrollView>
-              <Text style={styles.why} maxFontSizeMultiplier={v3MaxScale.body}>
-                {t('v3.move.why')}
-              </Text>
-            </ScrollView>
-            <V3Button label={t('common.done')} variant="secondary" size="small" onPress={() => setWhy(false)} />
-          </View>
-        </Pressable>
-      </Modal>
-    </>
+          {(['top', 'bottom'] as const).map((edge) => (
+            <Svg key={edge} style={[s.fade, { [edge]: 0 }]} pointerEvents="none">
+              <Defs>
+                <LinearGradient id={edge} x1={0} x2={0} y1={edge === 'top' ? 0 : 1} y2={edge === 'top' ? 1 : 0}>
+                  <Stop offset={0} stopColor={PAPER} />
+                  <Stop offset={1} stopColor={PAPER} stopOpacity={0} />
+                </LinearGradient>
+              </Defs>
+              <Rect width="100%" height="100%" fill={`url(#${edge})`} />
+            </Svg>
+          ))}
+          {holding && <Grip mirror={side === 'right'} />}
+        </View>
+        <View style={s.line}>
+          <Text style={s.side} maxFontSizeMultiplier={1.4}>
+            {sideLabel}
+          </Text>
+          <Text style={s.cue} maxFontSizeMultiplier={1.4}>
+            {t(holding ? 'v3.move.stepPull' : 'v3.move.rest')}
+          </Text>
+        </View>
+      </View>
+      <Pressable accessibilityRole="button" style={({ pressed }) => [s.pain, pressed && s.pressed]} onPress={() => leaveWith('pain')}>
+        <HugeiconsIcon icon={BandageIcon} color={colors.text} size={20} strokeWidth={2} />
+        <Text style={s.label} maxFontSizeMultiplier={1.4}>
+          {t('sampleCare.pain')}
+        </Text>
+      </Pressable>
+    </ReplayMask>
   );
 }
 
-const styles = StyleSheet.create({
-  content: { paddingTop: v3Space.xs, gap: v3Space.sm },
-  head: { gap: v3Space.sm },
-  chip: {
-    alignSelf: 'flex-start',
+function Grip({ mirror }: { mirror: boolean }) {
+  const image = STEPS[2]?.image;
+  if (image == null) return null;
+  return (
+    <Svg width="100%" height="100%" viewBox="0 0 402 301.5" style={[StyleSheet.absoluteFill, mirror && s.mirror]} pointerEvents="none">
+      <Defs>
+        <ClipPath id="grip">
+          <Circle cx={335} cy={248} r={42} />
+        </ClipPath>
+      </Defs>
+      <Path d="M354 145L335 248" stroke="white" strokeWidth={4.4} />
+      <Path d="M354 145L335 248" stroke="#8167D3" strokeWidth={1.8} />
+      <Circle cx={354} cy={145} r={5.6} stroke="white" strokeWidth={2.7} fill="#5838C9" />
+      <SvgImage x={-373} y={-42} width={804} height={603} href={image} clipPath="url(#grip)" />
+      <Circle cx={335} cy={248} r={42} stroke="white" strokeWidth={4} fill="none" />
+    </Svg>
+  );
+}
+
+const s = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: PAPER },
+  stage: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  fade: { position: 'absolute', left: 0, right: 0, height: 28 },
+  mirror: { transform: [{ scaleX: -1 }] },
+  top: { paddingHorizontal: SIDE, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  dots: {
+    position: 'absolute',
+    left: '40%',
+    right: '40%',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: v3Space.sm - 2,
-    minHeight: 36,
-    paddingHorizontal: v3Space.md + 2,
-    borderRadius: v3Radius.pill,
-    backgroundColor: v3Palette.surface,
+    justifyContent: 'center',
+    gap: 8,
   },
-  chipText: { ...v3Type.label, flexShrink: 1, color: v3Palette.ink },
-  titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: v3Space.xs },
-  title: { ...v3Type.title, flex: 1, color: v3Palette.ink },
-  info: { width: v3Size.target, height: v3Size.target, alignItems: 'center', justifyContent: 'center', marginTop: -v3Space.sm, marginRight: -v3Space.sm },
-  picture: { alignItems: 'center' },
-  steps: { gap: v3Space.sm },
-  step: { flexDirection: 'row', alignItems: 'flex-start', gap: v3Space.md },
-  number: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: v3Palette.surface, marginTop: 1 },
-  numberText: { ...v3Fonts.bold(17), color: v3Palette.ink },
-  stepText: { ...v3Type.body, flex: 1, color: v3Palette.ink },
-  safety: { ...v3Type.caption, color: v3Palette.ink, textAlign: 'center' },
-  finished: { minHeight: v3Size.buttonHeight, justifyContent: 'center' },
-  finishedLabel: { ...v3Type.button, color: v3Palette.violet, textAlign: 'center' },
-  running: { alignItems: 'center', gap: v3Space.md, marginTop: v3Space.sm },
-  timer: { alignSelf: 'stretch', alignItems: 'center', gap: v3Space.md },
-  track: { width: '72%', height: 6, borderRadius: 3, overflow: 'hidden', backgroundColor: v3Palette.track },
-  bar: { flex: 1, transformOrigin: 'left', backgroundColor: v3Palette.violet },
-  inside: { alignItems: 'center', justifyContent: 'center', minHeight: 104 },
-  seconds: { ...v3Fonts.bold(72, -2), lineHeight: 78, fontVariant: ['tabular-nums'], color: v3Palette.ink },
-  phase: { ...v3Type.heading, color: v3Palette.ink, textAlign: 'center' },
-  dots: { flexDirection: 'row', gap: v3Space.md, marginTop: v3Space.sm },
-  dot: { width: DOT, height: DOT, borderRadius: DOT / 2, alignItems: 'center', justifyContent: 'center' },
-  dotDone: { backgroundColor: v3Palette.violet },
-  dotNow: { backgroundColor: v3Palette.surface, borderWidth: 3, borderColor: v3Palette.violet },
-  dotNext: { borderWidth: v3Size.line, borderStyle: 'dashed', borderColor: v3Palette.markRing },
-  cue: { ...v3Type.body, color: v3Palette.inkMuted, textAlign: 'center', paddingHorizontal: v3Space.md },
-  scrim: { flex: 1, justifyContent: 'center', padding: v3Space.xl, backgroundColor: 'rgba(17,17,20,0.42)' },
-  sheet: { maxHeight: '70%', gap: v3Space.lg, padding: v3Space.xl, borderRadius: v3Radius.card, borderCurve: 'continuous', backgroundColor: v3Palette.surface },
-  why: { ...v3Type.body, color: v3Palette.ink },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#DBD7E4' },
+  active: { backgroundColor: themes.light.colors.accent },
+  done: { backgroundColor: '#AB9ADD' },
+  timer: {
+    minWidth: 92,
+    height: 40,
+    borderRadius: 14,
+    borderCurve: 'continuous',
+    backgroundColor: 'rgba(60,60,67,0.45)',
+    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+  },
+  seconds: { ...fonts.semibold(18), color: '#FFFFFF', fontVariant: ['tabular-nums'] },
+  line: { alignItems: 'center', gap: 6, marginTop: 18, paddingHorizontal: SIDE },
+  side: { ...fonts.semibold(17), color: themes.light.colors.accent, textAlign: 'center', paddingVertical: 3 },
+  cue: { ...fonts.medium(19), lineHeight: 25, color: themes.light.colors.text, textAlign: 'center' },
+  pain: {
+    minHeight: 48,
+    paddingHorizontal: 20,
+    borderRadius: 24,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.separator,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    alignSelf: 'center',
+  },
+  label: { ...fonts.semibold(17), color: colors.text },
+  pressed: { opacity: 0.6 },
 });

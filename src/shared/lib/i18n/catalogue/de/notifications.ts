@@ -129,13 +129,12 @@ export const NOTIFICATIONS_DE = {
   'notifications.nextDayNamed': '{name}, Tag {day} ist bereit',
   'notifications.nextDayBody': 'Tag 1 ist geschafft. Der nächste dauert ein paar Minuten.',
   // The Day 1 reminder, for somebody who left the paywall. See `en`.
-  'notifications.dayOneReady': 'Dein Plan ist fertig',
-  'notifications.dayOneReadyNamed': 'Dein Plan ist fertig, {name}',
-  'notifications.dayOneReadyBody': 'Tag 1 dauert 2 Minuten.',
-  'notifications.dayOneStill': 'Tag 1 ist da, wann immer du magst',
-  'notifications.dayOneStillNamed': '{name}, Tag 1 ist da, wann immer du magst',
-  'notifications.dayOneStillBody': 'Zwei Minuten, im Sitzen.',
-
+  'notifications.dayOneReady': 'Wie geht es deinen Füßen heute?',
+  'notifications.dayOneReadyNamed': 'Wie geht es deinen Füßen heute, {name}?',
+  'notifications.dayOneReadyBody': 'Wähle eine kurze Einheit.',
+  'notifications.dayOneStill': 'Ein Moment für deine Füße?',
+  'notifications.dayOneStillNamed': '{name}, ein Moment für deine Füße?',
+  'notifications.dayOneStillBody': 'Ein paar Minuten, wann es dir passt.',
   // ── Programme expiry ─────────────────────────────────────────────────────
   'notifications.expiryTitle': 'Dein 3-Monats-Pass endet in einer Woche',
   'notifications.expiryBody': 'Dein Fortschritt bleibt so oder so erhalten.',

@@ -12,7 +12,6 @@ import {
   firstStepTimeOfDay,
   notificationsAllowed,
   notificationsAskable,
-  planReminderMinutes,
   refresh,
   requestNotificationAccess,
   setFirstStepTime,
@@ -23,10 +22,8 @@ import {
   useOfferPushes,
   useReminderEnabled,
   wakeLabel,
-  wakeMinutes,
   type Reminder,
 } from '@/entities/notifications';
-import { planSettings, setPlanSettings, usePlanVersion, usualStartMinute } from '@/entities/program';
 import { useTrialWindow } from '@/entities/purchase';
 import { colors, fonts } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
@@ -37,13 +34,11 @@ import { Row, Section, SwitchRow } from './dawn-list';
 export function NotificationSettings() {
   const t = useT();
   const language = useLanguage();
-  usePlanVersion();
   const on = useOfferPushes();
   const trial = useTrialWindow();
   const renewal = useReminderEnabled('renewal');
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [morning, setMorning] = useState(() => upcomingFirstStep());
-  const reminderAt = planReminderMinutes(planSettings().reminderMinutes, usualStartMinute(), wakeMinutes());
 
   useEffect(() => {
     let live = true;
@@ -96,15 +91,6 @@ export function NotificationSettings() {
           setMorning(upcomingFirstStep());
         }}
         onToggle={() => setMorning(upcomingFirstStep())}
-      />
-      <ReminderRow
-        kind="plan"
-        label={t('settings.notifications.plan')}
-        minutes={reminderAt}
-        onTime={(minutes) => {
-          setPlanSettings({ reminderMinutes: minutes });
-          void refresh();
-        }}
       />
       {trial?.willRenew && trialReminderAt(trial.expiresAt) > Date.now() && (
         <SwitchRow

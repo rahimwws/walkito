@@ -13,6 +13,7 @@ import { DAWN_PROGRESS_RU } from './dawn-progress';
 import { DAWN_OFFER_RU } from './dawn-offer';
 import { PROGRESS_RU } from './progress';
 import { QUICK_RU } from './quick';
+import { RELIEF_RU } from './relief';
 import { PLAYER_RU } from './player';
 import { TESTDAY_RU } from './testday';
 import { WIDGET_RU } from './widget';
@@ -70,6 +71,7 @@ export const ru: CatalogueFor<'ru'> = {
   ...DAWN_OFFER_RU,
   ...DAWN_PROGRESS_RU,
   ...QUICK_RU,
+  ...RELIEF_RU,
   ...PROFILE_RU,
   ...OFFER_RU,
   ...NOTIFICATIONS_RU,

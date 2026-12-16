@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
 import { useState } from 'react';
-import { Platform, View, useWindowDimensions } from 'react-native';
+import { Platform, View } from 'react-native';
 import { runOnJS, useAnimatedReaction } from 'react-native-reanimated';
 
 import { useTrialReviewHomeGuard } from '@/app/providers';
@@ -46,7 +46,6 @@ function useSessionOpen(): boolean {
 
 function TabsChrome() {
   const t = useT();
-  const { width } = useWindowDimensions();
   const sessionOpen = useSessionOpen();
   // "You're in", once, after a purchase or a restore.
   useYoureInPresenter();
@@ -55,15 +54,15 @@ function TabsChrome() {
     <View style={{ flex: 1 }}>
       <NativeTabs hidden={sessionOpen} minimizeBehavior="never" tintColor={colors.accent}>
         <NativeTabs.Trigger name="index" disableAutomaticContentInsets={Platform.OS === 'ios'}>
-          <NativeTabs.Trigger.Label>{t('tabs.today')}</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf={{ default: 'sun.horizon', selected: 'sun.horizon.fill' }} md="wb_sunny" />
+          <NativeTabs.Trigger.Label>{t('relief.tab')}</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon sf={{ default: 'bandage', selected: 'bandage.fill' }} md="healing" />
         </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="plan" disableAutomaticContentInsets={Platform.OS === 'ios'}>
+        <NativeTabs.Trigger name="plan" hidden disableAutomaticContentInsets={Platform.OS === 'ios'}>
           <NativeTabs.Trigger.Label>{t('tabs.plan')}</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon sf="calendar" md="calendar_month" />
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="exercises" accessibilityLabel={t('tabs.exercises')} disableAutomaticContentInsets={Platform.OS === 'ios'}>
-          <NativeTabs.Trigger.Label>{t(width <= 414 ? 'quick.stepsLabel' : 'tabs.exercises')}</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Label>{t('tabs.exercises')}</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon sf="figure.flexibility" md="self_improvement" />
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="progress" disableAutomaticContentInsets={Platform.OS === 'ios'}>

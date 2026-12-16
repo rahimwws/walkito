@@ -1,140 +1,95 @@
 import ArrowDown01Icon from '@hugeicons/core-free-icons/ArrowDown01Icon';
 import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
-import ArrowUpRight01Icon from '@hugeicons/core-free-icons/ArrowUpRight01Icon';
-import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
-import File01Icon from '@hugeicons/core-free-icons/File01Icon';
 import GlobalIcon from '@hugeicons/core-free-icons/GlobalIcon';
-import MessageEdit01Icon from '@hugeicons/core-free-icons/MessageEdit01Icon';
-import Shield01Icon from '@hugeicons/core-free-icons/Shield01Icon';
+import Location01Icon from '@hugeicons/core-free-icons/Location01Icon';
+import Notification01Icon from '@hugeicons/core-free-icons/Notification01Icon';
+import PaintBoardIcon from '@hugeicons/core-free-icons/PaintBoardIcon';
+import UserIcon from '@hugeicons/core-free-icons/UserIcon';
+import VolumeHighIcon from '@hugeicons/core-free-icons/VolumeHighIcon';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react-native';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { CareStreakSwitch } from '@/features/care-week';
 import { LanguageOptions } from '@/features/language-switch';
-import { LEGAL, colors, fonts, target } from '@/shared/config';
-import { LANGUAGE_META, useLanguage, useT, type Key } from '@/shared/lib/i18n';
-import { TITLE_SCALE } from '@/widgets/session-player';
+import { LEGAL, accents, colors, fonts } from '@/shared/config';
+import { useT } from '@/shared/lib/i18n';
+import { useSheetRoute } from '@/shared/lib/sheet-route';
+import { useColorScheme } from '@/shared/lib/theme';
+import { SIDE } from '@/shared/ui/ref-kit';
+import { AccountBar, ActivityTabs } from '@/widgets/activity';
 
 import { writeToUs } from '../lib/write-to-us';
-
 import { AccountRow } from './account-row';
 import { AppearanceSettings } from './appearance-settings';
-import { Row, Section } from './dawn-list';
+import { Row } from './dawn-list';
 import { EmailSettings } from './email-settings';
 import { NotificationSettings } from './notification-settings';
-import { PlanSettings } from './plan-settings';
 import { SoundSettings } from './sound-settings';
 import { SubscriptionSettings } from './subscription-settings';
 
-/**
- * The documents a subscribing app must link. Rows with no URL yet are shown
- * greyed rather than hidden: a settings screen that silently omits the
- * privacy policy looks finished; one that shows it unavailable is a reminder
- * that it is not.
- */
-const LINKS: { label: Key; url: string; icon: IconSvgElement }[] = [
-  { label: 'settings.terms', url: LEGAL.terms, icon: File01Icon },
-  { label: 'settings.privacy', url: LEGAL.privacy, icon: Shield01Icon },
-];
+function Setting({ icon, label, children, onPress }: { icon: IconSvgElement; label: string; children?: ReactNode; onPress?: () => void }) {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <View>
+      <Pressable style={({ pressed }) => [styles.row, pressed && styles.pressed]} accessibilityRole="button"
+        accessibilityState={children ? { expanded } : undefined} onPress={onPress ?? (() => setExpanded(!expanded))}>
+        <HugeiconsIcon icon={icon} size={26} color={colors.text2} strokeWidth={2} />
+        <Text style={styles.name}>{label}</Text>
+        <HugeiconsIcon icon={expanded ? ArrowDown01Icon : ArrowRight01Icon} size={16} color={colors.text3} />
+      </Pressable>
+      {expanded && <View style={styles.panel}>{children}</View>}
+    </View>
+  );
+}
 
 export function SettingsPage() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const [expanded, setExpanded] = useState(false);
-  const language = LANGUAGE_META[useLanguage()].name;
   const t = useT();
+  const danger = accents[useColorScheme()].red.fill;
+  const [remove, setRemove] = useState(false);
+  useSheetRoute('delete-account', remove, '/sheet/delete-account', null, () => setRemove(false));
 
   return (
-    <ScrollView
-      stickyHeaderIndices={[0]}
-      contentInsetAdjustmentBehavior="never"
-      contentContainerStyle={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 20) + 8 }]}>
-      <View style={styles.header}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('common.close')}
-          onPress={() => router.back()}
-          style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
-          <HugeiconsIcon icon={Cancel01Icon} size={23} color={colors.text} strokeWidth={1.9} />
-        </Pressable>
-        <Text style={styles.title} accessibilityRole="header" maxFontSizeMultiplier={TITLE_SCALE}>
-          {t('settings.title')}
-        </Text>
-        <View style={styles.close} />
+    <ScrollView contentInsetAdjustmentBehavior="never" showsVerticalScrollIndicator={false}
+      contentContainerStyle={{ flexGrow: 1, paddingBottom: Math.max(insets.bottom, 20) }}>
+      <AccountBar />
+      <ActivityTabs selected="settings" onSelect={(tab) => {
+        if (tab === 'activity') router.navigate('/progress');
+        if (tab === 'help') router.navigate({ pathname: '/profile', params: { tab } });
+      }} />
+      <View style={styles.body}>
+        <Setting icon={Location01Icon} label={t('home.whereItHurts')} onPress={() => router.push({ pathname: '/relief/where', params: { edit: '1' } })} />
+        <Setting icon={GlobalIcon} label={t('language.title')}><LanguageOptions /></Setting>
+        <Setting icon={PaintBoardIcon} label={t('settings.appearance.title')}><AppearanceSettings /></Setting>
+        <Setting icon={Notification01Icon} label={t('settings.notifications.title')}><NotificationSettings /></Setting>
+        <Setting icon={VolumeHighIcon} label={t('relief.sound')}><SoundSettings /></Setting>
+        <SubscriptionSettings />
+        <Setting icon={UserIcon} label={t('settings.account.title')}>
+          <AccountRow />
+          <EmailSettings />
+          <Row label={t('settings.write')} onPress={() => writeToUs(t)} />
+          <Row label={t('settings.terms')} role="link" onPress={() => void Linking.openURL(LEGAL.terms).catch(() => {})} />
+          <Row label={t('settings.privacy')} role="link" onPress={() => void Linking.openURL(LEGAL.privacy).catch(() => {})} />
+          <Text style={styles.disclaimer}>{t('settings.disclaimer')}</Text>
+        </Setting>
       </View>
-      <AccountRow />
-      <SubscriptionSettings />
-      <View style={styles.language}>
-        <Row
-          icon={GlobalIcon}
-          label={t('language.title')}
-          value={language}
-          expanded={expanded}
-          accessibilityLabel={t('language.a11yLabel', { language })}
-          trailingIcon={expanded ? ArrowDown01Icon : ArrowRight01Icon}
-          onPress={() => setExpanded((open) => !open)}
-        />
-        {expanded && <LanguageOptions />}
-      </View>
-
-      <AppearanceSettings />
-      <CareStreakSwitch />
-      <NotificationSettings />
-      <PlanSettings />
-      <SoundSettings />
-      <EmailSettings />
-
-      <Section>
-        <Row
-          icon={MessageEdit01Icon}
-          label={t('settings.write')}
-          role="link"
-          trailingIcon={ArrowUpRight01Icon}
-          onPress={() => writeToUs(t)}
-        />
-        {LINKS.map((link) => {
-          const ready = link.url.length > 0;
-          return (
-            <Row
-              key={link.label}
-              icon={link.icon}
-              label={t(link.label)}
-              hint={ready ? undefined : t('settings.unpublished')}
-              role="link"
-              trailingIcon={ArrowUpRight01Icon}
-              disabled={!ready}
-              onPress={() => {
-                if (ready) Linking.openURL(link.url).catch(() => {});
-              }}
-            />
-          );
-        })}
-      </Section>
-
-      <Text style={styles.disclaimer}>{t('settings.disclaimer')}</Text>
+      <Pressable style={styles.remove} accessibilityRole="button" onPress={() => setRemove(true)}>
+        <Text style={[styles.destructive, { color: danger }]}>{t('profile.deleteAccount')}</Text>
+      </Pressable>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  sheet: { paddingHorizontal: 22, gap: 22 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.bg,
-    marginHorizontal: -22,
-    paddingHorizontal: 12,
-    paddingTop: 16,
-    paddingBottom: 8,
-    borderBottomColor: colors.separator,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  close: { width: target.min, height: target.min, alignItems: 'center', justifyContent: 'center' },
-  pressed: { opacity: 0.55 },
-  title: { ...fonts.semibold(19, -0.25), color: colors.text, flex: 1, textAlign: 'center' },
-  language: { borderBottomColor: colors.separator, borderBottomWidth: StyleSheet.hairlineWidth },
+  body: { flex: 1, paddingHorizontal: SIDE + 6, paddingTop: 8 },
+  panel: { paddingVertical: 10, gap: 16 },
+  row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 18 },
+  name: { ...fonts.medium(17), color: colors.text, flex: 1 },
+  pressed: { opacity: 0.6 },
   disclaimer: { ...fonts.regular(17), color: colors.text2 },
+  remove: { alignItems: 'center', justifyContent: 'center', minHeight: 48, marginTop: 22 },
+  destructive: fonts.semibold(17),
 });

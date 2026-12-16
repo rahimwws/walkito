@@ -1,101 +1,105 @@
-import { useEffect } from 'react';
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import Animated, { ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
-import Svg, { Circle, Path } from 'react-native-svg';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 
-import { v3MaxScale, v3Motion, v3Palette, v3Pastels, v3Space, v3Type, v3Vivid } from '@/shared/config';
+import { colors, fonts, stepsFor, themes } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
-import { walkingRig } from '@/shared/ui/mascot';
-import { V3Button } from '@/shared/ui/v3/button';
-import { V3Display } from '@/shared/ui/v3/display';
-import { V3MascotStage } from '@/shared/ui/v3/mascot-stage';
-import { V3Body, useV3ScreenTint } from '@/shared/ui/v3/screen';
+import { SIDE, SkipLink, SlabButton, Wash } from '@/shared/ui/ref-kit';
+import { ReplayMask } from '@/shared/ui/replay-mask';
 
 import { sampleResult } from '../../model/sample-care';
 import type { V3StepProps } from '../step-props';
 import { RewardStep } from './reward-step';
 
-const HERO = 240;
-const HERO_SMALL = 160;
-const ENTER_FROM = 40;
-
-export function HandsOnStep(props: V3StepProps) {
-  if (sampleResult(props.answers) === 'stopped') {
-    return <RewardStep {...props} next={() => props.next({ 'hands-on': ['later'] })} />;
+export function HandsOnStep(page: V3StepProps) {
+  if (sampleResult(page.answers) === 'stopped') {
+    return <RewardStep {...page} next={() => page.next({ 'hands-on': ['later'] })} />;
   }
-  return <Invitation {...props} />;
+  return <Invitation start={() => page.next({ 'hands-on': ['yes'] })} skip={() => page.next({ 'hands-on': ['later'] })} />;
 }
 
-function Invitation({ next, busy }: V3StepProps) {
+export function Invitation({ start, skip }: { start: () => void; skip: () => void }) {
   const t = useT();
-  const { height } = useWindowDimensions();
-  const small = height < 740;
-  const size = small ? HERO_SMALL : HERO;
-  useV3ScreenTint('butter', true);
-
-  const reduceMotion = useReducedMotion();
-  const arrive = useSharedValue(reduceMotion ? 1 : 0);
-  useEffect(() => {
-    arrive.value = reduceMotion
-      ? withTiming(1, { duration: v3Motion.timing.fade, reduceMotion: ReduceMotion.Never })
-      : withSpring(1, { ...v3Motion.spring.settle, reduceMotion: ReduceMotion.Never });
-  }, [arrive, reduceMotion]);
-  const walk = useAnimatedStyle(() => ({ opacity: Math.min(arrive.value * 2, 1), transform: [{ translateX: (1 - arrive.value) * ENTER_FROM }] }));
-
+  const { top, bottom } = useSafeAreaInsets();
+  const picture = stepsFor('fascia_stretch')?.[0].image;
   return (
-    <V3Body
-      fadeTo={v3Pastels.butter}
-      contentStyle={styles.content}
-      footer={
-        <>
-          <V3Button label={t('v3.hands.cta')} onPress={() => next({ 'hands-on': ['yes'] })} loading={busy} />
-          <V3Button
-            label={t('sampleCare.later')}
-            variant="ghost"
-            disabled={busy}
-            accessibilityHint={t('sampleCare.optional')}
-            onPress={() => next({ 'hands-on': ['later'] })}
-          />
-        </>
-      }>
-      <View style={styles.hero}>
-        <View style={[styles.disc, styles.discLeft]} />
-        <View style={[styles.disc, styles.discRight]} />
-        <Shapes size={size} />
-        <Animated.View style={walk}>
-          <V3MascotStage rig={walkingRig} size={size} surface={v3Pastels.butter} />
-        </Animated.View>
-      </View>
-      <V3Display text={t('sampleCare.invitation')} align="center" />
-      <Text style={styles.sub} maxFontSizeMultiplier={v3MaxScale.body}>
-        {t('sampleCare.optional')}
-      </Text>
-      <Text style={styles.sub} maxFontSizeMultiplier={v3MaxScale.body}>
-        {t('sampleCare.prep')}
-      </Text>
-    </V3Body>
+    <ReplayMask style={s.screen}>
+      <Wash start={0.35} />
+      <ScrollView
+        contentContainerStyle={[s.screenBody, { paddingTop: top + 2, paddingBottom: Math.max(bottom, 16) }]}
+        showsVerticalScrollIndicator={false}>
+        <SkipLink label={t('onboarding.cta.skip')} onPress={skip} />
+        <View style={s.card}>
+          <Pressable style={s.art} onPress={start} accessible={false}>
+            {picture && <Image source={picture} resizeMode="cover" style={s.image} fadeDuration={0} />}
+            <Svg style={s.arc} width="100%" height={15} viewBox="0 0 100 15" preserveAspectRatio="none">
+              <Path d="M0 15L0 14Q50 -14 100 14L100 15Z" fill={colors.surface} />
+            </Svg>
+          </Pressable>
+          <Text style={s.title} accessibilityRole="header">
+            {t('sampleCare.stretch')}
+          </Text>
+          <Text style={s.meta}>{t('v3.intake.meta')}</Text>
+          <Text style={s.prep}>{t('v3.intake.prep')}</Text>
+          <SlabButton label={t('v3.move.cta')} onPress={start} style={s.start} />
+          <Text style={s.caution}>{t('sampleCare.caution')}</Text>
+          <Pressable style={s.play} onPress={start} accessible={false}>
+            <Svg width={22} height={24} viewBox="0 0 22 24">
+              <Path
+                d="M3 2.6 C3 1.1 4.6 0.2 5.9 1 L20 10.3 C21.2 11.1 21.2 12.9 20 13.7 L5.9 23 C4.6 23.8 3 22.9 3 21.4 Z"
+                fill={themes.light.colors.surface}
+              />
+            </Svg>
+          </Pressable>
+        </View>
+        <View style={s.space} />
+        <View style={s.bubble}>
+          <Text style={s.bubbleText}>{t('sampleCare.optional')}</Text>
+        </View>
+      </ScrollView>
+    </ReplayMask>
   );
 }
 
-/** Four shapes round the mascot: an orange star, a violet star, a blue dot and a green squiggle. Never text. */
-function Shapes({ size }: { size: number }) {
-  const [orange, blue, green, , violet] = v3Vivid;
-  return (
-    <Svg width={size + 140} height={size} viewBox={`0 0 ${size + 140} ${size}`} style={styles.shapes} pointerEvents="none" accessibilityElementsHidden>
-      <Path d="M24 4 L28.4 17.2 L42 17.4 L31 25.6 L35 38.8 L24 30.8 L13 38.8 L17 25.6 L6 17.4 L19.6 17.2 Z" fill={orange} transform="translate(0 24)" />
-      <Path d="M24 4 L28.4 17.2 L42 17.4 L31 25.6 L35 38.8 L24 30.8 L13 38.8 L17 25.6 L6 17.4 L19.6 17.2 Z" fill={violet} transform={`translate(${size + 70} 12) scale(0.72)`} />
-      <Circle cx={size + 100} cy={size * 0.52} r={7} fill={blue} />
-      <Path d="M8 0 C14 -8 20 8 26 0 C32 -8 38 8 44 0" stroke={green} strokeWidth={5} strokeLinecap="round" fill="none" transform={`translate(12 ${size * 0.78})`} />
-    </Svg>
-  );
-}
-
-const styles = StyleSheet.create({
-  content: { alignItems: 'center', justifyContent: 'center', gap: v3Space.lg, paddingTop: v3Space.lg },
-  hero: { alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', paddingTop: v3Space.sm },
-  disc: { position: 'absolute', borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.3)' },
-  discLeft: { width: 240, height: 240, left: -90, top: -20 },
-  discRight: { width: 200, height: 200, right: -90, top: -40 },
-  shapes: { position: 'absolute', top: v3Space.sm },
-  sub: { ...v3Type.body, color: v3Palette.ink, textAlign: 'center', paddingHorizontal: v3Space.sm },
+const s = StyleSheet.create({
+  screen: { flex: 1 },
+  screenBody: { flexGrow: 1 },
+  card: {
+    marginHorizontal: SIDE + 1,
+    marginTop: 11,
+    borderRadius: 22,
+    borderCurve: 'continuous',
+    backgroundColor: colors.surface,
+    overflow: 'hidden',
+  },
+  art: { height: 178, backgroundColor: colors.surface2 },
+  image: { width: '100%', height: 178 },
+  arc: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  play: {
+    position: 'absolute',
+    top: 137,
+    alignSelf: 'center',
+    width: 52,
+    height: 52,
+    borderRadius: 16,
+    borderCurve: 'continuous',
+    backgroundColor: colors.accent,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  title: { ...fonts.semibold(19), lineHeight: 24, textAlign: 'center', color: colors.text, marginTop: 22, marginHorizontal: SIDE },
+  meta: { ...fonts.regular(14), lineHeight: 18, textAlign: 'center', color: colors.text2, marginTop: 6 },
+  prep: { ...fonts.regular(14), lineHeight: 18, textAlign: 'center', color: colors.text2, marginHorizontal: SIDE, marginTop: 6 },
+  start: { marginHorizontal: SIDE, marginTop: 16 },
+  caution: { ...fonts.regular(15), lineHeight: 20, textAlign: 'center', color: colors.text2, marginVertical: 14 },
+  space: { flexGrow: 1, minHeight: 20 },
+  bubble: {
+    marginHorizontal: 24,
+    borderRadius: 20,
+    borderCurve: 'continuous',
+    backgroundColor: colors.surface,
+    paddingHorizontal: 13,
+    paddingVertical: 12,
+  },
+  bubbleText: { ...fonts.regular(18), lineHeight: 24, color: colors.text },
 });

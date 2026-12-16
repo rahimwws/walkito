@@ -55,8 +55,8 @@ export const ONBOARDING_RU = {
   'onboarding.email.password': 'Пароль',
   'onboarding.email.submit': 'Войти',
   'onboarding.email.submitting': 'Входим…',
-  'onboarding.email.createTitle': 'Сохраните план',
-  'onboarding.email.createBlurb': 'Мы пришлём код на почту. План сохранится за этим адресом.',
+  'onboarding.email.createTitle': 'Сохраните прогресс',
+  'onboarding.email.createBlurb': 'Мы отправим код для подтверждения адреса.',
   'onboarding.email.signInBlurb': 'Мы пришлём код для входа на почту.',
   'onboarding.email.sendCode': 'Отправить код',
   'onboarding.email.sending': 'Отправляем…',
@@ -266,10 +266,8 @@ export const ONBOARDING_RU = {
   'onboarding.health.blurb': 'Чтобы план стартовал с того, что вы действительно делали.',
   'onboarding.health.askNamed': 'Расскажите о себе, {name}!',
   'onboarding.health.ask': 'Расскажите о себе!',
-  'onboarding.health.askBlurbAndroid':
-    'Walkito читает шаги, пробежки и сон, чтобы план стартовал с того, что вы действительно делали, а не с того, что собирались.',
-  'onboarding.health.askBlurb':
-    'Walkito читает шаги, энергию и пульс, чтобы план стартовал с того, что вы действительно делали, а не с того, что собирались.',
+  'onboarding.health.askBlurbAndroid': 'Walkito может учитывать ваши шаги, пробежки и сон, чтобы оценить активность.',
+  'onboarding.health.askBlurb': 'Walkito может учитывать ваши шаги, расход энергии и пульс, чтобы оценить активность.',
   'onboarding.health.steps': 'Шаги',
   'onboarding.health.calories': 'Активная энергия',
   'onboarding.health.heartRate': 'Пульс',
@@ -283,7 +281,7 @@ export const ONBOARDING_RU = {
   'onboarding.health.openingAndroid': 'Открываю Health Connect…',
   'onboarding.health.promise': 'Шаги, сон и пробежки остаются на этом телефоне.',
   'onboarding.health.unavailable': 'Здесь Здоровье недоступно - можно продолжить без него.',
-  'onboarding.health.declined': 'Доступ к Здоровью отклонён. План будет работать и без него.',
+  'onboarding.health.declined': 'Нет доступа к Здоровью. Можно продолжить и без него.',
   'onboarding.health.empty':
     'Подключено - данных пока нет. Они появятся, как только вы начнёте двигаться.',
 

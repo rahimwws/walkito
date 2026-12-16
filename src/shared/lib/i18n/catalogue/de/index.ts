@@ -13,6 +13,7 @@ import { DAWN_PROGRESS_DE } from './dawn-progress';
 import { DAWN_OFFER_DE } from './dawn-offer';
 import { PROGRESS_DE } from './progress';
 import { QUICK_DE } from './quick';
+import { RELIEF_DE } from './relief';
 import { PLAYER_DE } from './player';
 import { TESTDAY_DE } from './testday';
 import { WIDGET_DE } from './widget';
@@ -70,6 +71,7 @@ export const de: CatalogueFor<'de'> = {
   ...DAWN_OFFER_DE,
   ...DAWN_PROGRESS_DE,
   ...QUICK_DE,
+  ...RELIEF_DE,
   ...PROFILE_DE,
   ...OFFER_DE,
   ...NOTIFICATIONS_DE,

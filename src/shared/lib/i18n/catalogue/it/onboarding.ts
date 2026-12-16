@@ -46,8 +46,8 @@ export const ONBOARDING_IT = {
   'onboarding.email.password': 'Password',
   'onboarding.email.submit': 'Accedi',
   'onboarding.email.submitting': 'Accesso in corso…',
-  'onboarding.email.createTitle': 'Salva il tuo piano',
-  'onboarding.email.createBlurb': 'Ti mandiamo un codice via email. Il tuo piano resta salvato con questo indirizzo.',
+  'onboarding.email.createTitle': 'Salva i tuoi progressi',
+  'onboarding.email.createBlurb': 'Ti invieremo un codice per confermare il tuo indirizzo email.',
   'onboarding.email.signInBlurb': 'Ti mandiamo un codice via email per accedere.',
   'onboarding.email.sendCode': 'Invia il codice',
   'onboarding.email.sending': 'Invio in corso…',
@@ -257,10 +257,8 @@ export const ONBOARDING_IT = {
   'onboarding.health.blurb': 'Così il tuo piano parte da quello che hai fatto davvero.',
   'onboarding.health.askNamed': 'Aggiornami, {name}!',
   'onboarding.health.ask': 'Aggiornami!',
-  'onboarding.health.askBlurbAndroid':
-    'Walkito legge i tuoi passi, le tue corse e il tuo sonno, così il piano parte da quello che hai fatto davvero - non da quello che volevi fare.',
-  'onboarding.health.askBlurb':
-    'Walkito legge i tuoi passi, l’energia e la frequenza cardiaca, così il piano parte da quello che hai fatto davvero - non da quello che volevi fare.',
+  'onboarding.health.askBlurbAndroid': 'Walkito può leggere i dati su passi, corse e sonno per capire quanto ti muovi.',
+  'onboarding.health.askBlurb': 'Walkito può leggere passi, dispendio energetico e frequenza cardiaca per capire quanto ti muovi.',
   'onboarding.health.steps': 'Passi',
   'onboarding.health.calories': 'Energia attiva',
   'onboarding.health.heartRate': 'Frequenza cardiaca',
@@ -274,7 +272,7 @@ export const ONBOARDING_IT = {
   'onboarding.health.openingAndroid': 'Apertura di Health Connect…',
   'onboarding.health.promise': 'Passi, sonno e corse restano su questo telefono.',
   'onboarding.health.unavailable': 'Salute non è disponibile qui - puoi andare avanti senza.',
-  'onboarding.health.declined': 'L’accesso a Salute è stato negato. Il tuo piano funziona anche senza.',
+  'onboarding.health.declined': 'Accesso a Salute negato. Puoi continuare senza.',
   'onboarding.health.empty': 'Collegato - ancora nessun dato. Si riempirà man mano che ti muovi.',
 
   // ── Watch ────────────────────────────────────────────────────────────────

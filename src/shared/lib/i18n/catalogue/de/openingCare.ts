@@ -10,5 +10,5 @@ export const openingCare = {
   'openingCare.compare': 'Morgen kannst du einen zweiten Wert eintragen und ihn mit dem von heute vergleichen.',
   'openingCare.later': 'Du kannst den Schmerz bei den ersten Schritten auch an einem anderen Morgen bewerten.',
   'openingCare.lighter': 'Dein Plan beginnt mit einer geringeren Belastung.',
-  'openingCare.withoutRating': 'Du kannst deinen Plan auch ohne Schmerzbewertung erstellen.',
+  'openingCare.withoutRating': 'Keine Bewertung nötig.',
 } as const;

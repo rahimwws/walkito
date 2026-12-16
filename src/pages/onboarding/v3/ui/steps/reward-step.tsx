@@ -1,58 +1,49 @@
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import { v3MaxScale, v3Palette, v3Pastels, v3Space, v3Type } from '@/shared/config';
+import { colors, fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
-import { celebrateRig, heartRig, idleRig } from '@/shared/ui/mascot';
-import { V3Button } from '@/shared/ui/v3/button';
-import { V3Display } from '@/shared/ui/v3/display';
-import { V3MascotStage } from '@/shared/ui/v3/mascot-stage';
-import { V3Body, useV3ScreenTint } from '@/shared/ui/v3/screen';
+import { MascotStill, celebrateRig, heartRig, idleRig } from '@/shared/ui/mascot';
 
 import { sampleResult } from '../../model/sample-care';
+import { Action, Interlude, text } from '../question';
 import type { V3StepProps } from '../step-props';
 
-const HERO = 222;
-/** Below this window height (an iPhone SE) the mascot is smaller. */
-const SHORT_WINDOW = 740;
-
-export function RewardStep({ answers, next, busy }: V3StepProps) {
+export function RewardStep(page: V3StepProps) {
   const t = useT();
+  const result = sampleResult(page.answers);
   const { height } = useWindowDimensions();
-  const result = sampleResult(answers);
-  const done = result === 'done';
   const stopped = result === 'stopped';
-  useV3ScreenTint('butter', { full: true });
-
   return (
-    <V3Body
-      masked
-      contentStyle={styles.content}
-      fadeTo={v3Pastels.butter}
-      footer={<V3Button label={t('v3.chrome.next')} onPress={() => next()} loading={busy} />}>
-      <View style={styles.hero}>
-        <V3MascotStage
-          rig={done ? celebrateRig : stopped ? heartRig : idleRig}
-          state={done ? 'celebrate' : 'idle'}
-          paused={!done}
-          size={height < SHORT_WINDOW || stopped ? HERO * 0.75 : HERO}
-          surface={v3Pastels.butter}
+    <Interlude footer={<Action label={t('v3.chrome.next')} onPress={() => page.next()} />}>
+      <View style={s.stage}>
+        <Svg style={s.glow} width="130%" height="175%">
+          <Defs>
+            <RadialGradient id="halo">
+              <Stop offset={0} stopColor={colors.accentSoft} />
+              <Stop offset={1} stopColor={colors.surface} />
+            </RadialGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill="url(#halo)" />
+        </Svg>
+        <MascotStill
+          rig={result === 'done' ? celebrateRig : stopped ? heartRig : idleRig}
+          size={Math.min(242, height * 0.28)}
+          surface={colors.surface}
         />
       </View>
-      <V3Display text={t(`sampleCare.${result}.title`)} align="center" />
-      <Text style={styles.sub} maxFontSizeMultiplier={v3MaxScale.body}>
-        {t(`sampleCare.${result}.body`)}
+      <Text style={[text.title, text.center, s.title]} accessibilityRole="header">
+        {t(`v3.intake.result.${result}`)}
       </Text>
-      {stopped && (
-        <Text style={styles.sub} maxFontSizeMultiplier={v3MaxScale.body}>
-          {t('restCare.safety')}
-        </Text>
-      )}
-    </V3Body>
+      {result !== 'done' && <Text style={s.note}>{t(`sampleCare.${result}.body`)}</Text>}
+      {stopped && <Text style={s.note}>{t('restCare.safety')}</Text>}
+    </Interlude>
   );
 }
 
-const styles = StyleSheet.create({
-  content: { justifyContent: 'center', gap: v3Space.lg },
-  hero: { alignItems: 'center' },
-  sub: { ...v3Type.body, color: v3Palette.ink, textAlign: 'center' },
+const s = StyleSheet.create({
+  stage: { width: '100%', alignItems: 'center', justifyContent: 'center' },
+  glow: { position: 'absolute' },
+  title: { marginTop: 60 },
+  note: { ...fonts.regular(19), lineHeight: 28, textAlign: 'center', color: colors.text2, marginTop: 16 },
 });

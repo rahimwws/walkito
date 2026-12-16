@@ -1,15 +1,16 @@
 import * as Haptics from 'expo-haptics';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, Keyboard, Linking } from 'react-native';
+import { BackHandler, Keyboard, Linking, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import Animated from 'react-native-reanimated';
 
 import { OFFERINGS, collectAdIdentifiers, fetchShelf, purchases, recordAcquisitionSource } from '@/entities/purchase';
 import { setPersonOnce, track, type AcquisitionSource } from '@/shared/lib/analytics';
-import { useT } from '@/shared/lib/i18n';
+import { colors } from '@/shared/config';
 import { useHoldLight } from '@/shared/lib/theme';
 import { requestTracking, trackingStatus } from '@/shared/lib/tracking';
-import { V3Progress } from '@/shared/ui/v3/progress';
-import { V3Header, V3Screen } from '@/shared/ui/v3/screen';
-import { V3StepTransition } from '@/shared/ui/v3/step-transition';
+import { V3StepTransition, useV3StepMotion } from '@/shared/ui/v3/step-transition';
 
 import { parseDevLink } from '../model/dev-link';
 import { finishOnboardingV3 } from '../model/finish';
@@ -24,17 +25,10 @@ import {
   screenIndex,
   screenQuestions,
 } from '../model/intake-screens';
+import { panelsFor, type Panel } from '../model/panels';
 import { loadV3Progress, saveV3Progress } from '../model/progress';
-import {
-  V3_ANSWERS_TRACKED,
-  V3_CHAPTERS,
-  hurts,
-  type V3Answer,
-  type V3Answers,
-  type V3Step,
-  type V3TrackedAnswer,
-} from '../model/steps';
-import { tintOf } from '../model/tint';
+import { V3_ANSWERS_TRACKED, V3_CHAPTERS, type V3Answer, type V3Answers, type V3Step, type V3TrackedAnswer } from '../model/steps';
+import type { V3StepProps } from './step-props';
 import { V3_STEP_VIEWS } from './registry';
 
 async function askTracking(): Promise<void> {
@@ -90,7 +84,6 @@ function reportAnswer(step: V3Step, answers: V3Answers): void {
  */
 export function OnboardingV3Page() {
   useHoldLight();
-  const t = useT();
 
   /** Where a return to the flow lands. Read once, as the screen mounts. */
   const [resumed] = useState(() => {
@@ -98,15 +91,21 @@ export function OnboardingV3Page() {
     if (saved == null) return null;
     const given = resumeAnswers(saved.step, saved.answers);
     const index = resumeScreen(saved.step, given);
-    return index == null ? null : { index, answers: given };
+    return index == null ? null : { index, answers: given, panel: saved.panel };
   });
   const [index, setIndex] = useState(resumed?.index ?? 0);
   const [answers, setAnswers] = useState<V3Answers>(() => resumed?.answers ?? INTAKE_SEED);
+  const [panel, setPanel] = useState<Panel>(() => {
+    const panels = panelsFor(screens[index].key, answers);
+    return panels.find((key) => key === resumed?.panel) ?? panels[0];
+  });
+  const panelRef = useRef(panel);
+  const [startSample, setStartSample] = useState(false);
   const [direction, setDirection] = useState<1 | -1>(1);
   /** The end is under way: the last button shows it. */
   const [busy, setBusy] = useState(false);
   /** The step on screen, which trails the step asked for by the exit. */
-  const [shownKey, setShownKey] = useState<string>(screens[index].key);
+  const [shownKey, setShownKey] = useState<string>(panel);
 
   // The same, ahead of the render that shows them: two taps in one frame, or
   // a tap and then the button, each build on the one before.
@@ -118,7 +117,12 @@ export function OnboardingV3Page() {
 
   const step = screens[index];
 
-  const go = useCallback((to: number, forward: boolean) => {
+  const go = useCallback((to: number, forward: boolean, target?: string) => {
+    const panels = panelsFor(screens[to].key, answersRef.current);
+    const nextPanel = panels.find((key) => key === target) ?? panels[forward ? 0 : panels.length - 1];
+    panelRef.current = nextPanel;
+    setPanel(nextPanel);
+    setStartSample(forward && nextPanel === 'first-move');
     if (screens[to].key !== 'name') Keyboard.dismiss();
     indexRef.current = to;
     setDirection(forward ? 1 : -1);
@@ -131,6 +135,7 @@ export function OnboardingV3Page() {
   }, []);
 
   const setAnswer = useCallback((value: V3Answer, key?: string) => {
+    if (leaving.current || shownRef.current !== panelRef.current) return;
     const next = intakeAnswer(answersRef.current, key ?? screens[indexRef.current].key, value);
     answersRef.current = next;
     setAnswers(next);
@@ -141,12 +146,18 @@ export function OnboardingV3Page() {
       const at = indexRef.current;
       const current = screens[at];
       // A tap on a step that is already on its way out is not for the next one.
-      if (leaving.current || shownRef.current !== current.key) return;
+      if (leaving.current || shownRef.current !== panelRef.current) return;
       let given = answersRef.current;
       if (patch != null) {
         for (const [key, value] of Object.entries(patch)) given = intakeAnswer(given, key, value);
         answersRef.current = given;
         setAnswers(given);
+      }
+      const panels = panelsFor(current.key, given);
+      const following = panels[panels.indexOf(panelRef.current) + 1];
+      if (following && !(panelRef.current === 'toe' && patch?.bunion != null)) {
+        go(at, true, following);
+        return;
       }
       if (!screenAnswered(at, given)) return;
       for (const question of screenQuestions(at, given)) reportAnswer(question, given);
@@ -155,7 +166,9 @@ export function OnboardingV3Page() {
         leaving.current = true;
         setBusy(true);
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        void askTracking().catch(() => undefined).then(() => finishOnboardingV3(given));
+        void askTracking()
+          .catch(() => undefined)
+          .then(() => finishOnboardingV3(given));
         return;
       }
       // That she answered, never the time itself.
@@ -169,6 +182,13 @@ export function OnboardingV3Page() {
   const back = useCallback(() => {
     if (leaving.current) return;
     const given = answersRef.current;
+    const at = indexRef.current;
+    const panels = panelsFor(screens[at].key, given);
+    const previous = panels[panels.indexOf(panelRef.current) - 1];
+    if (previous) {
+      go(at, false, previous);
+      return;
+    }
     let to = stepAfter(screens, indexRef.current, false, given);
     // A screen that moves on by itself is not somewhere to go back to.
     while (to != null && screens[to].noBack === true) to = stepAfter(screens, to, false, given);
@@ -180,7 +200,7 @@ export function OnboardingV3Page() {
   const started = useRef(false);
   const viewed = useRef({ index: -1, keys: new Set<string>() });
   useEffect(() => {
-    if (shownKey !== step.key) return;
+    if (shownKey !== panel) return;
     if (index === 0 && !started.current) {
       started.current = true;
       track('onboarding_started', { flow: 'v3' });
@@ -194,11 +214,15 @@ export function OnboardingV3Page() {
       if (viewed.current.keys.has(question.key)) continue;
       viewed.current.keys.add(question.key);
       track('onboarding_step_viewed', {
-        step: question.key, index: place.at - 1, act: V3_CHAPTERS.indexOf(question.chapter),
-        kind: question.kind, of: place.of, layout: 'grouped',
+        step: question.key,
+        index: place.at - 1,
+        act: V3_CHAPTERS.indexOf(question.chapter),
+        kind: question.kind,
+        of: place.of,
+        layout: 'grouped',
       });
     }
-  }, [index, step.key, shownKey, answers]);
+  }, [index, panel, shownKey, answers]);
 
   // A return to the flow, not a second start.
   useEffect(() => {
@@ -210,8 +234,8 @@ export function OnboardingV3Page() {
   // Kept as it is answered, so leaving is never starting over.
   useEffect(() => {
     if (index === 0) return;
-    saveV3Progress({ step: step.key, answers });
-  }, [index, step.key, answers]);
+    saveV3Progress({ step: step.key, panel, answers });
+  }, [index, step.key, panel, answers]);
 
   // Android's back button is the header's.
   useEffect(() => {
@@ -227,8 +251,8 @@ export function OnboardingV3Page() {
   useEffect(() => {
     if (!__DEV__) return undefined;
     const jump = (key: string) => {
-      const at = screenIndex(key);
-      if (at >= 0 && at !== indexRef.current) go(at, at > indexRef.current);
+      const at = screenIndex(key === 'planMinutes' ? 'planDays' : key);
+      if (at >= 0) go(at, true, key);
     };
     (globalThis as { __onboardingV3?: unknown }).__onboardingV3 = {
       go: jump,
@@ -252,40 +276,17 @@ export function OnboardingV3Page() {
   }, [go, setAnswer]);
 
   const progress = progressOf(screens, index, answers);
-  const canGoBack = index > 0 && !busy && step.noBack !== true;
-  /** The header belongs to the step on screen: it changes at the swap. */
-  const shown = screens.find((candidate) => candidate.key === shownKey) ?? step;
-  const StepView = V3_STEP_VIEWS[step.key === 'tried' && !hurts(answers) ? 'proof-research' : step.key];
-  /** The chapter she is in, from 1, for a screen reader's "Part 2 of 4". */
-  const part = Math.max(progress.chapters.filter((fill) => fill > 0).length, 1);
-
-  const tint = tintOf(shown);
-
   return (
-    <V3Screen
-      tint={tint.pastel}
-      tintFull={tint.full}
-      header={
-        shown.bare === true ? undefined : (
-          <V3Header
-            onBack={canGoBack ? back : undefined}
-            backLabel={t('common.back')}
-            progress={
-              <V3Progress
-                chapters={progress.chapters}
-                accessibilityLabel={t('v3.chrome.progress', { part, total: progress.chapters.length })}
-                stampLabel={t('v3.stamp.a11y')}
-              />
-            }
-          />
-        )
-      }>
-      <V3StepTransition stepKey={step.key} direction={direction} onShown={onShown}>
-        <StepView
-          key={step.key}
+    <KeyboardAvoidingView behavior="padding" style={styles.screen}>
+      <StatusBar style="dark" />
+      <V3StepTransition stepKey={panel} direction={direction} onShown={onShown}>
+        <PanelView
+          key={panel}
+          panel={panel}
+          startSample={startSample}
           step={step}
           answers={answers}
-          answer={answers[step.key]}
+          answer={answers[panel]}
           setAnswer={setAnswer}
           next={next}
           back={back}
@@ -295,6 +296,20 @@ export function OnboardingV3Page() {
           position={{ at: progress.at, of: progress.of }}
         />
       </V3StepTransition>
-    </V3Screen>
+    </KeyboardAvoidingView>
   );
 }
+
+function PanelView(props: V3StepProps) {
+  const motion = useV3StepMotion();
+  const StepView = V3_STEP_VIEWS[props.panel];
+  return (
+    <Animated.View style={[styles.screen, motion]}>
+      <StepView {...props} />
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.surface },
+});

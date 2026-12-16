@@ -12,6 +12,7 @@
  */
 
 import type { Key } from '@/shared/lib/i18n';
+import { containsPoint } from './leg-anatomy';
 
 export type LegZone =
   | 'calf'
@@ -144,6 +145,7 @@ export function zoneAt(px: number, py: number, size: { width: number; height: nu
   let best: LegZone | null = null;
   let bestDistance = Number.POSITIVE_INFINITY;
   for (const zone of PAIN_ZONES) {
+    if (containsPoint(zone, vx, vy)) return zone;
     const centre = ZONE_CENTRES[zone];
     if (centre == null) continue;
     const distance = Math.hypot(centre.x - vx, centre.y - vy);

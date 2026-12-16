@@ -16,7 +16,7 @@ export const JOURNEY_PT = {
   'onboarding.intro.ctaStart': 'Vamos começar',
   'onboarding.intro.haveAccount': 'Já tem uma conta? Entre',
   'onboarding.signIn.title': 'Que bom te ver de novo',
-  'onboarding.signIn.blurb': 'Entre na conta em que seu plano está salvo.',
+  'onboarding.signIn.blurb': 'Entre para ver seu progresso.',
   'onboarding.signIn.apple': 'Continuar com a Apple',
   'onboarding.signIn.google': 'Continuar com o Google',
   'onboarding.signIn.email': 'Usar e-mail',
@@ -258,7 +258,7 @@ export const JOURNEY_PT = {
   'setup.save.deferredNote': 'Não deu para entrar agora. Vamos pedir de novo na próxima vez que você abrir o Walkito.',
   // After the purchase, for anyone with no address on file: the welcome and
   // the first fortnight's emails go to it.
-  'setup.email.title': 'Enviar seu plano para o seu email?',
+  'setup.email.title': 'Receber dicas para os pés por e-mail?',
   'setup.email.placeholder': 'voce@exemplo.com',
   'setup.email.note': 'Opcional. Alguns emails curtos nas duas primeiras semanas.',
   'setup.email.send': 'Enviar',

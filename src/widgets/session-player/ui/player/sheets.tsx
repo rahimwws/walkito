@@ -28,7 +28,9 @@ import { colors, fonts, stepsFor, themed } from '@/shared/config';
 import { useT, type Key } from '@/shared/lib/i18n';
 import { Action } from '@/shared/ui/dawn';
 import { MotionStage, type Target } from '@/shared/ui/motion-stage';
+import { SIDE, SlabButton } from '@/shared/ui/ref-kit';
 import { REPLAY_MASK } from '@/shared/ui/replay-mask';
+import { ExerciseThumbnail } from '@/shared/ui/step-photos';
 
 import { COUNT_IN_TICK_MS } from '../../model/count-in';
 import { GUTTER, Rule, TITLE_SCALE, TextAction, dawnType } from './dawn-parts';
@@ -48,6 +50,7 @@ function Sheet({
   children,
   footer,
   bleed = false,
+  floating = false,
 }: {
   visible: boolean;
   onClose?: () => void;
@@ -55,6 +58,8 @@ function Sheet({
   footer?: ReactNode;
   /** The first child runs to the sheet's top edge and sides. */
   bleed?: boolean;
+  /** A card inset from the edges, as Alan's, rather than a sheet from the bottom. */
+  floating?: boolean;
 }) {
   const t = useT();
   const insets = useSafeAreaInsets();
@@ -93,27 +98,40 @@ function Sheet({
       {onClose != null && (
         <Pressable accessibilityRole="button" accessibilityLabel={t('widgets.painClose')} style={styles.fill} onPress={onClose} />
       )}
-      <Animated.View style={[styles.card, { paddingBottom: Math.max(insets.bottom, 16) }, card]} accessibilityViewIsModal>
-        <ScrollView bounces={false} showsVerticalScrollIndicator={false} contentContainerStyle={[styles.cardBody, bleed && styles.cardBleed]}>
+      <Animated.View
+        style={[styles.card, floating ? [styles.floating, { bottom: Math.max(insets.bottom, 16) }] : { paddingBottom: Math.max(insets.bottom, 16) }, card]}
+        accessibilityViewIsModal>
+        <ScrollView bounces={false} showsVerticalScrollIndicator={false} contentContainerStyle={[styles.cardBody, bleed && styles.cardBleed, floating && styles.floatingBody]}>
           {children}
         </ScrollView>
-        {footer != null && <View style={styles.footer}>{footer}</View>}
+        {footer != null && <View style={[styles.footer, floating && styles.floatingFooter]}>{footer}</View>}
       </Animated.View>
     </View>
   );
 }
 
-export function RestCareSheet({ visible, onFinish }: { visible: boolean; onFinish: () => void }) {
+/**
+ * "It hurts": Alan's card over the paused player. Stop here, the one safety
+ * sentence, the move it stopped on, and Finish and rest.
+ */
+export function RestCareSheet({ visible, onFinish, exerciseId, pausedAt }: { visible: boolean; onFinish: () => void; exerciseId: string | null; pausedAt: string }) {
   const t = useT();
+  const exercise = exerciseId != null && EXERCISES_BY_ID[exerciseId] != null ? exerciseById(exerciseId) : null;
   return (
-    <Sheet visible={visible} footer={<Action label={t('restCare.finish')} onPress={onFinish} />}>
-      <Text style={styles.title} maxFontSizeMultiplier={TITLE_SCALE} accessibilityRole="header" accessibilityLiveRegion="assertive">
+    <Sheet visible={visible} floating footer={<SlabButton label={t('restCare.finish')} onPress={onFinish} style={styles.cardButton} />}>
+      <Text style={styles.stopTitle} maxFontSizeMultiplier={TITLE_SCALE} accessibilityRole="header" accessibilityLiveRegion="assertive">
         {t('restCare.stop')}
       </Text>
-      <Text style={styles.restBody}>{t('restCare.rest')}</Text>
-      <Text style={styles.body}>{t('restCare.safety')}</Text>
-      <Rule />
-      <Text style={styles.body}>{t('restCare.history')}</Text>
+      <Text style={styles.stopLine}>{t('relief.stop.line')}</Text>
+      {exercise != null && (
+        <View style={styles.stopMove}>
+          <ExerciseThumbnail exerciseId={exercise.id} width={56} />
+          <View style={styles.stopMoveText}>
+            <Text style={styles.stopMoveTitle} numberOfLines={1}>{exercise.title}</Text>
+            <Text style={styles.stopMoveMeta}>{t('relief.stop.paused', { time: pausedAt })}</Text>
+          </View>
+        </View>
+      )}
     </Sheet>
   );
 }
@@ -435,16 +453,6 @@ export function InfoSheet({ visible, active, reduced, exerciseId, width, side, o
         <Text maxFontSizeMultiplier={TITLE_SCALE} accessibilityRole="header" style={[styles.header, styles.infoTitle]}>
           {exercise.title}
         </Text>
-        {illustrated && !reduced && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('player.coach.replay')}
-            style={({ pressed }) => [styles.replay, pressed && styles.pressed]}
-            onPress={replay}>
-            <HugeiconsIcon icon={RepeatIcon} size={20} color={colors.accent} strokeWidth={2} />
-            <Text style={styles.replayText}>{t('player.coach.replayShort')}</Text>
-          </Pressable>
-        )}
       </View>
       {illustrated ? (
         <View>
@@ -454,14 +462,17 @@ export function InfoSheet({ visible, active, reduced, exerciseId, width, side, o
               accessibilityRole="button"
               accessibilityState={{ selected: i === index }}
               onPress={() => setReplay({ demo: null, position: i })}
-              style={({ pressed }) => [styles.poseRow, pressed && styles.pressed]}>
-              <Text style={[styles.poseIndex, i === index && styles.poseIndexOn]}>{i + 1}</Text>
+              style={({ pressed }) => [styles.poseRow, pressed && styles.pressed]}
+              onLongPress={replay}>
+              <View style={[styles.poseIndex, i === index && styles.poseIndexOn]}>
+                <Text style={[styles.poseNumber, i === index && styles.poseNumberOn]}>{i + 1}</Text>
+              </View>
               <Text style={styles.rowText}>{t(pose.cueKey)}</Text>
             </Pressable>
           ))}
         </View>
       ) : <StepList steps={steps?.map((step) => t(step.cueKey)) ?? stepsOf(exercise.cue)} />}
-      <Action label={t('common.close')} onPress={onClose} />
+      <SlabButton label={t('common.close')} onPress={onClose} style={styles.close} />
     </Sheet>
   );
 }
@@ -502,6 +513,10 @@ const styles = StyleSheet.create({
   footer: { paddingHorizontal: GUTTER, paddingTop: 12 },
   restBody: { ...fonts.semibold(19, -0.25), color: colors.text },
   cardBleed: { paddingTop: 0 },
+  floating: { left: SIDE, right: SIDE, borderRadius: 24, paddingBottom: 16 },
+  floatingBody: { paddingHorizontal: 16, paddingTop: 24 },
+  floatingFooter: { paddingHorizontal: 16 },
+  cardButton: { height: 48, minHeight: 48 },
   title: { ...dawnType.title, color: colors.text },
   header: { ...dawnType.header, color: colors.text, marginTop: 4 },
   body: { ...dawnType.body, color: colors.text2 },
@@ -534,8 +549,17 @@ const styles = StyleSheet.create({
   replay: { maxWidth: '45%', minHeight: 48, flexDirection: 'row', gap: 6, alignItems: 'center' },
   replayText: { ...dawnType.bodyStrong, color: colors.accent, flexShrink: 1 },
   poseRow: { flexDirection: 'row', minHeight: 52, paddingVertical: 6, gap: 12, alignItems: 'center' },
-  poseIndex: { ...fonts.semibold(17), color: colors.text, backgroundColor: colors.surface2, width: 32, textAlign: 'center', lineHeight: 32, overflow: 'hidden', borderRadius: 16 },
-  poseIndexOn: { color: colors.onAccent, backgroundColor: colors.accent },
+  poseIndex: { width: 32, height: 32, borderRadius: 9, borderCurve: 'continuous', backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
+  poseIndexOn: { backgroundColor: colors.accent },
+  poseNumber: { ...fonts.semibold(17), color: colors.accent },
+  poseNumberOn: { color: colors.onAccent },
+  close: { marginTop: 8 },
+  stopTitle: { ...fonts.semibold(24), lineHeight: 32, color: colors.text },
+  stopLine: { ...fonts.regular(17), lineHeight: 24, color: colors.text2 },
+  stopMove: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  stopMoveText: { flex: 1, gap: 2 },
+  stopMoveTitle: { ...fonts.semibold(17), color: colors.text },
+  stopMoveMeta: { ...fonts.regular(17), color: colors.text2 },
   steps: { gap: 0 },
   step: { flexDirection: 'row', gap: 16, alignItems: 'stretch' },
   stepRail: { width: 12, alignItems: 'center', paddingTop: 8 },

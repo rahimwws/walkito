@@ -13,6 +13,7 @@ import { DAWN_PROGRESS_IT } from './dawn-progress';
 import { DAWN_OFFER_IT } from './dawn-offer';
 import { PROGRESS_IT } from './progress';
 import { QUICK_IT } from './quick';
+import { RELIEF_IT } from './relief';
 import { PLAYER_IT } from './player';
 import { TESTDAY_IT } from './testday';
 import { WIDGET_IT } from './widget';
@@ -70,6 +71,7 @@ export const it: CatalogueFor<'it'> = {
   ...DAWN_OFFER_IT,
   ...DAWN_PROGRESS_IT,
   ...QUICK_IT,
+  ...RELIEF_IT,
   ...PROFILE_IT,
   ...OFFER_IT,
   ...NOTIFICATIONS_IT,

@@ -1,42 +1,26 @@
+import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
+import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import Animated, {
-  Easing,
-  ReduceMotion,
-  runOnJS,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import { useEffect, useState } from 'react';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { Easing, ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import {
-  IN_SESSION_STOP_PAIN,
-  addDays,
-  dayNumberFor,
-  exerciseById,
-  fromDateKey,
-  noteInSessionPain,
-  planWeekOf,
-  programState,
-  stepBackAfterSession,
-  todayKey,
-  useNextSession,
-  type DayType,
-} from '@/entities/program';
-import { CareWeek } from '@/features/care-week';
-import { colors, fonts } from '@/shared/config';
-import { useLanguage, useT, type Key } from '@/shared/lib/i18n';
+import { todayKey } from '@/entities/program';
+import { rateRelief, type Feeling } from '@/entities/relief';
+import { colors, fonts, stepsFor } from '@/shared/config';
+import { useT, type Key } from '@/shared/lib/i18n';
 import { holdReview } from '@/shared/lib/review';
-import { Action, Feeling, Landscape } from '@/shared/ui/dawn';
+import { useTokens } from '@/shared/lib/theme';
+import { MascotStill, celebrateRig } from '@/shared/ui/mascot';
+import { SIDE, SkipLink, SlabButton, Wash } from '@/shared/ui/ref-kit';
 
 import type { Feel } from '../../model/feel';
-import { alreadyRecorded, rememberFeedback } from '../../model/session-done';
+import { rememberFeedback } from '../../model/session-done';
 import { showFinishCare } from '../../model/tomorrow-care';
-import { TITLE_SCALE, TextButton, ink } from './kit';
-import { NotifyAsk } from './notify-ask';
-import { PainSheet } from './sheets';
+import { TITLE_SCALE } from './kit';
+import { NotifyScreen } from './notify-screen';
 
 export type DoneProps = {
   visible: boolean;
@@ -45,14 +29,16 @@ export type DoneProps = {
   sets: number;
   /** The session at the plan's dose, in whole minutes. */
   minutes: number;
-  /** The plan day just done, for the day path; a routine has none. */
+  /** The moves done, in order, for the path on the rating screen. */
+  exerciseIds?: readonly string[];
+  /** The plan day just done; a routine has none. */
   dayNumber?: number | null;
   /** The development preview: every answer goes nowhere. */
   preview?: boolean;
   /** Stopped on a pain report rather than run to the end. */
   early?: boolean;
   partial?: boolean;
-  /** Ask how it felt. */
+  /** Ask how the foot feels now. */
   feedback?: boolean;
   dayOne?: boolean;
   /** When the session began, epoch ms. See alreadyRecorded. */
@@ -60,71 +46,41 @@ export type DoneProps = {
   onClose: () => void;
 };
 
-/**
- * The four answers, in the order they are read. What the plan stores for each
- * is in `model/feel.ts`: "It hurt" is a hard session as far as the dose is
- * concerned; "Hard" keeps the level, as "Just right" does, since effort near
- * the limit is what the work is meant to reach.
- */
-const FEELS: readonly { feel: Feel; label: Key }[] = [
-  { feel: 'easy', label: 'sessionDone.feel.easy' },
-  { feel: 'right', label: 'sessionDone.feel.right' },
-  { feel: 'hard', label: 'sessionDone.feel.hard' },
-  { feel: 'hurt', label: 'sessionDone.feel.hurt' },
+/** Worse, the same, better: three stops on Alan's line, in reading order. */
+const FEELINGS: readonly { feeling: Feeling; label: Key; feel: Feel }[] = [
+  { feeling: 'worse', label: 'relief.rate.worse', feel: 'hurt' },
+  { feeling: 'same', label: 'relief.rate.same', feel: 'right' },
+  { feeling: 'better', label: 'relief.rate.better', feel: 'right' },
 ];
-
-/** The kind of work a day is, in the words the plan uses for it. */
-const KIND_LABEL: Partial<Record<DayType, Key>> = {
-  strength: 'pages.program.kindStrength',
-  mobility: 'pages.program.kindMobility',
-  balance: 'pages.program.kindBalance',
-  recovery: 'pages.program.kindRecovery',
-  test: 'testday.intro.title',
-};
 
 const IN_MS = 260;
 const OUT_MS = 200;
 
-export function Done({
-  visible,
-  moves,
-  minutes,
-  dayNumber = null,
-  preview = false,
-  early = false,
-  partial = false,
-  feedback = false,
-  dayOne = false,
-  startedAt,
-  onClose,
-}: DoneProps) {
+type Phase = 'did' | 'rate' | 'notify';
+
+/**
+ * The end of a session, as Alan ends one: "You did it" over the mascot, then
+ * how the foot feels now on a three-stop line, then (after a first session
+ * that leads to tomorrow) the morning reminder.
+ */
+export function Done({ visible, moves, minutes, exerciseIds = [], preview = false, early = false, partial = false, feedback = false, dayOne = false, startedAt, onClose }: DoneProps) {
   const t = useT();
-  const language = useLanguage();
   const insets = useSafeAreaInsets();
-  const { width, height, fontScale } = useWindowDimensions();
-  const large = width < 360 || fontScale > 1.15;
-  const upcoming = useNextSession();
   const care = showFinishCare({ moves, early, preview });
-  const compact = care && height < 740;
-  const landscapeHeight = Math.round(Math.min(height * 0.24, width * 0.45));
   const [mounted, setMounted] = useState(false);
-  const [picked, setPicked] = useState<Feel | null>(null);
-  const [askingPain, setAskingPain] = useState(false);
-  const [easier, setEasier] = useState(false);
+  const [phase, setPhase] = useState<Phase>('did');
+  const [picked, setPicked] = useState<Feeling>('same');
   const fade = useSharedValue(0);
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const today = todayKey();
 
   useEffect(() => {
     if (visible) {
       setMounted(true);
-      setPicked(null);
-      setEasier(false);
+      setPhase('did');
+      setPicked('same');
       if (care && !partial) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       fade.value = withTiming(1, { duration: IN_MS, easing: Easing.out(Easing.cubic), reduceMotion: ReduceMotion.System });
       return;
     }
-    setAskingPain(false);
     fade.value = withTiming(0, { duration: OUT_MS, easing: Easing.in(Easing.cubic), reduceMotion: ReduceMotion.System }, (finished) => {
       if (finished) runOnJS(setMounted)(false);
     });
@@ -136,176 +92,186 @@ export function Done({
   const hostStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
   if (!mounted) return null;
 
-  /** Out of the pain question, the safety line under "It hurt" is what to read next. */
-  const closePain = () => {
-    setAskingPain(false);
-    setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 250);
-  };
-
-  const reportPain = (score: number) => {
-    closePain();
-    if (preview) return;
-    if (!alreadyRecorded(startedAt)) noteInSessionPain(score);
-    if (score >= IN_SESSION_STOP_PAIN) {
-      stepBackAfterSession();
-      setEasier(true);
+  const rates = feedback && !early && moves > 0;
+  const afterRate = () => (care ? setPhase('notify') : onClose());
+  const afterDid = () => (rates ? setPhase('rate') : afterRate());
+  const rate = () => {
+    if (!preview) {
+      rateRelief(picked, todayKey(startedAt), startedAt, exerciseIds);
+      rememberFeedback(FEELINGS.find((entry) => entry.feeling === picked)?.feel ?? 'right', startedAt);
     }
+    afterRate();
   };
-
-  const makeEasier = () => {
-    if (!preview) stepBackAfterSession();
-    setEasier(true);
-  };
-
-  const date = new Intl.DateTimeFormat(language, { day: 'numeric', month: 'long' }).format(new Date(startedAt));
-  const pendingToday = care && !dayOne && dayNumber === dayNumberFor(programState(), today);
-  const next = pendingToday && upcoming?.date === today
-    ? planWeekOf(today).days.find((day) => day.date > today && day.type !== 'rest')
-      ?? planWeekOf(addDays(today, 7)).days.find((day) => day.type !== 'rest')
-    : upcoming?.day;
-  const nextLine =
-    next != null && next.date > today
-      ? t('sessionDone.nextOn', {
-          day: new Intl.DateTimeFormat(language, { weekday: 'long', day: 'numeric', month: 'short' }).format(fromDateKey(next.date)),
-        })
-      : null;
-  const nextKind = next == null ? undefined : KIND_LABEL[next.type];
-  const nextNew = next?.exercises.find((e) => e.isNew === true);
-  const nextDay =
-    dayNumber == null || next == null || next.date <= today
-      ? null
-      : dayNumberFor(programState(), next.date);
 
   return (
     <Animated.View style={[styles.host, hostStyle]}>
-      <ScrollView
-        ref={scroll}
-        contentContainerStyle={[styles.body, care && styles.careBody, compact && styles.compactBody]}
-        showsVerticalScrollIndicator={false}>
-        <Landscape
-          width={width}
-          height={landscapeHeight}
-          evening={new Date().getHours() >= 17}
-          style={[
-            styles.art,
-            care && { flexGrow: 1, height: Math.min(landscapeHeight, Math.ceil(width * 0.235)), maxHeight: landscapeHeight },
-          ]}
-        />
-        <View style={styles.head}>
-          <Text style={styles.date} maxFontSizeMultiplier={TITLE_SCALE}>
-            {early || moves === 0 ? date : t('tomorrowCare.summary', { date, minutes })}
-          </Text>
-          <Text maxFontSizeMultiplier={TITLE_SCALE} accessibilityRole="header" style={styles.title}>
-            {early ? t('widgets.sessionStoppedTitle') : partial || moves === 0 ? t('sessionDone.progress.label') : t('sessionDone.complete')}
-          </Text>
-          {early && <Text style={styles.lead}>{t('widgets.sessionStoppedBlurb')}</Text>}
-        </View>
-        {care && <CareWeek pendingToday={todayKey(startedAt) === today} />}
-        {feedback && !early && moves > 0 && (
-          <View style={[styles.section, compact && styles.compactSection]}>
-            <Text maxFontSizeMultiplier={TITLE_SCALE} accessibilityRole="header" style={styles.question}>
-              {t('sessionDone.feel.question')}
+      {phase === 'did' && (
+        <View style={[styles.fill, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) }]}>
+          <View style={styles.hero}>
+            <Glow />
+            <MascotStill rig={celebrateRig} size={230} />
+          </View>
+          <View style={styles.didText}>
+            <Text style={styles.didTitle} accessibilityRole="header" maxFontSizeMultiplier={TITLE_SCALE}>
+              {early ? t('widgets.sessionStoppedTitle') : t('relief.done.title')}
             </Text>
-            <View style={styles.options} accessibilityRole="radiogroup" accessibilityLabel={t('sessionDone.feel.question')}>
-              {FEELS.map((entry, i) => {
-                const on = picked === entry.feel;
-                return (
-                  <Pressable
-                    key={entry.feel}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: on }}
-                    onPress={() => {
-                      void Haptics.selectionAsync();
-                      setPicked(entry.feel);
-                      if (!preview) rememberFeedback(entry.feel, startedAt);
-                      if (entry.feel === 'hurt') setAskingPain(true);
-                    }}
-                    style={({ pressed }) => [
-                      styles.option,
-                      compact && styles.compactOption,
-                      large ? styles.optionFull : styles.optionHalf,
-                      on && styles.optionOn,
-                      pressed && styles.pressed,
-                    ]}>
-                    <Feeling index={i} size={compact ? 32 : 38} />
-                    <Text style={styles.optionText}>{t(entry.label)}</Text>
-                  </Pressable>
-                );
-              })}
+            <Text style={styles.didLine}>{early ? t('widgets.sessionStoppedBlurb') : t('relief.done.minutes', { minutes })}</Text>
+          </View>
+          <SlabButton label={t('onboarding.cta.next')} onPress={afterDid} style={styles.bottomButton} />
+        </View>
+      )}
+
+      {phase === 'rate' && (
+        <View style={[styles.fill, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) }]}>
+          <Wash top from={0.36} />
+          <SkipLink label={t('onboarding.cta.skip')} onPress={afterRate} />
+          <Path ids={exerciseIds} title={t('sessionDone.complete')} />
+          <View style={styles.rateCard}>
+            <Text style={styles.question} accessibilityRole="header" maxFontSizeMultiplier={TITLE_SCALE}>
+              {t('relief.rate.question')}
+            </Text>
+            <Text style={styles.value} accessibilityLiveRegion="polite">
+              {t(FEELINGS.find((entry) => entry.feeling === picked)?.label ?? 'relief.rate.same')}
+            </Text>
+            <Stops picked={picked} onPick={setPicked} />
+            <View style={styles.ends}>
+              <Text style={styles.end}>{t('relief.rate.worse')}</Text>
+              <Text style={styles.end}>{t('relief.rate.better')}</Text>
             </View>
-            {picked != null && picked !== 'hurt' && (
-              <Text style={styles.ack} accessibilityLiveRegion="polite">
-                {picked === 'right' || picked === 'hard' ? t('player.feedback.keeps') : t('player.feedback.adjusts')}
-              </Text>
-            )}
-            {picked === 'hurt' && (
-              <View style={[styles.card, styles.safety]}>
-                <Text style={styles.safetyText}>{t('player.painRule.body')}</Text>
-                {easier ? (
-                  <Text style={styles.ack} accessibilityLiveRegion="polite">
-                    {t('sessionDone.easierDone')}
-                  </Text>
-                ) : (
-                  <TextButton label={t('sessionDone.easier')} onPress={makeEasier} style={styles.easier} />
-                )}
-              </View>
-            )}
+            {picked === 'worse' && <Text style={styles.safety}>{t('player.painRule.body')}</Text>}
+            <SlabButton label={t('player.cta.done')} onPress={rate} style={styles.cardButton} />
           </View>
-        )}
+        </View>
+      )}
 
-        {care && visible && picked !== 'hurt' && <NotifyAsk dayOne={dayOne} />}
-        {care && !dayOne && picked !== 'hurt' && nextLine != null && (
-          <View style={[styles.card, styles.next]} accessible>
-            {nextDay != null && nextDay > 0 && (
-              <Text style={styles.nextTitle}>
-                {nextNew != null
-                  ? t('sessionDone.path.newMove', { day: nextDay, move: exerciseById(nextNew.id).title })
-                  : nextKind != null
-                    ? t('tomorrowCare.nextKind', { day: nextDay, kind: t(nextKind) })
-                    : t('sessionDone.path.day', { day: nextDay })}
-              </Text>
-            )}
-            <Text style={styles.lead}>{nextLine}</Text>
-          </View>
-        )}
-      </ScrollView>
-
-      <View style={[styles.dock, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-        <Action label={t('player.cta.done')} onPress={onClose} />
-      </View>
-
-      <PainSheet visible={visible && askingPain} after onPick={reportPain} onCancel={closePain} />
+      {phase === 'notify' && <NotifyScreen dayOne={dayOne} onDone={onClose} />}
     </Animated.View>
   );
 }
 
+/** The soft round light behind Alan's bear. */
+function Glow() {
+  const tokens = useTokens();
+  return (
+    <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Defs>
+        <RadialGradient id="glow" cx="50%" cy="50%" r="50%">
+          <Stop offset={0} stopColor={tokens.colors.accentSoft} stopOpacity={1} />
+          <Stop offset={0.75} stopColor={tokens.colors.accentSoft} stopOpacity={0.6} />
+          <Stop offset={1} stopColor={tokens.colors.accentSoft} stopOpacity={0} />
+        </RadialGradient>
+      </Defs>
+      <Rect x={0} y={0} width="100%" height="100%" fill="url(#glow)" />
+    </Svg>
+  );
+}
+
+/** The moves just done down a dashed line, each ticked, the first named. */
+function Path({ ids, title }: { ids: readonly string[]; title: string }) {
+  const shown = ids.slice(0, 2);
+  return (
+    <View style={styles.path} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {shown.map((id, index) => {
+        const still = stepsFor(id)?.find((pose) => pose.image != null)?.image;
+        return (
+          <View key={`${id}-${index}`} style={styles.pathRow}>
+            {index > 0 && <View style={styles.dash} />}
+            <View style={styles.thumb}>{still != null && <Image source={still} resizeMode="cover" style={styles.thumbImage} fadeDuration={0} />}</View>
+            <View style={styles.tick}>
+              <HugeiconsIcon icon={Tick02Icon} size={18} color={colors.onTone} strokeWidth={3} />
+            </View>
+            {index === 0 && (
+              <Text style={styles.pathTitle} maxFontSizeMultiplier={TITLE_SCALE}>
+                {title}
+              </Text>
+            )}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+function Stops({ picked, onPick }: { picked: Feeling; onPick: (feeling: Feeling) => void }) {
+  const t = useT();
+  const at = FEELINGS.findIndex((entry) => entry.feeling === picked);
+  return (
+    <View style={styles.stops} accessibilityRole="radiogroup">
+      <View style={styles.line}>
+        <View style={[styles.lineOn, { width: `${at * 50}%` }]} />
+      </View>
+      {FEELINGS.map((entry, index) => (
+        <Pressable
+          key={entry.feeling}
+          accessibilityRole="radio"
+          accessibilityLabel={t(entry.label)}
+          accessibilityState={{ selected: index === at }}
+          onPress={() => {
+            void Haptics.selectionAsync();
+            onPick(entry.feeling);
+          }}
+          style={[styles.stop, { left: `${index * 50}%` }]}>
+          <View style={[styles.dot, index === at && styles.knob, index < at && styles.dotOn]} />
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+const THUMB = 72;
+const STOP_HIT = 44;
+
 const styles = StyleSheet.create({
-  host: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 100, backgroundColor: ink.canvas },
-  body: { paddingHorizontal: 24, alignItems: 'stretch', gap: 12, paddingBottom: 16 },
-  careBody: { flexGrow: 1, gap: 8, paddingBottom: 8 },
-  compactBody: { gap: 6, paddingBottom: 6 },
-  art: { marginHorizontal: -24 },
-  pressed: { opacity: 0.6 },
-  card: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.separator },
-  head: { gap: 4 },
-  date: { ...fonts.medium(17), color: ink.grey },
-  title: { ...fonts.bold(31, -0.85), color: ink.text },
-  lead: { ...fonts.regular(17), color: ink.grey },
-  section: { gap: 8, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.separator },
-  compactSection: { gap: 4, paddingTop: 6 },
-  question: { ...fonts.bold(22, -0.4), color: ink.text },
-  options: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
-  option: { minHeight: 70, paddingVertical: 8, alignItems: 'center', borderRadius: 18, gap: 5 },
-  compactOption: { minHeight: 64, paddingVertical: 4 },
-  optionHalf: { flexBasis: '22%', flexGrow: 1 },
-  optionFull: { flexBasis: '46%', flexGrow: 1 },
-  optionOn: { backgroundColor: colors.accentSoft },
-  optionText: { ...fonts.medium(17, -0.15), color: ink.text, textAlign: 'center' },
-  ack: { ...fonts.regular(17), color: ink.grey, paddingHorizontal: 4 },
-  safety: { padding: 18, gap: 4 },
-  safetyText: { ...fonts.regular(19), color: ink.text },
-  easier: { alignSelf: 'flex-start', paddingHorizontal: 0 },
-  next: { gap: 4, paddingTop: 12 },
-  nextTitle: { ...fonts.bold(19), color: ink.text },
-  dock: { paddingHorizontal: 24, paddingTop: 8, backgroundColor: ink.canvas },
+  host: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 100, backgroundColor: colors.surface },
+  fill: { flex: 1 },
+  hero: { marginTop: 50, height: 385, alignItems: 'center', justifyContent: 'center', marginHorizontal: -8 },
+  didText: { paddingHorizontal: 28, gap: 12, alignItems: 'center' },
+  didTitle: { ...fonts.semibold(24), color: colors.text, textAlign: 'center' },
+  didLine: { ...fonts.regular(17), lineHeight: 28, color: colors.text2, textAlign: 'center' },
+  bottomButton: { position: 'absolute', left: SIDE, right: SIDE, bottom: 34 },
+  path: { paddingLeft: 45, paddingTop: 100, gap: 0 },
+  pathRow: { height: THUMB, marginBottom: 111, flexDirection: 'row', alignItems: 'center' },
+  dash: { position: 'absolute', left: THUMB / 2, top: -111, height: 111, borderLeftWidth: 2, borderStyle: 'dashed', borderColor: colors.separator },
+  thumb: { width: THUMB, height: THUMB, borderRadius: 16, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: colors.surface2 },
+  thumbImage: { width: THUMB, height: THUMB },
+  tick: {
+    position: 'absolute',
+    left: THUMB - 16,
+    top: -14,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.good,
+    borderWidth: 3,
+    borderColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pathTitle: { ...fonts.semibold(22), color: colors.text, marginLeft: 40, flex: 1, alignSelf: 'flex-start', marginTop: -10 },
+  rateCard: {
+    position: 'absolute',
+    left: SIDE,
+    right: SIDE,
+    bottom: 34,
+    borderRadius: 24,
+    borderCurve: 'continuous',
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.separator,
+    padding: 16,
+    paddingTop: 20,
+  },
+  question: { ...fonts.semibold(22), lineHeight: 32, color: colors.text },
+  value: { ...fonts.regular(17), color: colors.text2, textAlign: 'center', marginTop: 16 },
+  stops: { height: STOP_HIT, marginTop: 6, marginHorizontal: STOP_HIT / 2 - 12, justifyContent: 'center' },
+  line: { height: 4, borderRadius: 2, backgroundColor: colors.accentSoft, overflow: 'hidden' },
+  lineOn: { height: 4, backgroundColor: colors.accent },
+  stop: { position: 'absolute', top: 0, width: STOP_HIT, height: STOP_HIT, marginLeft: -STOP_HIT / 2, alignItems: 'center', justifyContent: 'center' },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accentSoft },
+  dotOn: { backgroundColor: colors.accent },
+  knob: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.accent, borderWidth: 3, borderColor: colors.surface },
+  ends: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 2 },
+  end: { ...fonts.regular(17), color: colors.text2 },
+  safety: { ...fonts.regular(17), color: colors.text, marginTop: 12 },
+  cardButton: { marginTop: 18, height: 50, borderRadius: 22 },
 });

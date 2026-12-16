@@ -393,8 +393,11 @@ function RootLayoutInner() {
                     same thing. */}
                 <Stack.Protected redirectTo={door} guard={tabsReachable}>
                   <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                  <Stack.Screen name="relief/where" options={{ headerShown: false }} />
+                  <Stack.Screen name="relief/how" options={{ headerShown: false }} />
+                  <Stack.Screen name="relief/session" options={{ headerShown: false }} />
                   <Stack.Protected redirectTo={door} guard={entitled}>
-                    <Stack.Screen name="trial-review" options={{ headerShown: false, presentation: 'modal' }} />
+                    <Stack.Screen name="trial-review" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
                   </Stack.Protected>
                   {/* One move: its clip, how to do it and "Can't do this", as
                       a native sheet over Session detail or the plan. */}
@@ -431,22 +434,7 @@ function RootLayoutInner() {
                   />
                 </Stack.Protected>
 
-                {/* Native form sheet sized to its content, so the list rises
-                    only as far as it needs and the app stays visible behind
-                    it. */}
-                <Stack.Screen
-                  name="settings"
-                  options={{
-                    presentation: 'formSheet',
-                    headerShown: false,
-                    // Android's sheet sized to its content stops at the screen
-                    // edge and never scrolls, which cut Settings off halfway.
-                    // A fixed, nearly full height scrolls like any other screen.
-                    sheetAllowedDetents: Platform.OS === 'android' ? [0.94] : 'fitToContents',
-                    sheetGrabberVisible: true,
-                    sheetCornerRadius: 28,
-                  }}
-                />
+                <Stack.Screen name="settings" options={{ headerShown: false }} />
                 {/* One day off the path, same treatment: a missed day is two
                     lines and a completed retest is a table, and neither should
                     rise higher than it needs to. */}

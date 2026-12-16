@@ -4,12 +4,12 @@ import { Linking } from 'react-native';
 
 import { unlockBoost } from '@/entities/offer';
 import { recordEmailLinkOpened } from '@/entities/profile';
+import { EXERCISES_BY_ID } from '@/entities/program';
 import { requestProtocol } from '@/entities/protocols';
 import { clearBrowsingLapsed, useAccessLapsed, useEntitled } from '@/entities/purchase';
 import { useAccountOwed, useOnboarded, useSetupPending } from '@/entities/session';
 import { markInternal, track } from '@/shared/lib/analytics';
 import { forceOnboardingArm } from '@/shared/lib/onboarding-arm';
-import { requestProgram } from '@/shared/lib/program';
 
 import { savePendingLink } from '../model/pending';
 import { linkTarget } from '../model/route';
@@ -22,10 +22,6 @@ import { linkTarget } from '../model/route';
  * the email talked about and removes itself from the stack. Registered outside
  * the root layout's guards, so a link always resolves; the guards then decide
  * what Home means for this user — onboarding, the paywall, or the tabs.
- *
- * The plan, today's session and the test cannot be opened by route: the
- * program overlay lives inside the tabs. They are asked for through
- * `requestProgram`, which the plan acts on once it has mounted.
  *
  * Before the onboarding is done the link is kept, not followed
  * (`savePendingLink`): the onboarding builds the plan the link points into,
@@ -90,8 +86,11 @@ export function OpenLinkPage() {
     const target = linkTarget(segments, { minutes: params.minutes, offering: params.offering });
     switch (target.to) {
       case 'program':
-        requestProgram(target.request);
-        router.replace('/');
+        if (target.request.kind === 'exercise' && Object.hasOwn(EXERCISES_BY_ID, target.request.id)) {
+          const id = target.request.id;
+          router.replace('/exercises');
+          setTimeout(() => router.push({ pathname: '/move/[id]', params: { id } }), 0);
+        } else router.replace('/');
         return;
       case 'progress':
         router.replace('/progress');

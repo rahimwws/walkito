@@ -1,44 +1,33 @@
-import ArrowLeft02Icon from '@hugeicons/core-free-icons/ArrowLeft02Icon';
-import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Redirect, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { exerciseById } from '@/entities/program';
+import { exerciseById, exerciseCategoryLabel, libraryPartOf, partLabel } from '@/entities/program';
 import {
   PROTOCOLS_BY_ID,
-  PROTOCOL_ART,
   formatProtocolDuration,
   protocolSeconds,
   type Protocol,
   type ProtocolId,
 } from '@/entities/protocols';
 import { useBrowsingLapsed, useEntitled, useLookingAround } from '@/entities/purchase';
-import { GentleDay } from '@/features/gentle-day';
-import { colors, fonts } from '@/shared/config';
+import { colors, fonts, stepsFor } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
-import { Action } from '@/shared/ui/dawn';
-import { NavGlass, useNavGlass } from '@/shared/ui/glass';
-import { ExerciseThumbnail } from '@/shared/ui/step-photos';
+import { BackSquare, SIDE, SlabButton, Wash } from '@/shared/ui/ref-kit';
+import { RoutinePlayer } from '@/widgets/routine-player';
 import { readPlaylistResume } from '@/widgets/session-player';
 
-import { POSITION_KEYS, WHY_KEYS } from '../config/copy';
+import { POSITION_KEYS } from '../config/copy';
 import { useStartRoutine } from '../model/use-start-routine';
-import { RoutinePlayer } from './routine-player';
 
 /**
- * One routine, as a page of its own, in Dawn: its collection cover across
- * the top, the title and a single quiet line of facts under it, why it helps,
- * the moves as an unboxed timeline with a hairline rail, and Start pinned
- * where the thumb is.
+ * One routine, as Alan's session page: its moves as a strip of pictures on a
+ * tinted top, the title, where it works and how it is done, Start, and the
+ * moves down a dashed rail.
  */
-
-const GUTTER = 24;
-const BACK_SIZE = 48;
-const MARKER = 12;
 
 export function RoutinePage() {
   const entitled = useEntitled();
@@ -74,105 +63,107 @@ function Routine({ protocol, from }: { protocol: Protocol; from?: string }) {
     else router.replace('/exercises');
   };
 
-  const glass = useNavGlass();
   const duration = formatProtocolDuration(t, protocolSeconds(protocol));
-  const facts = [
-    duration,
-    t('quick.moves', { count: protocol.steps.length }),
-    t(POSITION_KEYS[protocol.position]),
-  ].join(' · ');
+  const areas = [...new Set(protocol.steps.map((step) => libraryPartOf(step.exerciseId)).filter((part) => part != null))]
+    .map((part) => partLabel(t, part))
+    .join(', ');
+  const slide = Math.round(width * 0.6);
+  const slideHeight = Math.round(slide * 0.95);
+  if (gentle) return <Redirect href={{ pathname: '/relief/session', params: { how: 'flare' } }} />;
 
   return (
     <View style={styles.screen}>
       <Stack.Screen options={{ scrollEdgeEffects: { top: 'hidden' } }} />
       <StatusBar style="auto" />
+      <View style={styles.wash}>
+        <Wash top from={0.9} />
+      </View>
 
       <ScrollView
-        style={{ marginTop: insets.top }}
         contentInsetAdjustmentBehavior="never"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: gentle ? Math.max(insets.bottom, 24) : 24 }}>
-        <Image
-          source={PROTOCOL_ART[protocol.id]}
-          style={{ width, height: Math.round(width * 9 / 16) }}
-          resizeMode="contain"
-          accessibilityIgnoresInvertColors
-          accessible={false}
-        />
+        contentContainerStyle={{ paddingTop: insets.top + 80, paddingBottom: 24 }}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          snapToInterval={slide + 12}
+          decelerationRate="fast"
+          contentContainerStyle={{ paddingHorizontal: (width - slide) / 2, gap: 12 }}>
+          {protocol.steps.map((step, i) => {
+            const still = stepsFor(step.exerciseId)?.find((pose) => pose.image != null)?.image;
+            return (
+              <View key={`${step.exerciseId}-${i}`} style={[styles.slide, { width: slide, height: slideHeight }]}>
+                {still != null && <Image source={still} resizeMode="cover" style={{ width: slide, height: slideHeight }} accessible={false} />}
+              </View>
+            );
+          })}
+        </ScrollView>
 
         <View style={styles.body}>
-          {gentle && (
-            <>
-              <GentleDay />
-              <View style={styles.rule} />
-            </>
-          )}
-          <Text style={styles.kicker}>{t(gentle ? 'gentleCare.reference' : 'quick.kicker')}</Text>
           <Text style={styles.title} accessibilityRole="header" maxFontSizeMultiplier={2}>
             {t(protocol.titleKey)}
           </Text>
-          <Text style={styles.facts}>{facts}</Text>
-
-          <View style={styles.rule} />
-
-          {!gentle && (
-            <>
-              <Text style={styles.sectionTitle} accessibilityRole="header">
-                {t('quick.whyTitle')}
+          <View style={styles.facts}>
+            {areas.length > 0 && (
+              <Text style={styles.fact}>
+                {t('relief.detail.area')} <Text style={styles.factValue}>{areas}</Text>
               </Text>
-              <Text style={styles.why}>{t(WHY_KEYS[protocol.id])}</Text>
-              {protocol.id === 'morning' && <Text style={styles.why}>{t(protocol.cueKey)}</Text>}
-              <View style={styles.rule} />
-            </>
-          )}
+            )}
+            <Text style={styles.fact}>
+              {t('relief.detail.position')} <Text style={styles.factValue}>{t(POSITION_KEYS[protocol.position])}</Text>
+            </Text>
+          </View>
 
-          <Text style={styles.sectionTitle} accessibilityRole="header">
-            {t('quick.stepsLabel')}
-          </Text>
+          <SlabButton
+            label={resume && !locked ? t('firstRun.session.resume') : t('quick.startDuration', { duration })}
+            onPress={start}
+            style={styles.start}
+          />
+
           <View style={styles.timeline}>
-            {protocol.steps.map((step, i) => (
-              <View key={`${step.exerciseId}-${i}`} style={styles.step}>
-                <View style={styles.rail}>
-                  <View style={styles.marker} />
-                  {i < protocol.steps.length - 1 && <View style={styles.line} />}
+            {protocol.steps.map((step, i) => {
+              const exercise = exerciseById(step.exerciseId);
+              const still = stepsFor(step.exerciseId)?.find((pose) => pose.image != null)?.image;
+              return (
+                <View key={`${step.exerciseId}-${i}`} style={styles.step}>
+                  <View style={styles.rail}>
+                    <View style={styles.marker} />
+                    {i < protocol.steps.length - 1 && <View style={styles.line} />}
+                  </View>
+                  <View style={styles.stepBody}>
+                    <Text style={styles.moveName}>{t(exercise.titleKey)}</Text>
+                    <View style={styles.stepRow}>
+                      <View style={styles.thumb}>
+                        {still != null && <Image source={still} resizeMode="cover" style={styles.thumbImage} accessible={false} />}
+                      </View>
+                      <View style={styles.stepFacts}>
+                        <Text style={styles.moveDose}>{formatProtocolDuration(t, step.seconds)}</Text>
+                        <Text style={styles.moveDose}>{exerciseCategoryLabel(exercise.category)}</Text>
+                      </View>
+                    </View>
+                  </View>
                 </View>
-                <ExerciseThumbnail exerciseId={step.exerciseId} width={64} />
-                <View style={styles.stepBody}>
-                  <Text style={styles.moveName}>
-                    {t(exerciseById(step.exerciseId).titleKey)}
-                  </Text>
-                  <Text style={styles.moveDose}>
-                    {step.switchAtHalf === true
-                      ? t('quick.stepSwitch', { duration: formatProtocolDuration(t, step.seconds) })
-                      : formatProtocolDuration(t, step.seconds)}
-                  </Text>
-                </View>
-              </View>
-            ))}
+              );
+            })}
           </View>
         </View>
       </ScrollView>
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('common.back')}
-        onPress={leave}
-        style={[styles.back, { top: insets.top + 8 }]}>
-        <NavGlass variant="clear" style={styles.backFace}>
-          <HugeiconsIcon icon={ArrowLeft02Icon} size={22} color={glass ? '#FFFFFF' : colors.text} strokeWidth={2} />
-        </NavGlass>
-      </Pressable>
-
-      {!gentle && (
-        <View style={[styles.dock, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-          <Action label={resume && !locked ? t('firstRun.session.resume') : t('quick.startDuration', { duration })} play={!locked} onPress={start} />
-          {locked && <Text style={styles.lockedHint}>{t('quick.lockedHint')}</Text>}
-        </View>
-      )}
+      <View style={[styles.back, { top: insets.top + 20 }]}>
+        <BackSquare onPress={leave} />
+      </View>
 
       {running && (
         <RoutinePlayer
-          protocol={protocol}
+          routine={{
+            routineId: protocol.id,
+            title: t(protocol.titleKey),
+            cue: t(protocol.cueKey),
+            minutes: protocol.minutes,
+            steps: protocol.steps,
+            free: protocol.free,
+            everyone: protocol.everyone,
+          }}
           onClose={() => {
             stop();
             if (from === 'home') leave();
@@ -190,34 +181,25 @@ function Routine({ protocol, from }: { protocol: Protocol; from?: string }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  body: { paddingHorizontal: GUTTER, paddingTop: 24 },
-  kicker: { ...fonts.regular(17), color: colors.text2 },
-  title: { ...fonts.bold(32, -0.85), color: colors.text, marginTop: 4 },
-  facts: { ...fonts.regular(17), color: colors.text2, marginTop: 8 },
-  rule: { height: StyleSheet.hairlineWidth, backgroundColor: colors.separator, marginVertical: 24 },
-  sectionTitle: { ...fonts.bold(22, -0.45), color: colors.text },
-  why: { ...fonts.regular(17), color: colors.text2, marginTop: 8 },
-  timeline: { marginTop: 16 },
-  step: { flexDirection: 'row', gap: 16 },
-  rail: { width: MARKER, alignItems: 'center', paddingTop: 6 },
-  marker: { width: MARKER, height: MARKER, borderRadius: MARKER / 2, backgroundColor: colors.accent },
-  line: { flex: 1, width: StyleSheet.hairlineWidth * 2, backgroundColor: colors.separator, marginTop: 4 },
-  stepBody: { flex: 1, paddingBottom: 24 },
+  wash: { position: 'absolute', top: 0, left: 0, right: 0, height: 420 },
+  slide: { borderRadius: 24, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: colors.surface2 },
+  body: { paddingHorizontal: SIDE, paddingTop: 22 },
+  title: { ...fonts.semibold(24), color: colors.text },
+  facts: { marginTop: 34, gap: 4 },
+  fact: { ...fonts.regular(17), color: colors.text2 },
+  factValue: { ...fonts.semibold(17), color: colors.text },
+  start: { marginTop: 22, height: 48, minHeight: 48 },
+  timeline: { marginTop: 24 },
+  step: { flexDirection: 'row', gap: 14 },
+  rail: { width: 20, alignItems: 'center', paddingTop: 2 },
+  marker: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: colors.separator },
+  line: { flex: 1, borderLeftWidth: 1.5, borderStyle: 'dashed', borderColor: colors.separator, marginTop: 4 },
+  stepBody: { flex: 1, paddingBottom: 24, gap: 10 },
+  stepRow: { flexDirection: 'row', gap: 14, alignItems: 'center' },
+  thumb: { width: 64, height: 70, borderRadius: 10, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: colors.surface2 },
+  thumbImage: { width: 64, height: 70 },
+  stepFacts: { gap: 4 },
   moveName: { ...fonts.semibold(17), color: colors.text },
-  moveDose: { ...fonts.regular(17), color: colors.text2, marginTop: 2 },
-  back: { position: 'absolute', left: 16 },
-  backFace: {
-    width: BACK_SIZE,
-    height: BACK_SIZE,
-    borderRadius: BACK_SIZE / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  dock: {
-    paddingHorizontal: GUTTER,
-    paddingTop: 8,
-    gap: 8,
-  },
-  lockedHint: { ...fonts.regular(15), color: colors.text2, textAlign: 'center' },
+  moveDose: { ...fonts.regular(17), color: colors.text2 },
+  back: { position: 'absolute', left: SIDE },
 });

@@ -4,7 +4,21 @@ import { useEffect, useState } from 'react';
 
 import { askForPlans, browsingLapsed, clearBrowsingLapsed, useEntitled, useLookingAround } from '@/entities/purchase';
 import { routineLocked, type Protocol } from '@/entities/protocols';
-import { gentleDayToday, useGentleDay } from '@/features/gentle-day';
+import { getIntake } from '@/entities/profile';
+import { gentleDayToday, planSettings, todayDayNumber, todayKey, useLogsVersion, usePlanVersion } from '@/entities/program';
+import { urgentToday } from '@/entities/relief/safety';
+
+/**
+ * Whether today's score (6/10 or more) pauses this routine. The flare routine
+ * is the one for exactly that day and never pauses. A Rest day saved in an
+ * older version is not read here: it has no switch left to undo it.
+ */
+function pausedToday(protocol: Protocol | null): boolean {
+  const intake = getIntake();
+  if (urgentToday(intake?.safety, intake == null ? null : todayKey(intake.completedAt), todayKey())) return true;
+  if (protocol?.position === 'standing' && planSettings().seatedStart && todayDayNumber() <= 7) return true;
+  return protocol != null && protocol.id !== 'flare' && gentleDayToday(Date.now(), intake);
+}
 
 /**
  * What the routine page's Start does, and whether it is running.
@@ -20,7 +34,9 @@ export function useStartRoutine(protocol: Protocol | null, startImmediately = fa
   const router = useRouter();
   const entitled = useEntitled();
   const looking = useLookingAround();
-  const gentle = useGentleDay();
+  useLogsVersion();
+  usePlanVersion();
+  const gentle = pausedToday(protocol);
 
   // Looking around without buying, the free routines are locked too: only
   // Day 1 and the first-steps routine are open before a purchase.
@@ -32,7 +48,7 @@ export function useStartRoutine(protocol: Protocol | null, startImmediately = fa
   }, [gentle]);
 
   const start = () => {
-    if (protocol == null || gentleDayToday()) return;
+    if (protocol == null || pausedToday(protocol)) return;
     Haptics.selectionAsync();
     if (locked) {
       if (browsingLapsed()) clearBrowsingLapsed();

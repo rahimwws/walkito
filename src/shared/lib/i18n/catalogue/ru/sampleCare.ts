@@ -1,7 +1,7 @@
 export const sampleCare = {
   'sampleCare.invitation': 'Есть [40 секунд] на растяжку?',
   'sampleCare.prep': 'Сядьте, снимите обувь и носок с одной ноги. Обе руки должны быть свободны.',
-  'sampleCare.optional': 'Можно отложить. Мы всё равно составим ваш план.',
+  'sampleCare.optional': 'Растяжку можно пропустить.',
   'sampleCare.later': 'Сейчас неудобно',
   'sampleCare.preview': '40 секунд для знакомства · Не день 1',
   'sampleCare.stretch': 'Растяжка стопы',
@@ -13,7 +13,7 @@ export const sampleCare = {
   'sampleCare.tried.title': 'Вы [попробовали].',
   'sampleCare.tried.body': 'Остановиться раньше — нормально. Навёрстывать ничего не нужно.',
   'sampleCare.skipped.title': 'Растяжку [пропустили].',
-  'sampleCare.skipped.body': 'Мы всё равно составим план по вашим ответам.',
+  'sampleCare.skipped.body': 'Можно попробовать позже.',
   'sampleCare.stopped.title': 'Дайте стопе [отдохнуть].',
   'sampleCare.stopped.body': 'Не занимайтесь через боль. При боли 6 из 10 и выше остановитесь.',
 } as const;

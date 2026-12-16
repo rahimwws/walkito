@@ -1,114 +1,94 @@
-import Clock01Icon from '@hugeicons/core-free-icons/Clock01Icon';
-import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
-import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import Animated, {
-  ReduceMotion,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withDelay,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
+import { useRef, useState } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { setProfileEmail } from '@/entities/profile';
-import { DAY_ONE_MINUTES } from '@/features/first-session';
 import { SignInSheet } from '@/features/sign-in';
-import { v3Fonts, v3MaxScale, v3Motion, v3Palette, v3Radius, v3Shadow, v3Size, v3Space, v3Type, v3Vivid } from '@/shared/config';
+import { colors, fonts, stepsFor, v3Motion } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
-import { waveRig } from '@/shared/ui/mascot';
-import { V3Bubble } from '@/shared/ui/v3/mascot-stage';
-import { V3Button } from '@/shared/ui/v3/button';
-import { V3Display } from '@/shared/ui/v3/display';
-import { V3MascotStage } from '@/shared/ui/v3/mascot-stage';
-import { V3Body, useV3ScreenTint } from '@/shared/ui/v3/screen';
+import { MascotStill, waveRig } from '@/shared/ui/mascot';
+import { SIDE, Wash } from '@/shared/ui/ref-kit';
 
+import { Action, text } from '../question';
 import type { V3StepProps } from '../step-props';
 
-const SHORT_SCREEN = 740;
-const HERO = 244;
-/** Where the little shapes come in: after the bubble, 60 ms apart. */
-const PROPS_AT = 300;
-const PROPS_STEP = 60;
-const BUBBLE_AT = 250;
-
-const SPARKLE = 'M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z';
-const SQUIGGLE = 'M3 17 C6 5 14 5 17 17 C20 5 28 5 31 17';
-
-type Prop = { kind: 'star' | 'dot' | 'squiggle'; size: number; color: string; style: { left?: string; right?: string; top: number } };
-const PROPS: readonly Prop[] = [
-  { kind: 'star', size: 26, color: v3Vivid[3], style: { left: '10%', top: 78 } },
-  { kind: 'star', size: 18, color: v3Vivid[0], style: { right: '12%', top: 40 } },
-  { kind: 'dot', size: 16, color: v3Vivid[2], style: { right: '8%', top: 260 } },
-  { kind: 'squiggle', size: 46, color: v3Vivid[1], style: { left: '8%', top: 280 } },
-  { kind: 'dot', size: 10, color: v3Vivid[4], style: { left: '19%', top: 158 } },
-  { kind: 'star', size: 14, color: v3Vivid[4], style: { right: '22%', top: 190 } },
-];
-
-/**
- * Screen `welcome` (C01): a character and a promise in the first second, and
- * one obvious thing to tap. Nothing she needs has to arrive: the headline,
- * the line and the button are on the first frame; only the character
- * performs (it pops in and waves once, the bubble pops after it, six small
- * shapes fade in). No typing.
- */
 export function WelcomeStep({ next, busy, canContinue }: V3StepProps) {
   const t = useT();
-  const { height, fontScale } = useWindowDimensions();
-  const small = height < SHORT_SCREEN || fontScale > 1.2;
-  const size = small ? Math.round(HERO * 0.7) : HERO;
+  const { width, height } = useWindowDimensions();
+  const { top, bottom } = useSafeAreaInsets();
+  const size = Math.min(width * 0.56, height * 0.265, 270);
   const [signIn, setSignIn] = useState(false);
   const lastAdvance = useRef(0);
-  const setup = t('yourPlanCare.setup', { time: t('v3.welcome.time') });
-  useV3ScreenTint('lilac');
-
   const leaving = () => Date.now() - lastAdvance.current < v3Motion.timing.stepExit;
   const advance = () => {
     if (!canContinue || busy || leaving()) return;
     lastAdvance.current = Date.now();
     next();
   };
-
+  const examples = [stepsFor('fascia_stretch')?.[0].image, stepsFor('heel_raise_plain')?.[1].image];
+  const rows = [
+    [t('v3.intake.show'), t('v3.intake.tap')],
+    [t('v3.intake.try'), t('v3.intake.seated')],
+    [t('v3.intake.get'), t('v3.intake.daily')],
+  ];
   return (
-    <>
-      <V3Body
-        contentStyle={styles.content}
-        footer={
-          <>
-            <View style={styles.chip} accessible accessibilityLabel={setup}>
-              <HugeiconsIcon icon={Clock01Icon} size={20} color={v3Palette.violet} strokeWidth={2} />
-              <Text style={styles.chipLabel} maxFontSizeMultiplier={v3MaxScale.chrome}>
-                {setup}
-              </Text>
-            </View>
-            <V3Button label={t('v3.welcome.cta')} onPress={advance} disabled={!canContinue || signIn} loading={busy} />
-            <Pressable
-              accessibilityRole="button"
-              disabled={busy || signIn}
-              hitSlop={6}
-              onPress={() => {
-                if (leaving()) return;
-                void Haptics.selectionAsync();
-                track('sign_in_opened', { from: 'intro' });
-                setSignIn(true);
-              }}
-              style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
-              <Text style={styles.linkLabel} maxFontSizeMultiplier={v3MaxScale.button}>
-                {t('v3.welcome.signIn')}
-              </Text>
-            </Pressable>
-          </>
-        }>
-        <Hero size={size} hello={t('v3.welcome.hello')} />
-        <V3Display text={t('yourPlanCare.welcome')} align="center" style={styles.title} />
-        <Text style={styles.sub} maxFontSizeMultiplier={v3MaxScale.body}>
-          {t('yourPlanCare.promise', { duration: t('quick.minutes', { count: DAY_ONE_MINUTES }) })}
-        </Text>
-      </V3Body>
+    <View style={s.fill}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scroll}>
+        <View style={[s.hero, { height: top + size + 56 }]}>
+          <Wash start={0.35} strength={0.7} />
+          <View style={[s.stage, { width: size * 1.62, height: size }]}>
+            <MascotStill rig={waveRig} size={size} surface={colors.surface} />
+            {examples.map(
+              (source, i) =>
+                source && (
+                  <Image key={i} source={source} style={[s.example, i ? s.front : s.behind]} resizeMode="cover" accessible={false} />
+                ),
+            )}
+          </View>
+        </View>
+        <View style={s.body}>
+          <Text accessibilityRole="header" style={text.title} maxFontSizeMultiplier={1.3}>
+            {t('v3.intake.welcome')}
+          </Text>
+          <View style={s.rows}>
+            {rows.map(([title, detail], i) => (
+              <View key={title} style={s.row}>
+                <View style={s.number}>
+                  <Text style={s.digit}>{i + 1}</Text>
+                </View>
+                <View style={s.fill}>
+                  <Text style={s.label} maxFontSizeMultiplier={1.4}>
+                    {title}
+                  </Text>
+                  <Text style={s.detail} maxFontSizeMultiplier={1.4}>
+                    {detail}
+                  </Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        </View>
+      </ScrollView>
+      <View style={[s.footer, { paddingBottom: Math.max(bottom, 12) }]}>
+        <Action label={t('v3.welcome.cta')} onPress={advance} disabled={!canContinue || signIn} busy={busy} />
+        <Pressable
+          accessibilityRole="button"
+          disabled={busy || signIn}
+          hitSlop={4}
+          style={s.link}
+          onPress={() => {
+            if (leaving()) return;
+            void Haptics.selectionAsync();
+            track('sign_in_opened', { from: 'intro' });
+            setSignIn(true);
+          }}>
+          <Text style={s.linkText} maxFontSizeMultiplier={1.4}>
+            {t('v3.welcome.signIn')}
+          </Text>
+        </Pressable>
+      </View>
       <SignInSheet
         visible={signIn}
         onClose={() => setSignIn(false)}
@@ -122,105 +102,39 @@ export function WelcomeStep({ next, busy, canContinue }: V3StepProps) {
           advance();
         }}
       />
-    </>
-  );
-}
-
-/** The character: it pops in from a little smaller and lower, waves once, and the bubble and shapes follow. */
-function Hero({ size, hello }: { size: number; hello: string }) {
-  const reduceMotion = useReducedMotion();
-  const pop = useSharedValue(0);
-  const bubble = useSharedValue(0);
-
-  useEffect(() => {
-    pop.value = reduceMotion
-      ? withTiming(1, { duration: v3Motion.timing.fade, reduceMotion: ReduceMotion.Never })
-      : withSpring(1, { ...v3Motion.spring.pop, reduceMotion: ReduceMotion.Never });
-    bubble.value = withDelay(
-      BUBBLE_AT,
-      reduceMotion
-        ? withTiming(1, { duration: v3Motion.timing.fade, reduceMotion: ReduceMotion.Never })
-        : withSpring(1, { ...v3Motion.spring.pop, reduceMotion: ReduceMotion.Never }),
-    );
-  }, [pop, bubble, reduceMotion]);
-
-  const mascot = useAnimatedStyle(() => {
-    const at = Math.min(Math.max(pop.value, 0), 1);
-    return reduceMotion
-      ? { opacity: at }
-      : { opacity: at, transform: [{ translateY: (1 - pop.value) * 24 }, { scale: 0.9 + 0.1 * pop.value }] };
-  });
-  const saying = useAnimatedStyle(() => {
-    const at = Math.min(Math.max(bubble.value, 0), 1);
-    return reduceMotion ? { opacity: at } : { opacity: at, transform: [{ scale: 0.6 + 0.4 * bubble.value }] };
-  });
-
-  return (
-    <View style={styles.hero}>
-      {PROPS.map((prop, i) => (
-        <Shape key={i} prop={prop} delay={PROPS_AT + i * PROPS_STEP} scale={size / HERO} />
-      ))}
-      <Animated.View style={[styles.bubble, saying]}>
-        <V3Bubble text={hello} tail="bottom" style={styles.bubbleBox} />
-      </Animated.View>
-      <Animated.View style={mascot}>
-        <V3MascotStage rig={waveRig} state="wave" size={size} surface={v3Palette.page} />
-      </Animated.View>
     </View>
   );
 }
 
-function Shape({ prop, delay, scale }: { prop: Prop; delay: number; scale: number }) {
-  const shown = useSharedValue(0);
-  useEffect(() => {
-    shown.value = withDelay(delay, withTiming(1, { duration: 180, reduceMotion: ReduceMotion.Never }));
-  }, [shown, delay]);
-  const fade = useAnimatedStyle(() => ({ opacity: shown.value }));
-  const { kind, size, color, style } = prop;
-  return (
-    <Animated.View
-      pointerEvents="none"
-      importantForAccessibility="no-hide-descendants"
-      accessibilityElementsHidden
-      style={[styles.shape, style as object, { top: style.top * scale }, fade]}>
-      {kind === 'dot' && <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color }} />}
-      {kind === 'star' && (
-        <Svg width={size} height={size} viewBox="0 0 24 24">
-          <Path d={SPARKLE} fill={color} />
-        </Svg>
-      )}
-      {kind === 'squiggle' && (
-        <Svg width={size} height={size * 0.6} viewBox="0 0 34 22">
-          <Path d={SQUIGGLE} stroke={color} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        </Svg>
-      )}
-    </Animated.View>
-  );
-}
-
-const styles = StyleSheet.create({
-  content: { justifyContent: 'center', gap: v3Space.lg, paddingTop: v3Space.lg },
-  hero: { alignItems: 'center', gap: v3Space.md },
-  bubble: { alignItems: 'center' },
-  bubbleBox: { boxShadow: v3Shadow.small },
-  shape: { position: 'absolute' },
-  title: { marginTop: v3Space.sm },
-  sub: { ...v3Type.bodyStrong, color: v3Palette.ink, textAlign: 'center' },
-  chip: {
-    alignSelf: 'center',
-    maxWidth: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: v3Space.sm - 2,
-    minHeight: 36,
-    paddingVertical: v3Space.xs,
-    paddingHorizontal: v3Space.lg,
-    marginBottom: v3Space.xs,
-    borderRadius: v3Radius.pill,
-    backgroundColor: v3Palette.surface,
+const s = StyleSheet.create({
+  fill: { flex: 1 },
+  scroll: { flexGrow: 1 },
+  hero: { alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 16 },
+  stage: { alignItems: 'flex-start', justifyContent: 'center', paddingLeft: '6%' },
+  example: {
+    position: 'absolute',
+    borderRadius: 16,
+    borderCurve: 'continuous',
+    boxShadow: '0 3px 10px rgba(31,27,46,0.14)',
   },
-  chipLabel: { ...v3Type.label, flexShrink: 1, color: v3Palette.ink, textAlign: 'center' },
-  link: { minHeight: v3Size.target, alignItems: 'center', justifyContent: 'center' },
-  linkLabel: { ...v3Fonts.medium(17), color: v3Palette.inkMuted, textAlign: 'center' },
-  pressed: { opacity: 0.6 },
+  behind: { width: '24%', height: '39%', right: '9%', top: '10%' },
+  front: { width: '18%', height: '29%', right: '2%', top: '38%' },
+  body: { flexGrow: 1, paddingHorizontal: SIDE, paddingTop: 20, paddingBottom: 20 },
+  rows: { flexGrow: 1, justifyContent: 'space-evenly', gap: 18, marginTop: 24 },
+  row: { flexDirection: 'row', gap: 16, alignItems: 'center' },
+  number: {
+    width: 32,
+    height: 32,
+    borderRadius: 11,
+    borderCurve: 'continuous',
+    backgroundColor: colors.accentSoft,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  digit: { ...fonts.semibold(19), color: colors.accent },
+  label: { ...fonts.semibold(17), lineHeight: 24, color: colors.text },
+  detail: { ...fonts.regular(15), lineHeight: 20, color: colors.text2 },
+  footer: { paddingHorizontal: SIDE, paddingTop: 16, backgroundColor: colors.surface, boxShadow: '0 -2px 8px rgba(31,27,46,0.05)' },
+  link: { minHeight: 56, alignItems: 'center', justifyContent: 'center' },
+  linkText: { ...fonts.medium(17), textAlign: 'center', color: colors.accent },
 });

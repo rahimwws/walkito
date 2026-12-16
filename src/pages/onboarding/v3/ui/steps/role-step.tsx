@@ -1,53 +1,38 @@
-import { StyleSheet, Text, useWindowDimensions } from 'react-native';
-
-import { kindFrom } from '@/entities/profile';
-import { v3MaxScale, v3Palette, v3Space, v3Type } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
-import { idleRig } from '@/shared/ui/mascot';
-import { V3Button } from '@/shared/ui/v3/button';
+import type { FluentName } from '@/shared/ui/fluent-icon';
 
-import { activityBranch, activityPatch, selectedChoice } from '../../model/everyday-care';
+import { selectedChoice } from '../../model/everyday-care';
+import { V3_QUESTIONS } from '../../model/questions';
+import { AnswerRow, Question } from '../question';
 import type { V3StepProps } from '../step-props';
-import { AskBody } from './ask-b';
-import { EverydayChoices, useEverydayChoices } from './everyday-choices';
 
-export function RoleStep(props: V3StepProps) {
+const icons: Record<string, FluentName> = {
+  sit8: 'couch',
+  sit4: 'briefcase',
+  feet: 'leg',
+  new: 'seedling',
+  casual: 'runningShoe',
+  regular: 'personRunning',
+  racing: 'bullseye',
+  serious: 'fire',
+};
+
+export function RoleStep(page: V3StepProps) {
   const t = useT();
-  const group = useEverydayChoices(props, activityPatch);
-  const { height, fontScale } = useWindowDimensions();
-  const pinImpact = height >= 640 && fontScale <= 1.2;
-  const followUp = activityBranch(props.answers);
-  const kind = kindFrom(selectedChoice(props.answers, 'role') ?? null, selectedChoice(props.answers, 'day') ?? null);
-  const newRunner = followUp === 'runner' && selectedChoice(props.answers, 'runner') === 'new';
-  const impact = group.ready && (
-    <Text accessibilityLiveRegion="polite" style={styles.impact} maxFontSizeMultiplier={v3MaxScale.body}>
-      {newRunner ? t('everydayCare.newRunner') : t(`everydayCare.${kind}`)}
-    </Text>
-  );
+  const key = page.panel === 'runner' || page.panel === 'day' ? page.panel : 'role';
+  const question = V3_QUESTIONS[key];
   return (
-    <AskBody
-      pastel="butter"
-      rig={idleRig}
-      stage={null}
-      line={t('v3.role.ask')}
-      footer={
-        <>
-          {pinImpact && impact}
-          <V3Button
-            label={t('onboarding.cta.continue')}
-            onPress={() => group.advance()}
-            disabled={!group.ready}
-            loading={props.busy}
-          />
-        </>
-      }>
-      <EverydayChoices question="role" group={group} />
-      {followUp != null && <EverydayChoices key={followUp} question={followUp} group={group} />}
-      {!pinImpact && impact}
-    </AskBody>
+    <Question page={page} title={key === 'role' ? t('v3.intake.role') : question.title(t)}>
+      {question.options.map(({ value, label, emoji, caption }) => (
+        <AnswerRow
+          key={value}
+          icon={emoji ?? icons[value]}
+          label={key === 'role' && (value === 'both' || value === 'feet') ? t(`v3.intake.role.${value}`) : label(t)}
+          caption={caption?.(t)}
+          selected={selectedChoice(page.answers, key) === value}
+          onPress={() => page.next({ [key]: [value] })}
+        />
+      ))}
+    </Question>
   );
 }
-
-const styles = StyleSheet.create({
-  impact: { ...v3Type.body, color: v3Palette.inkMuted, textAlign: 'center', paddingHorizontal: v3Space.xs },
-});

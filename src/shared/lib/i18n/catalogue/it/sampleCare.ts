@@ -1,7 +1,7 @@
 export const sampleCare = {
   'sampleCare.invitation': 'Proviamo un allungamento di [40 secondi]?',
   'sampleCare.prep': 'Siediti e togli scarpa e calza da un piede. Ti servono entrambe le mani libere.',
-  'sampleCare.optional': 'Puoi saltare questo passaggio e ricevere comunque il piano.',
+  'sampleCare.optional': 'Puoi saltare questo esercizio.',
   'sampleCare.later': 'Ora non posso',
   'sampleCare.preview': 'Prova di 40 s · Non è il giorno 1',
   'sampleCare.stretch': 'Stretching plantare',
@@ -13,7 +13,7 @@ export const sampleCare = {
   'sampleCare.tried.title': 'Hai fatto [una prova].',
   'sampleCare.tried.body': 'Va bene fermarsi prima della fine. Non hai nulla da recuperare.',
   'sampleCare.skipped.title': 'Prova [saltata].',
-  'sampleCare.skipped.body': 'Possiamo comunque preparare il piano in base alle tue risposte.',
+  'sampleCare.skipped.body': 'Puoi provarlo più tardi.',
   'sampleCare.stopped.title': 'Fai [riposare] il piede.',
   'sampleCare.stopped.body': 'Non fare esercizio se senti dolore. Se il dolore arriva a 6 su 10 o più, fermati.',
 } as const;

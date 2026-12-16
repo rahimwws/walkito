@@ -11,7 +11,7 @@ export const JOURNEY_RU = {
   'onboarding.intro.ctaStart': 'Начнём',
   'onboarding.intro.haveAccount': 'Уже есть аккаунт? Войти',
   'onboarding.signIn.title': 'С возвращением',
-  'onboarding.signIn.blurb': 'Войдите в аккаунт, где сохранён ваш план.',
+  'onboarding.signIn.blurb': 'Войдите, чтобы увидеть свой прогресс.',
   'onboarding.signIn.apple': 'Продолжить с Apple',
   'onboarding.signIn.google': 'Продолжить с Google',
   'onboarding.signIn.email': 'Войти по почте',
@@ -254,7 +254,7 @@ export const JOURNEY_RU = {
   'setup.save.deferredNote': 'Сейчас войти не получилось. Мы спросим снова, когда вы откроете Walkito.',
   // After the purchase, for anyone with no address on file: the welcome and
   // the first fortnight's emails go to it.
-  'setup.email.title': 'Отправить план вам на почту?',
+  'setup.email.title': 'Получать советы по уходу за стопами по почте?',
   'setup.email.placeholder': 'you@example.com',
   'setup.email.note': 'Необязательно. Несколько коротких писем в первые две недели.',
   'setup.email.send': 'Отправить',

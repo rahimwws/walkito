@@ -1,7 +1,7 @@
 export const sampleCare = {
   'sampleCare.invitation': '[40 Sekunden] zum Dehnen?',
   'sampleCare.prep': 'Setz dich hin und zieh an einem Fuß Schuh und Socke aus. Du brauchst beide Hände.',
-  'sampleCare.optional': 'Du kannst das überspringen und bekommst trotzdem deinen Plan.',
+  'sampleCare.optional': 'Du kannst diese Dehnung überspringen.',
   'sampleCare.later': 'Gerade nicht möglich',
   'sampleCare.preview': '40 Sekunden zum Ausprobieren · Nicht Tag 1',
   'sampleCare.stretch': 'Fußsohle dehnen',
@@ -13,7 +13,7 @@ export const sampleCare = {
   'sampleCare.tried.title': 'Du hast es [ausprobiert].',
   'sampleCare.tried.body': 'Es ist in Ordnung, früher aufzuhören. Du musst nichts nachholen.',
   'sampleCare.skipped.title': 'Vorschau [übersprungen].',
-  'sampleCare.skipped.body': 'Wir können deinen Plan trotzdem anhand deiner Antworten erstellen.',
+  'sampleCare.skipped.body': 'Du kannst sie später ausprobieren.',
   'sampleCare.stopped.title': 'Gönn deinem Fuß [Ruhe].',
   'sampleCare.stopped.body': 'Trainiere nicht trotz Schmerzen. Hör bei Schmerzen ab 6 von 10 auf.',
 } as const;

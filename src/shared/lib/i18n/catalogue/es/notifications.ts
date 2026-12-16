@@ -133,13 +133,12 @@ export const NOTIFICATIONS_ES = {
   'notifications.nextDayNamed': '{name}, el día {day} está listo',
   'notifications.nextDayBody': 'El día 1 ya está hecho. El siguiente lleva unos minutos.',
   // The Day 1 reminder, for somebody who left the paywall. See `en`.
-  'notifications.dayOneReady': 'Tu plan está listo',
-  'notifications.dayOneReadyNamed': 'Tu plan está listo, {name}',
-  'notifications.dayOneReadyBody': 'El día 1 lleva 2 minutos.',
-  'notifications.dayOneStill': 'El día 1 sigue aquí para cuando quieras',
-  'notifications.dayOneStillNamed': '{name}, el día 1 sigue aquí para cuando quieras',
-  'notifications.dayOneStillBody': 'Dos minutos, en una silla.',
-
+  'notifications.dayOneReady': '¿Cómo están tus pies hoy?',
+  'notifications.dayOneReadyNamed': '¿Cómo están tus pies hoy, {name}?',
+  'notifications.dayOneReadyBody': 'Elige una sesión corta.',
+  'notifications.dayOneStill': '¿Un momento para tus pies?',
+  'notifications.dayOneStillNamed': '{name}, ¿un momento para tus pies?',
+  'notifications.dayOneStillBody': 'Unos minutos, cuando te venga bien.',
   // ── Programme expiry ─────────────────────────────────────────────────────
   'notifications.expiryTitle': 'Tu pase de 3 meses termina en una semana',
   'notifications.expiryBody': 'Tu progreso se conserva pase lo que pase.',

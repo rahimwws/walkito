@@ -17,7 +17,7 @@ export const JOURNEY_FR = {
   'onboarding.intro.ctaStart': 'C’est parti',
   'onboarding.intro.haveAccount': 'Déjà un compte ? Connecte-toi',
   'onboarding.signIn.title': 'Content de te revoir',
-  'onboarding.signIn.blurb': 'Connecte-toi au compte où ton plan est enregistré.',
+  'onboarding.signIn.blurb': 'Connectez-vous pour voir vos progrès.',
   'onboarding.signIn.apple': 'Continuer avec Apple',
   'onboarding.signIn.google': 'Continuer avec Google',
   'onboarding.signIn.email': 'Utiliser un e-mail',
@@ -259,7 +259,7 @@ export const JOURNEY_FR = {
   'setup.save.deferredNote': 'La connexion n’a pas pu se faire. On te la redemandera à la prochaine ouverture de Walkito.',
   // After the purchase, for anyone with no address on file: the welcome and
   // the first fortnight's emails go to it.
-  'setup.email.title': 'T’envoyer ton plan par email ?',
+  'setup.email.title': 'Recevoir des conseils pour vos pieds par e-mail ?',
   'setup.email.placeholder': 'toi@exemple.com',
   'setup.email.note': 'Facultatif. Quelques emails courts pendant les deux premières semaines.',
   'setup.email.send': 'Envoyer',

@@ -175,13 +175,12 @@ export const NOTIFICATIONS_EN = {
   // promises a result. The first goes out the morning after, the second two
   // days on. True as written: the plan is built, and Day 1 is two minutes on
   // a chair.
-  'notifications.dayOneReady': 'Your plan is ready',
-  'notifications.dayOneReadyNamed': 'Your plan is ready, {name}',
-  'notifications.dayOneReadyBody': 'Day 1 takes 2 minutes.',
-  'notifications.dayOneStill': 'Day 1 is here when you want it',
-  'notifications.dayOneStillNamed': '{name}, Day 1 is here when you want it',
-  'notifications.dayOneStillBody': 'Two minutes, sitting down.',
-
+  'notifications.dayOneReady': 'How are your feet today?',
+  'notifications.dayOneReadyNamed': 'How are your feet today, {name}?',
+  'notifications.dayOneReadyBody': 'Choose a short session.',
+  'notifications.dayOneStill': 'A moment for your feet?',
+  'notifications.dayOneStillNamed': '{name}, a moment for your feet?',
+  'notifications.dayOneStillBody': 'A few minutes, whenever it suits you.',
   // ── Programme expiry ─────────────────────────────────────────────────────
   // A week before a 3-month pass ends: the only access with a fixed end (a
   // subscription renews). The body is the part that matters. Somebody who

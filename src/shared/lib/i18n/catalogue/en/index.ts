@@ -11,6 +11,7 @@ import { DAWN_PROGRESS_EN } from './dawn-progress';
 import { DAWN_OFFER_EN } from './dawn-offer';
 import { PROGRESS_EN } from './progress';
 import { QUICK_EN } from './quick';
+import { RELIEF_EN } from './relief';
 import { PLAYER_EN } from './player';
 import { TESTDAY_EN } from './testday';
 import { WIDGET_EN } from './widget';
@@ -72,6 +73,7 @@ export const en = {
   ...DAWN_OFFER_EN,
   ...DAWN_PROGRESS_EN,
   ...QUICK_EN,
+  ...RELIEF_EN,
   ...PROFILE_EN,
   ...OFFER_EN,
   ...NOTIFICATIONS_EN,

@@ -26,6 +26,6 @@ export const FIRST72_EN = {
   'home.today.score.yesterday': 'Pain on your first steps: {from} out of 10 yesterday, {to} today.',
   'home.today.score.compare': 'Pain on your first steps: {from} out of 10 on {date}, {to} today.',
   'home.today.score.lighter': 'That is higher than your last answer, so tomorrow’s session will be lighter.',
-  'setup.save.keepNamed': 'Keep your plan safe, {name}',
-  'setup.save.keep': 'Keep your plan safe',
+  'setup.save.keepNamed': 'Save your progress, {name}',
+  'setup.save.keep': 'Save your progress',
 } as const satisfies Record<string, SourceEntry>;

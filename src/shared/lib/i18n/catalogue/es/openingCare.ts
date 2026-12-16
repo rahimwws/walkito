@@ -10,5 +10,5 @@ export const openingCare = {
   'openingCare.compare': 'Mañana, añade otra valoración para comparar las dos mañanas.',
   'openingCare.later': 'Puedes valorar el dolor al dar los primeros pasos otra mañana.',
   'openingCare.lighter': 'Tu plan empezará con una carga más ligera.',
-  'openingCare.withoutRating': 'Puedes crear tu plan sin puntuar el dolor.',
+  'openingCare.withoutRating': 'No hace falta puntuar el dolor.',
 } as const;

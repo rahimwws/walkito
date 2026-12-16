@@ -12,5 +12,5 @@ export const openingCare = {
   'openingCare.compare': 'Add a second rating tomorrow to compare the two mornings.',
   'openingCare.later': 'You can rate your first steps another morning.',
   'openingCare.lighter': 'Your plan will start with a lighter load.',
-  'openingCare.withoutRating': 'You can make a plan without a pain rating.',
+  'openingCare.withoutRating': 'No rating needed.',
 } as const satisfies Record<string, SourceEntry>;

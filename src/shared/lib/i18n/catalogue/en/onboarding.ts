@@ -68,8 +68,8 @@ export const ONBOARDING_EN = {
   'onboarding.email.password': 'Password',
   'onboarding.email.submit': 'Sign in',
   'onboarding.email.submitting': 'Signing in…',
-  'onboarding.email.createTitle': 'Save your plan',
-  'onboarding.email.createBlurb': 'We’ll email you a code. Your plan is kept under this address.',
+  'onboarding.email.createTitle': 'Save your progress',
+  'onboarding.email.createBlurb': 'We’ll email you a code to confirm your address.',
   'onboarding.email.signInBlurb': 'We’ll email you a code to sign in.',
   'onboarding.email.sendCode': 'Send code',
   'onboarding.email.sending': 'Sending…',
@@ -295,10 +295,8 @@ export const ONBOARDING_EN = {
   'onboarding.health.askNamed': 'Fill me in, {name}!',
   'onboarding.health.ask': 'Fill me in!',
   /** Android's: Health Connect is asked for steps, workouts and sleep, not energy or heart rate. */
-  'onboarding.health.askBlurbAndroid':
-    'Walkito reads your steps, runs and sleep so the plan starts from what you have actually been doing - not what you meant to do.',
-  'onboarding.health.askBlurb':
-    'Walkito reads your steps, energy and heart rate so the plan starts from what you have actually been doing - not what you meant to do.',
+  'onboarding.health.askBlurbAndroid': 'Walkito can read your steps, runs and sleep to understand your activity.',
+  'onboarding.health.askBlurb': 'Walkito can read your steps, energy and heart rate to understand your activity.',
   'onboarding.health.steps': 'Steps',
   'onboarding.health.calories': 'Active Energy',
   'onboarding.health.heartRate': 'Heart Rate',
@@ -315,7 +313,7 @@ export const ONBOARDING_EN = {
    * can voice it. */
   'onboarding.health.promise': 'Your steps, sleep and runs stay on this phone.',
   'onboarding.health.unavailable': 'Health isn’t available here - you can carry on without it.',
-  'onboarding.health.declined': 'Health access was declined. Your plan will work without it.',
+  'onboarding.health.declined': 'Health access declined. You can continue without it.',
   'onboarding.health.empty': 'Connected - no data yet. It will fill in as you move.',
 
   // ── Watch ────────────────────────────────────────────────────────────────

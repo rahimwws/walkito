@@ -7,7 +7,7 @@ import Refresh01Icon from '@hugeicons/core-free-icons/Refresh01Icon';
 import Ticket01Icon from '@hugeicons/core-free-icons/Ticket01Icon';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Platform } from 'react-native';
+import { ActivityIndicator, Platform, View } from 'react-native';
 
 import { cancelComebackPushes } from '@/entities/notifications';
 import {
@@ -32,7 +32,7 @@ import { endCancelPreview, useCancelPreview } from '../model/cancel-preview';
 import { reviewStandIn, useLimitedOfferPreview } from '../model/review-mode';
 
 import { CancelFlow } from './cancel-flow';
-import { Row, Section } from './dawn-list';
+import { Row } from './dawn-list';
 
 /** How a renewing plan is named under the row, by its billing period. */
 const RENEWS = {
@@ -209,8 +209,7 @@ export function SubscriptionSettings() {
       <Row
         key="access"
         icon={CreditCardIcon}
-        label={t('cancel.row.manage')}
-        hint={t('settings.subscription.active')}
+        label={t('cancel.row.section')}
         trailingIcon={ArrowUpRight01Icon}
         onPress={() => void openStoreSubscriptions(null)}
       />
@@ -218,8 +217,7 @@ export function SubscriptionSettings() {
       <Row
         key="plans"
         icon={CreditCardIcon}
-        label={t('widgets.sessionLookingCta')}
-        hint={t(lapsed ? 'settings.subscription.expired' : 'settings.subscription.free')}
+        label={t('cancel.row.section')}
         disabled={restore === 'busy'}
         onPress={seePlans}
       />
@@ -287,13 +285,9 @@ export function SubscriptionSettings() {
     />,
   );
 
-  // A pass alone is not a subscription: with no store billing them, the
-  // section is named for what they have.
-  const passOnly = held == null && passRunning && !offersRow;
-
   return (
     <>
-      <Section title={t(passOnly ? 'pass.settings.section' : 'cancel.row.section')}>{rows}</Section>
+      <View>{rows.map((row, index) => <View key={index} style={{ minHeight: 64, justifyContent: 'center' }}>{row}</View>)}</View>
 
       {held != null && held.kind === 'subscription' && (
         <CancelFlow

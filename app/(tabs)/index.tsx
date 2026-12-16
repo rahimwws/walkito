@@ -1,1 +1,1 @@
-export { TodayPage as default } from '@/pages/today';
+export { ReliefPage as default } from '@/pages/relief';

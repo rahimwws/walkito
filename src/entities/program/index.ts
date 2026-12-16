@@ -384,3 +384,4 @@ export {
   milestoneOwed,
   milestoneSeen,
 } from './model/streak';
+export { PARTS, libraryPartOf, partLabel, type LibraryPart } from './model/library-parts';

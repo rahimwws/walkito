@@ -18,6 +18,7 @@ const KEEP_MS = 14 * 86_400_000;
 export type V3SavedProgress = {
   /** The step on screen, by its key from `V3_STEPS`. */
   step: string;
+  panel?: string;
   answers: V3Answers;
 };
 
@@ -38,7 +39,7 @@ export function loadV3Progress(now: number = Date.now(), filed = false): V3Saved
   const raw = kv.getString(KEY);
   if (raw == null) return null;
   try {
-    const parsed = JSON.parse(raw) as { step?: unknown; answers?: unknown; at?: unknown };
+    const parsed = JSON.parse(raw) as { step?: unknown; panel?: unknown; answers?: unknown; at?: unknown };
     if (typeof parsed.at !== 'number' || now - parsed.at > KEEP_MS) return null;
     if (typeof parsed.step !== 'string' || parsed.answers == null || typeof parsed.answers !== 'object') return null;
     const answers: Record<string, string | string[]> = {};
@@ -50,7 +51,7 @@ export function loadV3Progress(now: number = Date.now(), filed = false): V3Saved
       if (answers['first-session'] !== 'passed') answers['first-session'] = 'done';
       answers.programStarted = 'yes';
     }
-    return { step: parsed.step, answers };
+    return typeof parsed.panel === 'string' ? { step: parsed.step, panel: parsed.panel, answers } : { step: parsed.step, answers };
   } catch {
     return null;
   }

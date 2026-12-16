@@ -152,13 +152,12 @@ export const NOTIFICATIONS_RU = {
   'notifications.nextDayNamed': '{name}, День {day} готов',
   'notifications.nextDayBody': 'День 1 позади. Следующий займёт несколько минут.',
   // The Day 1 reminder, for somebody who left the paywall. See `en`.
-  'notifications.dayOneReady': 'Ваш план готов',
-  'notifications.dayOneReadyNamed': 'Ваш план готов, {name}',
-  'notifications.dayOneReadyBody': 'День 1 займёт 2 минуты.',
-  'notifications.dayOneStill': 'День 1 ждёт, когда вам будет удобно',
-  'notifications.dayOneStillNamed': '{name}, День 1 ждёт, когда вам будет удобно',
-  'notifications.dayOneStillBody': 'Две минуты, сидя на стуле.',
-
+  'notifications.dayOneReady': 'Как сегодня ваши стопы?',
+  'notifications.dayOneReadyNamed': '{name}, как сегодня ваши стопы?',
+  'notifications.dayOneReadyBody': 'Выберите короткое занятие.',
+  'notifications.dayOneStill': 'Уделите минутку стопам?',
+  'notifications.dayOneStillNamed': '{name}, уделите минутку стопам?',
+  'notifications.dayOneStillBody': 'Несколько минут, когда вам удобно.',
   // ── Programme expiry ─────────────────────────────────────────────────────
   'notifications.expiryTitle': 'Пропуск на 3 месяца закончится через неделю',
   'notifications.expiryBody': 'Ваш прогресс останется в любом случае.',

@@ -13,5 +13,5 @@ export const planAnswers = {
   'planAnswers.onPlan': 'Aussi dans « {plan} »',
   'planAnswers.skip': 'On saute l’essai d’étirement et les tests qui demandent de bouger.',
   'planAnswers.high': 'Avec une douleur matinale de 6 sur 10 ou plus, on saute l’essai d’étirement et les tests de mouvement.',
-  'planAnswers.protected': 'Ton programme exclut les sauts et les exercices d’équilibre les yeux fermés.',
+  'planAnswers.protected': 'Nous éviterons les sauts et les exercices d’équilibre les yeux fermés.',
 } as const;

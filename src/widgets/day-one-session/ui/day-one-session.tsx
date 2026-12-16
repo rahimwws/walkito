@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { Modal, StyleSheet, View } from 'react-native';
+import { Modal, StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { markDayOneOpen } from '@/entities/session';
 import { finishDayOne, leaveDayOneEarly, type DayOneRun } from '@/features/first-session';
@@ -78,13 +79,13 @@ export function DayOneSession({ run, onClose }: DayOneSessionProps) {
     onClose({ finished: false });
   };
   return (
-    <Modal animationType="slide" presentationStyle="pageSheet" visible={visible} onRequestClose={() => dismiss()}>
-      <View style={[styles.player, { backgroundColor: palette[scheme].background }]}>
+    <Modal animationType="slide" presentationStyle="fullScreen" visible={visible} onRequestClose={() => dismiss()}>
+      <GestureHandlerRootView style={[styles.player, { backgroundColor: palette[scheme].background }]}>
         {run != null && (
           <SessionView
             day={run.day}
             playlist={run.steps}
-            title={t('home.day1.title')}
+            title={t('relief.tab')}
             free
             dayOne
             feedback
@@ -96,7 +97,7 @@ export function DayOneSession({ run, onClose }: DayOneSessionProps) {
             onFinish={finish}
           />
         )}
-      </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 }

@@ -13,5 +13,5 @@ export const planAnswers = {
   'planAnswers.onPlan': 'Auch unter „{plan}“',
   'planAnswers.skip': 'Wir lassen die Dehnübung zum Ausprobieren und die Bewegungstests aus.',
   'planAnswers.high': 'Bei morgendlichen Schmerzen ab 6 von 10 lassen wir die Dehnübung zum Ausprobieren und die Bewegungstests aus.',
-  'planAnswers.protected': 'Dein Plan enthält keine Sprünge und keine Gleichgewichtsübungen mit geschlossenen Augen.',
+  'planAnswers.protected': 'Wir lassen Sprünge und Gleichgewichtsübungen mit geschlossenen Augen aus.',
 } as const;

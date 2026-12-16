@@ -1,24 +1,28 @@
-import Backward01Icon from '@hugeicons/core-free-icons/Backward01Icon';
+import ArrowLeft01Icon from '@hugeicons/core-free-icons/ArrowLeft01Icon';
 import BandageIcon from '@hugeicons/core-free-icons/BandageIcon';
 import InformationCircleIcon from '@hugeicons/core-free-icons/InformationCircleIcon';
-import { HugeiconsIcon } from '@hugeicons/react-native';
+import MoreHorizontalIcon from '@hugeicons/core-free-icons/MoreHorizontalIcon';
+import PlayIcon from '@hugeicons/core-free-icons/PlayIcon';
+import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import Animated, { ReduceMotion, useAnimatedStyle, withTiming } from 'react-native-reanimated';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { ReduceMotion, useAnimatedProps, useAnimatedStyle, withTiming, type SharedValue } from 'react-native-reanimated';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
-import { colors, fonts } from '@/shared/config';
+import { DEFAULT_PAPER, EXERCISE_PAPER, colors, fonts, themes } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
-import { Action } from '@/shared/ui/dawn';
 import { coachFrame, MotionStage } from '@/shared/ui/motion-stage';
-import { ExerciseThumbnail } from '@/shared/ui/step-photos';
+import { SIDE, SlabButton, Square } from '@/shared/ui/ref-kit';
 
 import { coachStepIndex, sidePrompt } from '../../model/coach';
 import { COUNT_IN_FROM } from '../../model/count-in';
 import { playCountInCue } from '../../model/count-in-sound';
 import { sideSwitchAt } from '../../model/tempo';
 import type { useSessionRun } from '../../model/use-session-run';
-import { NUMERAL_SCALE, TITLE_SCALE } from './kit';
+import { NUMERAL_SCALE } from './kit';
 import { useLeadIn } from './use-lead-in';
 
 type Props = {
@@ -32,48 +36,51 @@ type Props = {
   isNew: boolean;
   onInfo: () => void;
   onPain: () => void;
+  onClose: () => void;
+  onMenu: () => void;
 };
+
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+
+/** How far the drawing's edges melt into its paper. */
+const FADE = 28;
+/** Words on the paper, which is light in both schemes: the light scheme's text and violet. */
+const INK = themes.light.colors.text;
+const INK_ACCENT = themes.light.colors.accent;
 
 function clock(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
-export function Coach({ run, active, hideArt, reduced, width, available, floor, isNew, onInfo, onPain }: Props) {
+/**
+ * The move as Alan's player shows one: the drawing filling the screen with
+ * its arrows and lens, a back square and the timer pill over it (tap it to
+ * pause), 1-2-3 squares while she gets into position, and "It hurts" at the
+ * bottom. A swipe left skips the move, right goes back one.
+ */
+export function Coach({ run, active, hideArt, reduced, width, floor, onInfo, onPain, onClose, onMenu }: Props) {
   const t = useT();
-  const { fontScale } = useWindowDimensions();
+  const top = useSafeAreaInsets().top;
   const {
-    current, reading, step, steps, side, sideNow, move, counting, remaining, repCount, elapsed, phase,
-    finished, playing, running, canPlay, ctaState, breakSegment, progress, sound,
+    current, reading, step, steps, side, sideNow, counting, remaining, repCount, elapsed, phase,
+    finished, playing, running, canPlay, breakSegment, progress, sound,
   } = run;
   const exercise = current?.exercise;
   const recovery = exercise?.id === 'foot_roll' || exercise?.id === 'sole_massage';
   const lead = useLeadIn(finished ? null : run.countFrom, sound.tempo, () => run.setCountFrom(null), canPlay);
-  const meter = useAnimatedStyle(() => ({ width: `${Math.max(0, Math.min(1, progress.value)) * 100}%` as const }));
   const artwork = useAnimatedStyle(() => ({
     opacity: hideArt ? withTiming(0, { duration: 200, reduceMotion: ReduceMotion.System }) : 1,
   }));
-  const small = available < 690 || fontScale > 1.22;
-  const stacked = fontScale > 1.2 || width < 360;
   const work = reading?.segment.kind === 'work' ? reading.segment : null;
   const nextSegment = reading == null ? undefined : current?.timeline?.[reading.index + 1];
   const prompt = sidePrompt(sideNow, elapsed - sideSwitchAt(current?.seconds ?? 0, current?.cadence?.tempo), side?.secondsLeft, reading, nextSegment, COUNT_IN_FROM);
   const switching = prompt === 'switchLeft' || prompt === 'switchRight';
   const rest = breakSegment?.kind === 'rest';
   const sideLine = run.sideText ?? (!rest && exercise?.id === 'foot_roll' ? t('player.coach.eachFoot') : null);
-  const nextSide = prompt === 'nextLeft' || prompt === 'nextRight'
-    ? t(`player.side.${run.role}.${prompt === 'nextLeft' ? 'left' : 'right'}`)
-    : null;
   const phaseLabel = !playing && !finished
     ? t('restCare.paused')
     : counting ? t('player.countIn.getReady')
       : switching && !phase ? t('player.coach.switch') : recovery ? null : run.pill?.label;
-  const next = rest
-    ? t('player.break.restNext', { set: breakSegment.set, sets: breakSegment.sets })
-    : nextSide != null
-      ? t('player.nextA11y', { name: nextSide })
-      : run.nextMove != null ? t('player.nextA11y', { name: run.nextMove }) : t('player.card.lastMove');
-  const upcoming = !rest && nextSide == null && run.nextMove != null ? run.plan[step + 1]?.exercise : null;
-
   const lastTick = useRef<string | null>(null);
   useEffect(() => {
     if (!running || !canPlay() || reading == null || breakSegment == null || reading.secondsLeft < 1 || reading.secondsLeft > COUNT_IN_FROM) return;
@@ -100,16 +107,6 @@ export function Coach({ run, active, hideArt, reduced, width, available, floor, 
     cadence: current?.cadence,
     set: phase?.set,
   });
-  const cue = (() => {
-    const stepCue = steps[frame.index]?.cueKey;
-    if (rest) return null;
-    if (counting || breakSegment != null) return stepCue != null ? t(stepCue) : exercise?.cue;
-    if (frame.phase === 'hold' && (exercise?.id === 'heel_raise_plain' || exercise?.id === 'heel_raise_towel')) {
-      return t('exercises.heelRaiseHold.step3');
-    }
-    if (exercise?.id === 'foot_roll') return t('player.coach.roll');
-    return stepCue != null ? t(stepCue) : exercise?.cue;
-  })();
   const number = counting ? String(lead.value) : repCount != null ? String(repCount.rep) : clock(remaining);
   const spoken = !counting && repCount != null ? t('player.line.plain', repCount) : t('session.secondsLeftA11y', { count: counting ? lead.value : remaining });
   const label = finished ? t('player.cta.done') : playing ? t('player.cta.pause') : t('player.cta.resume');
@@ -120,171 +117,250 @@ export function Coach({ run, active, hideArt, reduced, width, available, floor, 
     else if (breakSegment != null) run.setPlaying(true);
     else run.resumeByHand();
   };
+  const showPill = !counting && breakSegment == null && !finished;
+  const paper = EXERCISE_PAPER[exercise?.id ?? ''] ?? DEFAULT_PAPER;
+  const stepCue = steps[frame.index]?.cueKey;
+  const cue = rest || counting || stepCue == null ? null : t(stepCue);
+  const passed = counting ? COUNT_IN_FROM - lead.value + 1 : 0;
+  const skip = () => {
+    if (finished) return;
+    void Haptics.selectionAsync();
+    if (breakSegment != null) run.skipSegment();
+    else run.skipMove();
+  };
+  const back = () => {
+    if (step > 0) {
+      void Haptics.selectionAsync();
+      run.stepBack();
+    }
+  };
+  const swipe = Gesture.Pan()
+    .activeOffsetX([-24, 24])
+    .failOffsetY([-24, 24])
+    .runOnJS(true)
+    .onEnd((e) => {
+      if (e.translationX < -60) skip();
+      else if (e.translationX > 60) back();
+    });
+
   return (
-    <>
-      <ScrollView
-        key={step}
-        style={s.scroll}
-        contentContainerStyle={s.body}
-        showsVerticalScrollIndicator={false}
-        bounces={false}>
-        {exercise != null && !finished && (
-          <Animated.View style={run.askingClose ? s.hidden : artwork}>
-            <MotionStage
-              exerciseId={exercise.id}
-              steps={steps}
-              index={frame.index}
-              width={width}
-              side={frame.side}
-              phase={frame.phase}
-              setup={counting || run.resting}
-              active={running && active}
-              reducedMotion={reduced}
-              tempo={work?.tempo != null || current?.cadence != null}
-              clock={frame.window && { progress, window: frame.window }}
-              fallback={rest ? (
-                <View style={[s.rest, { minHeight: Math.round(width * 0.75) }]}>
-                  <Text style={s.title}>{t('player.break.rest')}</Text>
-                </View>
-              ) : undefined}
-            />
-          </Animated.View>
-        )}
-        <View style={s.details}>
-          <View style={[s.timerRow, stacked && s.stack]}>
-            <Pressable
-              accessibilityRole={counting ? 'button' : 'timer'}
-              accessibilityLabel={counting ? `${spoken}. ${t('player.countIn.tapToStart')}` : spoken}
-              disabled={!counting}
-              onPress={lead.finish}
-              style={s.timer}>
-              <Text
-                maxFontSizeMultiplier={NUMERAL_SCALE}
-                adjustsFontSizeToFit
-                numberOfLines={1}
-                style={[s.numeral, small && s.smallNumeral, ctaState === 'paused' && s.paused]}>
-                {number}
-                {!counting && repCount != null && <Text style={s.unit}>{'/' + repCount.reps}</Text>}
-              </Text>
-            </Pressable>
-            <View style={[s.signal, !stacked && s.remaining]}>
+    <GestureDetector gesture={swipe}>
+      <View style={[s.screen, { backgroundColor: paper }]}>
+        <View style={[s.stage, { top: top + 60, bottom: floor + 64 }]}>
+          {exercise != null && !finished && (
+            <Animated.View style={run.askingClose ? s.hidden : artwork}>
+              <MotionStage
+                exerciseId={exercise.id}
+                steps={steps}
+                index={frame.index}
+                width={width}
+                side={frame.side}
+                phase={frame.phase}
+                setup={counting || run.resting}
+                active={running && active}
+                reducedMotion={reduced}
+                tempo={work?.tempo != null || current?.cadence != null}
+                clock={frame.window && { progress, window: frame.window }}
+                fallback={rest ? (
+                  <View style={[s.rest, { minHeight: Math.round(width * 0.75) }]}>
+                    <Text style={s.restTitle}>{t('player.break.rest')}</Text>
+                  </View>
+                ) : undefined}
+              />
+              <Fade edge="top" paper={paper} />
+              <Fade edge="bottom" paper={paper} />
+            </Animated.View>
+          )}
+          {(cue != null || sideLine != null) && !finished && (
+            <View style={s.line} accessibilityLiveRegion="polite">
               {sideLine != null && (
-                <Text
-                  accessibilityLiveRegion="assertive"
-                  adjustsFontSizeToFit
-                  numberOfLines={1}
-                  style={[s.side, switching && s.switching]}>
+                <Text style={[s.side, switching && s.switching]} maxFontSizeMultiplier={1.4}>
                   {sideLine}
                 </Text>
               )}
-              {phaseLabel != null && <Text style={s.phase}>{phaseLabel}</Text>}
+              {cue != null && (
+                <Text style={s.cue} maxFontSizeMultiplier={1.4}>
+                  {cue}
+                </Text>
+              )}
             </View>
-          </View>
-          <View style={s.track}><Animated.View style={[s.fill, meter]} /></View>
-          {isNew && <Text style={s.new}>{t('player.newToday')}</Text>}
-          <Text accessibilityRole="header" style={s.title} maxFontSizeMultiplier={TITLE_SCALE}>{move}</Text>
-          {cue != null && steps[frame.index]?.image !== null && <Text style={s.cue}>{cue}</Text>}
-          {run.singleStepCue != null && !counting && !rest && <Text style={s.note}>{run.singleStepCue}</Text>}
-          {(current?.addWeight || run.loadNote != null) && (
-            <Text style={s.note}>{current?.addWeight ? t('player.load.backpack') : run.loadNote}</Text>
           )}
-          <View style={[s.line, stacked && s.stack]}>
-            {exercise != null && (
+        </View>
+
+        <View style={[s.top, { top: top + 20 }]}>
+          <Square label={t('player.close.a11y')} onPress={onClose}>
+            <HugeiconsIcon icon={ArrowLeft01Icon} size={20} color={colors.text2} strokeWidth={2} />
+          </Square>
+          <View style={s.topRight}>
+            <Square label={t('player.more.a11y')} onPress={onMenu}>
+              <HugeiconsIcon icon={MoreHorizontalIcon} size={20} color={colors.text2} strokeWidth={2} />
+            </Square>
+            {!counting && (
               <Pressable
                 accessibilityRole="button"
-                onPress={onInfo}
-                style={({ pressed }) => [s.help, !stacked && s.inlineHelp, pressed && s.pressed]}>
-                <HugeiconsIcon icon={InformationCircleIcon} size={21} color={colors.accent} strokeWidth={2} />
-                <Text style={s.link}>{t('player.sheet.stepsTitle')}</Text>
+                accessibilityLabel={`${spoken}. ${label}`}
+                onPress={toggle}
+                style={({ pressed }) => [s.timerPill, pressed && s.pressed]}>
+                <Text style={s.timerText} maxFontSizeMultiplier={NUMERAL_SCALE}>
+                  {number}
+                  {repCount != null && '/' + repCount.reps}
+                </Text>
+                {finished ? null : playing ? <Dial progress={progress} /> : <HugeiconsIcon icon={PlayIcon} size={18} color="#FFFFFF" strokeWidth={2.4} />}
               </Pressable>
             )}
-            <View style={[s.context, !stacked && s.remaining]}>
-              {work != null && work.sets > 1 && (
-                <Text style={[s.note, s.next]}>{t('player.line.set', { set: work.set, sets: work.sets })}</Text>
-              )}
-              <View style={s.nextRow}>
-                <Text style={[s.note, s.next, nextSide != null && s.new]}>{next}</Text>
-                {upcoming != null && <ExerciseThumbnail exerciseId={upcoming.id} width={52} />}
-              </View>
-            </View>
           </View>
         </View>
-      </ScrollView>
-      <View style={[s.footer, { paddingBottom: floor }]}>
-        {run.swapNote != null && !finished && (
-          <Text accessibilityLiveRegion="polite" style={s.toast}>{run.swapNote}</Text>
-        )}
-        <Action label={label} play={ctaState === 'paused'} onPress={toggle} />
-        {!finished && (
-          <View style={s.options}>
-            {step > 0 && (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('player.cta.backA11y')}
-                onPress={run.stepBack}
-                style={({ pressed }) => [s.back, pressed && s.pressed]}>
-                <HugeiconsIcon icon={Backward01Icon} size={22} color={colors.text} strokeWidth={2} />
-              </Pressable>
-            )}
-            {exercise != null && (
-              <Pressable accessibilityRole="button" onPress={onPain} style={({ pressed }) => [s.option, pressed && s.pressed]}>
-                <HugeiconsIcon icon={BandageIcon} size={21} color={colors.text} strokeWidth={2} />
-                <Text style={s.optionText}>{t('widgets.painButton')}</Text>
-              </Pressable>
-            )}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={breakSegment == null ? t('player.cta.skipA11y') : undefined}
-              accessibilityHint={breakSegment != null ? undefined : t('player.skip.hint')}
-              onPress={breakSegment != null ? run.skipSegment : run.skipMove}
-              style={({ pressed }) => [s.option, pressed && s.pressed]}>
-              <Text style={s.optionText}>
-                {breakSegment == null ? t('player.cta.skip') : t(breakSegment.kind === 'rest' ? 'player.break.skipRest' : 'player.break.ready')}
-              </Text>
-            </Pressable>
+
+        {phaseLabel != null && !counting && sideLine == null && (
+          <View style={[s.signal, { top: top + 74 }]} pointerEvents="none">
+            <Text accessibilityLiveRegion="assertive" style={[s.signalText, switching && s.switching]} maxFontSizeMultiplier={1.4}>
+              {phaseLabel}
+            </Text>
           </View>
         )}
+
+        {counting && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${spoken}. ${t('player.countIn.tapToStart')}`}
+            onPress={lead.finish}
+            style={[s.countIn, { bottom: floor + 40 }]}>
+            <View style={s.chips}>
+              {Array.from({ length: COUNT_IN_FROM }, (_, i) => (
+                <View key={i} style={[s.chip, i >= passed && s.chipLater]}>
+                  <Text style={s.chipText}>{i + 1}</Text>
+                </View>
+              ))}
+            </View>
+            <Text style={s.ready} maxFontSizeMultiplier={1.4}>{t('player.countIn.getReady')}</Text>
+          </Pressable>
+        )}
+
+        <View style={[s.footer, { paddingBottom: floor }]}>
+          {run.swapNote != null && !finished && (
+            <Text accessibilityLiveRegion="polite" style={s.toast}>{run.swapNote}</Text>
+          )}
+          {finished ? (
+            <SlabButton label={label} onPress={toggle} />
+          ) : breakSegment != null ? (
+            <Pill label={t(breakSegment.kind === 'rest' ? 'player.break.skipRest' : 'player.break.ready')} onPress={run.skipSegment} />
+          ) : showPill ? (
+            <View style={s.bottomRow}>
+              {exercise != null && (
+                <Square label={t('player.sheet.stepsTitle')} onPress={onInfo}>
+                  <HugeiconsIcon icon={InformationCircleIcon} size={20} color={colors.text2} strokeWidth={2} />
+                </Square>
+              )}
+              {exercise != null && <Pill label={t('widgets.painButton')} icon={BandageIcon} onPress={onPain} />}
+              <View style={s.squareSpace} />
+            </View>
+          ) : null}
+        </View>
       </View>
-    </>
+    </GestureDetector>
+  );
+}
+
+/** The timer pill's little dial: how much of the move has run. */
+function Dial({ progress }: { progress: SharedValue<number> }) {
+  const sweep = useAnimatedProps(() => {
+    const p = Math.max(0, Math.min(0.999, progress.value));
+    const a = p * 2 * Math.PI;
+    const x = 9 + 9 * Math.sin(a);
+    const y = 9 - 9 * Math.cos(a);
+    return { d: `M9 9 L9 0 A9 9 0 ${p > 0.5 ? 1 : 0} 1 ${x} ${y} Z` };
+  });
+  return (
+    <Svg width={18} height={18} viewBox="0 0 18 18">
+      <Circle cx={9} cy={9} r={9} fill="rgba(255,255,255,0.35)" />
+      <AnimatedPath animatedProps={sweep} fill="#FFFFFF" />
+    </Svg>
+  );
+}
+
+/** The drawing's edge melting into its own paper, so the picture reads as the whole screen. */
+function Fade({ edge, paper }: { edge: 'top' | 'bottom'; paper: string }) {
+  const id = `fade-${edge}`;
+  return (
+    <Svg style={[s.fade, edge === 'top' ? s.fadeTop : s.fadeBottom]} pointerEvents="none">
+      <Defs>
+        <LinearGradient id={id} x1="0" y1={edge === 'top' ? '0' : '1'} x2="0" y2={edge === 'top' ? '1' : '0'}>
+          <Stop offset={0} stopColor={paper} stopOpacity={1} />
+          <Stop offset={1} stopColor={paper} stopOpacity={0} />
+        </LinearGradient>
+      </Defs>
+      <Rect x={0} y={0} width="100%" height="100%" fill={`url(#${id})`} />
+    </Svg>
+  );
+}
+
+function Pill({ label, icon, onPress }: { label: string; icon?: IconSvgElement; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => {
+        void Haptics.selectionAsync();
+        onPress();
+      }}
+      style={({ pressed }) => [s.pill, pressed && s.pressed]}>
+      {icon != null && <HugeiconsIcon icon={icon} size={20} color={colors.text} strokeWidth={2} />}
+      <Text style={s.pillText} maxFontSizeMultiplier={1.4}>{label}</Text>
+    </Pressable>
   );
 }
 
 const s = StyleSheet.create({
-  scroll: { flex: 1 },
-  body: { flexGrow: 1 },
+  screen: { flex: 1 },
+  stage: { position: 'absolute', left: 0, right: 0, justifyContent: 'center', alignItems: 'center', overflow: 'hidden' },
+  fade: { position: 'absolute', left: 0, right: 0, height: FADE },
+  line: { marginTop: 18, paddingHorizontal: SIDE, alignItems: 'center', gap: 6 },
+  side: { ...fonts.semibold(17), color: INK_ACCENT, textAlign: 'center', paddingHorizontal: 12, paddingVertical: 3, borderRadius: 12, overflow: 'hidden' },
+  cue: { ...fonts.medium(19), lineHeight: 25, color: INK, textAlign: 'center' },
+  fadeTop: { top: 0 },
+  fadeBottom: { bottom: 0 },
   hidden: { opacity: 0 },
-  rest: { paddingHorizontal: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
-  details: { paddingHorizontal: 24, paddingTop: 8 },
-  timerRow: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 72 },
-  stack: { flexDirection: 'column', alignItems: 'stretch', gap: 4 },
-  remaining: { flex: 1 },
-  timer: { minWidth: '40%', flexShrink: 1 },
-  numeral: { ...fonts.bold(59, -2), fontVariant: ['tabular-nums'], color: colors.text },
-  smallNumeral: { ...fonts.bold(48, -1.6) },
-  unit: { ...fonts.semibold(26, -0.5), color: colors.text2 },
-  paused: { color: colors.text2 },
-  signal: { alignItems: 'flex-end' },
-  side: { ...fonts.bold(22, -0.4), color: colors.accent, textAlign: 'right' },
-  switching: { ...fonts.bold(20, -0.3), backgroundColor: colors.accent, color: colors.onAccent, borderRadius: 12, borderCurve: 'continuous', overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 4 },
-  phase: { ...fonts.semibold(18, -0.25), color: colors.text, textAlign: 'right' },
-  track: { height: 5, overflow: 'hidden', borderRadius: 3, backgroundColor: colors.separator, marginVertical: 10 },
-  fill: { height: 5, backgroundColor: colors.accent },
-  title: { ...fonts.bold(26, -0.65), color: colors.text, paddingVertical: 4 },
-  cue: { ...fonts.regular(19, -0.25), color: colors.text, minHeight: 48 },
-  new: { ...fonts.semibold(17), color: colors.accent },
-  note: { ...fonts.regular(17), color: colors.text2 },
-  context: { gap: 4 },
-  nextRow: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'flex-end' },
-  next: { flexShrink: 1, textAlign: 'right' },
-  line: { flexDirection: 'row', gap: 12, alignItems: 'center', paddingTop: 6 },
-  help: { flexShrink: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  inlineHelp: { maxWidth: '50%' },
-  link: { ...fonts.semibold(17, -0.2), color: colors.accent, flexShrink: 1 },
-  footer: { paddingTop: 6, paddingHorizontal: 24, gap: 4 },
-  toast: { ...fonts.medium(17), textAlign: 'center', color: colors.onInk, backgroundColor: colors.ink, padding: 10, borderRadius: 16, borderCurve: 'continuous', overflow: 'hidden', marginBottom: 4 },
-  options: { flexDirection: 'row', gap: 12 },
-  back: { width: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  option: { flex: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  optionText: { ...fonts.medium(17, -0.2), color: colors.text, textAlign: 'center', flexShrink: 1 },
-  pressed: { opacity: 0.55 },
+  rest: { paddingHorizontal: 24, alignItems: 'center', justifyContent: 'center' },
+  restTitle: { ...fonts.semibold(26), color: colors.text },
+  top: { position: 'absolute', left: SIDE, right: SIDE, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  topRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  timerPill: {
+    height: 40,
+    minWidth: 92,
+    paddingHorizontal: 14,
+    borderRadius: 14,
+    borderCurve: 'continuous',
+    backgroundColor: 'rgba(60,60,67,0.45)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+  },
+  timerText: { ...fonts.semibold(18), color: '#FFFFFF', fontVariant: ['tabular-nums'] },
+  signal: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  signalText: { ...fonts.semibold(17), color: colors.text, backgroundColor: colors.surface, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 14, overflow: 'hidden' },
+  switching: { backgroundColor: colors.accent, color: colors.onAccent },
+  countIn: { position: 'absolute', left: 0, right: 0, alignItems: 'center', gap: 16 },
+  chips: { flexDirection: 'row', gap: 10 },
+  chip: { width: 46, height: 46, borderRadius: 14, borderCurve: 'continuous', backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 10px rgba(0,0,0,0.12)' },
+  chipLater: { backgroundColor: 'rgba(120,120,128,0.35)', boxShadow: 'none' },
+  chipText: { ...fonts.semibold(20), color: colors.text },
+  ready: { ...fonts.semibold(22), color: colors.text },
+  footer: { position: 'absolute', left: SIDE, right: SIDE, bottom: 0, gap: 8 },  toast: { ...fonts.medium(17), textAlign: 'center', color: colors.onInk, backgroundColor: colors.ink, padding: 10, borderRadius: 16, borderCurve: 'continuous', overflow: 'hidden' },
+  bottomRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  squareSpace: { width: 40 },
+  pill: {
+    minHeight: 48,
+    paddingHorizontal: 20,
+    borderRadius: 24,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.separator,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    alignSelf: 'center',
+  },
+  pillText: { ...fonts.semibold(17), color: colors.text },
+  pressed: { opacity: 0.6 },
 });

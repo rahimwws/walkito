@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { Pressable, StyleSheet, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 import Animated, {
   interpolateColor,
+  ReduceMotion,
   useAnimatedProps,
   useSharedValue,
   withTiming,
@@ -20,12 +21,12 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 
-import { accents } from '@/shared/config';
+import { accents, themes } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
 
 import { LEG_VIEW, zoneAt, type LegZone } from '../model/leg-zones';
-import { LEG_IMAGE, ZONE_ORDER, ZONE_PATHS } from './leg-anatomy';
+import { LEG_IMAGE, ZONE_ORDER, ZONE_PATHS } from '../model/leg-anatomy';
 
 /**
  * Where it hurts, as a leg you can point at.
@@ -38,8 +39,7 @@ import { LEG_IMAGE, ZONE_ORDER, ZONE_PATHS } from './leg-anatomy';
  *
  * The leg is a render in the style of the exercise clips — white, sculpted,
  * every muscle readable — so the body the user points at here is the same body
- * they watch stretching later. The zones are outlines over it that only show
- * once marked; see `leg-anatomy.ts` for why the drawing stopped being vector.
+ * they watch stretching later.
  *
  * No background of its own. Every other screen in the app lets the navigation
  * theme paint behind it — see the note in AGENTS.md — and the render is cut out
@@ -79,27 +79,30 @@ type Heal = { progress: Readonly<SharedValue<number>>; color: string };
  * at 1. Read on the UI thread like the rest, so a caller can scrub it with the
  * same shared value that drives the rest of its screen.
  */
-function useTint(on: boolean, marked: string, heal?: Heal) {
+function useTint(on: boolean, marked: string, heal?: Heal, immediate?: boolean) {
   const t = useSharedValue(on ? 1 : 0);
   useEffect(() => {
-    t.value = withTiming(on ? 1 : 0, { duration: FADE_MS });
-  }, [on, t]);
+    t.value = immediate
+      ? on ? withTiming(1, { duration: 170, reduceMotion: ReduceMotion.System }) : 0
+      : withTiming(on ? 1 : 0, { duration: FADE_MS });
+  }, [on, t, immediate]);
   return useAnimatedProps(() => ({
     fill:
       heal == null
         ? marked
         : interpolateColor(heal.progress.value, [0, 1], [marked, heal.color]),
-    fillOpacity: t.value * MARK_OPACITY,
+    fillOpacity: immediate ? (on ? 0.4 + (1 - t.value) * 0.35 : 0) : t.value * MARK_OPACITY,
   }));
 }
 
-function Zone({ zone, on, marked, heal }: { zone: LegZone; on: boolean; marked: string; heal?: Heal }) {
-  const tint = useTint(on, marked, heal);
+function Zone({ zone, on, marked, heal, immediate }: { zone: LegZone; on: boolean; marked: string; heal?: Heal; immediate?: boolean }) {
+  const tint = useTint(on, marked, heal, immediate);
   return <AnimatedPath d={ZONE_PATHS[zone]} animatedProps={tint} />;
 }
 
 export type LegMapProps = {
   selected: readonly LegZone[];
+  immediate?: boolean;
   /** Omitted, the map is a picture: nothing to tap, and nothing announced as a
    * button to a screen reader. */
   onToggle?: (zone: LegZone) => void;
@@ -117,7 +120,7 @@ export type LegMapProps = {
 /** Width over height, for anyone laying the map out or laying things over it. */
 export const LEG_ASPECT = LEG_VIEW.width / LEG_VIEW.height;
 
-export function LegMap({ selected, onToggle, healProgress, healedColor }: LegMapProps) {
+export function LegMap({ selected, onToggle, healProgress, healedColor, immediate }: LegMapProps) {
   const scheme = useColorScheme();
   const t = useT();
 
@@ -131,6 +134,7 @@ export function LegMap({ selected, onToggle, healProgress, healedColor }: LegMap
    * at 99%. Taken from `accents` for that reason rather than hardcoded.
    */
   const marked = accents[scheme].red.fill;
+  const picking = onToggle != null;
 
   const heal =
     healProgress != null && healedColor != null
@@ -176,15 +180,20 @@ export function LegMap({ selected, onToggle, healProgress, healedColor }: LegMap
           y={LEG_IMAGE.y}
           width={LEG_IMAGE.width}
           height={LEG_IMAGE.height}
+          opacity={picking ? 0.58 : 1}
         />
         {ZONE_ORDER.map((zone) => (
-          <Zone
-            key={zone}
-            zone={zone}
-            on={selected.includes(zone)}
-            marked={marked}
-            heal={heal}
-          />
+          <G key={zone}>
+            {picking && zone !== 'ankle' && (
+              <Path d={ZONE_PATHS[zone]} fill="#FFFFFF" fillOpacity={0.72}
+                stroke="#FFFFFF" strokeWidth={12} strokeLinejoin="round" />
+            )}
+            <Zone zone={zone} on={selected.includes(zone)} marked={marked} immediate={immediate} heal={heal} />
+            {picking && zone !== 'ankle' && (
+              <Path d={ZONE_PATHS[zone]} fill="none" stroke={selected.includes(zone) ? marked : themes.light.colors.accent}
+                strokeOpacity={selected.includes(zone) ? 1 : 0.68} strokeWidth={7} strokeLinejoin="round" />
+            )}
+          </G>
         ))}
       </G>
     </Svg>
@@ -198,16 +207,18 @@ export function LegMap({ selected, onToggle, healProgress, healedColor }: LegMap
     );
   }
 
+  const pick = ({ nativeEvent }: GestureResponderEvent) => {
+    const zone = zoneAt(nativeEvent.locationX, nativeEvent.locationY, size);
+    if (zone != null) onToggle(zone);
+  };
   return (
     <Pressable
       style={styles.box}
       onLayout={measure}
       accessibilityRole="button"
       accessibilityLabel={t('home.whereItHurts')}
-      onPress={(event) => {
-        const zone = zoneAt(event.nativeEvent.locationX, event.nativeEvent.locationY, size);
-        if (zone != null) onToggle(zone);
-      }}>
+      onPressIn={immediate ? pick : undefined}
+      onPress={immediate ? undefined : pick}>
       {drawing}
     </Pressable>
   );

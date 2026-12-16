@@ -13,5 +13,5 @@ export const planAnswers = {
   'planAnswers.onPlan': 'También en «{plan}»',
   'planAnswers.skip': 'Omitiremos el estiramiento de prueba y las comprobaciones que requieren movimiento.',
   'planAnswers.high': 'Como el dolor de esta mañana fue de 6 o más sobre 10, omitiremos el estiramiento de prueba y las pruebas de movimiento.',
-  'planAnswers.protected': 'El plan no incluirá saltos ni ejercicios de equilibrio con los ojos cerrados.',
+  'planAnswers.protected': 'Evitaremos los saltos y el equilibrio con los ojos cerrados.',
 } as const;
