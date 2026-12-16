@@ -1,15 +1,13 @@
+import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { wakeMinutes } from '@/entities/notifications';
 import { planSettings, usualStartMinute } from '@/entities/program';
-import { meterColors } from '@/shared/config';
+import { colors, fonts, target } from '@/shared/config';
 import type { CancelOffer, CancelReason } from '@/shared/lib/analytics';
 import { useLanguage, useT } from '@/shared/lib/i18n';
-import { useColorScheme } from '@/shared/lib/theme';
-import { Button } from '@/shared/ui/button';
-import { FluentIcon } from '@/shared/ui/fluent-icon';
-import { OptionCard } from '@/shared/ui/option-card';
+import { Action } from '@/shared/ui/dawn';
 import { LegalLinks } from '@/shared/ui/subscription-terms';
 import { TimePicker } from '@/shared/ui/time-picker';
 
@@ -79,6 +77,24 @@ export type ReplyProps = {
 
 // ── The question ─────────────────────────────────────────────────────────────
 
+/** One answer: its words and a ring that fills in violet when chosen. */
+function ReasonRow({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ selected }}
+      accessibilityLabel={label}
+      onPress={() => {
+        void Haptics.selectionAsync();
+        onPress();
+      }}
+      style={({ pressed }) => [styles.reason, pressed && styles.pressed]}>
+      <Text style={styles.reasonLabel}>{label}</Text>
+      <View style={[styles.ring, selected && styles.ringOn]}>{selected && <View style={styles.dot} />}</View>
+    </Pressable>
+  );
+}
+
 export function ReasonsScreen({
   selected,
   waiting,
@@ -90,25 +106,21 @@ export function ReasonsScreen({
   waiting: boolean;
   onPick: (reason: CancelReason) => void;
 }) {
-  const scheme = useColorScheme();
-  const meter = meterColors[scheme];
   const t = useT();
   return (
     <>
       <Hero title={t('cancel.title')} body={t('cancel.sub')} />
       <View style={styles.cards} accessibilityRole="radiogroup">
         {CANCEL_REASONS.map((reason) => (
-          <OptionCard
+          <ReasonRow
             key={reason.id}
             label={t(reason.label)}
-            art={<FluentIcon name={reason.art} />}
             selected={selected === reason.id}
-            mode="single"
             onPress={() => onPick(reason.id)}
           />
         ))}
       </View>
-      <View style={styles.waiting}>{waiting && <ActivityIndicator color={meter.caption} />}</View>
+      <View style={styles.waiting}>{waiting && <ActivityIndicator color={colors.text2} />}</View>
     </>
   );
 }
@@ -132,7 +144,6 @@ export function BudgetReply({ options, offers, busy, problem, on }: ReplyProps) 
       <>
         <Hero title={t('cancel.budget.title')} />
         <OfferCard
-          art="calendar"
           title={t('pass.budget.title')}
           body={t('pass.budget.body', { price: pass.priceString })}
           cta={t('pass.budget.cta', { price: pass.priceString })}
@@ -159,7 +170,7 @@ export function BetterReply({ changes, on }: ReplyProps) {
       <Hero title={t('cancel.better.title')} body={t(proud ? 'cancel.better.body' : 'cancel.better.plain')} />
       {proud && <ChangesCard changes={changes} />}
       <Line>{t('cancel.better.reviewAsk')}</Line>
-      <Button label={t('cancel.better.review')} onPress={on.review} />
+      <Action label={t('cancel.better.review')} onPress={on.review} />
     </>
   );
 }
@@ -175,7 +186,6 @@ export function PauseReply({ options, offers, busy, problem, on }: ReplyProps) {
       <>
         <Hero title={t('cancel.pause.title')} />
         <OfferCard
-          art="hotBeverage"
           title={t('cancel.pause.freeMonthTitle')}
           body={t(options.yearly ? 'cancel.pause.freeMonthBodyYear' : 'cancel.pause.freeMonthBody')}
           cta={t('cancel.pause.freeMonthCta')}
@@ -193,7 +203,6 @@ export function PauseReply({ options, offers, busy, problem, on }: ReplyProps) {
       <>
         <Hero title={t('cancel.pause.title')} />
         <OfferCard
-          art="hotBeverage"
           title={t('cancel.pause.playTitle')}
           body={t('cancel.pause.playBody')}
           cta={t('cancel.pause.playCta')}
@@ -220,7 +229,6 @@ export function NotHelpingReply({ offers, on }: ReplyProps) {
       <View style={styles.cards}>
         {offers.includes('lighter') ? (
           <ActionCard
-            art="feather"
             title={t('cancel.notHelping.lighter')}
             caption={t('cancel.notHelping.lighterCaption')}
             onPress={on.lighter}
@@ -229,13 +237,11 @@ export function NotHelpingReply({ offers, on }: ReplyProps) {
           <Line>{t('cancel.notHelping.lightest')}</Line>
         )}
         <ActionCard
-          art="healthWorker"
           title={t('cancel.notHelping.doctor')}
           caption={t('cancel.notHelping.doctorCaption')}
           onPress={on.doctor}
         />
         <ActionCard
-          art="heart"
           title={t('cancel.notHelping.write')}
           caption={t('cancel.notHelping.writeCaption')}
           onPress={on.write}
@@ -267,7 +273,6 @@ export function NoTimeReply({ offers, on }: ReplyProps) {
       <View style={styles.cards}>
         {offers.includes('short_sessions') ? (
           <ActionCard
-            art="bolt"
             title={t('cancel.noTime.short', { count: SHORTEST_MINUTES })}
             caption={t('cancel.noTime.shortCaption')}
             onPress={on.shortSessions}
@@ -276,7 +281,6 @@ export function NoTimeReply({ offers, on }: ReplyProps) {
           <Line>{t('cancel.noTime.already')}</Line>
         )}
         <ActionCard
-          art="timer"
           title={t('cancel.noTime.reminder')}
           caption={t('cancel.noTime.reminderCaption')}
           trailing={<TimePicker minutes={at} onChange={change} />}
@@ -317,12 +321,26 @@ export function DoneScreen({ outcome, onBack }: { outcome: Outcome; onBack: () =
       <Hero title={t('cancel.done.title')} body={body} />
       {pending && <Line>{t('cancel.done.pending')}</Line>}
       {stillRenews && <Line>{t('pass.done.stillRenews')}</Line>}
-      <Button label={t('cancel.done.back')} onPress={onBack} />
+      <Action label={t('cancel.done.back')} onPress={onBack} />
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  cards: { gap: 10 },
+  cards: { gap: 0 },
+  reason: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+    minHeight: target.primary,
+    paddingVertical: 14,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.separator,
+  },
+  reasonLabel: { ...fonts.regular(17), color: colors.text, flex: 1 },
+  ring: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: colors.text3, alignItems: 'center', justifyContent: 'center' },
+  ringOn: { borderColor: colors.accent },
+  dot: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.accent },
+  pressed: { opacity: 0.6 },
   waiting: { height: 28, alignItems: 'center', justifyContent: 'center' },
 });

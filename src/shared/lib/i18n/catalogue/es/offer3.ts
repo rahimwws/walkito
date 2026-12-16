@@ -47,16 +47,19 @@ export const OFFER3_ES = {
   'offer3.get.title': 'Qué incluye tu plan',
   'offer3.get.plan': 'Tu plan completo, en sesiones cortas',
   'offer3.get.morning': 'La rutina de 2 minutos antes de tu primer paso',
-  'offer3.get.checks': 'Una revisión cada dos semanas para ver qué ha cambiado',
+  'offer3.get.checks': 'Una primera revisión la primera semana y luego cada dos semanas',
   'offer3.get.flare': 'Rutinas cortas para los días de molestias',
   'offer3.legal.terms': 'Términos',
   'offer3.legal.privacy': 'Privacidad',
   'offer3.state.loading': 'Cargando precios…',
   'offer3.state.unreachableTitle': 'Ahora mismo no se puede conectar con la App Store.',
   'offer3.state.unreachableTitleAndroid': 'Ahora mismo no se puede conectar con Google Play.',
-  'offer3.state.unreachableBody': 'Revisa tu conexión e inténtalo de nuevo. No se ha cobrado nada.',
+  'offer3.state.unreachableBody': 'Revisa tu conexión e inténtalo de nuevo.',
   'offer3.state.noPlansTitle': 'Ahora mismo no hay precios disponibles.',
-  'offer3.state.noPlansBody': 'Inténtalo de nuevo en un momento, o sigue con el día 1 gratis.',
+  'offer3.state.noPlansBody': 'Inténtalo más tarde o sigue con las rutinas matutinas gratuitas.',
   'offer3.state.retry': 'Intentar de nuevo',
   'offer3.cancelSheet.hint': 'Un toque. Nos ayuda a arreglar lo que no está claro.',
+  // The rail's middle row when no reminder can reach her (notifications
+  // refused): the reminder is not promised, the way out still is.
+  'offer3.rail.noReminder': 'Cancela cuando quieras antes del primer cobro',
 };

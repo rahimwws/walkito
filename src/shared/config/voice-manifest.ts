@@ -2,7 +2,7 @@
  * Every spoken exercise instruction, by language and catalogue id.
  *
  * Not bundled: about 4.6 MB of voice across the languages, so they live in the
- * same public bucket as the clips (under `voice/`) and are fetched once into
+ * public bucket `exercise-clips` (under `voice/`) and are fetched once into
  * the app's documents, ahead of any session. New recordings ship over the air:
  * upload with `scripts/upload-voice.mjs`, update this table, publish.
  *
@@ -13,6 +13,10 @@
  * `toe_spread` and `hip_abduction` are the recordings named `toe_spread_out`
  * and `hip_abduction_side`.
  */
+/** The Supabase Storage bucket the recordings are in, public-read. Named for the
+ * exercise videos that used to share it; the recordings stay where they are. */
+export const VOICE_BUCKET = 'exercise-clips';
+
 export type VoiceEntry = { file: string; bytes: number; hash: string; ms: number };
 
 export const VOICE: Readonly<Record<string, Readonly<Record<string, VoiceEntry>>>> = {

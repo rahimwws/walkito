@@ -42,7 +42,7 @@ export function useLookingAround(): boolean {
 
 /** What raised the plans: a locked tap on one of these, or `after_day1`,
  * the once-only offer after Day 1. */
-export type PlansAskedFrom = 'session' | 'task' | 'test' | 'routine' | 'relief' | 'player' | 'first_step' | 'after_day1';
+export type PlansAskedFrom = 'session' | 'task' | 'test' | 'routine' | 'relief' | 'player' | 'first_step' | 'after_day1' | 'week' | 'settings';
 
 let asked = false;
 let askedFrom: PlansAskedFrom | null = null;

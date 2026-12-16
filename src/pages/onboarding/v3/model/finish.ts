@@ -1,10 +1,11 @@
 import { saveSelfCheck, setFootCheckMeasured } from '@/entities/foot-check';
 import { setBilateral } from '@/entities/health';
-import { scheduleFirstStep, setWakeMinutes, wakeMinutes, withholdOfferPushes } from '@/entities/notifications';
+import { setReminderEnabled, setWakeMinutes, wakeMinutes, withholdOfferPushes } from '@/entities/notifications';
 import { armOffer } from '@/entities/offer';
 import { saveIntake, saveStory, setProfileName } from '@/entities/profile';
-import { logPain, planSettings, seedPlanSettings, startProgram, todayDayNumber } from '@/entities/program';
+import { logPain, planSettings, seedPlanSettings, startProgram, todayDayNumber, todayKey } from '@/entities/program';
 import { armSetup, completeOnboarding, markFirstSession } from '@/entities/session';
+import { chooseRest } from '@/features/gentle-day';
 import { track } from '@/shared/lib/analytics';
 import { logAppsFlyerEvent } from '@/shared/lib/appsflyer';
 
@@ -12,7 +13,7 @@ import { webLeadSeated } from '../../model/web-lead';
 
 import { outcomeOf } from './outcome';
 import { clearV3Progress } from './progress';
-import type { V3Answers } from './steps';
+import { safetyFlagged, type V3Answers } from './steps';
 
 /**
  * The end of the v3 onboarding: her answers kept, the plan she was shown
@@ -27,11 +28,6 @@ import type { V3Answers } from './steps';
  * - **The reminder follows the wake time she gave**, and that time is kept
  *   as hers (`setWakeMinutes`). The classic flow read the reminder from the
  *   phone's stored default before it had asked.
- * - **No "Try the first 2 minutes" in front of the plans.** v3 has no move
- *   inside the onboarding, so nothing is filed as Day 1 and the first
- *   session is marked passed on (`declined`, the value that screen itself
- *   writes): the paywall opens on the plans. Home's "Day 1" card still
- *   offers the session after "Not now".
  * - **No Lock Screen resume activity**: v3 lays none.
  *
  * Call it once; the engine guards against a second tap.
@@ -53,7 +49,7 @@ export function finishOnboardingV3(answers: V3Answers): void {
   setBilateral(outcome.bilateral);
   // The morning number is today's check-in too: the same question, the same
   // scale, so the progress chart opens on it.
-  if (outcome.morning != null) logPain(todayDayNumber(), outcome.morning.score, outcome.morning.zones);
+  if (outcome.morning != null) logPain(todayDayNumber(), outcome.morning.score, outcome.morning.zones, Date.now(), 'firstSteps');
   if (outcome.footCheck.heel != null) saveSelfCheck(outcome.footCheck.heel);
   setFootCheckMeasured(outcome.footCheck.measured);
   if (outcome.name !== '') setProfileName(outcome.name);
@@ -69,8 +65,8 @@ export function finishOnboardingV3(answers: V3Answers): void {
   // The story for the paywall (her plan's kind), on the phone.
   saveStory(outcome.story);
   markFirstSession('declined');
-  // Tomorrow at her wake time, before her first step: a plan reminder.
-  void scheduleFirstStep(outcome.wake ?? wakeMinutes());
+  if (answers.motionStopped === 'yes' || safetyFlagged(answers)) chooseRest(todayKey());
+  void setReminderEnabled('morning', answers.notify === 'yes', outcome.wake ?? wakeMinutes());
   clearV3Progress();
   completeOnboarding();
 }

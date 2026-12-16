@@ -8,8 +8,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { setLastSessionFeedback } from '@/entities/program';
 import { markFirstSession } from '@/entities/session';
-import { DAY_ONE_MINUTES, dayOneRun, finishDayOne, type DayOneRun } from '@/features/home-tour';
-import { clipShape, classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
+import { DAY_ONE_MINUTES, dayOneRun, finishDayOne, type DayOneRun } from '@/features/first-session';
+import { classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
@@ -97,9 +97,14 @@ export function FirstSession({ name, onDone }: FirstSessionProps) {
     setPlaying(true);
   };
   const finish = () => {
-    finishDayOne(run, skipped.current);
-    markFirstSession('done');
+    const filed = finishDayOne(run, skipped.current);
     setPlaying(false);
+    if (!filed) {
+      markFirstSession('declined');
+      onDone();
+      return;
+    }
+    markFirstSession('done');
     setStage('felt');
   };
   const dismiss = () => {
@@ -120,10 +125,9 @@ export function FirstSession({ name, onDone }: FirstSessionProps) {
     setTimeout(onDone, ANSWERED_HOLD_MS);
   };
 
-  // In the clip's own shape, so it fills its card without bands and its
-  // still stands there until the film arrives.
+  // In the photographs' own 4:3, so they fill their card without bands.
   const first = run.steps[0].exerciseId;
-  const shape = clipShape(first);
+  const shape = 4 / 3;
   const clipWidth = Math.round(Math.min(width - GUTTER * 2, height * CLIP_SHARE * shape));
   const clip = { width: clipWidth, height: Math.round(clipWidth / shape) };
   const foot = { paddingBottom: Math.max(insets.bottom, 16) + 4 };
@@ -141,7 +145,6 @@ export function FirstSession({ name, onDone }: FirstSessionProps) {
                 exerciseId={first}
                 style={clip}
                 aspectRatio={shape}
-                fit="cover"
                 playing={focused && !playing}
               />
             </View>

@@ -8,6 +8,17 @@ export const PLAYER_EN = {
   // a foot into position with the phone against a wall. The eyebrow says which
   // kind of start this is: the first move of a sitting, or the one after.
   'player.countIn.getReady': 'Get ready',
+  'player.coach.roll': 'Roll slowly toward the heel, then back toward the toes.',
+  'player.coach.replay': 'Show the movement again',
+  'player.side.foot.left': 'Left foot',
+  'player.side.foot.right': 'Right foot',
+  'player.side.leg.left': 'Left leg',
+  'player.side.leg.right': 'Right leg',
+  'player.side.support.left': 'Stand on left',
+  'player.side.support.right': 'Stand on right',
+  'player.coach.eachFoot': 'Each foot',
+  'player.coach.switch': 'Switch sides',
+  'player.coach.replayShort': 'Replay',
   'player.countIn.nextUp': 'Next up',
   // Where the three would be, for the instant between one and the clock.
   'player.countIn.go': 'Go',
@@ -51,9 +62,13 @@ export const PLAYER_EN = {
   'player.skip.note': 'Skipped for today. It stays in your plan.',
   'player.load.backpack': 'Add a backpack with about 5-10% of your body weight. If 12 slow reps feel easy, add a little more.',
   'player.painRule.title': 'How much pain is OK?',
-  'player.painRule.body': '0-3 is fine. 4-5 is OK if it settles by next morning. 6 or more - stop.',
+  'player.painRule.body': '0–3 is fine. 4–5 is OK if it settles by next morning. 6 or more — stop.',
   'player.painRule.ok': 'Got it',
   'player.painRule.a11y': 'How much pain is OK',
+  'player.dayOne.title': 'Two easy moves',
+  'player.dayOne.body': 'Take a seat and go slowly. The rule below keeps it safe.',
+  'player.dayOne.begin': 'Begin',
+  'player.close.finish': 'Finish',
   'player.tempo.on': 'Sound on',
   'player.tempo.off': 'Sound off',
   /** The round ⋯ button at the top right of the player, read by VoiceOver. */
@@ -66,7 +81,7 @@ export const PLAYER_EN = {
   'player.header.meta': '{minutes} · {moves}',
   // The switch on the demonstration: the clip of the motion, or the drawing
   // of the position to hold. One at a time, never both on the screen.
-  'player.media.video': 'Video',
+  'player.media.video': 'Movement',
   'player.media.pose': 'Pose',
   // The one button under the readout. It is an action in every state: pause
   // the move, pick it up again, or close a session that is over.

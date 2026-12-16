@@ -1,3 +1,5 @@
+export { intakeScore, morningCopy, morningHistory, type MorningHistory } from './model/morning-history';
+export { libraryDose } from './model/library-dose';
 export {
   BLOCKS,
   BLOCK_LENGTH,
@@ -140,6 +142,8 @@ export {
   logPain,
   logFlare,
   checkInOn,
+  checkInBefore,
+  firstCheckIn,
   devClearCheckIn,
   lastFlareOn,
   FIRST_STEP_CUTOFF_HOUR,
@@ -235,6 +239,7 @@ export {
   painTrendNormalised,
 } from './model/score';
 
+export { gentleDayToday } from './model/gentle-day';
 export { CHECKPOINT_ICON, SESSION_META } from './ui/session-meta';
 export { ZONE_META } from './ui/zone-meta';
 export { KIND_LOOK, REST_ART, TEST_LOOK, dayLook, moveLook, type Look } from './ui/kind-look';
@@ -254,6 +259,7 @@ export {
   type PlanMeta,
 } from './model/plan/catalogue-meta';
 export { doseFor, doseSeconds, type PlanDose } from './model/plan/dose';
+export { formatExerciseDose } from './model/plan/format-dose';
 export {
   doseTimeline,
   timelineAt,
@@ -292,6 +298,9 @@ export {
 } from './model/plan/today';
 export { planReasonLine } from './model/plan/reason-line';
 export {
+  DAY_TWO_MINUTES,
+  FIRST_TEST_DAY,
+  FIRST_WEEK_DAYS,
   WEEK_SHAPES,
   addDays,
   buildWeek,
@@ -316,8 +325,10 @@ export {
   noteInSessionPain,
   noteSessionFeedback,
   exercisePrefs,
+  firstStepsStatus,
   goals,
   keepTestOffToday,
+  lightenNextSession,
   libraryFavourites,
   markCantDo,
   nextWeekPreview,
@@ -362,7 +373,7 @@ export {
   type FinishTestDayInput,
   type TestDayOutcome,
 } from './model/plan/finish';
-export { NEXT_SESSION_HORIZON_DAYS, nextSession, useNextSession, type NextSession } from './model/plan/next-session';
+export { NEXT_SESSION_HORIZON_DAYS, nextSession, nextTestDate, plannedTest, useNextSession, type NextSession } from './model/plan/next-session';
 export { requestPlanPush } from './model/plan/push-request';
 export {
   BIG_MILESTONE,

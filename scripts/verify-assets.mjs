@@ -47,19 +47,18 @@ for (const file of sources) {
   const text = readFileSync(file, 'utf8');
   // Only the alias form. A relative `require('./thing.png')` would need Metro's
   // own resolution rules to check honestly, and this project does not use one.
-  for (const match of text.matchAll(/require\(\s*'(@assets\/[^']+)'\s*\)/g)) {
-    const target = join(ASSETS, match[1].slice('@assets/'.length));
+  for (const [, , spec] of text.matchAll(/require\(\s*(['"])(@assets\/[^'"]+)\1\s*\)/g)) {
+    const target = join(ASSETS, spec.slice('@assets/'.length));
     referenced.add(target);
-    try {
-      statSync(target);
-    } catch {
-      missing.push({ file: relative(ROOT, file), spec: match[1] });
+    const stat = statSync(target, { throwIfNoEntry: false });
+    if (!stat?.isFile() || stat.size === 0) {
+      missing.push({ file: relative(ROOT, file), spec });
     }
   }
 }
 
 if (missing.length > 0) {
-  console.error(`\n${missing.length} asset reference(s) point at nothing:\n`);
+  console.error(`\n${missing.length} asset reference(s) point at missing or empty files:\n`);
   for (const { file, spec } of missing) console.error(`  ${file}\n    → ${spec}`);
   console.error('\nEither restore the file or remove the reference. Metro resolves');
   console.error('these at bundle time, so this is a crash on launch, not a warning.\n');
@@ -69,19 +68,8 @@ if (missing.length > 0) {
 // Config-referenced assets never appear in a `require`. Listing them as unused
 // would train the reader to ignore this section, which is the whole value of it.
 const CONFIG_OWNED = readFileSync(join(ROOT, 'app.json'), 'utf8');
-/**
- * Deliberately unreferenced, and not worth reporting.
- *
- * The exercise clips are served from Supabase Storage and cached on the device;
- * they stay in the repo as the upload source and as what the manifest's hashes
- * are checked against. Listing twelve of them under "nothing references this"
- * every run is how a warning section stops being read.
- */
-const SERVED_REMOTELY = 'assets/exercises/';
-
 const unused = walk(ASSETS).filter((file) => {
   const rel = relative(ROOT, file).replace(/\\/g, '/');
-  if (rel.startsWith(SERVED_REMOTELY)) return false;
   return !referenced.has(file) && !CONFIG_OWNED.includes(rel);
 });
 

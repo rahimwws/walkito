@@ -217,6 +217,17 @@ export function recordOpened(state: DeliveryState): DeliveryState {
   return { ...state, unopenedStreak: 0, pausedOn: null, reentrySent: false };
 }
 
+/**
+ * The record without the backoff and the pause: what a win-back is judged
+ * against. It is the message for exactly the person the week's sends went
+ * unopened by, so the projected unopened streak (three laid pushes, none yet
+ * opened, are not three missed days) must not be what silences it. The
+ * per-day and per-week counts stay.
+ */
+export function withoutBackoff(state: DeliveryState): DeliveryState {
+  return { ...state, unopenedStreak: 0, pausedOn: null, reentrySent: false };
+}
+
 /** Drops history older than `keep` days, so the record cannot grow forever. */
 export function forget(state: DeliveryState, on: string, keep = 45): DeliveryState {
   const fresh = (keys: readonly string[]) => keys.filter((key) => daysApart(key, on) < keep);

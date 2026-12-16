@@ -99,7 +99,7 @@ export function OfferPanel({
   const view = viewFor(content, selected, t);
 
   // "We'll remind you" only where a reminder can arrive: permission granted,
-  // or still to be asked (the purchase asks). Refused for good, no promise.
+  // or still to be asked (the Day 1 done screen asks). Refused for good, no promise.
   const trialShown = view.trial != null;
   const [canRemind, setCanRemind] = useState(false);
   useEffect(() => {

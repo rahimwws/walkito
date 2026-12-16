@@ -14,24 +14,24 @@
  * Easing curves are therefore kept as bezier control points, and the kit
  * makes the curve (`Easing.bezier(...v3Motion.easing.settle)`).
  */
-import { classicFaces, classicFonts } from './classic-fonts';
+import { faces, fonts } from './fonts';
 
 export const v3Palette = {
   /** The page: a warm off-white. */
-  page: '#F4F3F8',
+  page: '#FFFEFC',
   /** Cards and answer rows. */
   surface: '#FFFFFF',
   /** Text, and anything drawn as strongly as text. */
-  ink: '#111114',
+  ink: '#201C32',
   /** Secondary text. On the page, the white surface and the soft violet
    * only: on a pastel it falls under 4.5:1, so text there is `ink`. */
-  inkMuted: '#55555E',
+  inkMuted: '#625F70',
   /** The brand violet: the primary button, the chosen answer, progress. */
-  violet: '#6D28D9',
+  violet: '#5940C7',
   /** The violet pressed, and the lip of anything filled with it. */
-  violetDeep: '#5B21B6',
+  violetDeep: '#4630A9',
   /** A chosen answer's wash, the secondary button. */
-  violetSoft: '#EFE8FD',
+  violetSoft: '#F0EBFF',
   /** Labels on the violet. */
   onViolet: '#FFFFFF',
   /** The line round a card that is not chosen, and the progress track. */
@@ -89,8 +89,8 @@ export const v3Vivid = ['#FF8A3D', '#3B82F6', '#2FB566', '#F5B700', '#8B5CF6'] a
  * faces the classic pages use, with iOS's size tracking taken back out),
  * Roboto on Android. `v3Fonts.bold(28, -0.4)` is a face at a size.
  */
-export const v3Fonts = classicFonts;
-export const v3Faces = classicFaces;
+export const v3Fonts = fonts;
+export const v3Faces = faces;
 
 /**
  * The type scale. Nothing a person has to read is under 17: a badge, the
@@ -106,15 +106,15 @@ export const v3Faces = classicFaces;
 export const v3Type = {
   /** A giving screen's headline (`V3Display`): three lines at most, and
    * `displaySmall` when it would take a fourth. */
-  display: { ...v3Fonts.heavy(40, -0.5), lineHeight: 44 },
-  displaySmall: { ...v3Fonts.heavy(34, -0.4), lineHeight: 38 },
-  title: { ...v3Fonts.heavy(28, -0.4), lineHeight: 34 },
+  display: { ...v3Fonts.bold(36, -0.9), lineHeight: 42 },
+  displaySmall: { ...v3Fonts.bold(31, -0.8), lineHeight: 37 },
+  title: { ...v3Fonts.bold(30, -0.8), lineHeight: 35 },
   heading: { ...v3Fonts.bold(22, -0.2), lineHeight: 28 },
-  body: { ...v3Fonts.regular(19), lineHeight: 26 },
+  body: { ...v3Fonts.regular(17, -0.2), lineHeight: 23 },
   bodyStrong: { ...v3Fonts.semibold(19), lineHeight: 26 },
   label: { ...v3Fonts.semibold(17), lineHeight: 22 },
   caption: { ...v3Fonts.regular(17), lineHeight: 22 },
-  button: v3Fonts.bold(19, -0.1),
+  button: v3Fonts.semibold(18, -0.2),
   /** What the mascot says. */
   bubble: { ...v3Fonts.bold(22, -0.2), lineHeight: 28 },
   /** The one number a screen is about: the morning score. */
@@ -155,7 +155,7 @@ export const v3Space = {
   xl: 24,
   xxl: 32,
   /** The page's side padding. */
-  gutter: 20,
+  gutter: 24,
 } as const;
 
 export const v3Size = {

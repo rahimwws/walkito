@@ -6,7 +6,15 @@ export const QUICK_RU = {
   'quick.situations': 'Ситуации',
   'quick.bodyParts': 'Зоны',
   'quick.allMoves': 'Все упражнения',
+  'quick.fromPlan': 'Из вашего плана',
+  'quick.otherMoves': 'Другие упражнения',
   'quick.showAll': 'Показать все',
+  'quick.part.hip': 'Бедро',
+  'quick.part.shin': 'Голень',
+  'quick.part.knee': 'Колено',
+  'quick.exampleDose': 'Пример: {dose}',
+  'quick.findSwap': 'Не получается? Найти замену',
+  'quick.alternative': 'Возможная замена: {move}',
 
   'quick.flare.title': 'Болит прямо сейчас',
   'quick.preRun.title': 'Перед пробежкой',
@@ -45,7 +53,7 @@ export const QUICK_RU = {
   'quick.flare.ask': 'Насколько болит сейчас?',
   'quick.flare.skip': 'Не сейчас',
 
-  'quick.locked': 'Закрыто',
+  'quick.locked': 'По подписке',
   'quick.lockedHint': 'Входит в программу',
 
   'quick.kicker': 'Комплекс',
@@ -65,19 +73,7 @@ export const QUICK_RU = {
     few: '{count} движения',
     many: '{count} движений',
   },
-  'quick.stepSeconds': {
-    one: '{count} секунда',
-    few: '{count} секунды',
-    many: '{count} секунд',
-  },
-  'quick.stepSwitch': {
-    one: '{count} секунда, на середине смените ногу',
-    few: '{count} секунды, на середине смените ногу',
-    many: '{count} секунд, на середине смените ногу',
-  },
-  'quick.startMinutes': {
-    one: 'Начать · {count} минута',
-    few: 'Начать · {count} минуты',
-    many: 'Начать · {count} минут',
-  },
+  'quick.minutesSeconds': '{minutes} мин {seconds} с',
+  'quick.stepSwitch': '{duration}, на середине смените ногу',
+  'quick.startDuration': 'Начать · {duration}',
 };

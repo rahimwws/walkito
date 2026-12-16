@@ -1,5 +1,6 @@
-import { samePeriod, type PaywallPeriod, type Plan, type StorePeriod } from '@/entities/purchase';
+import type { PaywallPeriod, Plan, StorePeriod } from '@/entities/purchase';
 import type { Translate } from '@/shared/lib/i18n';
+import { samePeriod } from '@/shared/lib/money';
 
 /**
  * What the plans step says about each plan, from the store's own figures.
@@ -141,8 +142,11 @@ export function afterPeriod(from: number, period: StorePeriod): number {
   if (period.unit === 'day') return from + period.count * DAY_MS;
   if (period.unit === 'week') return from + period.count * 7 * DAY_MS;
   const date = new Date(from);
-  if (period.unit === 'month') date.setMonth(date.getMonth() + period.count);
-  else date.setFullYear(date.getFullYear() + period.count);
+  const day = date.getDate();
+  date.setDate(1);
+  date.setMonth(date.getMonth() + period.count * (period.unit === 'month' ? 1 : 12));
+  const last = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+  date.setDate(Math.min(day, last));
   return date.getTime();
 }
 
@@ -153,7 +157,8 @@ export type ChargeStop = { at: number; text: string };
  * The chosen plan's first charges with their dates, for the rail under the
  * cards: a free trial's today, reminder and first payment (the reminder only
  * when the trial is longer than it, `reminderDays` before the end, which is
- * when `remindBeforeTrialEnds` lays it); a lower first period's today and
+ * when `remindBeforeTrialEnds` lays it; `reminds` false when no reminder can
+ * reach her, and that row then promises none); a lower first period's today and
  * the regular price after it. Null for a plain price or a one-time payment,
  * which have nothing to lay out. The first stop is always today.
  */
@@ -163,6 +168,7 @@ export function chargeTimeline(
   now: number,
   reminderDays: number,
   t: Translate,
+  reminds = true,
 ): ChargeStop[] | null {
   if (plan == null) return null;
   const offer = offerOn(kind, plan);
@@ -171,7 +177,7 @@ export function chargeTimeline(
     if (days == null || days <= reminderDays) return null;
     return [
       { at: now, text: t('offer.timeline.todayFree') },
-      { at: now + (days - reminderDays) * DAY_MS, text: t('offer.timeline.reminder') },
+      { at: now + (days - reminderDays) * DAY_MS, text: t(reminds ? 'offer.timeline.reminder' : 'offer3.rail.noReminder') },
       { at: now + days * DAY_MS, text: t('offer.timeline.charge', { price: plan.priceString }) },
     ];
   }

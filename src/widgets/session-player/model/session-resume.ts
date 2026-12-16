@@ -31,6 +31,7 @@ export type ResumePoint = {
   /** Moves passed over with Skip in this session, by exercise id: still
    * skipped when it is picked up again, so the record of the session says so. */
   skipped: readonly string[];
+  completed?: readonly string[];
 };
 
 type Stored = {
@@ -40,6 +41,7 @@ type Stored = {
   step: number;
   fraction: number;
   skipped?: string[];
+  completed?: string[];
 };
 
 const PREFIX = 'session/resume/';
@@ -99,14 +101,32 @@ export function readResume(id: string, ids: readonly string[], now: Date = new D
     const place = placeIn({ ids: stored.ids, step: Number(stored.step), fraction: Number(stored.fraction) }, ids);
     if (place == null) return null;
     const skipped = (stored.skipped ?? []).filter((skip) => ids.includes(skip));
+    if (Array.isArray(stored.completed)) {
+      const completed = stored.completed.filter((id) => typeof id === 'string' && id.length > 0);
+      return { ...place, skipped, completed };
+    }
     return { ...place, skipped };
   } catch {
     return null;
   }
 }
 
+/** The key a playlist run keeps its place under (`useSessionRun`), so a host
+ * that can see only the moves can read where it was left. */
+export function playlistResumeId(ids: readonly string[]): string {
+  return `playlist:${ids.join(',')}`;
+}
+
+/** Where a run of these moves was left today, or null when it was not. */
+export function readPlaylistResume(ids: readonly string[]): ResumePoint | null {
+  return readResume(playlistResumeId(ids), ids);
+}
+
 export function writeResume(id: string, ids: readonly string[], point: ResumePoint, now: Date = new Date()): void {
-  const stored: Stored = { date: today(now), ids: [...ids], step: point.step, fraction: point.fraction, skipped: [...point.skipped] };
+  const stored: Stored = {
+    date: today(now), ids: [...ids], step: point.step, fraction: point.fraction, skipped: [...point.skipped],
+    completed: point.completed && [...point.completed],
+  };
   kv.set(keyFor(id), JSON.stringify(stored));
 }
 

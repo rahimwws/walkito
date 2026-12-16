@@ -3,33 +3,49 @@ import ArrowUpRight01Icon from '@hugeicons/core-free-icons/ArrowUpRight01Icon';
 import CheckmarkBadge01Icon from '@hugeicons/core-free-icons/CheckmarkBadge01Icon';
 import CreditCardIcon from '@hugeicons/core-free-icons/CreditCardIcon';
 import GiftIcon from '@hugeicons/core-free-icons/GiftIcon';
+import Refresh01Icon from '@hugeicons/core-free-icons/Refresh01Icon';
 import Ticket01Icon from '@hugeicons/core-free-icons/Ticket01Icon';
+import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Platform } from 'react-native';
+import { ActivityIndicator, Platform } from 'react-native';
 
-import { OfferSheet, type PassSale } from '@/features/home-offer';
+import { cancelComebackPushes } from '@/entities/notifications';
 import {
+  askForPlans,
+  clearBrowsingLapsed,
+  lookingAround,
   openStoreSubscriptions,
+  purchases,
+  useAccessLapsed,
+  useEntitled,
   usePassWindow,
   useReviewMode,
   useSubscription,
+  type RestoreResult,
   type Subscription,
 } from '@/entities/purchase';
-import { bodyColors } from '@/shared/config';
+import { OfferSheet, type PassSale } from '@/features/home-offer';
 import { useLanguage, useT } from '@/shared/lib/i18n';
-import { GroupedRow, GroupedSection } from '@/shared/ui/grouped-list';
 import { usePassCheckout } from '@/widgets/pass-checkout';
 
 import { endCancelPreview, useCancelPreview } from '../model/cancel-preview';
 import { reviewStandIn, useLimitedOfferPreview } from '../model/review-mode';
 
 import { CancelFlow } from './cancel-flow';
+import { Row, Section } from './dawn-list';
 
 /** How a renewing plan is named under the row, by its billing period. */
 const RENEWS = {
   annual: 'cancel.row.renewsAnnual',
   monthly: 'cancel.row.renewsMonthly',
   weekly: 'cancel.row.renewsWeekly',
+} as const;
+
+const RESTORE_NOTICE = {
+  restored: 'settings.subscription.restored',
+  'nothing-found': 'offer.nothingRestored',
+  failed: 'offer.restoreFailed',
+  unavailable: 'offer.storeUnreachable',
 } as const;
 
 /**
@@ -45,10 +61,7 @@ const MANAGE_FALLBACK_MS = 900;
 /**
  * Settings → Subscription: the plan held, and the way to manage it.
  *
- * Only for somebody a store bills, or who holds a 3-month pass. Access granted
- * by account, a lapsed subscriber browsing their history and anybody with
- * nothing bought get no section at all: there is nothing of theirs here to
- * manage. The store's row, one of three:
+ * The store's row, one of three:
  *
  * - **renewing**: "Manage subscription", the plan and its renewal date. It
  *   opens the cancel flow (`CancelFlow`), which asks why first, and keeps
@@ -76,7 +89,11 @@ const MANAGE_FALLBACK_MS = 900;
 export function SubscriptionSettings() {
   const t = useT();
   const language = useLanguage();
+  const router = useRouter();
+  const entitled = useEntitled();
+  const lapsed = useAccessLapsed();
   const real = useSubscription();
+  const [restore, setRestore] = useState<RestoreResult['status'] | 'busy' | null>(null);
   const preview = useCancelPreview();
   const review = useReviewMode();
   const pass = usePassWindow();
@@ -126,7 +143,25 @@ export function SubscriptionSettings() {
     </OfferSheet>
   );
 
-  if (held == null && !passRunning && !offersRow) return offersSheet;
+  const restorePurchases = async () => {
+    if (restore === 'busy') return;
+    setRestore('busy');
+    const result = await purchases.restore().catch(() => ({ status: 'failed' as const }));
+    if (result.status === 'restored') void cancelComebackPushes();
+    setRestore(result.status);
+  };
+
+  const seePlans = () => {
+    if (lapsed) {
+      router.back();
+      clearBrowsingLapsed();
+    } else if (lookingAround()) {
+      router.back();
+      askForPlans('settings');
+    } else {
+      router.replace('/offer');
+    }
+  };
 
   const date = (at: number) =>
     new Intl.DateTimeFormat(language, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(at));
@@ -169,9 +204,29 @@ export function SubscriptionSettings() {
 
   const rows: ReactNode[] = [];
 
-  if (held != null && held.kind === 'lifetime') {
+  if (held === null && !passRunning) {
+    rows.push(entitled ? (
+      <Row
+        key="access"
+        icon={CreditCardIcon}
+        label={t('cancel.row.manage')}
+        hint={t('settings.subscription.active')}
+        trailingIcon={ArrowUpRight01Icon}
+        onPress={() => void openStoreSubscriptions(null)}
+      />
+    ) : (
+      <Row
+        key="plans"
+        icon={CreditCardIcon}
+        label={t('widgets.sessionLookingCta')}
+        hint={t(lapsed ? 'settings.subscription.expired' : 'settings.subscription.free')}
+        disabled={restore === 'busy'}
+        onPress={seePlans}
+      />
+    ));
+  } else if (held != null && held.kind === 'lifetime') {
     rows.push(
-      <GroupedRow key="store" icon={CheckmarkBadge01Icon} tone={bodyColors.calf} label={t('cancel.row.lifetime')} hint={t('cancel.row.lifetimeHint')} />,
+      <Row key="store" icon={CheckmarkBadge01Icon} label={t('cancel.row.lifetime')} hint={t('cancel.row.lifetimeHint')} />,
     );
   } else if (held != null) {
     const subscription = held;
@@ -185,10 +240,9 @@ export function SubscriptionSettings() {
       });
     })();
     rows.push(
-      <GroupedRow
+      <Row
         key="store"
         icon={CreditCardIcon}
-        tone={bodyColors.arch}
         label={t('cancel.row.manage')}
         hint={hint}
         trailingIcon={renewing ? ArrowRight01Icon : ArrowUpRight01Icon}
@@ -207,20 +261,31 @@ export function SubscriptionSettings() {
       pass.startsAt > now
         ? t('pass.settings.queued', { date: date(pass.startsAt) })
         : t('pass.settings.row', { date: date(pass.expiresAt) });
-    rows.push(<GroupedRow key="pass" icon={Ticket01Icon} tone={bodyColors.heel} label={label} hint={t('pass.settings.hint')} />);
+    rows.push(<Row key="pass" icon={Ticket01Icon} label={label} hint={t('pass.settings.hint')} />);
   }
 
   if (offersRow) {
     rows.push(
-      <GroupedRow
+      <Row
         key="offers"
         icon={GiftIcon}
-        tone={bodyColors.ankle}
         label={t('pass.settings.specialOffers')}
         onPress={() => setOffers(true)}
       />,
     );
   }
+
+  rows.push(
+    <Row
+      key="restore"
+      icon={Refresh01Icon}
+      label={t('offer.restore')}
+      hint={restore == null || restore === 'busy' ? undefined : t(RESTORE_NOTICE[restore])}
+      accessory={restore === 'busy' ? <ActivityIndicator /> : undefined}
+      disabled={restore === 'busy' || checkout.busy}
+      onPress={() => void restorePurchases()}
+    />,
+  );
 
   // A pass alone is not a subscription: with no store billing them, the
   // section is named for what they have.
@@ -228,7 +293,7 @@ export function SubscriptionSettings() {
 
   return (
     <>
-      <GroupedSection title={t(passOnly ? 'pass.settings.section' : 'cancel.row.section')}>{rows}</GroupedSection>
+      <Section title={t(passOnly ? 'pass.settings.section' : 'cancel.row.section')}>{rows}</Section>
 
       {held != null && held.kind === 'subscription' && (
         <CancelFlow

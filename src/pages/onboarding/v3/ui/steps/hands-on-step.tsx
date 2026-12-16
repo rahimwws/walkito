@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import { useEffect } from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
@@ -12,23 +11,22 @@ import { V3Display } from '@/shared/ui/v3/display';
 import { V3MascotStage } from '@/shared/ui/v3/mascot-stage';
 import { V3Body, useV3ScreenTint } from '@/shared/ui/v3/screen';
 
-import { safetyFlagged } from '../../model/steps';
+import { sampleResult } from '../../model/sample-care';
 import type { V3StepProps } from '../step-props';
+import { RewardStep } from './reward-step';
 
 const HERO = 240;
 const HERO_SMALL = 160;
 const ENTER_FROM = 40;
 
-/**
- * Screen `hands-on` (C13): the mode changes from talking to doing, and a shoe
- * comes off. Nothing is kept here (the engine tracks `onboarding_hands_on`
- * and the skip rules read the answer): "Shoe's off" is `yes`, and "I can't
- * right now" is `later`, which steps over the two checks, the move and the
- * reward. With a safety flag the sub promises the checks alone, since the
- * move is not offered. Leaving through the link is stamp 3 for the header:
- * a success haptic and nothing else.
- */
-export function HandsOnStep({ answers, next, busy }: V3StepProps) {
+export function HandsOnStep(props: V3StepProps) {
+  if (sampleResult(props.answers) === 'stopped') {
+    return <RewardStep {...props} next={() => props.next({ 'hands-on': ['later'] })} />;
+  }
+  return <Invitation {...props} />;
+}
+
+function Invitation({ next, busy }: V3StepProps) {
   const t = useT();
   const { height } = useWindowDimensions();
   const small = height < 740;
@@ -44,19 +42,20 @@ export function HandsOnStep({ answers, next, busy }: V3StepProps) {
   }, [arrive, reduceMotion]);
   const walk = useAnimatedStyle(() => ({ opacity: Math.min(arrive.value * 2, 1), transform: [{ translateX: (1 - arrive.value) * ENTER_FROM }] }));
 
-  const later = () => {
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    next({ 'hands-on': ['later'] });
-  };
-
   return (
     <V3Body
-      fade={false}
+      fadeTo={v3Pastels.butter}
       contentStyle={styles.content}
       footer={
         <>
           <V3Button label={t('v3.hands.cta')} onPress={() => next({ 'hands-on': ['yes'] })} loading={busy} />
-          <V3Button label={t('v3.hands.skip')} variant="ghost" onPress={later} />
+          <V3Button
+            label={t('sampleCare.later')}
+            variant="ghost"
+            disabled={busy}
+            accessibilityHint={t('sampleCare.optional')}
+            onPress={() => next({ 'hands-on': ['later'] })}
+          />
         </>
       }>
       <View style={styles.hero}>
@@ -67,9 +66,12 @@ export function HandsOnStep({ answers, next, busy }: V3StepProps) {
           <V3MascotStage rig={walkingRig} size={size} surface={v3Pastels.butter} />
         </Animated.View>
       </View>
-      <V3Display text={t('v3.hands.title')} align="center" />
+      <V3Display text={t('sampleCare.invitation')} align="center" />
       <Text style={styles.sub} maxFontSizeMultiplier={v3MaxScale.body}>
-        {safetyFlagged(answers) ? t('v3.hands.subChecksOnly') : t('v3.hands.sub')}
+        {t('sampleCare.optional')}
+      </Text>
+      <Text style={styles.sub} maxFontSizeMultiplier={v3MaxScale.body}>
+        {t('sampleCare.prep')}
       </Text>
     </V3Body>
   );
@@ -89,7 +91,7 @@ function Shapes({ size }: { size: number }) {
 }
 
 const styles = StyleSheet.create({
-  content: { alignItems: 'center', gap: v3Space.xl, paddingTop: v3Space.xl },
+  content: { alignItems: 'center', justifyContent: 'center', gap: v3Space.lg, paddingTop: v3Space.lg },
   hero: { alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', paddingTop: v3Space.sm },
   disc: { position: 'absolute', borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.3)' },
   discLeft: { width: 240, height: 240, left: -90, top: -20 },

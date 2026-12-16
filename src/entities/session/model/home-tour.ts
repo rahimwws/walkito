@@ -15,8 +15,9 @@ const STAGE_KEY = 'session/home-tour-stage';
  * paywall is skipped (`armHomeTour` from the offer page); `done` once the
  * tour's last stop is tapped. While `armed`, Home is covered: by the "Day 1"
  * card until its session is finished (stage `day1`), then by the tour (stage
- * `tour`). The first test is not part of it any more: it is due the day after
- * (see `keepTestOffToday` in `entities/program`).
+ * `tour`), with the purchase's setup between the two (`useDayOneAhead`). The
+ * first test is not part of it: it is due on programme day 5 (see `testDue` in
+ * `entities/program`).
  *
  * Read at module scope from MMKV, like `onboarded`, so the first paint knows.
  */
@@ -28,7 +29,10 @@ export type HomeTourState = 'off' | 'armed' | 'done';
  */
 export type HomeTourStage = 'day1' | 'tour';
 
-let state: HomeTourState = (kv.getString(KEY) as HomeTourState | undefined) ?? 'off';
+const stored = (kv.getString(KEY) as HomeTourState | undefined) ?? 'off';
+// The tour is retired: a phone that was mid-way through one is let out of it.
+if (stored === 'armed') kv.set(KEY, 'done');
+let state: HomeTourState = stored === 'armed' ? 'done' : stored;
 /** The step reached, 0 to 2, so a relaunch mid-tour picks it up there. */
 let step = kv.getNumber(STEP_KEY) ?? 0;
 /**
@@ -70,14 +74,7 @@ export function homeTourStage(): HomeTourStage | null {
 /** Armed once: a tour already done is never shown again. It starts on the
  * day-one session. */
 export function armHomeTour(): void {
-  if (state !== 'off') return;
-  state = 'armed';
-  stage = 'day1';
-  step = 0;
-  kv.set(KEY, state);
-  kv.set(STAGE_KEY, stage);
-  kv.set(STEP_KEY, step);
-  emit();
+  // Retired: nobody is put through a tour or a card in front of Home.
 }
 
 export function setHomeTourStep(next: number): void {
@@ -130,6 +127,46 @@ export function dayOneAsked(): boolean {
 
 export function useDayOneAsked(): boolean {
   return useSyncExternalStore(subscribe, dayOneAsked, dayOneAsked);
+}
+
+/**
+ * Day 1 started now: "You're in"'s big button, which hands Home the session
+ * to run straight away rather than a card to tap. This launch only, taken by
+ * Home once it is in front.
+ */
+let dayOneStart = false;
+
+export function requestDayOneStart(): void {
+  if (dayOneStart) return;
+  dayOneStart = true;
+  emit();
+}
+
+/** Whether it was asked for; from this call on it is not. */
+export function takeDayOneStart(): boolean {
+  if (!dayOneStart) return false;
+  dayOneStart = false;
+  emit();
+  return true;
+}
+
+export function useDayOneStartRequested(): boolean {
+  return useSyncExternalStore(subscribe, () => dayOneStart, () => dayOneStart);
+}
+
+let dayOneSheets = 0;
+
+export function markDayOneOpen(): () => void {
+  dayOneSheets++;
+  emit();
+  return () => {
+    dayOneSheets--;
+    emit();
+  };
+}
+
+export function useDayOneOpen(): boolean {
+  return useSyncExternalStore(subscribe, () => dayOneSheets > 0, () => false);
 }
 
 /** Set by `?previewTour` in development: the card is shown even on a phone

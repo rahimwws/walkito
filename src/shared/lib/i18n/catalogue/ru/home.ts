@@ -123,6 +123,9 @@ export const HOME_RU = {
   'home.day1.body': 'Две лёгкие минуты, чтобы разбудить стопы.',
   'home.day1.start': 'Начать',
   'home.day1.later': 'Позже',
+  'home.day1.close': 'Закрыть',
+  'home.day1.resume.title': 'Продолжить День 1',
+  'home.day1.resume.meta': 'Движение {step} из {total} · ещё {minutes}',
   'home.noPain': 'Сегодня не болит',
   'home.logCheckIn': 'Отметить сегодняшний день',
   'home.checkInAgain': 'Отметить ещё раз',
@@ -218,7 +221,7 @@ export const HOME_RU = {
   'home.rangeAboveChip': 'Выше обычного',
   'home.rangeBelowChip': 'Ниже обычного',
   'home.rangeWithinChip': 'Как обычно',
-  'home.usualRangeLegend': 'Обычно {low}-{high}',
+  'home.usualRangeLegend': 'Обычно {low}–{high}',
   'home.usualRangeA11y': 'Обычный диапазон, от {low} до {high}',
 
   /**
@@ -323,6 +326,7 @@ export const HOME_RU = {
   'home.today.recovery': 'Восстановление',
   'home.today.progress': { one: 'Сделано {count} из {total}', few: 'Сделано {count} из {total}', many: 'Сделано {count} из {total}' },
   'home.today.start': 'Начать · {minutes}',
+  'home.today.startDay1': 'Начать День 1 · {minutes}',
   'home.today.startTests': 'Начать тесты',
   'home.today.done': 'На сегодня всё',
   'home.today.extra': 'Ещё {minutes}',

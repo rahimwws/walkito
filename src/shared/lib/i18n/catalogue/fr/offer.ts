@@ -132,7 +132,7 @@ export const OFFER_FR = {
   'offer.plans.showAll': 'Voir toutes les formules',
   'offer.plans.tableTitle': 'Ce que tu obtiens',
   'offer.plans.rowPlan': 'Un plan quotidien qui s’adapte à toi',
-  'offer.plans.rowSessions': 'Toutes les séances guidées, en vidéo',
+  'offer.plans.rowSessions': 'Toutes les séances guidées pas à pas',
   'offer.plans.rowTests': 'Un test de progrès toutes les deux semaines',
   'offer.plans.rowMorning': 'L’étirement du matin',
   'offer.plans.ctaTrial': 'Commencer mon essai gratuit',
@@ -192,8 +192,8 @@ export const OFFER_FR = {
   'widgets.sessionLockedBody':
     'Tout ce que tu as noté est toujours là, à consulter. Pour refaire des séances, reprends là où tu en étais.',
   'widgets.sessionLockedCta': 'Voir tes options',
-  'widgets.sessionLookingTitle': 'La séance gratuite, c’est le Jour 1',
-  'widgets.sessionLookingBody': 'Les autres séances s’ouvrent quand tu choisis une formule. Tu peux déjà regarder ton plan et ses exercices.',
+  'widgets.sessionLookingTitle': 'Une partie de votre programme personnalisé',
+  'widgets.sessionLookingBody': 'La première séance et les deux routines du matin restent gratuites. Le programme inclut les séances guidées quotidiennes et les bilans.',
   'widgets.sessionLookingCta': 'Voir les formules',
 
   // ── Test day: the results ────────────────────────────────────────────────
@@ -229,7 +229,7 @@ export const OFFER_FR = {
   'widgets.sessionDoneSpoken': 'Terminé',
 
   // ── Session player: the card and the transport ───────────────────────────
-  'widgets.clipFailed': 'La vidéo ne s’est pas chargée. Les consignes restent valables.',
+  'widgets.clipFailed': 'Suivez les étapes ci-dessous.',
   'widgets.lockScreenHint': 'Verrouille ton téléphone - le minuteur continue',
   'widgets.expandDemo': 'Agrandir la démonstration',
   'widgets.collapseDemo': 'Réduire la démonstration',
@@ -243,7 +243,7 @@ export const OFFER_FR = {
   // ── Session player: the end of a session ─────────────────────────────────
   'widgets.sessionDoneTitle': 'Beau travail.',
   'widgets.sessionStoppedTitle': 'On s’arrête là.',
-  'widgets.sessionStoppedBlurb': 'Ça compte quand même comme la séance du jour. Demain, on reprend un cran en dessous.',
+  'widgets.sessionStoppedBlurb': 'Seuls les exercices terminés comptent. La prochaine séance sera plus légère.',
 
   // ── Session player: "it hurts" ───────────────────────────────────────────
   'widgets.painButton': 'J’ai mal',
@@ -251,7 +251,7 @@ export const OFFER_FR = {
   'widgets.painCarryOn': 'Continue doucement. Arrête si ça augmente.',
   'widgets.painPick': 'Touche un chiffre pour voir la suite.',
   'widgets.painLowHint': 'Une légère gêne est normale dans ce travail. La séance reprend là où tu l’as mise en pause - vas-y doucement, et touche à nouveau le pansement si ça augmente.',
-  'widgets.painHighHint': 'C’est trop pour continuer à s’entraîner. On termine la séance ici - elle compte pour aujourd’hui - et le plan de demain sera un cran plus léger.',
+  'widgets.painHighHint': 'Arrêtez-vous ici. Seuls les exercices terminés comptent. La prochaine séance sera plus légère.',
   'widgets.painResume': 'Continuer doucement',
   'widgets.painEnd': 'Terminer la séance',
   'widgets.painCancel': 'Annuler',

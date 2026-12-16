@@ -4,7 +4,7 @@ import type { Key, Translate } from '@/shared/lib/i18n';
 import type { NextDay } from './next-day';
 
 /** Where the paywall opened, as the v3 head tells it: `comeback` is the onboarding view for somebody arriving at the comeback price. */
-export type HeadPlacementV3 = 'onboarding' | 'after_day1' | 'locked' | 'comeback';
+export type HeadPlacementV3 = 'onboarding' | 'after_day1' | 'locked' | 'comeback' | 'week';
 
 export type HeadV3 = {
   /** The line over the headline. Null on the comeback view. */
@@ -53,7 +53,7 @@ export function headV3(
     next,
     timeLabel,
   }: {
-    placement: 'onboarding' | 'after_day1' | 'locked';
+    placement: 'onboarding' | 'after_day1' | 'locked' | 'week';
     boosted: boolean;
     name: string;
     goals: readonly string[];
@@ -74,6 +74,9 @@ export function headV3(
           : t('offer3.afterDay1.subLater', { day }),
       placement,
     };
+  }
+  if (placement === 'week') {
+    return { eyebrow: t('offer3.week.eyebrow'), title: t('offer3.week.title'), sub: t('offer3.week.sub'), placement };
   }
   if (placement === 'locked') {
     return { eyebrow: t('offer3.locked.eyebrow'), title: t('offer3.locked.title'), sub: t('offer3.locked.sub'), placement };

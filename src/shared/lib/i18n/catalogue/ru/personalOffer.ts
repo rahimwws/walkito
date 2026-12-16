@@ -1,0 +1,16 @@
+export const personalOffer = {
+  'personalOffer.goal': 'Ваша цель: [{goal}]',
+  'personalOffer.title': 'План на неделю [в вашем темпе]',
+  'personalOffer.target': 'Цель на неделю: {days} × {minutes} мин',
+  'personalOffer.first': 'Первое утро: {score}/10',
+  'personalOffer.sessions': 'Занятия после первого дня с учётом ваших отметок.',
+  'personalOffer.checks': 'Проверки стоп, чтобы сравнивать результаты со временем.',
+  'personalOffer.without': 'Без подписки',
+  'personalOffer.freeStart': 'Первый день ({duration}), утренние комплексы и отметки бесплатны.',
+  'personalOffer.freeMornings': 'Утренние комплексы и отметки остаются бесплатными.',
+  'personalOffer.freeRest': 'Можно отдыхать и по-прежнему бесплатно отмечать самочувствие по утрам.',
+  'personalOffer.reviewBy': '{name} · App Store',
+  'personalOffer.page': 'Страница {page} из 2',
+  'personalOffer.week': 'Как работает бесплатная неделя',
+  'personalOffer.prices': 'Посмотреть планы и цены',
+} as const;

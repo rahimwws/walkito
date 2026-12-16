@@ -100,6 +100,9 @@ export function OpenLinkPage() {
         requestProtocol(target.protocol);
         router.replace('/exercises');
         return;
+      case 'routine':
+        router.replace({ pathname: '/routine/[id]', params: { id: target.id, from: 'link' } });
+        return;
       case 'offer':
         // The email's discount is the win-back price, unlocked the same way the
         // win-back notification unlocks it. Someone who has paid since gets Home.

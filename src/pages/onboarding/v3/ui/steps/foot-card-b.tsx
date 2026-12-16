@@ -1,13 +1,10 @@
 import type { ReactNode } from 'react';
-import { Image, StyleSheet, View, type ImageSourcePropType } from 'react-native';
+import { StyleSheet, View, type ImageSourcePropType } from 'react-native';
 
 import { v3Palette, v3Pastels, v3Radius, v3Shadow, v3Space } from '@/shared/config';
 
-/**
- * The white card of the two foot checks (spec C14, C15): a butter well with
- * the photograph's cut-out in it, and her words under it. The photographs
- * carry their own violet arrow and ring, so nothing is drawn over them.
- */
+import { FootCheckImage } from '../../../ui/foot-check-image';
+
 export function FootCard({
   picture,
   height,
@@ -23,7 +20,9 @@ export function FootCard({
   return (
     <View style={styles.card}>
       <View style={[styles.well, { height: height + (align === 'bottom' ? 4 : 0), justifyContent: align === 'bottom' ? 'flex-end' : 'center' }]}>
-        <Image source={picture} style={{ width: '100%', height }} resizeMode="contain" accessible={false} accessibilityIgnoresInvertColors />
+        <View style={{ width: '100%', height }}>
+          <FootCheckImage source={picture} />
+        </View>
       </View>
       <View style={styles.words}>{children}</View>
     </View>

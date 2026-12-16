@@ -64,6 +64,24 @@ export function freeTrialOf(plan: Plan): FreeTrial | null {
 }
 
 /**
+ * The period a plan renews on, as a trial's reminder says it ("a month", "a
+ * year"): the store's own billing period, else the plan's kind. A year-long
+ * period of twelve months reads as a year. Monthly is what an unknown or
+ * several-month period falls to, the app's default plan.
+ */
+export function renewalOf(plan: Plan): 'week' | 'month' | 'year' {
+  const period = plan.billingPeriod;
+  if (period != null) {
+    if (period.unit === 'year' || (period.unit === 'month' && period.count === 12)) return 'year';
+    if (period.unit === 'week' || (period.unit === 'day' && period.count === 7)) return 'week';
+    if (period.unit === 'month' && period.count === 1) return 'month';
+  }
+  if (plan.period === 'annual') return 'year';
+  if (plan.period === 'weekly') return 'week';
+  return 'month';
+}
+
+/**
  * The first year's price, when the product has a pay-up-front introductory
  * offer for exactly one year. Anything else is not "the first year", and
  * null keeps a screen from saying so.

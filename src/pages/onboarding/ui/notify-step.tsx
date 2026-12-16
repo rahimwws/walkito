@@ -93,7 +93,7 @@ export function NotifyStep({ name, granted, onAnswered, onNext, speakerInset = 0
     if (busy || answered) return;
     setBusy(true);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    const result = await requestNotificationAccess();
+    const result = await requestNotificationAccess('onboarding');
     setBusy(false);
     // A no is a fine answer, so it gets a light tap rather than the warning
     // buzz of something gone wrong.

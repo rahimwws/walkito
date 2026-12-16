@@ -1,39 +1,44 @@
 import AlertCircleIcon from '@hugeicons/core-free-icons/AlertCircleIcon';
 import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
+import Backward01Icon from '@hugeicons/core-free-icons/Backward01Icon';
 import InformationCircleIcon from '@hugeicons/core-free-icons/InformationCircleIcon';
 import RepeatIcon from '@hugeicons/core-free-icons/RepeatIcon';
-import Video01Icon from '@hugeicons/core-free-icons/Video01Icon';
-import Image01Icon from '@hugeicons/core-free-icons/Image01Icon';
 import UnavailableIcon from '@hugeicons/core-free-icons/UnavailableIcon';
 import VolumeHighIcon from '@hugeicons/core-free-icons/VolumeHighIcon';
 import VolumeOffIcon from '@hugeicons/core-free-icons/VolumeOffIcon';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, {
+  cancelAnimation,
   Easing,
   ReduceMotion,
   runOnJS,
+  useAnimatedReaction,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scheduleOnUI } from 'react-native-worklets';
 
 import { EXERCISES_BY_ID, IN_SESSION_STOP_PAIN, exerciseById, type CantDoReason, type Equipment } from '@/entities/program';
-import { colors, fonts, themed } from '@/shared/config';
+import { colors, fonts, stepsFor, themed } from '@/shared/config';
 import { useT, type Key } from '@/shared/lib/i18n';
+import { Action } from '@/shared/ui/dawn';
+import { MotionStage, type Target } from '@/shared/ui/motion-stage';
 import { REPLAY_MASK } from '@/shared/ui/replay-mask';
 
-import { Capsule, Hairline, MoveCircle, SIDE, TITLE_SCALE, TextButton, cardStyle, ink } from './kit';
+import { COUNT_IN_TICK_MS } from '../../model/count-in';
+import { GUTTER, Rule, TITLE_SCALE, TextAction, dawnType } from './dawn-parts';
 
 const IN_MS = 300;
 const OUT_MS = 200;
 const RISE = 40;
 
 /**
- * A plain white sheet from the bottom over a dimmed player. Drawn inside the
+ * A plain sheet on the page colour from the bottom over a dimmed player. Drawn inside the
  * player rather than as a Modal: the player already runs in a presented
  * sheet, and a Modal nested in one does not reliably present on iOS.
  */
@@ -41,10 +46,15 @@ function Sheet({
   visible,
   onClose,
   children,
+  footer,
+  bleed = false,
 }: {
   visible: boolean;
-  onClose: () => void;
+  onClose?: () => void;
   children: ReactNode;
+  footer?: ReactNode;
+  /** The first child runs to the sheet's top edge and sides. */
+  bleed?: boolean;
 }) {
   const t = useT();
   const insets = useSafeAreaInsets();
@@ -80,13 +90,31 @@ function Sheet({
   return (
     <View style={styles.host} pointerEvents={visible ? 'box-none' : 'none'} {...REPLAY_MASK}>
       <Animated.View style={[styles.fill, styles.dim, dim]} pointerEvents="none" />
-      <Pressable accessibilityRole="button" accessibilityLabel={t('widgets.painClose')} style={styles.fill} onPress={onClose} />
+      {onClose != null && (
+        <Pressable accessibilityRole="button" accessibilityLabel={t('widgets.painClose')} style={styles.fill} onPress={onClose} />
+      )}
       <Animated.View style={[styles.card, { paddingBottom: Math.max(insets.bottom, 16) }, card]} accessibilityViewIsModal>
-        <ScrollView bounces={false} showsVerticalScrollIndicator={false} contentContainerStyle={styles.cardBody}>
+        <ScrollView bounces={false} showsVerticalScrollIndicator={false} contentContainerStyle={[styles.cardBody, bleed && styles.cardBleed]}>
           {children}
         </ScrollView>
+        {footer != null && <View style={styles.footer}>{footer}</View>}
       </Animated.View>
     </View>
+  );
+}
+
+export function RestCareSheet({ visible, onFinish }: { visible: boolean; onFinish: () => void }) {
+  const t = useT();
+  return (
+    <Sheet visible={visible} footer={<Action label={t('restCare.finish')} onPress={onFinish} />}>
+      <Text style={styles.title} maxFontSizeMultiplier={TITLE_SCALE} accessibilityRole="header" accessibilityLiveRegion="assertive">
+        {t('restCare.stop')}
+      </Text>
+      <Text style={styles.restBody}>{t('restCare.rest')}</Text>
+      <Text style={styles.body}>{t('restCare.safety')}</Text>
+      <Rule />
+      <Text style={styles.body}>{t('restCare.history')}</Text>
+    </Sheet>
   );
 }
 
@@ -159,14 +187,14 @@ export function PainSheet({
               ? t('widgets.painHighHint')
               : t('widgets.painLowHint')}
       </Text>
-      <Capsule
+      <Action
         label={after ? t('player.afterPain.save') : stops ? t('widgets.painEnd') : t('widgets.painResume')}
         disabled={score == null}
         onPress={() => {
           if (score != null) onPick(score);
         }}
       />
-      <TextButton label={t('widgets.painCancel')} quiet onPress={onCancel} />
+      <TextAction label={t('widgets.painCancel')} quiet onPress={onCancel} />
     </Sheet>
   );
 }
@@ -203,9 +231,9 @@ export function CantDoSheet({
       <Text maxFontSizeMultiplier={TITLE_SCALE} accessibilityRole="header" style={styles.title}>
         {t('player.cantDo.title')}
       </Text>
-      <Text style={styles.body}>{t('player.cantDo.blurb')}</Text>
+      {equipment.length > 0 && <Text style={styles.body}>{t('restCare.equipment')}</Text>}
       <ReasonRows equipment={equipment} onPick={onPick} />
-      <TextButton label={t('widgets.painCancel')} quiet onPress={onCancel} />
+      <TextAction label={t('widgets.painCancel')} quiet onPress={onCancel} />
     </Sheet>
   );
 }
@@ -223,36 +251,35 @@ export function ReasonRows({
     <View style={styles.rows}>
       {reasonsFor(equipment).map((entry) => (
         <View key={entry.reason}>
-          <Hairline />
+          <Rule />
           <Pressable
             accessibilityRole="button"
             onPress={() => {
-              void Haptics.selectionAsync();
+              if (entry.reason !== 'hurts') void Haptics.selectionAsync();
               onPick(entry.reason);
             }}
             style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
             <Text style={styles.rowText}>{t(entry.label)}</Text>
+            <HugeiconsIcon icon={ArrowRight01Icon} size={20} color={colors.text3} strokeWidth={2} />
           </Pressable>
         </View>
       ))}
-      <Hairline />
+      <Rule />
     </View>
   );
 }
 
-/** A row of the More sheet: a glyph in a grey circle and what it does. */
-function MenuRow({ icon, label, onPress }: { icon: IconSvgElement; label: string; onPress: () => void }) {
+/** A row of the More sheet: a glyph and what it does. */
+function MenuRow({ icon, label, onPress, quiet }: { icon: IconSvgElement; label: string; onPress: () => void; quiet: boolean }) {
   return (
     <Pressable
       accessibilityRole="button"
       onPress={() => {
-        void Haptics.selectionAsync();
+        if (!quiet) void Haptics.selectionAsync();
         onPress();
       }}
       style={({ pressed }) => [styles.menuRow, pressed && styles.pressed]}>
-      <View style={styles.menuIcon}>
-        <HugeiconsIcon icon={icon} size={20} color={ink.text} strokeWidth={2} />
-      </View>
+      <HugeiconsIcon icon={icon} size={24} color={colors.text} strokeWidth={1.8} />
       <Text style={styles.menuText}>{label}</Text>
       <HugeiconsIcon icon={ArrowRight01Icon} size={20} color={colors.text3} strokeWidth={2} />
     </Pressable>
@@ -260,8 +287,8 @@ function MenuRow({ icon, label, onPress }: { icon: IconSvgElement; label: string
 }
 
 /**
- * Bend's More: what the player does besides playing, as rows on a white card.
- * Sound, the instruction again, the drawing or the clip, the pain rule, and
+ * The player's More: what it does besides playing, as plain rows with hairlines between.
+ * Sound, the instruction again, the pain rule, and
  * the two ways out of a move. A row left null is not offered.
  */
 export function MenuSheet({
@@ -270,8 +297,7 @@ export function MenuSheet({
   soundOn,
   onSound,
   onReplay,
-  media,
-  onMedia,
+  onBack,
   onRule,
   onPain,
   onCantDo,
@@ -281,9 +307,7 @@ export function MenuSheet({
   soundOn: boolean;
   onSound: () => void;
   onReplay: (() => void) | null;
-  /** What is showing now, when both can be shown. */
-  media: 'video' | 'pose' | null;
-  onMedia: () => void;
+  onBack?: (() => void) | null;
   onRule: () => void;
   onPain: (() => void) | null;
   onCantDo: (() => void) | null;
@@ -293,28 +317,21 @@ export function MenuSheet({
     { key: 'sound', icon: soundOn ? VolumeHighIcon : VolumeOffIcon, label: soundOn ? t('player.tempo.on') : t('player.tempo.off'), onPress: onSound },
   ];
   if (onReplay != null) rows.push({ key: 'replay', icon: RepeatIcon, label: t('player.voice.replay'), onPress: onReplay });
-  if (media != null) {
-    rows.push({
-      key: 'media',
-      icon: media === 'pose' ? Video01Icon : Image01Icon,
-      label: media === 'pose' ? t('player.media.video') : t('player.media.pose'),
-      onPress: onMedia,
-    });
-  }
+  if (onBack != null) rows.push({ key: 'previous', icon: Backward01Icon, label: t('player.cta.backA11y'), onPress: onBack });
   rows.push({ key: 'rule', icon: InformationCircleIcon, label: t('player.painRule.title'), onPress: onRule });
   if (onPain != null) rows.push({ key: 'pain', icon: AlertCircleIcon, label: t('widgets.painButton'), onPress: onPain });
   if (onCantDo != null) rows.push({ key: 'cant', icon: UnavailableIcon, label: t('player.cantDo.button'), onPress: onCantDo });
   return (
     <Sheet visible={visible} onClose={onClose}>
-      <View style={styles.menuCard}>
+      <View>
         {rows.map((row, index) => (
           <View key={row.key}>
-            {index > 0 && <View style={styles.menuRule} />}
-            <MenuRow icon={row.icon} label={row.label} onPress={row.onPress} />
+            {index > 0 && <Rule style={styles.menuRule} />}
+            <MenuRow icon={row.icon} label={row.label} onPress={row.onPress} quiet={row.key === 'pain'} />
           </View>
         ))}
       </View>
-      <TextButton label={t('common.close')} quiet onPress={onClose} />
+      <TextAction label={t('common.close')} quiet onPress={onClose} />
     </Sheet>
   );
 }
@@ -327,16 +344,15 @@ export function stepsOf(cue: string): string[] {
     .filter((line) => line.length > 0);
 }
 
-/** The steps as Bend lists them: a number in a violet circle, then the line. */
+/** The steps as an unboxed timeline: a filled marker on a hairline, then the line. */
 export function StepList({ steps }: { steps: readonly string[] }) {
   return (
     <View style={styles.steps}>
       {steps.map((step, index) => (
         <View key={index} style={styles.step} accessible accessibilityLabel={index + 1 + '. ' + step}>
-          <View style={styles.stepBadge}>
-            <Text style={styles.stepNumber} maxFontSizeMultiplier={1.4}>
-              {index + 1}
-            </Text>
+          <View style={styles.stepRail}>
+            <View style={styles.stepDot} />
+            {index < steps.length - 1 && <View style={styles.stepLine} />}
           </View>
           <Text style={styles.stepText}>{step}</Text>
         </View>
@@ -345,22 +361,107 @@ export function StepList({ steps }: { steps: readonly string[] }) {
   );
 }
 
-/** The (i) beside the move's name: its picture, its name and how to do it. */
-export function InfoSheet({ visible, exerciseId, onClose }: { visible: boolean; exerciseId: string | null; onClose: () => void }) {
+export function InfoSheet({ visible, active, reduced, exerciseId, width, side, onClose }: {
+  visible: boolean;
+  active: boolean;
+  reduced: boolean;
+  exerciseId: string | null;
+  side: Target;
+  width: number;
+  onClose: () => void;
+}) {
   const t = useT();
+  const progress = useSharedValue(0);
+  const pass = useSharedValue(0);
+  const sequence = useRef(0);
+  const [{ demo, position }, setReplay] = useState<{ demo: number | null; position: number }>({ demo: null, position: 0 });
+  const steps = stepsFor(exerciseId ?? '');
+  const count = steps?.length ?? 0;
+  const illustrated = steps != null && steps.some((step) => step.image != null);
+  const index = Math.max(0, Math.min(position, count - 1));
+  const replaying = visible && demo != null && !reduced;
+  const replay = () => {
+    setReplay({ demo: ++sequence.current, position: 0 });
+  };
+  useEffect(() => {
+    setReplay({ demo: visible && illustrated && !reduced ? ++sequence.current : null, position: 0 });
+  }, [visible, exerciseId, reduced, illustrated]);
+  useEffect(() => {
+    if (!replaying || !active || demo == null) return;
+    scheduleOnUI(() => {
+      'worklet';
+      if (pass.value !== demo) {
+        progress.value = 0;
+        pass.value = demo;
+      }
+      progress.value = withTiming(1, {
+        duration: (1 - progress.value) * count * COUNT_IN_TICK_MS,
+        easing: Easing.linear,
+      });
+    });
+    return () => cancelAnimation(progress);
+  }, [demo, replaying, active, progress, pass, count]);
+  const showCue = (token: number, next: number) => {
+    setReplay((state) => state.demo === token && state.position !== next ? { demo: token, position: next } : state);
+  };
+  useAnimatedReaction(
+    () => replaying && active && pass.value === demo ? Math.floor(progress.value * count) : null,
+    (next, previous) => {
+      if (demo != null && next != null && next !== previous) runOnJS(showCue)(demo, next);
+    },
+  );
   if (exerciseId == null || EXERCISES_BY_ID[exerciseId] == null) return <Sheet visible={false} onClose={onClose}>{null}</Sheet>;
   const exercise = exerciseById(exerciseId);
   return (
-    <Sheet visible={visible} onClose={onClose}>
-      <View style={styles.infoTop}>
-        <MoveCircle exerciseId={exerciseId} size={140} />
+    <Sheet visible={visible} onClose={onClose} bleed={illustrated}>
+      {illustrated && (
+        <View style={styles.infoTop}>
+          {visible ? (
+            <MotionStage
+              exerciseId={exerciseId}
+              steps={steps}
+              index={index}
+              width={width}
+              side={side}
+              phase={replaying ? 'move' : 'pose'}
+              active={active && replaying}
+              reducedMotion={reduced}
+              clock={replaying ? { progress, window: [index / count, (index + 1) / count], complete: position === count } : null}
+            />
+          ) : <View style={{ height: Math.round(width * 0.75) }} />}
+        </View>
+      )}
+      <View style={styles.row}>
+        <Text maxFontSizeMultiplier={TITLE_SCALE} accessibilityRole="header" style={[styles.header, styles.infoTitle]}>
+          {exercise.title}
+        </Text>
+        {illustrated && !reduced && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('player.coach.replay')}
+            style={({ pressed }) => [styles.replay, pressed && styles.pressed]}
+            onPress={replay}>
+            <HugeiconsIcon icon={RepeatIcon} size={20} color={colors.accent} strokeWidth={2} />
+            <Text style={styles.replayText}>{t('player.coach.replayShort')}</Text>
+          </Pressable>
+        )}
       </View>
-      <Text maxFontSizeMultiplier={TITLE_SCALE} accessibilityRole="header" style={[styles.title, styles.centered]}>
-        {exercise.title}
-      </Text>
-      <Text style={styles.eyebrow}>{t('player.sheet.stepsTitle').toLocaleUpperCase()}</Text>
-      <StepList steps={stepsOf(exercise.cue)} />
-      <Capsule label={t('player.painRule.ok')} onPress={onClose} />
+      {illustrated ? (
+        <View>
+          {steps.map((pose, i) => (
+            <Pressable
+              key={pose.cueKey}
+              accessibilityRole="button"
+              accessibilityState={{ selected: i === index }}
+              onPress={() => setReplay({ demo: null, position: i })}
+              style={({ pressed }) => [styles.poseRow, pressed && styles.pressed]}>
+              <Text style={[styles.poseIndex, i === index && styles.poseIndexOn]}>{i + 1}</Text>
+              <Text style={styles.rowText}>{t(pose.cueKey)}</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : <StepList steps={steps?.map((step) => t(step.cueKey)) ?? stepsOf(exercise.cue)} />}
+      <Action label={t('common.close')} onPress={onClose} />
     </Sheet>
   );
 }
@@ -374,7 +475,7 @@ export function PainRuleSheet({ visible, onClose }: { visible: boolean; onClose:
         {t('player.painRule.title')}
       </Text>
       <Text style={styles.rule}>{t('player.painRule.body')}</Text>
-      <Capsule label={t('player.painRule.ok')} onPress={onClose} />
+      <Action label={t('player.painRule.ok')} onPress={onClose} />
     </Sheet>
   );
 }
@@ -389,17 +490,22 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     maxHeight: '92%',
+    overflow: 'hidden',
     // Lifted off the page in dark, where a black sheet under a dim of black
     // would have no edge.
-    backgroundColor: themed((t, scheme) => (scheme === 'dark' ? t.colors.surface : t.bitepal.page)),
+    backgroundColor: themed((t, scheme) => (scheme === 'dark' ? t.colors.surface : t.colors.bg)),
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     borderCurve: 'continuous',
   },
-  cardBody: { paddingHorizontal: SIDE, paddingTop: 28, gap: 16 },
-  title: { ...fonts.bold(28, -0.4), color: ink.text },
-  body: { ...fonts.regular(19), color: ink.grey },
-  rule: { ...fonts.regular(19), color: ink.text, marginBottom: 8 },
+  cardBody: { paddingHorizontal: GUTTER, paddingTop: 28, paddingBottom: 8, gap: 16 },
+  footer: { paddingHorizontal: GUTTER, paddingTop: 12 },
+  restBody: { ...fonts.semibold(19, -0.25), color: colors.text },
+  cardBleed: { paddingTop: 0 },
+  title: { ...dawnType.title, color: colors.text },
+  header: { ...dawnType.header, color: colors.text, marginTop: 4 },
+  body: { ...dawnType.body, color: colors.text2 },
+  rule: { ...dawnType.body, color: colors.text, marginBottom: 8 },
   scores: { gap: 8 },
   scoreRow: { flexDirection: 'row', gap: 8 },
   score: {
@@ -407,45 +513,37 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     minHeight: 48,
     borderRadius: 999,
-    borderWidth: 1,
-    borderColor: ink.rule,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  scoreOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-  scoreText: { ...fonts.semibold(20), color: ink.text, fontVariant: ['tabular-nums'] },
-  scoreTextOn: { color: colors.onInk },
-  spacer: { flex: 1 },
-  rows: { alignSelf: 'stretch' },
-  row: { minHeight: 56, justifyContent: 'center' },
-  rowText: { ...fonts.regular(19), color: ink.text },
-  centered: { textAlign: 'center' },
-  eyebrow: { ...fonts.semibold(17, 0.6), color: colors.text3 },
-  infoTop: { alignItems: 'center' },
-  steps: { gap: 14 },
-  step: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
-  stepBadge: {
-    minWidth: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: colors.accentSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 6,
-  },
-  stepNumber: { ...fonts.bold(17), color: colors.accent, fontVariant: ['tabular-nums'] },
-  stepText: { flex: 1, ...fonts.regular(19), color: ink.text },
-  menuCard: { ...cardStyle, shadowOpacity: 0, borderWidth: StyleSheet.hairlineWidth, borderColor: ink.rule },
-  menuRow: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 10 },
-  menuIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
     backgroundColor: colors.surface2,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  menuText: { flex: 1, ...fonts.semibold(19), color: ink.text },
-  menuRule: { height: StyleSheet.hairlineWidth, backgroundColor: ink.rule, marginLeft: 66 },
+  scoreOn: { backgroundColor: colors.accent },
+  scoreText: { ...fonts.semibold(20), color: colors.text, fontVariant: ['tabular-nums'] },
+  scoreTextOn: { color: colors.onAccent },
+  spacer: { flex: 1 },
+  rows: { alignSelf: 'stretch' },
+  row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  rowText: { ...dawnType.body, color: colors.text, flexShrink: 1 },
+  infoTop: {
+    marginHorizontal: -GUTTER,
+    paddingTop: 12,
+    paddingBottom: 8,
+    alignItems: 'center',
+  },
+  infoTitle: { flex: 1 },
+  replay: { maxWidth: '45%', minHeight: 48, flexDirection: 'row', gap: 6, alignItems: 'center' },
+  replayText: { ...dawnType.bodyStrong, color: colors.accent, flexShrink: 1 },
+  poseRow: { flexDirection: 'row', minHeight: 52, paddingVertical: 6, gap: 12, alignItems: 'center' },
+  poseIndex: { ...fonts.semibold(17), color: colors.text, backgroundColor: colors.surface2, width: 32, textAlign: 'center', lineHeight: 32, overflow: 'hidden', borderRadius: 16 },
+  poseIndexOn: { color: colors.onAccent, backgroundColor: colors.accent },
+  steps: { gap: 0 },
+  step: { flexDirection: 'row', gap: 16, alignItems: 'stretch' },
+  stepRail: { width: 12, alignItems: 'center', paddingTop: 8 },
+  stepDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent },
+  stepLine: { flex: 1, width: StyleSheet.hairlineWidth * 2, backgroundColor: colors.separator, marginTop: 4, marginBottom: -4 },
+  stepText: { flex: 1, ...dawnType.body, color: colors.text, paddingBottom: 18 },
+  menuRow: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 10 },
+  menuText: { flex: 1, ...fonts.medium(17), color: colors.text },
+  menuRule: { marginLeft: 40 },
   pressed: { opacity: 0.55 },
 });

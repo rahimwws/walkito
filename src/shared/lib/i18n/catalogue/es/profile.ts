@@ -3,8 +3,10 @@
 export const PROFILE_ES = {
   // ── The person ───────────────────────────────────────────────────────────
   'profile.you': 'Tú',
-  'profile.dayStreak': 'Días de racha',
-  'profile.sessionsDone': 'Sesiones hechas',
+  'profile.namePrompt': '¿Cómo quieres que te llamemos?',
+  'profile.nameSave': 'Guardar nombre',
+  'profile.dayStreak': { one: '{count} día seguido', other: '{count} días seguidos' },
+  'profile.sessionsDone': { one: '{count} sesión completada', other: '{count} sesiones completadas' },
 
   // ── Sections ─────────────────────────────────────────────────────────────
   'profile.sectionInvite': 'Invitar',

@@ -1,22 +1,30 @@
+import ArrowDown01Icon from '@hugeicons/core-free-icons/ArrowDown01Icon';
+import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
 import ArrowUpRight01Icon from '@hugeicons/core-free-icons/ArrowUpRight01Icon';
+import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
 import File01Icon from '@hugeicons/core-free-icons/File01Icon';
+import GlobalIcon from '@hugeicons/core-free-icons/GlobalIcon';
 import MessageEdit01Icon from '@hugeicons/core-free-icons/MessageEdit01Icon';
 import Shield01Icon from '@hugeicons/core-free-icons/Shield01Icon';
-import { type IconSvgElement } from '@hugeicons/react-native';
-import { Linking, ScrollView, StyleSheet, Text, View, type ColorValue } from 'react-native';
+import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react-native';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CareStreakSwitch } from '@/features/care-week';
 import { LanguageOptions } from '@/features/language-switch';
-import { LEGAL, bitepal, bodyColors, colors, fonts } from '@/shared/config';
-import { useT, type Key } from '@/shared/lib/i18n';
-import { GroupedRow, GroupedSection } from '@/shared/ui/grouped-list';
+import { LEGAL, colors, fonts, target } from '@/shared/config';
+import { LANGUAGE_META, useLanguage, useT, type Key } from '@/shared/lib/i18n';
 import { TITLE_SCALE } from '@/widgets/session-player';
 
 import { writeToUs } from '../lib/write-to-us';
 
+import { AccountRow } from './account-row';
 import { AppearanceSettings } from './appearance-settings';
+import { Row, Section } from './dawn-list';
 import { EmailSettings } from './email-settings';
-import { OfferSettings } from './offer-settings';
+import { NotificationSettings } from './notification-settings';
 import { PlanSettings } from './plan-settings';
 import { SoundSettings } from './sound-settings';
 import { SubscriptionSettings } from './subscription-settings';
@@ -27,52 +35,61 @@ import { SubscriptionSettings } from './subscription-settings';
  * privacy policy looks finished; one that shows it unavailable is a reminder
  * that it is not.
  */
-const LINKS: { label: Key; url: string; icon: IconSvgElement; tone: ColorValue }[] = [
-  { label: 'settings.terms', url: LEGAL.terms, icon: File01Icon, tone: bodyColors.arch },
-  { label: 'settings.privacy', url: LEGAL.privacy, icon: Shield01Icon, tone: bodyColors.ankle },
+const LINKS: { label: Key; url: string; icon: IconSvgElement }[] = [
+  { label: 'settings.terms', url: LEGAL.terms, icon: File01Icon },
+  { label: 'settings.privacy', url: LEGAL.privacy, icon: Shield01Icon },
 ];
 
-/**
- * Settings as BitePal's settings (#40): a big title on the grey, then white
- * grouped cards with a colourful round icon on every row. The language list
- * and the appearance first (embedded, since this screen is already a form sheet and a sheet in a
- * sheet is a second dismiss for nothing), the plan, the subscription, sound,
- * notifications and email, then what App Review asks to be findable: writing
- * to us, the documents and the line that says this is not medical advice.
- * A row's icon and label say what it is; only a value (where it hurts, when a
- * plan renews) or a state (not published, could not load) earns a second line.
- */
 export function SettingsPage() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const [expanded, setExpanded] = useState(false);
+  const language = LANGUAGE_META[useLanguage()].name;
   const t = useT();
 
   return (
     <ScrollView
-      style={styles.screen}
+      stickyHeaderIndices={[0]}
+      contentInsetAdjustmentBehavior="never"
       contentContainerStyle={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 20) + 8 }]}>
-      <Text style={styles.title} accessibilityRole="header" maxFontSizeMultiplier={TITLE_SCALE}>
-        {t('settings.title')}
-      </Text>
-
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle} accessibilityRole="header">
-          {t('language.title')}
+      <View style={styles.header}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('common.close')}
+          onPress={() => router.back()}
+          style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
+          <HugeiconsIcon icon={Cancel01Icon} size={23} color={colors.text} strokeWidth={1.9} />
+        </Pressable>
+        <Text style={styles.title} accessibilityRole="header" maxFontSizeMultiplier={TITLE_SCALE}>
+          {t('settings.title')}
         </Text>
-        <LanguageOptions />
+        <View style={styles.close} />
+      </View>
+      <AccountRow />
+      <SubscriptionSettings />
+      <View style={styles.language}>
+        <Row
+          icon={GlobalIcon}
+          label={t('language.title')}
+          value={language}
+          expanded={expanded}
+          accessibilityLabel={t('language.a11yLabel', { language })}
+          trailingIcon={expanded ? ArrowDown01Icon : ArrowRight01Icon}
+          onPress={() => setExpanded((open) => !open)}
+        />
+        {expanded && <LanguageOptions />}
       </View>
 
       <AppearanceSettings />
-
+      <CareStreakSwitch />
+      <NotificationSettings />
       <PlanSettings />
-      <SubscriptionSettings />
       <SoundSettings />
-      <OfferSettings />
       <EmailSettings />
 
-      <GroupedSection>
-        <GroupedRow
+      <Section>
+        <Row
           icon={MessageEdit01Icon}
-          tone={bodyColors.calf}
           label={t('settings.write')}
           role="link"
           trailingIcon={ArrowUpRight01Icon}
@@ -81,10 +98,9 @@ export function SettingsPage() {
         {LINKS.map((link) => {
           const ready = link.url.length > 0;
           return (
-            <GroupedRow
+            <Row
               key={link.label}
               icon={link.icon}
-              tone={link.tone}
               label={t(link.label)}
               hint={ready ? undefined : t('settings.unpublished')}
               role="link"
@@ -96,7 +112,7 @@ export function SettingsPage() {
             />
           );
         })}
-      </GroupedSection>
+      </Section>
 
       <Text style={styles.disclaimer}>{t('settings.disclaimer')}</Text>
     </ScrollView>
@@ -104,10 +120,21 @@ export function SettingsPage() {
 }
 
 const styles = StyleSheet.create({
-  screen: { backgroundColor: bitepal.page },
-  sheet: { paddingHorizontal: 16, paddingTop: 28, gap: 24 },
-  title: { ...fonts.heavy(34, -0.8), color: colors.text, paddingHorizontal: 4 },
-  section: { gap: 8 },
-  sectionTitle: { ...fonts.semibold(17), color: colors.text3, paddingHorizontal: 4 },
-  disclaimer: { ...fonts.medium(17), color: colors.text3, paddingHorizontal: 4 },
+  sheet: { paddingHorizontal: 22, gap: 22 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.bg,
+    marginHorizontal: -22,
+    paddingHorizontal: 12,
+    paddingTop: 16,
+    paddingBottom: 8,
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  close: { width: target.min, height: target.min, alignItems: 'center', justifyContent: 'center' },
+  pressed: { opacity: 0.55 },
+  title: { ...fonts.semibold(19, -0.25), color: colors.text, flex: 1, textAlign: 'center' },
+  language: { borderBottomColor: colors.separator, borderBottomWidth: StyleSheet.hairlineWidth },
+  disclaimer: { ...fonts.regular(17), color: colors.text2 },
 });

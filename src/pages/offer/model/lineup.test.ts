@@ -4,7 +4,7 @@ import type { Offering, Plan } from '@/entities/purchase';
 
 // The slice's index reaches the store SDK and react-native; the lineups need none of it.
 mock.module('@/entities/purchase', () => ({}));
-const { DEFAULT_VARIANT, firstChoice, lineupFor, plansOf, shownKinds, variantOf } = await import('./lineup');
+const { DEFAULT_VARIANT, appleLineup, firstChoice, lineupFor, plansOf, shownKinds, variantOf } = await import('./lineup');
 
 function plan(id: string): Plan {
   return {
@@ -31,6 +31,42 @@ const trial = offering('trial', { annual: 'walkito_annual_trial', monthly: 'walk
 const offer = offering('offer', { annual: 'walkito_annual_offer', lifetime: 'walkito_lifetime_offer' });
 const shelves = { standard, trial, offer };
 const off = { comeback: false, trialAudience: false };
+
+describe('the iOS paywall', () => {
+  test('opens on the annual trial, not the paid first year, with the standard alternatives', () => {
+    const lineup = appleLineup(false);
+    const plans = plansOf(shelves, lineup);
+    const kinds = shownKinds(lineup, plans, true);
+    expect(kinds).toEqual(['annual', 'monthly', 'lifetime']);
+    expect(firstChoice(lineup, kinds)).toBe('annual');
+    expect(plans.annual?.product.id).toBe('walkito_annual_trial');
+    expect(plans.monthly?.product.id).toBe('walkito_monthly');
+    expect(plans.lifetime?.product.id).toBe('walkito_lifetime');
+    expect(lineup.gift).toBe(false);
+  });
+
+  test('never adds a trial when the store reports no eligible offer or lacks the trial package', () => {
+    const lineup = appleLineup(false);
+    expect(plansOf(shelves, lineup).annual?.intro).toBeNull();
+    const plans = plansOf({ ...shelves, trial: null }, lineup);
+    expect(plans.annual?.product.id).toBe('walkito_annual');
+    expect(plans.annual?.intro).toBeNull();
+  });
+
+  test('falls back to a real alternative or an empty shelf when yearly is missing', () => {
+    const lineup = appleLineup(false);
+    const available = offering('default', { monthly: 'walkito_monthly' });
+    const plans = plansOf({ standard: available, trial: null, offer }, lineup);
+    expect(firstChoice(lineup, shownKinds(lineup, plans, true))).toBe('monthly');
+    expect(shownKinds(lineup, plansOf({ standard: null, trial: null, offer }, lineup), true)).toEqual([]);
+  });
+
+  test('keeps an explicit comeback separate from the trial', () => {
+    const lineup = appleLineup(true);
+    expect(plansOf(shelves, lineup).annual?.product.id).toBe('walkito_annual_offer');
+    expect(lineup.gift).toBe(false);
+  });
+});
 
 describe('the flag', () => {
   test('its three values, and the monthly free week for anything else', () => {

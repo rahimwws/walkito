@@ -1,0 +1,17 @@
+export const planAnswers = {
+  'planAnswers.insoles': 'Einlagen geben Halt. Dein Plan enthält auch Übungen zur Kräftigung der Fußmuskulatur.',
+  'planAnswers.stretching': 'Dehnübungen hast du schon ausprobiert. In deinem Plan gibt es auch Kraftübungen.',
+  'planAnswers.shoes': 'Du hast schon andere Schuhe ausprobiert. Im Plan geht es um Kraft und Beweglichkeit der Füße.',
+  'planAnswers.rest': 'Du hast schon Ruhe ausprobiert. Auch wenn du einen Tag pausierst, bleiben deine Einträge erhalten.',
+  'planAnswers.physio': 'Wenn du in physiotherapeutischer Behandlung bist, haben die Empfehlungen aus deiner Therapie Vorrang.',
+  'planAnswers.why': 'Warum auch [Kraftübungen]?',
+  'planAnswers.noPain': 'Der Plan trainiert Kraft und Beweglichkeit der Füße. Die Studie untersuchte Fersenschmerzen, nicht deren Vorbeugung.',
+  'planAnswers.study': 'In einer Studie mit 48 Menschen mit Fersenschmerzen erzielte die Gruppe mit Fersenheben unter Zusatzlast nach 3 Monaten bessere Werte für die Fußfunktion als die Gruppe mit Dehnübungen. Walkito selbst wurde nicht klinisch geprüft.',
+  'planAnswers.source': 'Studie auf PubMed lesen',
+  'planAnswers.unavailable': 'Die Studie ließ sich nicht öffnen. Suche auf PubMed nach 25145882.',
+  'planAnswers.goals': 'Wähle ein oder mehrere Ziele. Unter „{progress}“ siehst du sie alle.',
+  'planAnswers.onPlan': 'Auch unter „{plan}“',
+  'planAnswers.skip': 'Wir lassen die Dehnübung zum Ausprobieren und die Bewegungstests aus.',
+  'planAnswers.high': 'Bei morgendlichen Schmerzen ab 6 von 10 lassen wir die Dehnübung zum Ausprobieren und die Bewegungstests aus.',
+  'planAnswers.protected': 'Dein Plan enthält keine Sprünge und keine Gleichgewichtsübungen mit geschlossenen Augen.',
+} as const;

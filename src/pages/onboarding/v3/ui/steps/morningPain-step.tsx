@@ -1,33 +1,27 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 
 import { v3MaxScale, v3Palette, v3Radius, v3Space, v3Type } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
+import { FluentIcon } from '@/shared/ui/fluent-icon';
 import { handsUpRig, idleRig, painRig, sadRig } from '@/shared/ui/mascot';
 import { V3Ask } from '@/shared/ui/v3/ask';
+import { useScreenReader } from '@/shared/ui/v3/auto-advance';
 import { V3Button } from '@/shared/ui/v3/button';
 import { V3Scale } from '@/shared/ui/v3/scale';
 
 import { MORNING_PAIN_SEED, morningPainOf } from '../../../model/journey';
-import { morningLineKey, morningPose, type MorningRig } from '../../model/pain-block';
+import { touchMorning } from '../../model/opening-care';
+import { morningPose, type MorningRig } from '../../model/pain-block';
 import type { V3StepProps } from '../step-props';
 
 const RIGS = { handsUp: handsUpRig, idle: idleRig, pain: painRig, sad: sadRig } as const satisfies Record<MorningRig, unknown>;
 
-/**
- * Screen `morningPain` (C04): how sore the first steps were this morning, 0 to
- * 10, the number the whole product is about. The numeral is ink at every
- * value (colour never judges it) and the mascot wears the band the thumb is
- * in. Until she touches the scale the seeded 5 is soft ink, there is no line
- * under it and the button is disabled: the seed cannot be recorded by
- * tapping straight through. Kept as a string, as the classic flow keeps it.
- */
-export function MorningPainStep({ answer, setAnswer, next, busy }: V3StepProps) {
+export function MorningPainStep({ answer, next, busy }: V3StepProps) {
   const t = useT();
-  const score = morningPainOf({ morningPain: answer }) ?? MORNING_PAIN_SEED;
-  const [touched, setTouched] = useState(answer != null && answer !== String(MORNING_PAIN_SEED));
-  const pose = touched ? morningPose(score) : { rig: 'idle' as const, state: 'idle' as const };
+  const screenReader = useScreenReader();
+  const [score, setScore] = useState(() => morningPainOf({ morningPain: answer }));
+  const pose = score == null ? { rig: 'idle' as const, state: 'idle' as const } : morningPose(score);
 
   return (
     <V3Ask
@@ -41,44 +35,57 @@ export function MorningPainStep({ answer, setAnswer, next, busy }: V3StepProps) 
       masked
       sheetStyle={styles.sheet}
       footer={
-        <V3Button
-          label={touched ? t('v3.morning.cta') : t('v3.morning.ctaEmpty')}
-          disabled={!touched}
-          loading={busy}
-          onPress={() => next({ morningPain: String(score) })}
-        />
+        <>
+          <V3Button
+            label={t('v3.chrome.next')}
+            disabled={score == null}
+            loading={busy}
+            onPress={() => {
+              if (score != null) next({ morningPain: String(score) });
+            }}
+          />
+          <V3Button
+            variant="ghost"
+            size="small"
+            label={t('openingCare.skip')}
+            disabled={busy}
+            onPress={() => next({ morningPain: '' })}
+          />
+        </>
       }>
-      <View style={styles.card} accessible={false}>
-        <Text style={[styles.numeral, !touched && styles.numeralSoft]} maxFontSizeMultiplier={v3MaxScale.display} accessibilityElementsHidden importantForAccessibility="no">
-          {score}
-        </Text>
-        <View style={styles.line}>
-          {touched && (
-            <Animated.Text
-              key={morningLineKey(score)}
-              entering={FadeIn.duration(160).reduceMotion(ReduceMotion.System)}
-              style={styles.lineText}
-              maxFontSizeMultiplier={v3MaxScale.body}>
-              {t(morningLineKey(score))}
-            </Animated.Text>
+      <View style={styles.card} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View style={styles.numberWell}>
+          {score == null ? (
+            <FluentIcon name="sunrise" size={64} />
+          ) : (
+            <Text style={styles.numeral} maxFontSizeMultiplier={v3MaxScale.display}>
+              {score}
+            </Text>
           )}
         </View>
+        <Text style={styles.lineText} maxFontSizeMultiplier={v3MaxScale.body}>
+          {t('openingCare.pick')}
+        </Text>
       </View>
       <V3Scale
-        value={score}
+        value={score ?? MORNING_PAIN_SEED}
         numeral={false}
         ticks
         minLabel={t('v3.morning.min')}
         maxLabel={t('v3.morning.max')}
-        valueLabel={(n) => t('v3.morning.a11y', { score: n })}
+        valueLabel={(n) => (score == null ? t('openingCare.unset', { score: n }) : t('v3.morning.a11y', { score: n }))}
         accessibilityLabel={t('v3.morning.ask')}
-        onTouch={() => setTouched(true)}
-        onChange={(value) => {
-          setTouched(true);
-          setAnswer(String(value));
-        }}
+        onTouch={() => setScore(touchMorning)}
+        onChange={setScore}
         style={styles.scale}
       />
+      {screenReader && score == null && (
+        <V3Button
+          label={t('openingCare.choose', { score: MORNING_PAIN_SEED })}
+          variant="secondary"
+          onPress={() => setScore(touchMorning)}
+        />
+      )}
     </V3Ask>
   );
 }
@@ -87,6 +94,8 @@ const styles = StyleSheet.create({
   sheet: { gap: v3Space.lg },
   card: {
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: v3Space.sm,
     paddingTop: v3Space.lg,
     paddingBottom: v3Space.xl,
     paddingHorizontal: v3Space.xl,
@@ -94,9 +103,8 @@ const styles = StyleSheet.create({
     borderCurve: 'continuous',
     backgroundColor: v3Palette.surface,
   },
+  numberWell: { minHeight: v3Type.numeral.lineHeight * v3MaxScale.display, justifyContent: 'center' },
   numeral: { ...v3Type.numeral, color: v3Palette.ink, textAlign: 'center', fontVariant: ['tabular-nums'] },
-  numeralSoft: { color: v3Palette.inkMuted },
-  line: { minHeight: 52, justifyContent: 'flex-start' },
   lineText: { ...v3Type.body, color: v3Palette.inkMuted, textAlign: 'center' },
   scale: { marginTop: v3Space.sm },
 });

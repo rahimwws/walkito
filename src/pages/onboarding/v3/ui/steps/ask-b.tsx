@@ -5,7 +5,7 @@ import { v3Motion, v3Palette, v3Pastels, v3Radius, v3Size, v3Space, type V3Paste
 import { useT, type Translate } from '@/shared/lib/i18n';
 import type { FluentName } from '@/shared/ui/fluent-icon';
 import type { MascotRig, MascotState } from '@/shared/ui/mascot';
-import { advancesByItself, pickResult, showsContinue, useV3AutoAdvance } from '@/shared/ui/v3/auto-advance';
+import { advancesByItself, showsContinue, useV3AutoAdvance } from '@/shared/ui/v3/auto-advance';
 import { V3Button } from '@/shared/ui/v3/button';
 import { V3MascotStage, type V3MascotStageHandle } from '@/shared/ui/v3/mascot-stage';
 import { V3OptionCard } from '@/shared/ui/v3/option-card';
@@ -117,21 +117,12 @@ export function AskSingle({
   const advance = useV3AutoAdvance();
   const selected = listOf(props.answer);
   const rules = { multi: false, screenReader: advance.screenReader };
-  const waiting = useRef(false);
 
   const pick = (value: string) => {
-    if (advancesByItself(rules) && waiting.current && pickResult(selected, value) === 'skip') {
-      advance.skip();
-      return;
-    }
+    if (advancesByItself(rules) && advance.skipIfPending(selected, value)) return;
     props.setAnswer([value]);
     stage.current?.react(reply(value));
-    if (!advancesByItself(rules)) return;
-    waiting.current = true;
-    advance.schedule(() => {
-      waiting.current = false;
-      props.next();
-    }, v3Motion.timing.replyAdvance);
+    if (advancesByItself(rules)) advance.schedule(() => props.next(), v3Motion.timing.replyAdvance);
   };
 
   return (

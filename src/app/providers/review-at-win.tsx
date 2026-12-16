@@ -1,17 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AppState } from 'react-native';
 
-import { goals, milestoneOwed, retestResults, useStreak, type Goal } from '@/entities/program';
+import { goals, milestoneOwed, retestResults, sessions, usePlanVersion, useStreak, type Goal } from '@/entities/program';
 import {
-  THIRD_OPEN,
-  askAtThirdOpen,
+  THIRD_SESSION,
+  askAtThirdSession,
   askForReview,
   countAppOpens,
   reviewHeld,
   reviewNow,
   takeQueuedReview,
   thirdOpenAsked,
-  useAppOpens,
   useReviewHeld,
   useReviewQueued,
   type ReviewWin,
@@ -55,24 +54,31 @@ export function useReviewAtWin(onboarded: boolean): void {
   }, [onboarded, streak.current, held]);
 }
 
-/** How long the app is in front, ready, before the prompt at the third open:
- * long enough for the screen to have arrived and been looked at, short
- * enough to still be the moment they came back. */
-const THIRD_OPEN_DELAY_MS = 2500;
+/** How long the app is in front, ready, before the prompt: long enough for
+ * the screen to have arrived and been looked at. */
+const THIRD_SESSION_DELAY_MS = 2500;
 
 /**
- * Apple's review prompt at the third time the app is opened, once ever.
+ * Apple's review prompt after the third finished session, once ever: a win
+ * she made herself, not the third time the app was opened.
  *
- * Counts the opens wherever the app is (`countAppOpens`: a cold start, or a
- * return after half an hour away), and asks only when `ready`: Home and the
- * tabs are theirs, with nothing of the first run over them. Never during
- * onboarding, the setup after the purchase, the "Day 1" card or the tour, the
- * offer over Home, or a streak milestone's sheet (`holdReview`); an open that
- * lands on one of those waits for the first moment after it that is ready. Asked 2.5 s in, and not at all if
+ * Counts the sessions on record (`sessions()`: plan, test, library and quick
+ * alike) and asks only when `ready`: Home and the tabs are theirs, with
+ * nothing of the first run over them. Never during onboarding, the setup after
+ * the purchase, the "Day 1" card or the tour, the offer over Home, a session's
+ * own done screen (it holds the prompt while it is up) or a streak milestone's
+ * sheet (`holdReview`); a session that lands on one of those waits for the
+ * first moment after it that is ready. Asked 2.5 s in, and not at all if
  * `ready` drops before then. The 120-day gap in `askForReview` still holds.
  */
-export function useReviewOnThirdOpen(ready: boolean): void {
-  const opens = useAppOpens();
+export function useReviewOnThirdSession(ready: boolean): void {
+  const planVersion = usePlanVersion();
+  const finished = useMemo(
+    () => sessions().length,
+    // The session list is a store read in place; its version is what moves.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [planVersion],
+  );
   const revealed = useSplashRevealed();
   /** The app's own celebration is up or about to rise: the prompt waits. */
   const held = useReviewHeld();
@@ -86,14 +92,14 @@ export function useReviewOnThirdOpen(ready: boolean): void {
     return () => subscription.remove();
   }, []);
   useEffect(() => {
-    if (!ready || held || !front || !revealed || opens < THIRD_OPEN || thirdOpenAsked()) return undefined;
+    if (!ready || held || !front || !revealed || finished < THIRD_SESSION || thirdOpenAsked()) return undefined;
     const timer = setTimeout(() => {
       // A milestone owed rises on Home within this delay and holds it; one
       // that has not risen yet must not be landed on either.
-      if (!reviewHeld() && !milestoneOwed(streak.current)) void askAtThirdOpen();
-    }, THIRD_OPEN_DELAY_MS);
+      if (!reviewHeld() && !milestoneOwed(streak.current)) void askAtThirdSession(finished);
+    }, THIRD_SESSION_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [ready, held, front, revealed, opens, streak.current]);
+  }, [ready, held, front, revealed, finished, streak.current]);
 }
 
 /** How long after the note closes the sheet rises: the next screen's arrival, settled. */

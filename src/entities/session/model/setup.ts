@@ -49,10 +49,16 @@ function emit(): void {
   for (const listener of subscribers) listener();
 }
 
+/**
+ * Armed with the tour: the first session comes before the setup, so the tour's
+ * stage (`day1`, then `tour`) is what the root guard reads to hold the setup
+ * back until Day 1 is behind her (`app/layouts/root-layout`).
+ */
 export function armSetup(): void {
   if (pending) return;
   pending = true;
   kv.set(KEY, true);
+  armHomeTour();
   emit();
 }
 

@@ -1,20 +1,14 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 
-import {
-  cancelComebackPushes,
-  requestNotificationAccess,
-  scheduleTrialReminder,
-} from '@/entities/notifications';
-import { purchases, type Plan, type PurchaseResult } from '@/entities/purchase';
+import { cancelComebackPushes, scheduleTrialReminder } from '@/entities/notifications';
+import { isTrialWindowKnown, purchases, trialWindow, type Plan, type PurchaseResult } from '@/entities/purchase';
 import { accountSaved, armSetup } from '@/entities/session';
 import { useT } from '@/shared/lib/i18n';
 
-import { priceOf, trialEndsAt, type FreeTrial } from './plan-terms';
+import { priceOf, renewalOf, type FreeTrial } from './plan-terms';
 
-/** How many days before a free trial ends its reminder lands. The trial
- * offer's own line ("We'll remind you 3 days before…") reads this number. */
-export const TRIAL_REMINDER_DAYS = 2;
+export { TRIAL_REMINDER_DAYS } from '@/entities/notifications';
 
 /** Set while a store sheet is in flight, and when the legal line under the
  * button was last touched. */
@@ -66,9 +60,12 @@ export type OfferPurchaseOptions = {
  * for a first purchase, so a returning subscriber is not walked through it).
  *
  * A trial bought here gets the reminder the screen promised, laid from the
- * product's own trial length and price. Permission is asked for then if it
- * never was; refused, there is no reminder, and the screen did not promise
- * one (`notificationsPossible`).
+ * product's own trial length, price and period when permission is already
+ * given, and kept to be laid the moment it is. The purchase does not ask: the
+ * sign-in screen is behind it and the system's dialog over that is a question
+ * with no context. The Day 1 done screen asks (with her time), and the
+ * onboarding's and Settings' asks stay as they were; a screen only promises
+ * the reminder while one can reach her (`useRemindersReachable`).
  *
  * The 3-month pass is bought through `buyPass`, which hands it to the host's
  * pass checkout (`PassSale`) and does the same afterwards: the setup armed for
@@ -114,7 +111,7 @@ export function useOfferPurchase(guard: MutableRefObject<OfferGuard>, options: O
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         if (firstPurchase) armSetup();
         void cancelComebackPushes();
-        if (trial != null) void remindBeforeTrialEnds(trial, priceOf(plan));
+        if (trial != null) void remindBeforeTrialEnds(trial, priceOf(plan), renewalOf(plan));
         onPurchased?.();
         return;
       // Backed out of the store's own sheet: they know what they did.
@@ -179,10 +176,10 @@ export function useOfferPurchase(guard: MutableRefObject<OfferGuard>, options: O
   return { busy, notice, buy, buyPass, restore };
 }
 
-/** The reminder the trial offer promised, `TRIAL_REMINDER_DAYS` before the
- * trial ends. */
-export async function remindBeforeTrialEnds(trial: FreeTrial, price: string): Promise<void> {
-  const endsAt = trialEndsAt(trial, Date.now());
-  if (!(await requestNotificationAccess())) return;
-  await scheduleTrialReminder({ trialEndsAt: endsAt, price, daysBefore: TRIAL_REMINDER_DAYS });
+export async function remindBeforeTrialEnds(
+  _trial: FreeTrial,
+  _price: string,
+  _period: 'week' | 'month' | 'year',
+): Promise<void> {
+  if (isTrialWindowKnown()) await scheduleTrialReminder(trialWindow());
 }

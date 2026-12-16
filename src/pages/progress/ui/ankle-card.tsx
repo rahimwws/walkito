@@ -1,4 +1,3 @@
-import Add01Icon from '@hugeicons/core-free-icons/Add01Icon';
 import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
@@ -16,32 +15,27 @@ import {
   useCanMeasure,
   type AnkleRecord,
 } from '@/entities/foot-check';
-import { bitepal, bodyColors, colors, fonts } from '@/shared/config';
+import { colors, fonts } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useLanguage, useT } from '@/shared/lib/i18n';
-import { FluentIcon } from '@/shared/ui/fluent-icon';
+import { Action } from '@/shared/ui/dawn';
 import { REPLAY_MASK } from '@/shared/ui/replay-mask';
-import { BigNumber, CardLabel, Capsule, RoundButton, TITLE_SCALE } from '@/widgets/session-player';
+import { RoundButton, TITLE_SCALE } from '@/widgets/session-player';
 
-import { CardFoot, CardHead, Chip, NUMBER_SCALE, ProgressCard, SLOT_SCALE, useLargeText } from './kit';
+import { GUTTER, Meta, NUMBER_SCALE, Rule, Section, useLargeText } from './kit';
 
 /** The most measurements the history shows: the last four, as the tests do. */
 const SHOWN = 4;
-/** The history's bars at the tallest reading. */
-const PAIR_HEIGHT = 96;
-/** The two sides by colour: which side a bar is, never whether it is good. */
-const SIDE_COLOR = { left: bodyColors.ankle, right: bodyColors.arch } as const;
 
 function dayMonth(at: number, language: string): string {
   return new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short' }).format(new Date(at));
 }
 
 /**
- * "Ankle bend" as a BitePal card: the two ankles' latest degrees large side by
- * side, the round + that measures them when they are due, the change since the
- * first measurement, and every measurement as a pair of thin bars. On top,
- * when the onboarding asked it, which heel lifted first, in her own words.
- * Degrees only: no normal range and no goal line.
+ * "Ankle bend" as a section: the two ankles' latest degrees side by side, the
+ * change since the first measurement, every measurement as a row, and the
+ * measuring itself when it is due. On top, when the onboarding asked it, which
+ * heel lifted first. Degrees only: no normal range and no goal line.
  */
 export function AnkleCard({ nextTestAt }: { nextTestAt: number | null }) {
   const t = useT();
@@ -63,121 +57,85 @@ export function AnkleCard({ nextTestAt }: { nextTestAt: number | null }) {
   const measure = due && canMeasure === true;
 
   return (
-    <ProgressCard>
+    <Section title={t('footCheck.card.ankle')}>
       <View style={styles.body} {...REPLAY_MASK}>
-        <CardHead
-          aside={
-            measure ? (
-              <RoundButton icon={Add01Icon} label={t('footCheck.progress.measure')} onPress={() => setMeasuring(true)} size={64} tone="well" />
-            ) : undefined
-          }>
-          <CardLabel>{t('footCheck.card.ankle')}</CardLabel>
-          {latest == null ? (
-            <Text style={styles.empty}>{t('footCheck.progress.empty')}</Text>
-          ) : (
-            <View style={[styles.figures, large && styles.figuresStacked]}>
-              {(['left', 'right'] as const).map((side) => (
-                <View key={side} accessible>
-                  <Text style={styles.side}>{t(side === 'left' ? 'onboarding.test.left' : 'onboarding.test.right')}</Text>
-                  <BigNumber value={t('footCheck.degrees', { value: latest[side] })} size={40} maxScale={NUMBER_SCALE} />
-                </View>
-              ))}
-            </View>
-          )}
-        </CardHead>
+        {latest == null ? (
+          <Text style={styles.empty}>{t('footCheck.progress.empty')}</Text>
+        ) : (
+          <View style={[styles.figures, large && styles.figuresStacked]}>
+            {(['left', 'right'] as const).map((side) => (
+              <View key={side} accessible style={styles.figure}>
+                <Meta>{t(side === 'left' ? 'onboarding.test.left' : 'onboarding.test.right')}</Meta>
+                <Text style={styles.degrees} maxFontSizeMultiplier={NUMBER_SCALE}>
+                  {t('footCheck.degrees', { value: latest[side] })}
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
         {heel === 'left' || heel === 'right' || heel === 'both' ? (
           <Text style={styles.heel}>
             {t(heel === 'left' ? 'footCheck.progress.heelLeft' : heel === 'right' ? 'footCheck.progress.heelRight' : 'footCheck.progress.heelBoth')}
           </Text>
         ) : null}
         {change != null && first != null && (
-          <Chip
-            label={
-              change === 0
-                ? t('progress.noChange')
-                : t('footCheck.progress.since', {
-                    delta: (change > 0 ? '+' : '-') + Math.abs(change),
-                    date: dayMonth(first.at, language),
-                  })
-            }
-            improving={change > 0}
-          />
+          <Text style={styles.change}>
+            {change === 0
+              ? t('progress.noChange')
+              : t('footCheck.progress.since', {
+                  delta: (change > 0 ? '+' : '-') + Math.abs(change),
+                  date: dayMonth(first.at, language),
+                })}
+          </Text>
         )}
         {latest != null && (
-          <CardFoot>
+          <Meta>
             {records.length === 1 ? t('footCheck.progress.start') : t('footCheck.progress.last', { date: dayMonth(latest.at, language) })}
-          </CardFoot>
+          </Meta>
         )}
         {records.length > 1 && <History records={records.slice(-SHOWN)} />}
         {!measure && again != null && (
-          <View style={styles.again}>
-            <FluentIcon name="calendar" size={26} />
-            <Text style={styles.againText}>
-              {t('footCheck.card.again', {
-                date: new Intl.DateTimeFormat(language, { month: 'long', day: 'numeric' }).format(new Date(again)),
-              })}
-            </Text>
-          </View>
+          <Text style={styles.again}>
+            {t('footCheck.card.again', {
+              date: new Intl.DateTimeFormat(language, { month: 'long', day: 'numeric' }).format(new Date(again)),
+            })}
+          </Text>
         )}
+        {measure && <Action label={t('footCheck.progress.measure')} onPress={() => setMeasuring(true)} />}
       </View>
       <MeasureSheet visible={measuring} onClose={() => setMeasuring(false)} />
-    </ProgressCard>
+    </Section>
   );
 }
 
-/** A pair of thin bars per measurement, left then right, on one scale. */
+/** One row per measurement, newest last, both sides in the same row. */
 function History({ records }: { records: readonly AnkleRecord[] }) {
   const t = useT();
   const language = useLanguage();
-  const top = Math.max(1, ...records.flatMap((r) => [r.left, r.right])) * 1.1;
-  const sides = [
-    { key: 'left', label: t('onboarding.test.left') },
-    { key: 'right', label: t('onboarding.test.right') },
-  ] as const;
-
   return (
-    <View style={styles.history}>
-      <View style={styles.legend} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        {sides.map((side) => (
-          <View key={side.key} style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: SIDE_COLOR[side.key] }]} />
-            <Text style={styles.legendText}>{side.label}</Text>
-          </View>
-        ))}
-      </View>
-      <View style={styles.columns}>
-        {records.map((record, i) => (
-          <View
-            key={record.at}
-            style={styles.column}
-            accessible
-            accessibilityLabel={
-              dayMonth(record.at, language) +
-              ': ' +
-              sides.map((side) => side.label + ' ' + t('footCheck.degrees', { value: record[side.key] })).join(', ')
-            }>
-            <View style={styles.pair}>
-              {sides.map((side) => (
-                <View key={side.key} style={styles.track}>
-                  <View
-                    style={[
-                      styles.fill,
-                      {
-                        height: Math.max(8, (record[side.key] / top) * PAIR_HEIGHT),
-                        backgroundColor: SIDE_COLOR[side.key],
-                        opacity: i === records.length - 1 ? 1 : 0.45,
-                      },
-                    ]}
-                  />
-                </View>
-              ))}
+    <View>
+      {records.map((record, i) => {
+        const label =
+          dayMonth(record.at, language) +
+          ': ' +
+          (['left', 'right'] as const)
+            .map((side) => t(side === 'left' ? 'onboarding.test.left' : 'onboarding.test.right') + ' ' + t('footCheck.degrees', { value: record[side] }))
+            .join(', ');
+        const last = i === records.length - 1;
+        return (
+          <View key={record.at}>
+            {i > 0 && <Rule />}
+            <View style={styles.entry} accessible accessibilityLabel={label}>
+              <Text style={[styles.entryDate, last && styles.entryLast]}>{dayMonth(record.at, language)}</Text>
+              <Text style={[styles.entryValue, last && styles.entryLast]} maxFontSizeMultiplier={NUMBER_SCALE}>
+                {(['left', 'right'] as const)
+                  .map((side) => t(side === 'left' ? 'onboarding.test.left' : 'onboarding.test.right') + ' ' + t('footCheck.degrees', { value: record[side] }))
+                  .join('   ')}
+              </Text>
             </View>
-            <Text style={styles.entryDate} numberOfLines={1} maxFontSizeMultiplier={SLOT_SCALE}>
-              {dayMonth(record.at, language)}
-            </Text>
           </View>
-        ))}
-      </View>
+        );
+      })}
     </View>
   );
 }
@@ -212,7 +170,7 @@ function MeasureSheet({ visible, onClose }: { visible: boolean; onClose: () => v
         </ScrollView>
         {sides.left != null && sides.right != null && (
           <View style={[styles.sheetFooter, { paddingBottom: Math.max(insets.bottom, 20) + 8 }]}>
-            <Capsule
+            <Action
               label={t('footCheck.progress.done')}
               onPress={() => {
                 if (sides.left == null || sides.right == null) return;
@@ -231,35 +189,20 @@ function MeasureSheet({ visible, onClose }: { visible: boolean; onClose: () => v
 
 const styles = StyleSheet.create({
   body: { gap: 14 },
-  empty: { ...fonts.medium(19), color: colors.text2, marginTop: 4 },
-  figures: { flexDirection: 'row', gap: 28, marginTop: 4 },
-  figuresStacked: { flexDirection: 'column', gap: 8 },
-  side: { ...fonts.semibold(17), color: colors.text3 },
-  heel: { ...fonts.semibold(19), color: colors.text },
-  history: { gap: 12 },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  legendDot: { width: 12, height: 12, borderRadius: 6 },
-  legendText: { ...fonts.semibold(17), color: colors.text2 },
-  columns: { flexDirection: 'row', gap: 8 },
-  column: { flex: 1, alignItems: 'center', gap: 8 },
-  pair: { flexDirection: 'row', gap: 6, height: PAIR_HEIGHT, alignItems: 'flex-end' },
-  track: { width: 10, height: PAIR_HEIGHT, borderRadius: 5, backgroundColor: bitepal.track, justifyContent: 'flex-end', overflow: 'hidden' },
-  fill: { width: 10, borderRadius: 5 },
-  entryDate: { ...fonts.medium(17), color: colors.text2 },
-  again: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    borderRadius: 18,
-    borderCurve: 'continuous',
-    backgroundColor: bitepal.well,
-  },
-  againText: { ...fonts.semibold(17), color: colors.text, flex: 1 },
-  sheet: { flex: 1, backgroundColor: bitepal.page },
-  sheetContent: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 24, gap: 18 },
-  sheetTitle: { ...fonts.heavy(30, -0.6), color: colors.text },
-  sheetFooter: { paddingHorizontal: 20, paddingTop: 8 },
+  empty: { ...fonts.regular(17), color: colors.text2 },
+  figures: { flexDirection: 'row', gap: 40 },
+  figuresStacked: { flexDirection: 'column', gap: 10 },
+  figure: { gap: 2 },
+  degrees: { ...fonts.bold(40, -1), color: colors.text, fontVariant: ['tabular-nums'] },
+  heel: { ...fonts.regular(17), color: colors.text },
+  change: { ...fonts.semibold(17), color: colors.text },
+  again: { ...fonts.regular(17), color: colors.text2 },
+  entry: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 48 },
+  entryDate: { ...fonts.regular(17), color: colors.text2 },
+  entryValue: { ...fonts.regular(17), color: colors.text2, fontVariant: ['tabular-nums'] },
+  entryLast: { ...fonts.semibold(17), color: colors.text },
+  sheet: { flex: 1, backgroundColor: colors.bg },
+  sheetContent: { paddingHorizontal: GUTTER, paddingTop: 20, paddingBottom: 24, gap: 18 },
+  sheetTitle: { ...fonts.bold(32, -0.85), color: colors.text },
+  sheetFooter: { paddingHorizontal: GUTTER, paddingTop: 8 },
 });

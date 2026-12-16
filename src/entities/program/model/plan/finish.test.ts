@@ -22,7 +22,7 @@ import {
   testDue,
   weekPlan,
 } from './store';
-import { addDays } from './week';
+import { FIRST_TEST_DAY, addDays } from './week';
 
 /**
  * A finished test day, end to end through the store.
@@ -52,7 +52,7 @@ const PLAN_KEYS = [
 ];
 
 /** The day logs the scenarios below write: the first days of a plan. */
-const EARLY_DAYS = [1, 2, 3];
+const EARLY_DAYS = [1, 2, 3, 4, 5, 6, 7];
 
 const saved = {
   state: programState(),
@@ -82,6 +82,15 @@ function freshPlan(start: string): void {
   importRetestResults([]);
   startProgram({ planLength: 84, progressionOffset: 0, focus: 'foot' }, at(start, 9));
   for (const n of EARLY_DAYS) writeLog(n, BLANK_LOG, at(addDays(start, n - 1), 9));
+}
+
+/**
+ * A plan begun four days before `date`, so `date` is programme day 5: the day
+ * the first test is due. `days` is how many a week she trains.
+ */
+function freshPlanTestOn(date: string, days: 3 | 5 | 7 = 5): void {
+  freshPlan(addDays(date, -(FIRST_TEST_DAY - 1)));
+  if (days !== 5) setPlanSettings({ daysPerWeek: days }, at(date, 8));
 }
 
 let today = START;
@@ -203,12 +212,12 @@ describe('finishing a test day', () => {
 });
 
 describe('a Sunday test, with next week already built', () => {
-  // A plan begun on a Sunday: the first test is due that Sunday.
+  // A plan whose fifth day is a Sunday: the first test is due that Sunday.
   const SUNDAY = '2026-09-13';
   const MONDAY = '2026-09-14';
 
   test('Sunday evening builds next week around the test still due', () => {
-    freshPlan(SUNDAY);
+    freshPlanTestOn(SUNDAY, 7);
     expect(weekPlan(at(SUNDAY, 10)).days.find((day) => day.date === SUNDAY)?.type).toBe('test');
     expect(buildUpcomingWeek(at(SUNDAY, 19))).toBe(true);
     // Overdue by Monday, so next week opens on it.
@@ -234,7 +243,7 @@ describe('a test that crosses midnight', () => {
   const finished = at(TUESDAY, 3 / 60);
 
   test('is filed under the day it was opened on', () => {
-    freshPlan(MONDAY);
+    freshPlanTestOn(MONDAY);
     expect(weekPlan(opened).days[0]).toMatchObject({ date: MONDAY, type: 'test' });
     // A player an hour earlier noted a pain score and was never recorded.
     beginSession(opened - HOUR);
@@ -243,10 +252,10 @@ describe('a test that crosses midnight', () => {
 
     expect(planSessionDone(MONDAY)).toBe(true);
     expect(planSessionDone(TUESDAY)).toBe(false);
-    expect(logFor(1)?.sessionCompleted).toBe(true);
-    expect(logFor(2)?.sessionCompleted).toBe(false);
+    expect(logFor(5)?.sessionCompleted).toBe(true);
+    expect(logFor(6)?.sessionCompleted).toBe(false);
     const result = retestResults()[retestResults().length - 1];
-    expect(result).toMatchObject({ dayNumber: 1, date: MONDAY });
+    expect(result).toMatchObject({ dayNumber: 5, date: MONDAY });
   });
 
   test('so the day after is still open, not skipped as done', () => {
@@ -258,7 +267,7 @@ describe('a test that crosses midnight', () => {
   test('and takes nothing from a player nobody recorded', () => {
     const test = sessions().filter((s) => s.source === 'test').pop();
     expect(test).toMatchObject({ date: MONDAY, startedAt: opened, inSessionPain: null, feedback: null });
-    expect(logFor(1)?.sessionEndedEarly).toBe(false);
+    expect(logFor(5)?.sessionEndedEarly).toBe(false);
     expect(stepDownOwed()).toBe(0);
   });
 });
@@ -268,7 +277,7 @@ describe('"Test tomorrow"', () => {
   const TUESDAY = '2026-09-15';
 
   test('moves the test to tomorrow, and gives today back its own day', () => {
-    freshPlan(MONDAY);
+    freshPlanTestOn(MONDAY);
     expect(planDayOn(MONDAY, at(MONDAY, 10))?.type).toBe('test');
     expect(postponeTest(at(MONDAY, 11))).toBe(TUESDAY);
     expect(planDayOn(MONDAY, at(MONDAY, 11))?.type).toBe('strength');
@@ -287,7 +296,7 @@ describe('a test day that went by untaken', () => {
   const TUESDAY = '2026-09-15';
 
   test('is offered the next day instead of waiting for next week', () => {
-    freshPlan(MONDAY);
+    freshPlanTestOn(MONDAY);
     expect(planDayOn(MONDAY, at(MONDAY, 10))?.type).toBe('test');
     const week = weekPlan(at(TUESDAY, 9));
     // Monday was lived and keeps what it was; the test moves to today.

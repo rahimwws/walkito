@@ -107,6 +107,14 @@ export const HOME_OFFER_RU = {
     few: 'Пробный период закончится через {count} дня',
     many: 'Пробный период закончится через {count} дней',
   },
-  'homeOffer.push.trialEndsBody':
-    'Дальше подписка на Walkito продлится за {price} в год. Если она вам не подходит, отмените её до этого в настройках подписок.',
+
+  // ── The trial-ending push: value first, the plan's own period ────────────
+  // `{period}` is one of the three phrases below, from the product the trial
+  // turns into; `{sessions}` and `{minutes}` are `notifications.countSessions`
+  // and `notifications.countMinutes`.
+  'homeOffer.push.periodMonth': 'в месяц',
+  'homeOffer.push.periodYear': 'в год',
+  'homeOffer.push.periodWeek': 'в неделю',
+  'homeOffer.push.trialEndsSoFar': 'Пока: {sessions}, {minutes}. Затем {price} {period}; отменить можно в любой момент.',
+  'homeOffer.push.trialEndsNone': 'Ваш план готов и ждёт вас. Затем {price} {period}; отменить можно в любой момент.',
 };

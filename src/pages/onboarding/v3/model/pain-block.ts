@@ -76,15 +76,7 @@ const MORNING_LINES: Readonly<Record<PainBand, Key>> = {
 
 export const morningLineKey = (score: number): Key => MORNING_LINES[painBandOf(score)];
 
-/** The first date a change can be compared on: the tests are tomorrow, the
- * first that can show a change a fortnight after. */
-export const FIRST_RETEST_DAYS = 15;
-
-export function retestDate(from: Date): Date {
-  const date = new Date(from);
-  date.setDate(date.getDate() + FIRST_RETEST_DAYS);
-  return date;
-}
+export { FIRST_RETEST_DAYS, retestDate } from '@/shared/lib/plan-checks';
 
 const DURATION_REPLIES: Readonly<Record<string, Key>> = {
   weeks: 'v3.duration.replyWeeks',

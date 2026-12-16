@@ -1,0 +1,16 @@
+export const personalOffer = {
+  'personalOffer.goal': 'Tu objetivo: [{goal}]',
+  'personalOffer.title': 'Un plan semanal [a tu ritmo]',
+  'personalOffer.target': 'Meta semanal: {days} × {minutes} min',
+  'personalOffer.first': 'Primera mañana: {score}/10',
+  'personalOffer.sessions': 'Sesiones guiadas después del día 1 que se adaptan a tus registros.',
+  'personalOffer.checks': 'Pruebas de los pies para comparar resultados con el tiempo.',
+  'personalOffer.without': 'Sin suscripción',
+  'personalOffer.freeStart': 'El día 1 ({duration}), las rutinas matutinas y los registros son gratis.',
+  'personalOffer.freeMornings': 'Las rutinas matutinas y los registros siguen siendo gratis.',
+  'personalOffer.freeRest': 'Puedes descansar y seguir registrando cómo te sientes cada mañana gratis.',
+  'personalOffer.reviewBy': '{name} · App Store',
+  'personalOffer.page': 'Página {page} de 2',
+  'personalOffer.week': 'Cómo funciona la semana gratis',
+  'personalOffer.prices': 'Ver planes y precios',
+} as const;

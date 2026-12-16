@@ -29,7 +29,7 @@ export {
   type LifeOption,
   type PlanKind,
 } from './model/story';
-export { clearStory, saveStory, storyOf, type Story } from './model/story-store';
+export { clearStory, saveStory, storyOf, toggleStoryGoal, useStory, type Story } from './model/story-store';
 export { GOAL_LABEL, GoalChips } from './ui/goal-chips';
 export {
   getIntake,

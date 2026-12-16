@@ -3,10 +3,20 @@
 export const PROFILE_RU = {
   // ── The person ───────────────────────────────────────────────────────────
   'profile.you': 'Вы',
+  'profile.namePrompt': 'Как к вам обращаться?',
+  'profile.nameSave': 'Сохранить имя',
   // Both tiles are captions under a figure, so they are written as the figure
   // would be read out: "12 — дней подряд", "12 — сессий пройдено".
-  'profile.dayStreak': 'Дней подряд',
-  'profile.sessionsDone': 'Занятий пройдено',
+  'profile.dayStreak': {
+    one: '{count} день подряд',
+    few: '{count} дня подряд',
+    many: '{count} дней подряд',
+  },
+  'profile.sessionsDone': {
+    one: '{count} занятие пройдено',
+    few: '{count} занятия пройдено',
+    many: '{count} занятий пройдено',
+  },
 
   // ── Sections ─────────────────────────────────────────────────────────────
   'profile.sectionInvite': 'Приглашения',

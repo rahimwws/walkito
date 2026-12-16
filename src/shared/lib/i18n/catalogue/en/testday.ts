@@ -58,7 +58,7 @@ export const TESTDAY_EN = {
 
   // Calf raises: paced, so the count is the app's and not the user's.
   // The button on the picture before a test: opens the clip at full size.
-  'testday.watch': 'Watch the video',
+  'testday.watch': 'See the steps',
   'testday.calf.step1': 'One leg, fingertips on the wall.',
   'testday.calf.step2': 'All the way up and down, with the tick.',
   'testday.calf.step3': 'Stop when you lose the pace or the height.',

@@ -1,8 +1,10 @@
-import { Image, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
+import { StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 
 import { classicFonts as fonts, classicMeterColors as meterColors } from '@/shared/config';
 import { useColorScheme } from '@/shared/lib/theme';
+
+import { FootCheckImage } from './foot-check-image';
 
 /**
  * The picture a foot check is answered against: a cut-out drawn straight on
@@ -18,7 +20,7 @@ export function QuestionPhoto({ image, captions }: { image: ImageSourcePropType;
           width and height: a bundled image otherwise takes its pixel size,
           which outranks a ratio or insets, and was drawn 1:1 and clipped. */}
       <View style={styles.frame}>
-        <Image source={image} style={styles.image} resizeMode="contain" accessibilityIgnoresInvertColors />
+        <FootCheckImage source={image} />
       </View>
       {captions != null && captions.length > 0 && (
         <View style={styles.captions}>
@@ -49,10 +51,6 @@ const styles = StyleSheet.create({
   frame: {
     width: '100%',
     aspectRatio: 16 / 9,
-  },
-  image: {
-    width: '100%',
-    height: '100%',
   },
   captions: {
     flexDirection: 'row',

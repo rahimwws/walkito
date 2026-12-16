@@ -24,8 +24,8 @@ export const PROGRESS_RU = {
     few: '{count} дня подряд!',
     many: '{count} дней подряд!',
   },
-  'progress.scoreNote': 'Так держать - на этой неделе цель «{goal}».',
-  'progress.scoreNoteNoGoal': 'Так держать - план подстраивается по ходу.',
+  'progress.scoreNote': 'Так держать — на этой неделе цель «{goal}».',
+  'progress.scoreNoteNoGoal': 'Так держать — план подстраивается по ходу.',
 
   // ── Performance card ─────────────────────────────────────────────────────
   // "Уровень", not "Производительность": the number under this label is the
@@ -70,7 +70,7 @@ export const PROGRESS_RU = {
   'progress.painTitle': 'Боль по утрам',
   'progress.painNow': '{value} / 10 за неделю',
   'progress.painEmpty': 'Линия появится после нескольких утренних отметок.',
-  'progress.painCaption': 'Скачки день ото дня - это нормально. Смотрите на линию.',
+  'progress.painCaption': 'Скачки день ото дня — это нормально. Смотрите на линию.',
   'progress.goalsTitle': 'Цели',
   'progress.goalsEmpty': 'Цели появятся после первого теста.',
   'progress.goalReached': 'Достигнута',
@@ -82,7 +82,7 @@ export const PROGRESS_RU = {
   'progress.deltaQuarter': '{delta} к трём месяцам до этого',
   'progress.deltaSame': 'Без изменений',
   'progress.startLine': 'Старт {value}',
-  'progress.tooltipRange': '{from} - {to}',
+  'progress.tooltipRange': '{from} – {to}',
   'progress.painChartA11y': 'График утренней боли, в среднем {value} из 10',
   'progress.painBarA11y': '{date}: {value} из 10',
   'progress.painBarEmptyA11y': '{date}: нет отметки',

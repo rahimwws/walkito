@@ -1,0 +1,17 @@
+export const planAnswers = {
+  'planAnswers.insoles': 'As palmilhas dão apoio. O plano também inclui exercícios para fortalecer os pés.',
+  'planAnswers.stretching': 'Você já tentou alongamentos. O plano também inclui exercícios de força.',
+  'planAnswers.shoes': 'Você já tentou trocar de calçado. O plano trabalha a força e a mobilidade dos pés.',
+  'planAnswers.rest': 'Você já tentou descansar. Pode tirar um dia de descanso sem perder seus registros.',
+  'planAnswers.physio': 'Se faz fisioterapia, siga em primeiro lugar as orientações de quem acompanha seu tratamento.',
+  'planAnswers.why': 'Por que incluir [exercícios de força]?',
+  'planAnswers.noPain': 'O plano trabalha a força e a mobilidade dos pés. Este estudo avaliou a dor no calcanhar, não a prevenção da dor.',
+  'planAnswers.study': 'Em um estudo com 48 pessoas com dor no calcanhar, após 3 meses o grupo que fez elevações de calcanhar com peso teve melhores resultados na avaliação da função do pé do que o grupo de alongamento. O app Walkito não foi testado em ensaio clínico.',
+  'planAnswers.source': 'Ler o estudo no PubMed',
+  'planAnswers.unavailable': 'Não foi possível abrir o estudo. Busque 25145882 no PubMed.',
+  'planAnswers.goals': 'Escolha um ou mais objetivos. Todos aparecem na aba {progress}.',
+  'planAnswers.onPlan': 'Também na aba {plan}',
+  'planAnswers.skip': 'Vamos pular o alongamento de teste e as avaliações que exigem movimento.',
+  'planAnswers.high': 'Como a dor desta manhã foi de 6 ou mais em 10, vamos pular o alongamento de teste e as avaliações de movimento.',
+  'planAnswers.protected': 'O plano não terá saltos nem exercícios de equilíbrio com os olhos fechados.',
+} as const;

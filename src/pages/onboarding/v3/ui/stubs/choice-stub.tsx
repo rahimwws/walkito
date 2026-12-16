@@ -3,7 +3,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 
 import { V3_PASTEL_ORDER, v3Motion, v3Space } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
-import { advancesByItself, pickResult, showsContinue, useV3AutoAdvance } from '@/shared/ui/v3/auto-advance';
+import { advancesByItself, showsContinue, useV3AutoAdvance } from '@/shared/ui/v3/auto-advance';
 import { V3Button } from '@/shared/ui/v3/button';
 import { V3OptionCard, toggleOption } from '@/shared/ui/v3/option-card';
 import { V3Body } from '@/shared/ui/v3/screen';
@@ -34,10 +34,7 @@ export function ChoiceStub({ step, answers, answer, setAnswer, next, canContinue
   const rules = { multi, screenReader: advance.screenReader };
 
   const pick = (value: string) => {
-    if (advancesByItself(rules) && pickResult(selected, value) === 'skip') {
-      advance.skip();
-      return;
-    }
+    if (advancesByItself(rules) && advance.skipIfPending(selected, value)) return;
     const chosen = toggleOption(selected, value, { multi, max: question.max, exclusive: question.exclusive });
     // One more than the question takes: said with a buzz, not with silence.
     if (chosen == null) {

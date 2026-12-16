@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import type { SharedValue } from 'react-native-reanimated';
 
-import { mirroredFor } from '@/widgets/session-player';
 import { DEFAULT_SETTINGS, doseFor, doseLabel, exerciseById } from '@/entities/program';
 import { protocolById } from '@/entities/protocols';
 import { useT } from '@/shared/lib/i18n';
@@ -77,7 +76,7 @@ export function FirstWeekStep({ answers, squash, onViewerChange }: FirstWeekStep
       cards={cards}
       daysPerWeek={settings.daysPerWeek ?? DEFAULT_SETTINGS.daysPerWeek}
       minutes={settings.defaultMinutes ?? DEFAULT_SETTINGS.defaultMinutes}
-      mirrored={mirroredFor(sideOf(answers))}
+      side={sideOf(answers)}
       squash={squash}
       onViewerChange={onViewerChange}
     />

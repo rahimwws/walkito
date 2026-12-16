@@ -47,16 +47,19 @@ export const OFFER3_IT = {
   'offer3.get.title': 'Cosa c’è nel tuo piano',
   'offer3.get.plan': 'Il tuo piano completo, in sessioni brevi',
   'offer3.get.morning': 'La routine di 2 minuti prima del primo passo',
-  'offer3.get.checks': 'Un controllo ogni due settimane per vedere cosa è cambiato',
+  'offer3.get.checks': 'Un primo controllo nella prima settimana, poi ogni due settimane',
   'offer3.get.flare': 'Routine brevi per i giorni di dolore acuto',
   'offer3.legal.terms': 'Termini',
   'offer3.legal.privacy': 'Privacy',
   'offer3.state.loading': 'Caricamento dei prezzi…',
   'offer3.state.unreachableTitle': 'Al momento non riesco a raggiungere l’App Store.',
   'offer3.state.unreachableTitleAndroid': 'Al momento non riesco a raggiungere Google Play.',
-  'offer3.state.unreachableBody': 'Controlla la connessione e riprova. Non è stato addebitato nulla.',
+  'offer3.state.unreachableBody': 'Controlla la connessione e riprova.',
   'offer3.state.noPlansTitle': 'I prezzi non sono disponibili al momento.',
-  'offer3.state.noPlansBody': 'Riprova tra un attimo, oppure prosegui gratis con il giorno 1.',
+  'offer3.state.noPlansBody': 'Riprova più tardi o continua con le routine mattutine gratuite.',
   'offer3.state.retry': 'Riprova',
   'offer3.cancelSheet.hint': 'Un tocco. Ci aiuta a chiarire ciò che non è chiaro.',
+  // The rail's middle row when no reminder can reach her (notifications
+  // refused): the reminder is not promised, the way out still is.
+  'offer3.rail.noReminder': 'Annulli quando vuoi prima del primo pagamento',
 };

@@ -134,7 +134,7 @@ export const OFFER_RU = {
   'offer.plans.showAll': 'Показать все планы',
   'offer.plans.tableTitle': 'Что вы получаете',
   'offer.plans.rowPlan': 'План на каждый день, который подстраивается под вас',
-  'offer.plans.rowSessions': 'Все занятия с видео и подсказками',
+  'offer.plans.rowSessions': 'Все занятия с пошаговыми подсказками',
   'offer.plans.rowTests': 'Тест прогресса раз в две недели',
   'offer.plans.rowMorning': 'Утренняя растяжка',
   'offer.plans.ctaTrial': 'Начать бесплатный период',
@@ -194,8 +194,8 @@ export const OFFER_RU = {
   'widgets.sessionLockedBody':
     'Всё, что вы записали, осталось здесь - читать можно по-прежнему. Чтобы снова заниматься, продолжите с того места, где остановились.',
   'widgets.sessionLockedCta': 'Посмотреть варианты',
-  'widgets.sessionLookingTitle': 'Бесплатное занятие — День 1',
-  'widgets.sessionLookingBody': 'Остальные занятия откроются, когда вы выберете план. Свой план и упражнения можно посмотреть уже сейчас.',
+  'widgets.sessionLookingTitle': 'Часть вашего личного плана',
+  'widgets.sessionLookingBody': 'Первое занятие и оба утренних комплекса бесплатны. План открывает ежедневные занятия с подсказками и проверки прогресса.',
   'widgets.sessionLookingCta': 'Посмотреть планы',
 
   // ── Test day: the results ────────────────────────────────────────────────
@@ -232,7 +232,7 @@ export const OFFER_RU = {
   'widgets.sessionDoneSpoken': 'Готово',
 
   // ── Session player: the card and the transport ───────────────────────────
-  'widgets.clipFailed': 'Видео не загрузилось. Указания остаются в силе.',
+  'widgets.clipFailed': 'Следуйте подсказкам ниже.',
   'widgets.lockScreenHint': 'Заблокируйте телефон - таймер продолжит идти',
   'widgets.expandDemo': 'Развернуть демонстрацию',
   'widgets.collapseDemo': 'Свернуть демонстрацию',
@@ -246,14 +246,14 @@ export const OFFER_RU = {
   // ── Session player: the end of a session ─────────────────────────────────
   'widgets.sessionDoneTitle': 'Хорошая работа.',
   'widgets.sessionStoppedTitle': 'Остановимся здесь.',
-  'widgets.sessionStoppedBlurb': 'Сегодняшнее занятие всё равно засчитано. Завтра начнём на ступень легче.',
+  'widgets.sessionStoppedBlurb': 'Учитываются только выполненные упражнения. Следующее занятие будет легче.',
 
   'widgets.painButton': 'Болит',
   'widgets.painTitle': 'Насколько сильно сейчас?',
   'widgets.painCarryOn': 'Продолжайте аккуратно. Остановитесь, если станет сильнее.',
   'widgets.painPick': 'Выберите число - и мы скажем, что будет дальше.',
   'widgets.painLowHint': 'Лёгкий дискомфорт в этих упражнениях нормален. Занятие продолжится с того же места - двигайтесь мягче и нажмите на пластырь снова, если станет сильнее.',
-  'widgets.painHighHint': 'Через такую боль тренироваться не стоит. Завершим занятие здесь - оно засчитается за сегодня, а завтра план станет на ступень легче.',
+  'widgets.painHighHint': 'Остановитесь. Учитываются только выполненные упражнения. Следующее занятие будет легче.',
   'widgets.painResume': 'Продолжить аккуратно',
   'widgets.painEnd': 'Завершить занятие',
   'widgets.painCancel': 'Отмена',

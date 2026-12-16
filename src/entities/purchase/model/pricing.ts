@@ -1,4 +1,8 @@
-import type { Plan, StorePeriod } from './purchase';
+import { samePeriod } from '@/shared/lib/money';
+
+import type { Plan } from './purchase';
+
+export { samePeriod };
 
 /**
  * The arithmetic behind every figure the paywall derives from a store price.
@@ -52,16 +56,6 @@ export function discountPercent(offerPrice: number, fullPrice: number): number |
   if (!(fullPrice > 0) || !Number.isFinite(offerPrice) || offerPrice < 0) return null;
   const percent = Math.round((1 - offerPrice / fullPrice) * 100);
   return percent > 0 ? percent : null;
-}
-
-/** Whether two store periods are the same length: 12 months is a year. */
-export function samePeriod(a: StorePeriod, b: StorePeriod): boolean {
-  const inMonths = (p: StorePeriod) => (p.unit === 'year' ? p.count * 12 : p.unit === 'month' ? p.count : null);
-  const inDays = (p: StorePeriod) => (p.unit === 'week' ? p.count * 7 : p.unit === 'day' ? p.count : null);
-  const ma = inMonths(a);
-  const mb = inMonths(b);
-  if (ma != null || mb != null) return ma === mb;
-  return inDays(a) === inDays(b);
 }
 
 /**

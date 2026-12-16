@@ -72,7 +72,7 @@ import {
   suggestedGoals,
 } from "@/entities/profile";
 import { FIRST_STEPS } from "@/entities/protocols";
-import { dayOneRun, finishDayOne, type DayOneRun } from "@/features/home-tour";
+import { dayOneRun, finishDayOne, type DayOneRun } from "@/features/first-session";
 import {
   DEFAULT_SETTINGS,
   EQUIPMENT,
@@ -464,24 +464,6 @@ export function OnboardingPage() {
     return { ...run, minutes: 1, steps: [{ ...run.steps[0], seconds: 60 }] };
   });
 
-  /**
-   * App Tracking Transparency, asked once: as the welcome screen is left, the
-   * first tap of a first launch (`askTracking` in `onNext`). The system sheet
-   * alone, with nothing of ours in front of it and nothing offered for the
-   * answer. AppsFlyer does not start until it is answered
-   * (`@/shared/lib/tracking`), so the install and every event after it carry
-   * the IDFA when it was allowed. Allowed, RevenueCat gets the IDFA too.
-   *
-   * It used to be asked after the last screen, on the way to the paywall. Two
-   * things were wrong with that. AppsFlyer never started for anyone who left
-   * the questions early, so on the first day of paid installs it reported 19
-   * of some 40: the ad network was told about half of what it had bought. And
-   * "track your activity across other companies' apps" was the last thing
-   * read before a price, by people deciding whether to trust the app.
-   *
-   * Called again at the end, where it only opens AppsFlyer's gate for an
-   * install that got past the welcome on a version that did not ask there.
-   */
   const askTracking = async () => {
     const asking = (await trackingStatus()) === "undetermined";
     const status = await requestTracking();
@@ -489,9 +471,6 @@ export function OnboardingPage() {
     track("att_answered", { granted: status === "granted" });
     if (status === "granted") collectAdIdentifiers();
   };
-  /** Set from the welcome's tap until the question is answered, so a second
-   * tap under the system sheet does not move the flow twice. */
-  const leavingWelcome = useRef(false);
   const answer = answers[step.key];
 
   const name = typeof answers.name === "string" ? answers.name : "";
@@ -1304,7 +1283,7 @@ export function OnboardingPage() {
       });
     setBilateral(intake.side === "both");
     if (!painless && intake.morningPain != null)
-      logPain(todayDayNumber(), intake.morningPain, painZones);
+      logPain(todayDayNumber(), intake.morningPain, painZones, Date.now(), 'firstSteps');
     // The Foot Check: the heel answer on file for Progress, and how much of
     // the five the paywall's first screen can say is done.
     if (heel != null) saveSelfCheck(heel);
@@ -1345,18 +1324,6 @@ export function OnboardingPage() {
 
   const onNext = () => {
     if (!canAdvance) return;
-
-    // The tracking question, on the way out of the welcome: the flow moves on
-    // once it is answered, whatever the answer.
-    if (step.kind === "welcome") {
-      if (leavingWelcome.current) return;
-      leavingWelcome.current = true;
-      void askTracking().finally(() => {
-        leavingWelcome.current = false;
-        move(true);
-      });
-      return;
-    }
 
     // The stamp is the acknowledgement, so it plays before the screen leaves.
     if (step.kind === "contract") {

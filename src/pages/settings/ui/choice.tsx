@@ -1,12 +1,11 @@
 import * as Haptics from 'expo-haptics';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { bitepal, colors, fonts, target } from '@/shared/config';
+import { colors, fonts, target } from '@/shared/config';
 
 /**
- * A choice of a few answers as pills, the selected one in the brand violet:
- * BitePal's option chips, wrapping onto a second line rather than squeezing
- * the words at large text.
+ * A choice of a few answers: hairline-outlined options that wrap onto a
+ * second line at large text, the chosen one in the brand violet.
  */
 export function Choice<T extends string | number>({
   label,
@@ -16,22 +15,25 @@ export function Choice<T extends string | number>({
 }: {
   label: string;
   options: readonly { value: T; label: string }[];
-  selected: T | null;
+  selected: T | null | readonly T[];
   onSelect: (value: T) => void;
 }) {
+  const multiple = Array.isArray(selected);
   return (
     <View style={styles.root}>
       <Text style={styles.label}>{label}</Text>
-      <View style={styles.pills} accessibilityRole="radiogroup" accessibilityLabel={label}>
+      <View style={styles.pills} accessibilityRole={multiple ? undefined : 'radiogroup'} accessibilityLabel={label}>
         {options.map((option) => {
-          const on = option.value === selected;
+          const on = multiple ? selected.includes(option.value) : option.value === selected;
+          const locked = multiple && on && selected.length === 1;
           return (
             <Pressable
               key={String(option.value)}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
+              accessibilityRole={multiple ? 'checkbox' : 'radio'}
+              accessibilityState={multiple ? { checked: on, disabled: locked } : { selected: on }}
+              disabled={locked}
               onPress={() => {
-                if (on) return;
+                if (!multiple && on) return;
                 void Haptics.selectionAsync();
                 onSelect(option.value);
               }}
@@ -46,20 +48,22 @@ export function Choice<T extends string | number>({
 }
 
 const styles = StyleSheet.create({
-  root: { paddingHorizontal: 16, paddingVertical: 14, gap: 10 },
-  label: { ...fonts.semibold(19), color: colors.text },
+  root: { paddingVertical: 14, gap: 10 },
+  label: { ...fonts.regular(17), color: colors.text },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pill: {
     minHeight: target.min,
+    maxWidth: '100%',
     justifyContent: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: 18,
+    paddingVertical: 8,
     borderRadius: 999,
-    backgroundColor: bitepal.well,
-    borderWidth: 2,
-    borderColor: bitepal.well,
+    borderCurve: 'continuous',
+    borderWidth: 1,
+    borderColor: colors.separator,
   },
-  pillOn: { backgroundColor: bitepal.selectedSoft, borderColor: bitepal.selected },
-  pillText: { ...fonts.semibold(17), color: colors.text },
-  pillTextOn: { color: bitepal.selected },
+  pillOn: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
+  pillText: { ...fonts.regular(17), color: colors.text },
+  pillTextOn: { ...fonts.semibold(17), color: colors.accent },
   pressed: { opacity: 0.6 },
 });

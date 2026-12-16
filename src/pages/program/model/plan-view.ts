@@ -121,6 +121,7 @@ export type PathWeek = {
 export type PathTest = {
   kind: 'test';
   state: 'done' | 'next';
+  first?: boolean;
   /** `YYYY-MM-DD`. */
   date: string;
 };
@@ -138,7 +139,7 @@ export type WeekPathInput = {
   /** The day the last test was taken, or null before the first. */
   lastTest: string | null;
   /** The day of the next test. */
-  nextTest: string;
+  nextTest: string | null;
   /** Week one seated only (`PlanSettings.seatedStart`). */
   seatedStart: boolean;
 };
@@ -165,16 +166,18 @@ export type WeekPathInput = {
  */
 export function weekPath(input: WeekPathInput): PathNode[] {
   const { thisWeek, lastWeek, nextWeek, today, lastTest, nextTest, seatedStart } = input;
-  const test: PathTest = { kind: 'test', state: 'next', date: nextTest };
+  const test: PathTest | null = nextTest == null ? null : {
+    kind: 'test', state: 'next', date: nextTest, first: lastTest == null,
+  };
   const nodes: PathNode[] = [];
   if (lastTest != null && lastTest >= thisWeek.weekStart && lastTest <= today) {
     nodes.push({ kind: 'test', state: 'done', date: lastTest });
   }
-  if (nextTest <= today) nodes.push(test);
+  if (test != null && test.date <= today) nodes.push(test);
   nodes.push(weekOf(thisWeek, lastWeek, 'this', seatedStart));
-  if (nextTest > today && nextTest < nextWeek.weekStart) nodes.push(test);
+  if (test != null && test.date > today && test.date < nextWeek.weekStart) nodes.push(test);
   nodes.push(weekOf(nextWeek, thisWeek, 'next', seatedStart));
-  if (nextTest >= nextWeek.weekStart) nodes.push(test);
+  if (test != null && test.date >= nextWeek.weekStart) nodes.push(test);
   return nodes;
 }
 
@@ -284,6 +287,7 @@ export function weekLine(t: Translate, change: WeekChange, nameOf: (id: string) 
  * formats a taken test's day in the reader's language.
  */
 export function testLine(t: Translate, test: PathTest, today: string, dateLabel: (date: string) => string): string {
+  if (test.first) return t('pages.plan.path.firstCheckOn', { date: dateLabel(test.date) });
   if (test.state === 'done') {
     return test.date === today ? t('pages.plan.path.testToday') : t('pages.plan.path.testOn', { date: dateLabel(test.date) });
   }

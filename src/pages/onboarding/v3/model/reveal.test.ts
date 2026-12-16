@@ -23,10 +23,10 @@ describe('the plan reveal', () => {
 });
 
 describe('the re-test date', () => {
-  test('fifteen days from today', () => {
+  test('eighteen days from today (first test on day 5, then a fortnight)', () => {
     const now = Date.UTC(2026, 11, 2, 12);
-    expect(FIRST_RETEST_DAYS).toBe(15);
-    expect(retestAt(now)).toBe(Date.UTC(2026, 11, 17, 12));
-    expect(dayLabel(retestAt(now), 'en')).toContain('17');
+    expect(FIRST_RETEST_DAYS).toBe(18);
+    expect(retestAt(now)).toBe(Date.UTC(2026, 11, 20, 12));
+    expect(dayLabel(retestAt(now), 'en')).toContain('20');
   });
 });

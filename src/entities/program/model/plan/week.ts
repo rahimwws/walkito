@@ -32,6 +32,9 @@ export type PlannedExercise = {
   dose: PlanDose;
   /** Serves the week's focus goal. Never dropped when a day shrinks. */
   focus: boolean;
+  /** The one move of the session she has not done before, in the first week:
+   * shown as "New today" on the session and in the player. */
+  isNew?: boolean;
   /** Keeps a reached goal ticking over, at a lower dose. */
   maintaining?: boolean;
 };
@@ -114,6 +117,10 @@ export type WeekInput = {
    * ("Test tomorrow"). Omitted, it is `today`.
    */
   testFrom?: string;
+  /** No test on file yet: the first one goes on a training day, never a rest day. */
+  firstTest?: boolean;
+  /** Every move she has already done, for the first week's "New today". Omitted: none. */
+  doneIds?: ReadonlySet<string>;
 };
 
 /** The shape of the week by how many days the user wants. Strength days never touch. */
@@ -122,6 +129,35 @@ export const WEEK_SHAPES: Readonly<Record<DaysPerWeek, readonly DayType[]>> = {
   5: ['strength', 'mobility', 'strength', 'balance', 'strength', 'rest', 'rest'],
   7: ['strength', 'mobility', 'strength', 'balance', 'strength', 'mobility', 'recovery'],
 };
+
+/** The first test is not before this day of the programme: Day 1 is a short
+ * session, Day 2 a real one with a move to learn, and the first Foot Check
+ * waits for a body that has met the moves (the first planned training day on or after it). */
+export const FIRST_TEST_DAY = 5;
+
+/** The first week of the programme, in which each session may carry one move
+ * she has not done yet. */
+export const FIRST_WEEK_DAYS = 7;
+
+/** Day 2 is a real session of about this many minutes, whatever the usual length. */
+export const DAY_TWO_MINUTES = 5;
+
+/** What may be a "New today" move in the first week, in the order they are offered:
+ * short, easy, and nothing on one leg for somebody who starts seated. */
+const NEW_MOVE_POOL: readonly string[] = [
+  'ankle_rocks',
+  'calf_stretch_bent',
+  'big_toe_lift',
+  'single_leg_hold',
+  'calf_stretch_straight',
+  'short_foot_seated',
+  'hip_abduction',
+  'heel_raise_double',
+];
+
+/** Moves a first-week day falls back on when the new ones are cut away: all of them
+ * are in Day 1's two minutes. */
+const FAMILIAR_POOL: readonly string[] = ['fascia_stretch', 'foot_roll', 'big_toe_lift'];
 
 export const MIN_EXERCISES = 2;
 export const MAX_EXERCISES = 4;
@@ -316,17 +352,22 @@ export function buildWeek(input: WeekInput): WeekPlan {
   const testDay = testDateIn(input);
   let strengthCount = 0;
 
-  const days: PlanDay[] = shape.map((slot, weekday) => {
+  const built: PlanDay[] = shape.map((shaped, weekday) => {
     const date = addDays(input.weekStart, weekday);
-    if (daysBetween(input.planStart, date) < 0) {
+    const programDay = daysBetween(input.planStart, date) + 1;
+    if (programDay < 1) {
       return { date, weekday, type: 'rest', exercises: [], minutes: 0 };
     }
     if (date === testDay) {
       return { date, weekday, type: 'test', exercises: [], minutes: RETEST_MINUTES };
     }
+    // Day 2 is a real session whatever the week's shape says: the day after the
+    // first two minutes is the one that decides whether there is a third.
+    const slot: DayType = programDay === 2 && (shaped === 'rest' || shaped === 'test') ? 'mobility' : shaped;
     if (slot === 'rest' || slot === 'test') {
       return { date, weekday, type: 'rest', exercises: [], minutes: 0 };
     }
+    const minutes: SessionMinutes = programDay === 2 && input.defaultMinutes > DAY_TWO_MINUTES ? DAY_TWO_MINUTES : input.defaultMinutes;
     const seed = input.weekIndex * 7 + weekday;
     const candidates: PlannedExercise[] = [];
 
@@ -338,8 +379,8 @@ export function buildWeek(input: WeekInput): WeekPlan {
     // (DiGiovanni), not only when the mobility rotation comes round to it.
     if (painActive && allowed(MORNING_STRETCH_ID, ctx)) {
       const at = candidates.findIndex((c) => c.id === MORNING_STRETCH_ID);
-      if (at >= 0) candidates[at] = { ...candidates[at], dose: dailyStretchDose(input.defaultMinutes) };
-      else candidates.push({ id: MORNING_STRETCH_ID, level: 1, dose: dailyStretchDose(input.defaultMinutes), focus: focus === 'pain_free_mornings' });
+      if (at >= 0) candidates[at] = { ...candidates[at], dose: dailyStretchDose(minutes) };
+      else candidates.push({ id: MORNING_STRETCH_ID, level: 1, dose: dailyStretchDose(minutes), focus: focus === 'pain_free_mornings' });
     }
 
     if (slot === 'strength') {
@@ -383,8 +424,9 @@ export function buildWeek(input: WeekInput): WeekPlan {
       for (const id of rotate(MOBILITY_POOL, seed, 1, ctx)) candidates.push(planned(id, false, hasStep));
     }
 
-    return { date, weekday, type: slot, exercises: fit(candidates, input.defaultMinutes), minutes: input.defaultMinutes };
+    return { date, weekday, type: slot, exercises: fit(candidates, minutes), minutes };
   });
+  const days = introduceNewMoves(built, input, ctx, hasStep);
 
   const inWeek = new Set(days.flatMap((d) => d.exercises.map((e) => e.id)));
   const seen = input.seenBefore;
@@ -399,6 +441,58 @@ export function buildWeek(input: WeekInput): WeekPlan {
     newThisWeek,
     levels,
   };
+}
+
+/**
+ * The first week's "New today": programme days 2 to 7 each carry at most one
+ * move she has not done, tagged `isNew`.
+ *
+ * "Not done" is what is on file plus what the plan put on the days before it,
+ * in order. A session with several unfamiliar moves keeps its focus move (else
+ * its first) as the new one and swaps the rest for familiar ones, so the tag
+ * is true and the day is not a pile of firsts. A session with none gets one
+ * from `NEW_MOVE_POOL`: easy, photographed, nothing on one leg when she starts
+ * seated. Day 2 always ends with exactly one.
+ */
+function introduceNewMoves(days: PlanDay[], input: WeekInput, ctx: EligibilityContext, hasStep: boolean): PlanDay[] {
+  const safe: EligibilityContext = { ...ctx, settling: true };
+  const seen = new Set(input.doneIds ?? []);
+  return days.map((day) => {
+    const programDay = daysBetween(input.planStart, day.date) + 1;
+    const session = day.type !== 'rest' && day.type !== 'test';
+    if (programDay < 1 || programDay > FIRST_WEEK_DAYS || !session) return day;
+    const remember = (list: readonly PlannedExercise[]) => list.forEach((e) => seen.add(e.id));
+    if (programDay === 1) {
+      remember(day.exercises);
+      return day;
+    }
+    let exercises = day.exercises;
+    const unseen = exercises.filter((e) => !seen.has(e.id));
+    let chosen = unseen.find((e) => e.focus) ?? unseen[0];
+    if (chosen != null) {
+      const extras = unseen.filter((e) => e !== chosen);
+      if (extras.length > 0) {
+        exercises = exercises.filter((e) => !extras.includes(e));
+        for (const id of FAMILIAR_POOL) {
+          if (exercises.length >= MIN_EXERCISES) break;
+          if (allowed(id, safe) && !exercises.some((e) => e.id === id)) exercises = [...exercises, planned(id, false, hasStep)];
+        }
+      }
+    } else {
+      const id = NEW_MOVE_POOL.find((candidate) => !seen.has(candidate) && allowed(candidate, safe) && !exercises.some((e) => e.id === candidate));
+      if (id != null) {
+        const added = planned(id, false, hasStep);
+        let drop = -1;
+        if (exercises.length >= MAX_EXERCISES) exercises.forEach((e, i) => (e.focus ? undefined : (drop = i)));
+        exercises = [...exercises.filter((_, i) => i !== drop), added];
+        chosen = added;
+      }
+    }
+    const tagged = chosen == null ? exercises : exercises.map((e) => (e.id === chosen.id ? { ...e, isNew: true } : e));
+    const fitted = fitDoses(tagged, day.minutes);
+    remember(fitted);
+    return { ...day, exercises: fitted };
+  });
 }
 
 /** The focus goal's exercise for a day of this kind. */
@@ -433,7 +527,13 @@ function testDateIn(input: WeekInput): string | null {
     (latest, date) => (daysBetween(latest, date) > 0 ? date : latest),
     input.weekStart,
   );
-  const on = daysBetween(earliest, input.testDue) >= 0 ? input.testDue : earliest;
+  let on = daysBetween(earliest, input.testDue) >= 0 ? input.testDue : earliest;
+  // The first test is a Foot Check on a day she trains: a rest day is moved on
+  // to the next one, and a week with none left leaves it to the next week.
+  if (input.firstTest === true) {
+    const shape = WEEK_SHAPES[input.daysPerWeek];
+    while (daysBetween(on, weekEnd) >= 0 && shape[daysBetween(input.weekStart, on)] === 'rest') on = addDays(on, 1);
+  }
   return daysBetween(on, weekEnd) >= 0 ? on : null;
 }
 

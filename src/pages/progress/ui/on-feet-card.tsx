@@ -13,15 +13,15 @@ import {
   type OnFeetWeek,
 } from '@/entities/health';
 import { todayKey } from '@/entities/program';
-import { bitepal, bodyColors, colors, fonts } from '@/shared/config';
+import { bitepal, colors, fonts } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useLanguage, useT } from '@/shared/lib/i18n';
+import { Action } from '@/shared/ui/dawn';
 import { ReplayMask } from '@/shared/ui/replay-mask';
-import { BigNumber, CardLabel, Capsule } from '@/widgets/session-player';
 
 import { formatDateKey, formatNumber } from '../model/format';
 import { useDevOnFeetWeek } from '../model/on-feet-dev';
-import { CardFoot, CardHead, IconDisc, NUMBER_SCALE, ProgressCard, SLOT_SCALE, SubRow } from './kit';
+import { Meta, NUMBER_SCALE, SLOT_SCALE, Section } from './kit';
 
 const BARS_HEIGHT = 112;
 const TAG_ROOM = 30;
@@ -31,7 +31,6 @@ const TICK_WIDTH = 48;
  * a quiet week rather than as seven tall bars. */
 const SCALE_MIN_HOURS = 8;
 const STUB_HEIGHT = 4;
-const TONE = bodyColors.calf;
 
 /**
  * "Your week on your feet" as BitePal's steps card (#99): about how long a day
@@ -81,33 +80,43 @@ export function OnFeetCard() {
 
   return (
     <ReplayMask>
-      <ProgressCard>
+      <Section title={t('progress.onFeet.title')}>
         {drawn ? (
           <Week week={week} steps={steps} />
         ) : (
-          <>
-            <CardHead aside={<IconDisc name="shoe" tone={TONE} size={64} />}>
-              <CardLabel>{t('progress.onFeet.title')}</CardLabel>
-              <Text style={styles.body}>
-                {offerConnect
-                  ? android
-                    ? t('progress.onFeet.connectAndroid')
-                    : t('progress.onFeet.connectIos')
-                  : t('progress.onFeet.waiting')}
-              </Text>
-            </CardHead>
-            {steps != null && <SubRow label={t('progress.onFeet.stepsToday')} value={formatNumber(steps, language, 0)} />}
+          <View style={styles.wait}>
+            <Text style={styles.body}>
+              {offerConnect
+                ? android
+                  ? t('progress.onFeet.connectAndroid')
+                  : t('progress.onFeet.connectIos')
+                : t('progress.onFeet.waiting')}
+            </Text>
+            {steps != null && <Steps value={formatNumber(steps, language, 0)} />}
             {offerConnect && (
-              <Capsule
+              <Action
                 label={android ? t('progress.onFeet.connectCtaAndroid') : t('progress.onFeet.connectCtaIos')}
                 onPress={connect}
                 disabled={busy}
               />
             )}
-          </>
+          </View>
         )}
-      </ProgressCard>
+      </Section>
     </ReplayMask>
+  );
+}
+
+function Steps({ value }: { value: string }) {
+  const t = useT();
+  const label = t('progress.onFeet.stepsToday');
+  return (
+    <View style={styles.steps} accessible accessibilityLabel={label + ', ' + value}>
+      <Text style={styles.stepsLabel}>{label}</Text>
+      <Text style={styles.stepsValue} maxFontSizeMultiplier={NUMBER_SCALE}>
+        {value}
+      </Text>
+    </View>
   );
 }
 
@@ -128,22 +137,12 @@ function Week({ week, steps }: { week: OnFeetWeek; steps: number | null }) {
   return (
     <>
       <View accessible accessibilityLabel={t('progress.onFeet.average', { hours: whole(average) }) + '. ' + t('progress.onFeet.averageCaption')}>
-        <CardHead
-          aside={
-            <IconDisc name="foot" tone={TONE} size={64} />
-          }>
-          <CardLabel>{t('progress.onFeet.title')}</CardLabel>
-          <BigNumber value={t('progress.onFeet.average', { hours: whole(average) })} size={40} maxScale={NUMBER_SCALE} />
-          <Text style={styles.caption}>{t('progress.onFeet.averageCaption')}</Text>
-        </CardHead>
+        <Text style={styles.big} maxFontSizeMultiplier={NUMBER_SCALE}>
+          {t('progress.onFeet.average', { hours: whole(average) })}
+        </Text>
+        <Meta>{t('progress.onFeet.averageCaption')}</Meta>
       </View>
-      {steps != null && (
-        <SubRow
-          label={t('progress.onFeet.stepsToday')}
-          value={formatNumber(steps, language, 0)}
-          icon={<IconDisc name="shoe" tone={TONE} size={48} />}
-        />
-      )}
+      {steps != null && <Steps value={formatNumber(steps, language, 0)} />}
 
       <View style={styles.chart} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {width > 0 && (
@@ -163,7 +162,7 @@ function Week({ week, steps }: { week: OnFeetWeek; steps: number | null }) {
                       width={barW}
                       height={h}
                       rx={Math.min(barW, h) / 2}
-                      fill={day.today ? TONE : colors.text3}
+                      fill={day.today ? colors.accent : colors.text3}
                       fillOpacity={day.today ? 1 : 0.55}
                     />
                   );
@@ -211,21 +210,25 @@ function Week({ week, steps }: { week: OnFeetWeek; steps: number | null }) {
           })}
         </Text>
       )}
-      <CardFoot>{t('progress.onFeet.note')}</CardFoot>
+      <Meta>{t('progress.onFeet.note')}</Meta>
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { ...fonts.medium(19), color: colors.text2, marginTop: 4 },
-  caption: { ...fonts.medium(17), color: colors.text3 },
+  body: { ...fonts.regular(17), color: colors.text2 },
+  wait: { gap: 14 },
+  big: { ...fonts.bold(40, -1), color: colors.text },
+  steps: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, minHeight: 48 },
+  stepsLabel: { ...fonts.regular(17), color: colors.text, flexShrink: 1 },
+  stepsValue: { ...fonts.semibold(19), color: colors.text, fontVariant: ['tabular-nums'] },
   chart: { paddingTop: TAG_ROOM },
   bars: { height: BARS_HEIGHT },
-  tag: { position: 'absolute', left: 0, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10, backgroundColor: colors.surface },
-  tagText: { ...fonts.semibold(17), color: colors.text3 },
+  tag: { position: 'absolute', left: 0 },
+  tagText: { ...fonts.medium(15), color: colors.text2 },
   ticks: { height: TICKS_HEIGHT, marginTop: 8 },
-  tick: { ...fonts.medium(17), color: colors.text3, position: 'absolute', width: TICK_WIDTH, textAlign: 'center' },
-  tickLit: { ...fonts.bold(17), color: colors.text },
+  tick: { ...fonts.regular(15), color: colors.text2, position: 'absolute', width: TICK_WIDTH, textAlign: 'center' },
+  tickLit: { ...fonts.semibold(15), color: colors.text },
   a11yList: { position: 'absolute', width: 1, height: 1, opacity: 0 },
-  sentence: { ...fonts.medium(19), color: colors.text },
+  sentence: { ...fonts.regular(17), color: colors.text },
 });

@@ -34,6 +34,13 @@ export type NotificationOpenType =
   | 'referral-redeemed'
   | 'other';
 
+/** Where the notification permission was asked from: the onboarding's notify
+ * step, the free trial's reminder, the Day 1 done screen, or Settings. */
+export type NotificationPlacement = 'onboarding' | 'trial_reminder' | 'day1_done' | 'settings' | 'first_session' | 'finish';
+
+/** What brought the app to the front. */
+export type AppSource = 'icon' | 'notification' | 'widget' | 'deeplink';
+
 /** The after-session check-in's four answers: "Easy", "About right", "Hard",
  * "It hurt". */
 export type SessionFeel = 'easy' | 'right' | 'hard' | 'hurt';
@@ -105,7 +112,7 @@ export type AnalyticsEvents = {
    * a return after the process was dropped, not a second start. */
   onboarding_resumed: { step: string; index: number };
   /** A step appeared. `step` is its stable key from `STEPS`, never its title. */
-  onboarding_step_viewed: { step: string; index: number; act: number; kind?: string; of?: number };
+  onboarding_step_viewed: { step: string; index: number; act: number; kind?: string; of?: number; layout?: 'grouped' };
   /** v3: she took her shoe off for the two checks, or said she could not right now. Not health data. */
   onboarding_hands_on: { accepted: boolean };
   /** v3: how the first move ended: finished, ended early, or skipped, with the holds she did. */
@@ -140,7 +147,7 @@ export type AnalyticsEvents = {
    * cards, so a place says nothing, while which moves fill it follows the
    * pain answers. */
   first_week_move_viewed: { index: number; auto: boolean };
-  /** A card's clip opened full screen. */
+  /** A card's step photographs opened large. */
   first_week_expanded: { index: number };
   /** The deck's last card was reached, by a swipe or by itself. */
   first_week_deck_completed: { auto: boolean };
@@ -262,6 +269,7 @@ export type AnalyticsEvents = {
    * the app; it is a hard paywall). Once per person, sent by `skipPaywall()`
    * in `entities/purchase` (never by a screen). */
   paywall_skipped: Record<string, never>;
+  paywall_skip_reason: { reason: 'try' | 'price' | 'unsure' | 'other' };
   /** The offer screen for somebody who skipped the paywall: the one-time
    * trial, the comeback price while its 15 minutes run, or the standard plans
    * after them. The name is from when it stood over Home; kept, as an
@@ -404,6 +412,9 @@ export type AnalyticsEvents = {
   day_one_reminder_scheduled: { reminders: number };
   /** One of the two was tapped, and the app opened on Day 1. */
   day_one_reminder_opened: { reminder: 1 | 2 };
+  notification_observed: { type: NotificationOpenType; via: 'foreground' | 'tray' };
+  streak_sheet_opened: Record<string, never>;
+  streak_hidden: Record<string, never>;
 
   // ── Notification taps ────────────────────────────────────────────────────
   /** Any notification the app laid (or the referral push) was tapped: once
@@ -412,13 +423,35 @@ export type AnalyticsEvents = {
    * Day 1 reminder, `plan` which of the plan's own nudges. `trial_day` is the
    * day of a running free trial the tap fell on (1 is the trial's first),
    * absent outside a trial. */
-  notification_opened: { type: NotificationOpenType; reminder?: 1 | 2; plan?: string; trial_day?: number };
+  notification_opened: {
+    type: NotificationOpenType;
+    reminder?: 1 | 2;
+    plan?: string;
+    /** For a trial-week push, which of its reasons it was (`ready`, `note`,
+     * `new`, `check`, `score`, `progress`, `week2`…). */
+    reason?: string;
+    trial_day?: number;
+  };
 
   // ── Home tour ────────────────────────────────────────────────────────────
   /** "Start" on the "Day 1" card over Home, after the purchase or the skip:
    * the two-minute first session opened. Which moves it held is left out,
    * since they follow where it hurts. */
-  day1_session_started: Record<string, never>;
+  day1_session_started: { via?: 'card' | 'resume' | 'start' | 'onboarding' };
+  /** The "Day 1" card went up over Home. `from`: the first run, or raised
+   * again by a locked tap or a reminder. */
+  day1_card_shown: { from: 'first_run' | 'asked' };
+  /** The Day 1 sheet went down. `via`: Pause, End session, the intro's close,
+   * a swipe down, Finish on the last move, or a pain stop (the one early end
+   * that is filed). `move`: the move they had reached, from 1 (0 on the
+   * intro); `finished`: whether the session was filed as done; `seconds`: how
+   * long the sheet was up. */
+  day1_session_closed: {
+    move: number;
+    finished: boolean;
+    seconds: number;
+    via: 'pause' | 'end' | 'intro' | 'swipe' | 'finish' | 'pain' | 'skip';
+  };
   /** That session's last move ran out and its closing sheet was closed: it is
    * on record as the day's session, and the tour comes next. */
   day1_session_completed: Record<string, never>;
@@ -428,7 +461,7 @@ export type AnalyticsEvents = {
   /** "Later" on the "Day 1" card: the tour goes on without the session, and
    * Day 1 stays free to start from the plan or a task. `from`: the card of
    * the first run, or the card raised again by a locked tap or a reminder. */
-  day1_session_later: { from: 'first_run' | 'asked' };
+  day1_session_later: { from: 'first_run' | 'asked'; via?: 'x' | 'later' };
   /** The tour's last stop tapped, the end of the first-run flow: Home for a
    * buyer, and for somebody who skipped the paywall Home to look around,
    * with every session but Day 1 locked. */
@@ -438,7 +471,19 @@ export type AnalyticsEvents = {
    * relief after a check-in, or the session player's own lock. */
   /** The plans over Home. `after_day1`: the once-only offer after Day 1,
    * raised by the app rather than a locked tap. */
-  locked_plans_opened: { from: 'session' | 'task' | 'test' | 'routine' | 'relief' | 'player' | 'first_step' | 'after_day1' };
+  /** The first-steps routine, free for everybody, was started. `from` is the
+   * door: Home's card, the morning push, the routines list or its own page. */
+  free_routine_started: { from: 'home' | 'push' | 'library' | 'routine' };
+  /** The contextual offer for the personal week: shown on Home after the first
+   * session (once per day at most), or dismissed with its close. */
+  week_offer_shown: Record<string, never>;
+  week_offer_dismissed: Record<string, never>;
+  /** The personal week's offer was opened from Home's card. */
+  week_offer_opened: Record<string, never>;
+  /** How the first steps feel against the first morning's number, on the
+   * progress screen: only which of the five states it showed, never a score. */
+  progress_trend_viewed: { state: 'empty' | 'baseline' | 'same' | 'better' | 'worse' };
+  locked_plans_opened: { from: 'session' | 'task' | 'test' | 'routine' | 'relief' | 'player' | 'first_step' | 'after_day1' | 'week' | 'settings' };
 
   // ── Program ──────────────────────────────────────────────────────────────
   session_started: SessionProps;
@@ -477,7 +522,18 @@ export type AnalyticsEvents = {
   /** A plan answer changed in Settings. Which field, not what it became. */
   /** A plan sync to Supabase failed. The table and the PostgREST/Postgres error code, or
    * `network` / `thrown`; never a row's contents. */
-  plan_sync_failed: { table: string; code: string };
+  plan_sync_failed: {
+    table: string;
+    code: string;
+    /** The server's words, ids struck out and cut to 140 characters. */
+    message?: string;
+    /** Whether a session was there to send with. */
+    has_session?: boolean;
+    /** What asked for the push. */
+    trigger?: 'foreground' | 'background' | 'finish' | 'write' | 'retry' | 'restore';
+  };
+  /** Two rows of one table shared a key in a single push; the last one was sent. */
+  plan_sync_deduped: { table: string; dropped: number };
   plan_settings_changed: { field: 'daysPerWeek' | 'defaultMinutes' | 'equipmentMissing' | 'footType' | 'reminderMinutes' | 'outcome' };
   /** A pain reading happened. The score deliberately does not travel. `kind`:
    * the day's check-in, a correction of it, or "it hurts right now". */
@@ -507,6 +563,8 @@ export type AnalyticsEvents = {
   /** The email screen after the first purchase: an address given, or passed. */
   setup_email_saved: Record<string, never>;
   setup_email_skipped: Record<string, never>;
+  /** "Skip" under the Health screen's button, after the purchase. */
+  setup_health_skipped: Record<string, never>;
   /** Settings → Email changed. The toggles' new state, nothing else. */
   email_prefs_changed: { tips: boolean; weekly: boolean };
   /** Settings → Email → Unsubscribe from all. */
@@ -526,10 +584,28 @@ export type AnalyticsEvents = {
    * `notify` step, or from the trial reminder for somebody not yet asked.
    * Only whether it was allowed, and only when the system really asked: a
    * permission already given or already refused sends nothing. */
-  notifications_answered: { granted: boolean };
+  notifications_answered: { granted: boolean; placement?: NotificationPlacement };
   // The same answer is kept on the person as `notifications_permission`
   // (`NotificationsPermission`), read again from the system at every return
   // to the foreground, since it can be changed in iOS Settings at any time.
+
+  /** One push of the first week's ladder (or the trial reminder) was laid on
+   * the phone's calendar: `day_index` is how many days after the first day it
+   * is for (1 is the morning after Day 1), `kind` its reason. Sent in one
+   * batch per laying, only for a push that was not laid before, and never with
+   * anything about her body. */
+  reminder_scheduled: { day_index: number; kind: string };
+  /** The app came to the front. `source` says what brought it: the icon, a
+   * notification tap, the widget or a link; `cold` is true when the process
+   * was started for it. Counted once per coming forward, not for background
+   * wake-ups. */
+  app_foregrounded: { source: AppSource; cold: boolean };
+  /** The app was opened on a day of the free trial: once per trial day (1 is
+   * the trial's first), whatever brought her. */
+  trial_day_opened: { trial_day: number };
+  /** Somebody left the Foot Check's intro without starting it. `from` is how:
+   * the close button, "Test tomorrow", or the screen going away under it. */
+  test_intro_left: { from: 'close' | 'tomorrow' | 'away' };
 
   // ── Instagram ────────────────────────────────────────────────────────────
   /** The "follow Walkito on Instagram" sheet came up: by itself on the third
@@ -576,12 +652,25 @@ export type AnalyticsEvents = {
   /** "Connect Health" on Progress's "Your week on your feet", and how the
    * system's request went, as the setup step names it. Never a reading. */
   on_feet_connect_tapped: { outcome: 'unavailable' | 'declined' | 'empty' | 'ready' };
+
+  // ── The first 72 hours ───────────────────────────────────────────────────
+  /** The plan's session of programme day 2 was started / finished. */
+  day2_session_started: Record<string, never>;
+  day2_session_completed: Record<string, never>;
+  /** The "How were your first steps today?" row on Home was answered. The
+   * day of the programme, never the score. */
+  morning_score_logged: { day: number };
+  /** The Day 1 done screen's "Tomorrow at 7:00. Remind you?" card was shown,
+   * and answered ("Remind me" asks the system; `granted` is its answer; "Not
+   * now" is false without asking). */
+  notif_ask_day1_shown: Record<string, never>;
+  notif_ask_day1_answered: { granted: boolean };
 };
 
 export type AppUpdateKind = 'ota' | 'store';
 
 /** One card as the paywall showed it. */
-export type PaywallPlacement = 'onboarding' | 'after_day1' | 'locked';
+export type PaywallPlacement = 'onboarding' | 'after_day1' | 'locked' | 'week';
 
 /** Which onboarding somebody was given: an analytics identifier, as the step
  * keys are. The same values as `OnboardingArm`. */

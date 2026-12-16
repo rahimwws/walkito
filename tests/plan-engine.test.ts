@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { CLIPS } from '../src/shared/config/clip-manifest';
+import { PHOTOGRAPHED } from '../src/shared/config/photos';
 import { CHAINS, currentLevels, EQUIPMENT, PLAN_META, planMeta, type Equipment } from '../src/entities/program/model/plan/catalogue-meta';
 import { doseFor, doseSeconds } from '../src/entities/program/model/plan/dose';
 import { allowed, playableId, pogoAllowed, type EligibilityContext } from '../src/entities/program/model/plan/eligibility';
@@ -30,7 +30,7 @@ function input(patch: Partial<WeekInput> = {}): WeekInput {
     daysPerWeek: 5,
     defaultMinutes: 5,
     eligibility: {
-      clips: new Set(Object.keys(CLIPS)),
+      clips: new Set([...PHOTOGRAPHED]),
       equipmentMissing: [],
       cantDo: new Set(),
       painLast14: Array(14).fill(3),
@@ -70,27 +70,27 @@ function everyWeek(check: (plan: WeekPlan) => void, patch: Partial<WeekInput> = 
 }
 
 describe('the catalogue and the manifest', () => {
-  test('1 · only exercises with a clip in the manifest are ever scheduled', () => {
+  test('1 · only exercises with step photos are ever scheduled', () => {
     everyWeek((plan) => {
-      for (const id of ids(plan)) expect(CLIPS[id]).toBeDefined();
+      for (const id of ids(plan)) expect(PHOTOGRAPHED.has(id)).toBe(true);
     });
-    // And with most of the manifest gone, still nothing without a clip.
+    // And with most of the manifest gone, still nothing without photos.
     const few = new Set(['heel_raise_double', 'short_foot_seated', 'fascia_stretch']);
     const plan = buildWeek(input({ eligibility: { ...input().eligibility, clips: few } }));
     for (const id of ids(plan)) expect(few.has(id)).toBe(true);
   });
 
-  test('2 · a missing clip (heel_raise_plain) resolves to heel_raise_double, never to nothing', () => {
-    const ctx = { clips: new Set(Object.keys(CLIPS)), equipmentMissing: [] as Equipment[] };
-    const without = { ...ctx, clips: new Set(Object.keys(CLIPS).filter((id) => id !== 'heel_raise_plain')) };
+  test('2 · missing photos (heel_raise_plain) resolves to heel_raise_double, never to nothing', () => {
+    const ctx = { clips: new Set([...PHOTOGRAPHED]), equipmentMissing: [] as Equipment[] };
+    const without = { ...ctx, clips: new Set([...PHOTOGRAPHED].filter((id) => id !== 'heel_raise_plain')) };
     expect(playableId('heel_raise_plain', ctx)).toBe('heel_raise_plain');
     expect(playableId('heel_raise_plain', without)).toBe('heel_raise_double');
     expect(playableId('single_leg_mini_squat', { ...ctx, equipmentMissing: ['step'] })).toBe('hip_abduction');
     expect(playableId('single_leg_mini_squat', ctx)).toBe('step_down');
   });
 
-  test('every plannable exercise has a clip today', () => {
-    for (const row of PLAN_META) expect(CLIPS[row.id]).toBeDefined();
+  test('every plannable exercise has photos today', () => {
+    for (const row of PLAN_META) expect(PHOTOGRAPHED.has(row.id)).toBe(true);
   });
 });
 

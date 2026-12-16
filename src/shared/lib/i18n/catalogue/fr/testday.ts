@@ -47,7 +47,7 @@ export const TESTDAY_FR = {
 
   // The button on the picture before a test: opens the clip at full size.
 
-  'testday.watch': 'Voir la vidéo',
+  'testday.watch': 'Voir les étapes',
 
   'testday.calf.step1': 'Sur une jambe, doigts contre le mur.',
   'testday.calf.step2': 'Monte tout en haut et redescends, au rythme du clic.',

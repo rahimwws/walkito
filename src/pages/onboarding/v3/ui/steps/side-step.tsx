@@ -2,7 +2,7 @@ import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, {
   ReduceMotion,
   interpolateColor,
@@ -91,6 +91,7 @@ function Footprint({ color, mirrored }: { color: string; mirrored: boolean }) {
 }
 
 function FootTile({ label, mirrored = false, selected, onPress }: { label: string; mirrored?: boolean; selected: boolean; onPress: () => void }) {
+  const { fontScale } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
   const on = useSharedValue(selected ? 1 : 0);
   const pressed = useSharedValue(0);
@@ -105,7 +106,7 @@ function FootTile({ label, mirrored = false, selected, onPress }: { label: strin
     const at = Math.min(Math.max(on.value, 0), 1);
     return {
       backgroundColor: interpolateColor(at, [0, 1], [v3Palette.surface, v3Palette.violetSoft]),
-      borderColor: interpolateColor(at, [0, 1], [v3Palette.surface, v3Palette.violet]),
+      borderColor: interpolateColor(at, [0, 1], [v3Palette.line, v3Palette.violet]),
       transform: reduceMotion ? [] : [{ scale: 1 - pressed.value * (1 - v3Motion.pressScale.card) }],
     };
   });
@@ -116,7 +117,7 @@ function FootTile({ label, mirrored = false, selected, onPress }: { label: strin
       accessibilityRole="radio"
       accessibilityLabel={label}
       accessibilityState={{ checked: selected }}
-      style={styles.tileHit}
+      style={[styles.tileHit, { minWidth: 100 * Math.min(fontScale, v3MaxScale.body) + 2 * (v3Space.md + v3Size.line) }]}
       onPressIn={() => {
         pressed.value = withTiming(1, { duration: v3Motion.timing.pressIn, reduceMotion: ReduceMotion.Never });
       }}
@@ -142,8 +143,8 @@ function FootTile({ label, mirrored = false, selected, onPress }: { label: strin
 
 const styles = StyleSheet.create({
   sheet: { gap: v3Space.md - 2 },
-  tiles: { flexDirection: 'row', gap: v3Space.md },
-  tileHit: { flex: 1 },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: v3Space.md },
+  tileHit: { flexGrow: 1, flexBasis: '45%' },
   tile: {
     minHeight: 206,
     alignItems: 'center',

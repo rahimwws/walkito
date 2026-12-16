@@ -18,12 +18,13 @@ import {
   settleOffset,
   todayDayNumber,
 } from '@/entities/program';
-import { bitepal, colors, fonts } from '@/shared/config';
+import { colors, fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
+import { Action } from '@/shared/ui/dawn';
 
 import { TEST_PICTURES } from '../../config/test-pictures';
 import { GOAL_OF_TEST, TEST_ORDER, goalValuesOf, type TestKind } from '../../model/test-day';
-import { Bar, BigNumber, CardLabel, Capsule, SIDE, TITLE_SCALE, TextButton, cardStyle, ink, pastel } from '../player/kit';
+import { GUTTER, NUMERAL_SCALE, Rule, TITLE_SCALE, TextAction, dawnType, peach } from '../player/dawn-parts';
 import { GoalFlag } from './goal-flag';
 import { TEST_META, testColor } from './test-meta';
 
@@ -35,11 +36,10 @@ export type TestDayIntroProps = {
 };
 
 /**
- * Before the Foot Check, in BitePal's cards: the title and how long it
- * takes as a clock chip, then one white card per test (its name as the grey
- * label, where it stands now as the big number, its picture in a circle of the
- * part it measures, and a thin bar of that colour toward the goal's flag), what
- * to have ready as a ticked list, and today's check-in on a last one when it has not
+ * Before the Foot Check, unboxed: the title and how long it takes, then one
+ * row per test with hairlines between (its name, where it stands now as the
+ * big number, its drawing on peach, and a thin bar toward the goal's flag),
+ * what to have ready as a ticked list, and today's check-in on a last one when it has not
  * been answered.
  * A high check-in offers the test tomorrow instead, in words under Start.
  * The check-in is saved on the way out however the screen is left.
@@ -104,45 +104,50 @@ export function TestDayIntro({ onStart, onTomorrow }: TestDayIntroProps) {
           {t('testday.intro.title')}
         </Text>
         <View style={styles.lead}>
-          <HugeiconsIcon icon={Clock01Icon} size={18} color={ink.grey} strokeWidth={2} />
+          <HugeiconsIcon icon={Clock01Icon} size={18} color={colors.text2} strokeWidth={2} />
           <Text style={styles.leadText}>{t('session.minutes', { count: RETEST_MINUTES })}</Text>
         </View>
 
         <View style={styles.tests}>
-          {rows.map((row) => (
-            <View key={row.kind} style={[styles.card, styles.padded, styles.test]} accessible accessibilityLabel={t(TEST_META[row.kind].name) + '. ' + spoken(row.kind, row.now, row.target)}>
-              <View style={[styles.testTop, stacked && styles.testTopStacked]}>
-                <View style={styles.testText}>
-                  <CardLabel>{t(TEST_META[row.kind].name)}</CardLabel>
-                  <BigNumber
-                    value={row.now ?? '–'}
-                    unit={
-                      row.now == null
-                        ? null
-                        : row.kind === 'calf'
-                          ? t('testday.results.unitRaises', { count: row.now })
-                          : t('testday.results.secondsShort')
-                    }
-                    size={44}
-                  />
+          {rows.map((row, index) => (
+            <View key={row.kind}>
+              {index > 0 && <Rule />}
+              <View style={styles.test} accessible accessibilityLabel={t(TEST_META[row.kind].name) + '. ' + spoken(row.kind, row.now, row.target)}>
+                <View style={[styles.testTop, stacked && styles.testTopStacked]}>
+                  <View style={styles.testText}>
+                    <Text style={styles.label}>{t(TEST_META[row.kind].name)}</Text>
+                    <View style={styles.figure}>
+                      <Text maxFontSizeMultiplier={NUMERAL_SCALE} style={styles.number}>
+                        {row.now ?? '–'}
+                      </Text>
+                      {row.now != null && (
+                        <Text style={styles.unit}>
+                          {row.kind === 'calf' ? t('testday.results.unitRaises', { count: row.now }) : t('testday.results.secondsShort')}
+                        </Text>
+                      )}
+                    </View>
+                  </View>
+                  <View style={styles.thumb}>
+                    <Image source={TEST_PICTURES[row.kind].thumb} style={styles.fill} resizeMode="cover" accessibilityIgnoresInvertColors />
+                  </View>
                 </View>
-                <View style={[styles.thumb, { backgroundColor: pastel(testColor(row.kind)) }]}>
-                  <Image source={TEST_PICTURES[row.kind].thumb} style={styles.fill} resizeMode="cover" accessibilityIgnoresInvertColors />
+                <View style={styles.goalRow}>
+                  <View style={styles.track}>
+                    <View style={[styles.trackFill, { width: `${Math.min(1, Math.max(0, row.now == null ? 0 : row.now / Math.max(1, row.target))) * 100}%` }]} />
+                  </View>
+                  <GoalFlag target={row.target} seconds={row.kind !== 'calf'} />
                 </View>
-              </View>
-              <View style={styles.goalRow}>
-                <Bar value={row.now == null ? 0 : row.now / Math.max(1, row.target)} color={testColor(row.kind)} style={styles.goalBar} />
-                <GoalFlag target={row.target} seconds={row.kind !== 'calf'} />
               </View>
             </View>
           ))}
+          <Rule />
         </View>
 
-        <View style={[styles.card, styles.padded, styles.needCard]}>
+        <View style={styles.needs}>
           {[t('testday.intro.needBarefoot'), t('testday.intro.needWall'), t('testday.intro.needPhone')].map((line) => (
             <View key={line} style={styles.needRow}>
               <View style={styles.needTick}>
-                <HugeiconsIcon icon={Tick02Icon} size={14} color={bitepal.onPrimary} strokeWidth={2.8} />
+                <HugeiconsIcon icon={Tick02Icon} size={20} color={colors.accent} strokeWidth={2.4} />
               </View>
               <Text style={styles.need}>{line}</Text>
             </View>
@@ -150,7 +155,7 @@ export function TestDayIntro({ onStart, onTomorrow }: TestDayIntroProps) {
         </View>
 
         {ask && (
-          <View style={[styles.card, styles.padded, styles.checkin]}>
+          <View style={styles.checkin}>
             <Text accessibilityRole="header" style={styles.checkinTitle}>
               {t('testday.intro.checkin')}
             </Text>
@@ -191,75 +196,58 @@ export function TestDayIntro({ onStart, onTomorrow }: TestDayIntroProps) {
       </ScrollView>
 
       <View style={[styles.dock, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-        <Capsule label={sore ? t('testday.intro.anyway') : t('testday.intro.start')} onPress={() => commit(onStart)} />
-        {sore && <TextButton label={t('testday.intro.tomorrow')} onPress={() => commit(onTomorrow)} />}
+        <Action label={sore ? t('testday.intro.anyway') : t('testday.intro.start')} play={!sore} onPress={() => commit(onStart)} />
+        {sore && <TextAction label={t('testday.intro.tomorrow')} quiet onPress={() => commit(onTomorrow)} />}
       </View>
     </View>
   );
 }
 
-const THUMB = 64;
+const THUMB = 72;
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: ink.canvas },
-  content: { paddingHorizontal: SIDE - 4, paddingTop: 12, paddingBottom: 24 },
-  title: { ...fonts.heavy(34, -0.8), color: ink.text, paddingHorizontal: 4 },
-  lead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: 6,
-    marginTop: 10,
-    marginBottom: 20,
-    marginLeft: 4,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-    backgroundColor: bitepal.card,
-  },
-  leadText: { ...fonts.semibold(17), color: ink.grey, fontVariant: ['tabular-nums'] },
-  card: cardStyle,
-  padded: { padding: 20 },
-  tests: { gap: 12 },
-  test: { gap: 12 },
-  testTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  root: { flex: 1, backgroundColor: colors.bg },
+  content: { paddingHorizontal: GUTTER, paddingTop: 12, paddingBottom: 24 },
+  title: { ...dawnType.title, color: colors.text },
+  lead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8, marginBottom: 24 },
+  leadText: { ...dawnType.meta, color: colors.text2, fontVariant: ['tabular-nums'] },
+  tests: {},
+  test: { gap: 14, paddingVertical: 20 },
+  testTop: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   testTopStacked: { flexDirection: 'column-reverse', alignItems: 'flex-start' },
-  testText: { flex: 1, alignSelf: 'stretch' },
-  thumb: { width: THUMB, height: THUMB, borderRadius: THUMB / 2, overflow: 'hidden' },
+  testText: { flex: 1, alignSelf: 'stretch', gap: 2 },
+  label: { ...dawnType.meta, color: colors.text2 },
+  figure: { flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' },
+  number: { ...fonts.bold(44, -1), color: colors.text, fontVariant: ['tabular-nums'] },
+  unit: { ...dawnType.body, color: colors.text2 },
+  thumb: { width: THUMB, height: THUMB, borderRadius: 22, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: peach },
   fill: { width: '100%', height: '100%' },
   goalRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  goalBar: { flex: 1 },
-  needCard: { marginTop: 12, gap: 8 },
+  track: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.separator, overflow: 'hidden' },
+  trackFill: { height: 4, borderRadius: 2, backgroundColor: colors.accent },
+  needs: { paddingTop: 20, gap: 4 },
   needRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 4 },
-  needTick: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: bitepal.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 1,
-  },
-  need: { flex: 1, ...fonts.regular(19), color: ink.text },
-  checkin: { marginTop: 12 },
-  checkinTitle: { ...fonts.heavy(22, -0.3), color: ink.text, marginBottom: 4 },
-  hint: { ...fonts.regular(17), color: ink.grey },
-  scale: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 14 },
+  needTick: { marginTop: 2 },
+  need: { flex: 1, ...dawnType.body, color: colors.text },
+  checkin: { marginTop: 28, paddingTop: 24, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.separator },
+  checkinTitle: { ...dawnType.header, color: colors.text, marginBottom: 4 },
+  hint: { ...dawnType.meta, color: colors.text2 },
+  scale: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 16 },
   cell: {
     flexGrow: 1,
     flexBasis: 26,
     minHeight: 48,
     borderRadius: 999,
-    backgroundColor: bitepal.well,
+    backgroundColor: colors.surface2,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cellOn: { backgroundColor: bitepal.selected },
-  cellText: { ...fonts.bold(17), color: ink.text, fontVariant: ['tabular-nums'] },
-  cellTextOn: { color: colors.onInk },
+  cellOn: { backgroundColor: colors.accent },
+  cellText: { ...fonts.semibold(17), color: colors.text, fontVariant: ['tabular-nums'] },
+  cellTextOn: { color: colors.onAccent },
   ends: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8, gap: 12 },
-  end: { ...fonts.regular(17), color: ink.grey, flexShrink: 1 },
-  sore: { ...fonts.regular(19), color: ink.text, marginTop: 20, paddingHorizontal: 4 },
+  end: { ...dawnType.meta, color: colors.text2, flexShrink: 1 },
+  sore: { ...dawnType.body, color: colors.text, marginTop: 24 },
   pressed: { opacity: 0.55 },
-  dock: { paddingHorizontal: SIDE, paddingTop: 8, gap: 4, backgroundColor: ink.canvas },
+  dock: { paddingHorizontal: GUTTER, paddingTop: 8, gap: 4, backgroundColor: colors.bg },
 });

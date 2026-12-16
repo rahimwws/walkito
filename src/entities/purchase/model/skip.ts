@@ -59,6 +59,10 @@ export function skipPaywall(): void {
   track('paywall_skipped');
 }
 
+export function openFreeMorning(): void {
+  if (!skipped) set(true);
+}
+
 export function usePaywallSkipped(): boolean {
   return useSyncExternalStore(subscribeSkipped, paywallSkipped, () => false);
 }

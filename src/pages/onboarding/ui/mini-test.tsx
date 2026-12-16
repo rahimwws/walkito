@@ -1,17 +1,15 @@
 import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
 import SmartPhone01Icon from '@hugeicons/core-free-icons/SmartPhone01Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
-import { useVideoPlayer, VideoView } from 'expo-video';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import Svg, { G, Path } from 'react-native-svg';
 
 import { ExercisePreview } from '@/widgets/session-player';
 import { FootCheckCard } from '@/entities/foot-check';
-import { CLASSIC_PRIMARY as PRIMARY, clipShape, classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
+import { CLASSIC_PRIMARY as PRIMARY, classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
 
-import { HEEL_SLIDE, HEEL_SLIDE_SHAPE } from '../config/heel-slide';
 import type { ResolvedOption } from '../model/steps';
 import { ChoiceStep } from './choice-step';
 
@@ -33,23 +31,19 @@ const PAGE_GUTTER = 24;
  * frame, and there is still room for the question under it. */
 const CLIP_SHARE = 0.46;
 
+/** The photographs' own shape, width over height. */
+const PHOTO_SHAPE = 4 / 3;
+
 /**
- * The clip's box, in the film's own shape, so `cover` crops under one
- * percent and the feet stay in frame. A wide film lies across the page under
- * the heading and the coach. An upright one stands beside him, as tall as the
- * share allows and narrow enough to clear him on both sides, so it stays
- * centred.
- *
- * The check's films were upright when this was drawn and wide ones were
- * fitted into the same upright box: a strip of film between two black bands,
- * with the question pushed under the fold.
+ * The photograph's box, 4:3 like the photographs, lying across the page under
+ * the heading and the coach and no taller than its share of the window, so the
+ * question stays above the fold.
  */
-function useClipBox(exerciseId: string, clear: number) {
+function useClipBox() {
   const { width, height } = useWindowDimensions();
-  const shape = clipShape(exerciseId);
   const page = width - PAGE_GUTTER * 2;
-  const wide = Math.round(Math.min(shape > 1 ? page : page - clear * 2, height * CLIP_SHARE * shape));
-  return { width: wide, height: Math.round(wide / shape) };
+  const wide = Math.round(Math.min(page, height * CLIP_SHARE * PHOTO_SHAPE));
+  return { width: wide, height: Math.round(wide / PHOTO_SHAPE) };
 }
 
 /** "Foot Check · 1 of 2" over each check, or the name alone when there is one. */
@@ -76,34 +70,6 @@ function Steps({ lines }: { lines: readonly string[] }) {
       ))}
     </View>
   );
-}
-
-/**
- * Both feet sliding back under a chair until a heel lifts: the loop when it
- * exists (`HEEL_SLIDE.clip`), muted, and the still otherwise or with Reduce
- * Motion on. On a tile, so the transparent drawing sits on either scheme.
- */
-function HeelPicture({ width }: { width: number }) {
-  const meter = meterColors[useColorScheme()];
-  const reduceMotion = useReducedMotion();
-  const box = { width, height: Math.round(width / HEEL_SLIDE_SHAPE) };
-  return (
-    <View style={[styles.picture, box, { backgroundColor: meter.iconTile }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Image source={HEEL_SLIDE.still} style={box} resizeMode="contain" />
-      {HEEL_SLIDE.clip != null && !reduceMotion && <HeelLoop clip={HEEL_SLIDE.clip} />}
-    </View>
-  );
-}
-
-function HeelLoop({ clip }: { clip: number }) {
-  const player = useVideoPlayer(clip, (instance) => {
-    instance.loop = true;
-    instance.muted = true;
-    // Muted and mixing, as every preview is: it must not stop her music.
-    instance.audioMixingMode = 'mixWithOthers';
-    instance.play();
-  });
-  return <VideoView player={player} style={StyleSheet.absoluteFill} nativeControls={false} contentFit="cover" />;
 }
 
 /**
@@ -136,7 +102,7 @@ export function TestHeel({
   const colors = palette[scheme];
   const meter = meterColors[scheme];
   const t = useT();
-  const { width } = useWindowDimensions();
+  const width = Math.min(useWindowDimensions().width - PAGE_GUTTER * 2, 300);
 
   return (
     <ScrollView style={styles.fill} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
@@ -146,8 +112,24 @@ export function TestHeel({
           {t('footCheck.ankle.title')}
         </Text>
       </View>
-      <HeelPicture width={width - PAGE_GUTTER * 2} />
       <Steps lines={[t('footCheck.heel.step1'), t('footCheck.heel.step2'), t('footCheck.heel.step3')]} />
+      <View style={{ alignItems: 'center' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Svg width={width} height={Math.round(width * 31 / 56)} viewBox="20 90 560 310">
+          <G strokeLinecap="round" strokeLinejoin="round" fill="none">
+            <Path d="M30 352H570" stroke="#A1A1AA" strokeOpacity={0.55} strokeWidth={5} />
+            <Path d="M40 146H262" stroke="#A1A1AA" strokeOpacity={0.75} strokeWidth={16} />
+            <Path d="M72 154V350M236 154V350" stroke="#A1A1AA" strokeOpacity={0.75} strokeWidth={11} />
+            <Path d="M150 122H352" stroke="#A1A1AA" strokeWidth={40} />
+            <Path d="M352 122L292 312" stroke="#A1A1AA" strokeWidth={36} />
+            <Path d="M280 336L376 338" stroke="#A1A1AA" strokeWidth={26} />
+            <Path d="M150 128H330" stroke={PRIMARY} strokeWidth={40} />
+            <Path d="M330 128L262 296" stroke={PRIMARY} strokeWidth={36} />
+            <Path d="M246 312L346 338" stroke={PRIMARY} strokeWidth={27} />
+            <Path d="M214 336Q196 308 208 278M196 290L208 276L222 288" stroke="#F59E0B" strokeWidth={7} />
+            <Path d="M500 378H404M420 364L402 378L420 392" stroke={PRIMARY} strokeWidth={7} />
+          </G>
+        </Svg>
+      </View>
       <Text style={[styles.question, { color: colors.foreground }]}>{t('footCheck.heel.question')}</Text>
       {/* The pair of feet, the heel that lifts first lit, as the side question draws it. */}
       <ChoiceStep
@@ -199,7 +181,7 @@ export function TestToe({
   const colors = palette[scheme];
   const meter = meterColors[scheme];
   const t = useT();
-  const clip = useClipBox('big_toe_lift', speakerInset);
+  const clip = useClipBox();
 
   return (
     <ScrollView style={styles.fill} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
@@ -225,10 +207,8 @@ export function TestToe({
 }
 
 /**
- * One check's film, centred in its column. Cropped to fill rather than
- * letterboxed, which only works because the box is the film's own shape; the
- * expand chip sits at the top, since at the bottom it covered the toes being
- * watched.
+ * One check's photographs, centred in its column, whole; the expand chip sits
+ * at the top, since at the bottom it covered the toes being watched.
  */
 function CheckClip({
   exerciseId,
@@ -244,8 +224,7 @@ function CheckClip({
       <ExercisePreview
         exerciseId={exerciseId}
         style={box}
-        aspectRatio={clipShape(exerciseId)}
-        fit="cover"
+        aspectRatio={PHOTO_SHAPE}
         expandPlacement="top-right"
         expandable
         onViewerChange={onViewerChange}
@@ -313,7 +292,6 @@ const styles = StyleSheet.create({
   head: { gap: 4, justifyContent: 'center' },
   meta: fonts.semibold(13),
   clipColumn: { alignItems: 'center' },
-  picture: { alignSelf: 'center', borderRadius: 22, borderCurve: 'continuous', overflow: 'hidden' },
   said: { ...fonts.bold(19, -0.2), lineHeight: 25, marginTop: 4 },
   planLine: { ...fonts.medium(16), lineHeight: 22, flex: 1 },
   checkCard: { marginTop: 8 },

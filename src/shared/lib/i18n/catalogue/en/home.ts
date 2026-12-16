@@ -162,6 +162,9 @@ export const HOME_EN = {
   'home.day1.body': 'Two easy minutes to wake your feet up.',
   'home.day1.start': 'Start',
   'home.day1.later': 'Later',
+  'home.day1.close': 'Close',
+  'home.day1.resume.title': 'Continue Day 1',
+  'home.day1.resume.meta': 'Move {step} of {total} · {minutes} left',
   'home.noPain': 'No pain today',
   'home.logCheckIn': 'Log today’s check-in',
   'home.checkInAgain': 'Check in again',
@@ -277,7 +280,7 @@ export const HOME_EN = {
   'home.rangeAboveChip': 'Above usual range',
   'home.rangeBelowChip': 'Below usual range',
   'home.rangeWithinChip': 'Within usual range',
-  'home.usualRangeLegend': 'Usual range {low}-{high}',
+  'home.usualRangeLegend': 'Usual range {low}–{high}',
   'home.usualRangeA11y': 'Usual range, {low} to {high}',
 
   /**
@@ -386,6 +389,7 @@ export const HOME_EN = {
   'home.today.recovery': 'Recovery',
   'home.today.progress': { one: '{count} of {total} moves done', other: '{count} of {total} moves done' },
   'home.today.start': 'Start · {minutes}',
+  'home.today.startDay1': 'Start Day 1 · {minutes}',
   'home.today.startTests': 'Start the tests',
   'home.today.done': 'Done for today',
   'home.today.extra': 'Do an extra {minutes}',

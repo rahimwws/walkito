@@ -1,0 +1,17 @@
+export const planAnswers = {
+  'planAnswers.insoles': 'Las plantillas dan apoyo. El plan también incluye ejercicios para fortalecer los pies.',
+  'planAnswers.stretching': 'Ya has probado los estiramientos. El plan también incluye ejercicios de fuerza.',
+  'planAnswers.shoes': 'Ya has probado a cambiar de calzado. El plan se centra en la fuerza y la movilidad de los pies.',
+  'planAnswers.rest': 'Ya has probado el descanso. Puedes tomarte un día libre sin perder tus registros.',
+  'planAnswers.physio': 'Si haces fisioterapia, sigue primero las indicaciones de tu fisioterapeuta.',
+  'planAnswers.why': '¿Por qué incluir [ejercicios de fuerza]?',
+  'planAnswers.noPain': 'El plan trabaja la fuerza y la movilidad de los pies. Este estudio analizó el dolor de talón, no su prevención.',
+  'planAnswers.study': 'En un ensayo con 48 personas con dolor de talón, a los 3 meses el grupo que hacía elevaciones de talón con peso obtuvo mejores puntuaciones de función del pie que el de estiramientos. Walkito no se ha probado en un ensayo clínico.',
+  'planAnswers.source': 'Leer el estudio en PubMed',
+  'planAnswers.unavailable': 'No se pudo abrir el estudio. Busca 25145882 en PubMed.',
+  'planAnswers.goals': 'Elige uno o varios objetivos. Los verás todos en «{progress}».',
+  'planAnswers.onPlan': 'También en «{plan}»',
+  'planAnswers.skip': 'Omitiremos el estiramiento de prueba y las comprobaciones que requieren movimiento.',
+  'planAnswers.high': 'Como el dolor de esta mañana fue de 6 o más sobre 10, omitiremos el estiramiento de prueba y las pruebas de movimiento.',
+  'planAnswers.protected': 'El plan no incluirá saltos ni ejercicios de equilibrio con los ojos cerrados.',
+} as const;

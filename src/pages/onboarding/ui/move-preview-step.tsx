@@ -3,14 +3,14 @@ import { HugeiconsIcon } from '@hugeicons/react-native';
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { exerciseById } from '@/entities/program';
-import { CLASSIC_PRIMARY as PRIMARY, clipShape, classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
+import { CLASSIC_PRIMARY as PRIMARY, classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
 import { ExercisePreview } from '@/widgets/session-player';
 
-/** The page's side padding: the clip's column is measured inside it. */
+/** The page's side padding: the photograph's column is measured inside it. */
 const PAGE_GUTTER = 24;
-/** The clip's share of the window's height, at most. */
+/** The photographs' share of the window's height, at most. */
 const CLIP_SHARE = 0.46;
 
 export type MovePreviewStepProps = {
@@ -19,10 +19,10 @@ export type MovePreviewStepProps = {
   exerciseId: string;
   /** Room the coach takes in the top-right corner, beside the heading. */
   speakerInset?: number;
-  /** How tall he is there: the heading is at least that, so the clip starts
+  /** How tall he is there: the heading is at least that, so the photographs start
    * under his feet. */
   speakerSize?: number;
-  /** The clip opened full screen, or closed: the coach stops under it. */
+  /** The photographs opened large, or closed: the coach stops under it. */
   onViewerChange?: (open: boolean) => void;
 };
 
@@ -32,13 +32,12 @@ export type MovePreviewStepProps = {
  *
  * Before this the first thing anybody got back for pointing at a sore heel
  * was fifteen more questions. Here the product itself answers within a tap:
- * the film of a move they will do, its name, why it is in the plan and the
+ * the photographs of a move they will do, its name, why it is in the plan and the
  * one thing to get right in it (the catalogue's own two lines for it). The same move comes back in the first-week
  * deck, so "one of the moves in your plan" is true.
  *
- * The clip is drawn in its own shape, as wide as the page for a wide one, so
- * nothing of the foot is cropped and its still stands there until the film
- * arrives.
+ * The photographs are drawn in their own 4:3, as wide as the page, so nothing
+ * of the foot is cropped; the start and the end of the movement take turns.
  */
 export function MovePreviewStep({ exerciseId, speakerInset = 0, speakerSize = 0, onViewerChange }: MovePreviewStepProps) {
   const scheme = useColorScheme();
@@ -47,7 +46,7 @@ export function MovePreviewStep({ exerciseId, speakerInset = 0, speakerSize = 0,
   const t = useT();
   const { width, height } = useWindowDimensions();
   const exercise = exerciseById(exerciseId);
-  const shape = clipShape(exerciseId);
+  const shape = 4 / 3;
   const clipWidth = Math.round(Math.min(width - PAGE_GUTTER * 2, height * CLIP_SHARE * shape));
 
   return (
@@ -63,7 +62,6 @@ export function MovePreviewStep({ exerciseId, speakerInset = 0, speakerSize = 0,
           exerciseId={exerciseId}
           style={{ width: clipWidth, height: Math.round(clipWidth / shape) }}
           aspectRatio={shape}
-          fit="cover"
           expandPlacement="top-right"
           expandable
           onViewerChange={onViewerChange}

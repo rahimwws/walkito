@@ -1,34 +1,29 @@
-import ArrowDown02Icon from '@hugeicons/core-free-icons/ArrowDown02Icon';
-import ArrowUp02Icon from '@hugeicons/core-free-icons/ArrowUp02Icon';
-import ArrowUpDownIcon from '@hugeicons/core-free-icons/ArrowUpDownIcon';
-import { HugeiconsIcon } from '@hugeicons/react-native';
-import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Line, Rect } from 'react-native-svg';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import Svg, { Circle, Line, Path } from 'react-native-svg';
+import * as Haptics from 'expo-haptics';
 
-import { bitepal, colors, fonts, target } from '@/shared/config';
+import { colors, fonts } from '@/shared/config';
 import { useLanguage, useT, type Key } from '@/shared/lib/i18n';
-import { Bar, BigNumber } from '@/widgets/session-player';
-import { FluentIcon } from '@/shared/ui/fluent-icon';
 
 import { formatDateKey, formatNumber, formatSigned } from '../model/format';
 import {
   CHART_MIN_READINGS,
+  RANGE_ORDER,
+  painAxis,
   tickIndices,
   type PainBar,
   type PainCounts,
   type PainSummary,
   type RangeKey,
+  type Reading,
 } from '../model/progress-data';
-import { CardHead, Chip, NUMBER_SCALE, ProgressCard, SLOT_SCALE, useLargeText } from './kit';
+import { Meta, NUMBER_SCALE, Rule, SLOT_SCALE } from './kit';
 
-const BARS_HEIGHT = 120;
-const TOOLTIP_ROOM = 64;
-const TICKS_HEIGHT = 28;
-const TOOLTIP_WIDTH = 168;
-const TICK_WIDTH = 76;
-const PAIN_MAX = 10;
+const PLOT_HEIGHT = 184;
+const AXIS_WIDTH = 44;
+const TICKS_HEIGHT = 32;
+const PAD = 18;
 
 const RANGE_LABEL = {
   week: 'progress.range7Days',
@@ -44,115 +39,127 @@ const DELTA_KEY = {
 
 export type MorningsCardProps = {
   range: RangeKey;
-  onNextRange: () => void;
+  onRange: (range: RangeKey) => void;
   bars: readonly PainBar[];
   summary: PainSummary;
-  /** Where the first week sat, for the dashed line. */
-  start: number | null;
-  /** Mornings logged since the plan began. Under three, the card waits. */
-  total: number;
+  start: Reading | null;
+  /** Every morning with a check-in since the plan began, oldest first. */
+  readings: readonly Reading[];
   counts: PainCounts;
 };
 
 /**
- * Morning pain as one of BitePal's cards: the label switches the range the way
- * BitePal's "Calories eaten ⇕" switches what it counts, the range's average
- * is the big number (the label already names the range, so no line under it
- * says so again), the change is an arrow and its figure in a chip that reads
- * out what it is compared with, thin bars stand on their light tracks with the newest
- * (or the tapped one) in violet, and the mornings are counted under them in
- * the check-in's own words. Every bar is the same ink: a high morning is not
- * coloured as a bad one, and the only green is the chip when the average fell.
+ * The first steps of the day, the page's one hero. The check-in answers are
+ * drawn as they were given: a line that breaks across a morning nobody
+ * answered, never bridged, on an axis that says out loud that 0 is no pain
+ * and 10 the worst, so lower is easier. Under three mornings there is no
+ * line: with none, the empty graph and one plain sentence; with one or two,
+ * a stepped timeline of the mornings so far, the next one marked and the
+ * rest quiet. Nothing is projected and nothing is filled in.
  */
-export function MorningsCard({ range, onNextRange, bars, summary, start, total, counts }: MorningsCardProps) {
+export function MorningsCard({ range, onRange, bars, summary, start, readings, counts }: MorningsCardProps) {
   const t = useT();
-  const language = useLanguage();
-  const waiting = total < CHART_MIN_READINGS;
-  const title = t('progress.painTitle');
-  const rangeLabel = t(RANGE_LABEL[range]);
+  const total = readings.length;
 
   return (
-    <ProgressCard>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={title + ', ' + rangeLabel}
-        accessibilityHint={t('progress.rangeHint')}
-        hitSlop={6}
-        disabled={waiting}
-        onPress={() => {
-          void Haptics.selectionAsync();
-          onNextRange();
-        }}
-        style={({ pressed }) => [styles.switcher, pressed && styles.pressed]}>
-        <Text style={styles.label}>
-          {waiting ? title : title + ' · ' + rangeLabel}
-        </Text>
-        {!waiting && <HugeiconsIcon icon={ArrowUpDownIcon} size={18} color={colors.text3} strokeWidth={2} />}
-      </Pressable>
-
-      {waiting ? (
-        <Waiting total={total} />
+    <View style={styles.body}>
+      {total > 0 && total < CHART_MIN_READINGS ? (
+        <Timeline readings={readings} />
       ) : (
         <>
-          <CardHead
-            aside={
-              <View style={styles.waitingIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                <FluentIcon name="sunrise" size={30} />
-              </View>
-            }>
-            <View
-              accessible
-              accessibilityLabel={
-                summary.average == null
-                  ? t('progress.painNoneInRange')
-                  : t('progress.painChartA11y', { value: formatNumber(summary.average, language) })
-              }>
-              <BigNumber
-                value={summary.average == null ? '–' : formatNumber(summary.average, language)}
-                unit={t('progress.painOutOf')}
-                size={48}
-                maxScale={NUMBER_SCALE}
-              />
-            </View>
-          </CardHead>
-          {summary.delta != null &&
-            (summary.delta === 0 ? (
-              <Chip label={t('progress.deltaSame')} />
-            ) : (
-              <Chip
-                icon={summary.delta < 0 ? ArrowDown02Icon : ArrowUp02Icon}
-                label={formatNumber(Math.abs(summary.delta), language)}
-                accessibilityLabel={t(DELTA_KEY[range], { delta: formatSigned(summary.delta, language) })}
-                improving={summary.delta < 0}
-              />
-            ))}
-          <Chart range={range} bars={bars} start={start} />
-          <View style={styles.counts}>
+          <Ranges range={range} onRange={onRange} />
+          <Chart range={range} bars={bars} start={start} summary={total > 0 ? summary : null} />
+          {total === 0 ? (
+            <Text style={styles.emptyBody}>{t('dawnProgress.empty.body')}</Text>
+          ) : <View style={styles.counts}>
             {(
               [
                 ['progress.painRowNoPain', counts.none],
                 ['progress.painRowPain', counts.pain],
                 ['progress.painRowNone', counts.unlogged],
               ] as const
-            ).map(([key, value]) => (
-              <View key={key} accessible accessibilityLabel={t(key) + ': ' + value} style={styles.countRow}>
-                <Text style={styles.countLabel}>{t(key)}</Text>
-                <Text style={styles.countValue} maxFontSizeMultiplier={NUMBER_SCALE}>
-                  {formatNumber(value, language, 0)}
-                </Text>
+            ).map(([key, value], i) => (
+              <View key={key}>
+                {i > 0 && <Rule />}
+                <View accessible accessibilityLabel={t(key) + ': ' + value} style={styles.countRow}>
+                  <Text style={styles.countLabel}>{t(key)}</Text>
+                  <Text style={styles.countValue} maxFontSizeMultiplier={NUMBER_SCALE}>
+                    {value}
+                  </Text>
+                </View>
               </View>
             ))}
-          </View>
+          </View>}
         </>
       )}
-    </ProgressCard>
+      <Text style={styles.scale}>{t('dawnProgress.firstSteps.scale')}</Text>
+    </View>
   );
 }
 
-/** The bars, the start line, the ticks and the tooltip. */
-function Chart({ range, bars, start }: { range: RangeKey; bars: readonly PainBar[]; start: number | null }) {
+function Ranges({ range, onRange }: { range: RangeKey; onRange: (range: RangeKey) => void }) {
+  const t = useT();
+  return (
+    <View style={styles.ranges} accessibilityRole="tablist">
+      {RANGE_ORDER.map((key) => {
+        const selected = key === range;
+        return (
+          <Pressable
+            key={key}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            hitSlop={{ top: 6, bottom: 6 }}
+            onPress={() => {
+              if (selected) return;
+              void Haptics.selectionAsync();
+              onRange(key);
+            }}
+            style={({ pressed }) => [styles.range, selected && styles.rangeOn, pressed && styles.pressed]}>
+            <Text style={[styles.rangeText, selected && styles.rangeTextOn]} numberOfLines={1} maxFontSizeMultiplier={SLOT_SCALE}>
+              {t(RANGE_LABEL[key])}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** The average as a large figure and, when there is a span before it, the change. */
+function Figures({ range, summary }: { range: RangeKey; summary: PainSummary }) {
   const t = useT();
   const language = useLanguage();
+  const average = summary.average;
+  const delta = summary.delta;
+  return (
+    <View style={styles.figures}>
+      <View
+        accessible
+        accessibilityLabel={
+          average == null ? t('progress.painNoneInRange') : t('progress.painChartA11y', { value: formatNumber(average, language) })
+        }>
+        <Meta>{t('dawnProgress.average')}</Meta>
+        <Text style={styles.big} maxFontSizeMultiplier={NUMBER_SCALE}>
+          {average == null ? '–' : formatNumber(average, language)}
+          <Text style={styles.bigUnit}>{t('progress.painOutOf')}</Text>
+        </Text>
+      </View>
+      {delta != null && (
+        <Text
+          style={[styles.delta, delta < 0 && styles.deltaGood]}
+          accessibilityLabel={delta === 0 ? t('progress.deltaSame') : t(DELTA_KEY[range], { delta: formatSigned(delta, language) })}>
+          {delta === 0 ? t('progress.deltaSame') : t(DELTA_KEY[range], { delta: formatSigned(delta, language) })}
+        </Text>
+      )}
+    </View>
+  );
+}
+
+/** Check-in dots on a line that breaks where a morning was not answered. */
+function Chart({ range, bars, start, summary }: Pick<MorningsCardProps, 'range' | 'bars' | 'start'> & { summary: PainSummary | null }) {
+  const t = useT();
+  const language = useLanguage();
+  const { fontScale } = useWindowDimensions();
   const [width, setWidth] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [shownRange, setShownRange] = useState(range);
@@ -161,15 +168,20 @@ function Chart({ range, bars, start }: { range: RangeKey; bars: readonly PainBar
     setSelected(null);
   }
 
+  const plotW = Math.max(0, width - AXIS_WIDTH);
   const n = bars.length;
-  const slot = n > 0 ? width / n : 0;
-  const barW = Math.max(3, Math.min(14, slot * (range === 'month' ? 0.5 : 0.42)));
+  const slot = n > 0 ? plotW / n : 0;
   const cx = (i: number) => i * slot + slot / 2;
-  const heightOf = (v: number) => Math.max(barW, (v / PAIN_MAX) * BARS_HEIGHT);
-  const empty = bars.every((b) => b.value == null);
-  const ticks = tickIndices(n, range);
-  const highlighted = selected ?? bars.findIndex((b) => b.latest);
-  const startY = start == null ? null : BARS_HEIGHT - (start / PAIN_MAX) * BARS_HEIGHT;
+  const axis = painAxis(bars, start?.value ?? null);
+  const cy = (v: number) => PAD + ((axis[0] - v) / (axis[0] - axis[2])) * (PLOT_HEIGHT - PAD * 2);
+  const latest = bars.findIndex((b) => b.latest);
+  const shown = selected ?? latest;
+  const marks = tickIndices(n, range);
+  const labelWidth = 84 * Math.min(fontScale, SLOT_SCALE);
+  const capacity = Math.max(1, Math.floor(plotW / labelWidth));
+  const ticks = range === 'week' || capacity >= marks.length
+    ? marks
+    : Array.from({ length: capacity }, (_, i) => capacity === 1 ? n - 1 : Math.round(i * (n - 1) / (capacity - 1)));
 
   const dateOf = (bar: PainBar) =>
     bar.from === bar.to
@@ -179,105 +191,140 @@ function Chart({ range, bars, start }: { range: RangeKey; bars: readonly PainBar
           to: formatDateKey(bar.to, language, 'dayMonth'),
         });
 
-  const onPress = (x: number) => {
-    if (slot <= 0) return;
-    const i = Math.max(0, Math.min(n - 1, Math.floor(x / slot)));
-    if (bars[i].value == null) {
-      setSelected(null);
+  const segments: string[] = [];
+  let run = '';
+  bars.forEach((bar, i) => {
+    if (bar.value == null) {
+      if (run) segments.push(run);
+      run = '';
       return;
     }
+    run += `${run ? 'L' : 'M'}${cx(i).toFixed(1)} ${cy(bar.value).toFixed(1)}`;
+  });
+  if (run) segments.push(run);
+
+  const pick = (x: number) => {
+    if (slot <= 0) return;
+    const at = Math.max(0, Math.min(n - 1, Math.floor(x / slot)));
+    let best = -1;
+    for (let d = 0; d < n; d += 1) {
+      for (const j of [at - d, at + d]) {
+        if (j >= 0 && j < n && bars[j].value != null) {
+          best = j;
+          break;
+        }
+      }
+      if (best >= 0) break;
+    }
+    if (best < 0) return;
     void Haptics.selectionAsync().catch(() => undefined);
-    setSelected((current) => (current === i ? null : i));
+    setSelected((current) => (current === best ? null : best));
   };
-  const tip = selected != null ? bars[selected] : null;
+
+  const bar = shown >= 0 ? bars[shown] : null;
+  const startY = start == null || latest < 0 ? null : cy(start.value);
 
   return (
-    <View style={styles.chart} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={styles.chart}>
+      {summary != null && (
+        <View style={styles.summary}>
+          <Figures range={range} summary={summary} />
+          {bar != null && bar.value != null && (
+            <View style={styles.readout} accessibilityLiveRegion="polite">
+              <Meta>{dateOf(bar)}</Meta>
+              <Text style={styles.big} maxFontSizeMultiplier={NUMBER_SCALE}>
+                {formatNumber(bar.value, language)}
+                <Text style={styles.bigUnit}>{t('progress.painOutOf')}</Text>
+              </Text>
+            </View>
+          )}
+        </View>
+      )}
+
+      {start != null && (
+        <View style={styles.baseline} accessible>
+          {startY != null && (
+            <Svg width={32} height={12}>
+              <Line x1={0} x2={32} y1={6} y2={6} stroke={colors.text3} strokeWidth={1.5} strokeDasharray="4 5" />
+            </Svg>
+          )}
+          <Text style={styles.baselineText}>
+            {t('dawnProgress.baseline.body', {
+              date: formatDateKey(start.date, language, 'dayMonth'),
+              value: formatNumber(start.value, language),
+            })}
+          </Text>
+        </View>
+      )}
+
       {width > 0 && (
         <>
-          <View style={styles.bars}>
-            <Svg width={width} height={BARS_HEIGHT} style={StyleSheet.absoluteFill}>
-              {bars.map((bar, i) => (
-                <Rect key={'t' + bar.from} x={cx(i) - barW / 2} y={0} width={barW} height={BARS_HEIGHT} rx={barW / 2} fill={bitepal.track} />
+          <View style={{ height: PLOT_HEIGHT }}>
+            <Svg width={width} height={PLOT_HEIGHT} style={StyleSheet.absoluteFill}>
+              {ticks.map((i) => (
+                <Line key={`grid-${i}`} x1={cx(i)} x2={cx(i)} y1={PAD} y2={PLOT_HEIGHT - PAD}
+                  stroke={colors.separator} strokeWidth={StyleSheet.hairlineWidth} strokeDasharray="2 3" />
               ))}
-              {bars.map((bar, i) => {
-                if (bar.value == null) return null;
-                const h = heightOf(bar.value);
-                const lit = i === highlighted;
-                return (
-                  <Rect
-                    key={bar.from}
-                    x={cx(i) - barW / 2}
-                    y={BARS_HEIGHT - h}
-                    width={barW}
-                    height={h}
-                    rx={barW / 2}
-                    fill={lit ? bitepal.selected : colors.text3}
-                    fillOpacity={lit ? 1 : 0.55}
-                  />
-                );
-              })}
+              {axis.map((value) => (
+                <Line
+                  key={value}
+                  x1={0}
+                  x2={plotW}
+                  y1={cy(value)}
+                  y2={cy(value)}
+                  stroke={colors.separator}
+                  strokeWidth={StyleSheet.hairlineWidth}
+                />
+              ))}
               {startY != null && (
-                <Line x1={0} x2={width} y1={startY} y2={startY} stroke={colors.text3} strokeWidth={1.5} strokeDasharray="4 5" />
+                <Line x1={0} x2={plotW} y1={startY} y2={startY} stroke={colors.text3} strokeWidth={1.5} strokeDasharray="4 5" />
+              )}
+              {segments.map((d) => (
+                <Path key={d} d={d} stroke={colors.accent} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+              ))}
+              {bars.map((b, i) =>
+                b.value == null ? null : (
+                  <Circle
+                    key={b.from}
+                    cx={cx(i)}
+                    cy={cy(b.value)}
+                    r={i === shown ? 6 : 3.5}
+                    fill={i === shown ? colors.accent : colors.bg}
+                    stroke={colors.accent}
+                    strokeWidth={2}
+                  />
+                ),
               )}
             </Svg>
-
-            {startY != null && (
-              <View pointerEvents="none" style={[styles.startTag, { top: Math.max(-TOOLTIP_ROOM + 4, startY - 30) }]}>
-                <Text style={styles.startText} maxFontSizeMultiplier={SLOT_SCALE}>
-                  {t('progress.startLine', { value: formatNumber(start ?? 0, language) })}
+            {axis.map((value) => (
+              <View key={value} style={[styles.axis, { top: cy(value) - PAD }]}>
+                <Text
+                  accessibilityLabel={value === 10 ? t('dawnProgress.axis.worst') : value === 0 ? t('dawnProgress.axis.none') : undefined}
+                  maxFontSizeMultiplier={SLOT_SCALE}
+                  style={styles.axisValue}>
+                  {formatNumber(value, language)}
                 </Text>
               </View>
-            )}
-
-            {empty && (
-              <View style={styles.noneWrap} pointerEvents="none">
-                <Text style={styles.none}>{t('progress.painNoneInRange')}</Text>
+            ))}
+            {latest < 0 ? (
+              <View style={[styles.empty, { width: plotW }]}>
+                <Text style={styles.emptyTitle}>{t(summary == null ? 'dawnProgress.empty.title' : 'progress.painNoneInRange')}</Text>
               </View>
-            )}
-
-            <Pressable style={StyleSheet.absoluteFill} onPress={(e) => onPress(e.nativeEvent.locationX)} accessible={false} />
-
-            {tip != null && tip.value != null && selected != null && (
-              <View
-                pointerEvents="none"
-                style={[
-                  styles.tooltipSlot,
-                  {
-                    left: Math.max(0, Math.min(width - TOOLTIP_WIDTH, cx(selected) - TOOLTIP_WIDTH / 2)),
-                    bottom: heightOf(tip.value) + 8,
-                  },
-                ]}>
-                <View style={styles.tooltip}>
-                  <Text style={styles.tipValue} maxFontSizeMultiplier={SLOT_SCALE}>
-                    {formatNumber(tip.value, language)}
-                    {t('progress.painOutOf')}
-                  </Text>
-                  <Text style={styles.tipDate} numberOfLines={1} maxFontSizeMultiplier={SLOT_SCALE}>
-                    {dateOf(tip)}
-                  </Text>
-                </View>
-              </View>
-            )}
+            ) : <Pressable style={StyleSheet.absoluteFill} onPress={(e) => pick(e.nativeEvent.locationX)} accessible={false} />}
           </View>
 
           <View style={styles.ticks} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             {ticks.map((i) => {
-              const bar = bars[i];
-              const label =
-                range === 'week' ? formatDateKey(bar.from, language, 'weekday') : formatDateKey(bar.from, language, 'dayMonth');
-              const lit = i === highlighted;
-              const tickWidth = range === 'week' ? slot : TICK_WIDTH;
+              const b = bars[i];
+              const label = range === 'week' ? formatDateKey(b.from, language, 'weekday') : formatDateKey(b.from, language, 'dayMonth');
+              const w = range === 'week' ? slot : Math.min(labelWidth, plotW);
               return (
                 <Text
-                  key={bar.from}
+                  key={b.from}
                   numberOfLines={1}
+                  adjustsFontSizeToFit
                   maxFontSizeMultiplier={SLOT_SCALE}
-                  style={[
-                    styles.tick,
-                    lit && styles.tickLit,
-                    { width: tickWidth, left: Math.max(0, Math.min(width - tickWidth, cx(i) - tickWidth / 2)) },
-                  ]}>
+                  style={[styles.tick, i === shown && styles.tickOn, { width: w, left: Math.max(0, Math.min(plotW - w, cx(i) - w / 2)) }]}>
                   {label}
                 </Text>
               );
@@ -288,10 +335,10 @@ function Chart({ range, bars, start }: { range: RangeKey; bars: readonly PainBar
             style={styles.a11yList}
             accessible
             accessibilityLabel={bars
-              .map((bar) =>
-                bar.value == null
-                  ? t('progress.painBarEmptyA11y', { date: dateOf(bar) })
-                  : t('progress.painBarA11y', { date: dateOf(bar), value: formatNumber(bar.value, language) }),
+              .map((b) =>
+                b.value == null
+                  ? t('progress.painBarEmptyA11y', { date: dateOf(b) })
+                  : t('progress.painBarA11y', { date: dateOf(b), value: formatNumber(b.value, language) }),
               )
               .join('. ')}
           />
@@ -301,57 +348,93 @@ function Chart({ range, bars, start }: { range: RangeKey; bars: readonly PainBar
   );
 }
 
-/** Before three mornings: how many more, as three thin steps. */
-function Waiting({ total }: { total: number }) {
+/** One or two mornings: the stepped way to the first line. */
+function Timeline({ readings }: { readings: readonly Reading[] }) {
   const t = useT();
-  const large = useLargeText();
-  const toGo = Math.max(0, CHART_MIN_READINGS - total);
+  const language = useLanguage();
+  const toGo = CHART_MIN_READINGS - readings.length;
   return (
-    <View style={styles.waiting}>
-      <View style={[styles.waitingHead, large && styles.waitingStacked]}>
-        <Text style={styles.waitingText}>{t('progress.painToGo', { count: toGo })}</Text>
-        <View style={styles.waitingIcon}>
-          <FluentIcon name="sunrise" size={30} />
-        </View>
-      </View>
-      <View style={styles.steps} accessible accessibilityLabel={t('progress.painToGoSteps', { done: total, total: CHART_MIN_READINGS })}>
-        {Array.from({ length: CHART_MIN_READINGS }, (_, i) => (
-          <Bar key={i} value={i < total ? 1 : 0} color={bitepal.selected} style={styles.step} />
-        ))}
-      </View>
-      <Text style={styles.caption}>{t('progress.painToGoSteps', { done: total, total: CHART_MIN_READINGS })}</Text>
+    <View style={styles.timeline}>
+      <Text
+        style={styles.timelineTitle}
+        accessibilityLabel={t('progress.painToGoSteps', { done: readings.length, total: CHART_MIN_READINGS })}>
+        {t('progress.painToGo', { count: toGo })}
+      </Text>
+      {Array.from({ length: CHART_MIN_READINGS }, (_, i) => {
+        const reading = readings[i];
+        const current = i === readings.length;
+        const last = i === CHART_MIN_READINGS - 1;
+        return (
+          <View key={i} style={styles.step}>
+            <View style={styles.markerColumn} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <View style={[styles.marker, reading != null && styles.markerDone, current && styles.markerNow]} />
+              {!last && <View style={[styles.stem, reading != null && styles.stemDone]} />}
+            </View>
+            <View style={styles.stepText} accessible>
+              {reading != null ? (
+                <>
+                  <Text style={styles.stepTitle}>
+                    {t(i === 0 ? 'dawnProgress.baseline.body' : 'progress.painBarA11y', {
+                      date: formatDateKey(reading.date, language, 'full'),
+                      value: formatNumber(reading.value, language),
+                    })}
+                  </Text>
+                </>
+              ) : (
+                <Text style={[styles.stepTitle, !current && styles.stepMuted]}>
+                  {current ? t('dawnProgress.empty.next') : t('dawnProgress.empty.later', { n: i + 1 })}
+                </Text>
+              )}
+            </View>
+          </View>
+        );
+      })}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  switcher: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: target.min - 16 },
+  body: { gap: 14 },
   pressed: { opacity: 0.6 },
-  label: { ...fonts.semibold(17), color: colors.text3, flexShrink: 1 },
-  caption: { ...fonts.medium(17), color: colors.text3 },
-  chart: { paddingTop: TOOLTIP_ROOM },
-  bars: { height: BARS_HEIGHT },
-  startTag: { position: 'absolute', right: 0, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10, backgroundColor: colors.surface },
-  startText: { ...fonts.semibold(17), color: colors.text3 },
-  noneWrap: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
-  none: { ...fonts.medium(17), color: colors.text2, textAlign: 'center', backgroundColor: colors.surface, padding: 6, borderRadius: 10 },
-  tooltipSlot: { position: 'absolute', width: TOOLTIP_WIDTH, alignItems: 'center' },
-  tooltip: { borderRadius: 14, borderCurve: 'continuous', paddingHorizontal: 12, paddingVertical: 6, alignItems: 'center', backgroundColor: bitepal.primary },
-  tipValue: { ...fonts.heavy(19), color: bitepal.onPrimary, fontVariant: ['tabular-nums'] },
-  tipDate: { ...fonts.medium(17), color: bitepal.onPrimary },
-  ticks: { height: TICKS_HEIGHT, marginTop: 8 },
-  tick: { ...fonts.medium(17), color: colors.text3, position: 'absolute', width: TICK_WIDTH, textAlign: 'center' },
-  tickLit: { ...fonts.bold(17), color: colors.text },
+  ranges: { flexDirection: 'row', padding: 3, backgroundColor: colors.surface2, borderRadius: 24 },
+  range: { minHeight: 36, alignItems: 'center', justifyContent: 'center', flex: 1, paddingHorizontal: 4, borderRadius: 21 },
+  rangeOn: { backgroundColor: colors.surface, boxShadow: '0 1px 4px rgba(0,0,0,0.12)' },
+  rangeText: { ...fonts.medium(17), color: colors.text2, textAlign: 'center' },
+  rangeTextOn: { ...fonts.semibold(17), color: colors.text },
+  summary: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 18, rowGap: 8 },
+  figures: { gap: 6, flexGrow: 1, flexBasis: 140 },
+  big: { ...fonts.bold(36, -0.85), color: colors.text, fontVariant: ['tabular-nums'] },
+  bigUnit: { ...fonts.regular(22), color: colors.text2 },
+  delta: { ...fonts.medium(17), color: colors.text2 },
+  deltaGood: { color: colors.good },
+  chart: { gap: 8 },
+  baseline: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  baselineText: { ...fonts.medium(17), color: colors.text2, flex: 1, fontVariant: ['tabular-nums'] },
+  readout: { flexGrow: 1, flexBasis: 140 },
+  axis: { position: 'absolute', right: 0, height: PAD * 2, justifyContent: 'center' },
+  axisValue: { ...fonts.medium(17), color: colors.text2 },
+  scale: { ...fonts.regular(17), color: colors.text2 },
+  ticks: { height: TICKS_HEIGHT },
+  tick: { ...fonts.regular(17), color: colors.text2, position: 'absolute', textAlign: 'center' },
+  tickOn: { ...fonts.semibold(17), color: colors.text },
   a11yList: { position: 'absolute', width: 1, height: 1, opacity: 0 },
-  counts: { gap: 4 },
-  countRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 40 },
-  countLabel: { ...fonts.medium(17), color: colors.text2, flexShrink: 1 },
-  countValue: { ...fonts.heavy(22), color: colors.text, fontVariant: ['tabular-nums'] },
-  waiting: { gap: 12 },
-  waitingHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  waitingStacked: { flexDirection: 'column-reverse', alignItems: 'flex-start' },
-  waitingText: { ...fonts.bold(22, -0.3), color: colors.text, flex: 1 },
-  waitingIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: bitepal.well, alignItems: 'center', justifyContent: 'center' },
-  steps: { flexDirection: 'row', gap: 6 },
-  step: { flex: 1 },
+  counts: { marginTop: 4 },
+  countRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 48 },
+  countLabel: { ...fonts.regular(17), color: colors.text, flexShrink: 1 },
+  countValue: { ...fonts.semibold(19), color: colors.text, fontVariant: ['tabular-nums'] },
+  empty: { height: PLOT_HEIGHT, alignItems: 'center', justifyContent: 'center' },
+  emptyTitle: { ...fonts.semibold(17, -0.2), color: colors.text2, textAlign: 'center', backgroundColor: colors.bg, padding: 8 },
+  emptyBody: { ...fonts.regular(17), color: colors.text2 },
+  timeline: { gap: 0 },
+  timelineTitle: { ...fonts.semibold(17), color: colors.text, marginBottom: 14 },
+  step: { flexDirection: 'row', gap: 16, minHeight: 64 },
+  markerColumn: { width: 20, alignItems: 'center' },
+  marker: { width: 16, height: 16, borderRadius: 8, borderWidth: 2, borderColor: colors.separator, marginTop: 3 },
+  markerDone: { backgroundColor: colors.accent, borderColor: colors.accent },
+  markerNow: { borderColor: colors.accent },
+  stem: { flex: 1, width: 2, backgroundColor: colors.separator, marginVertical: 4 },
+  stemDone: { backgroundColor: colors.accent },
+  stepText: { flex: 1, gap: 2, paddingBottom: 18 },
+  stepTitle: { ...fonts.semibold(17), color: colors.text },
+  stepMuted: { ...fonts.regular(17), color: colors.text3 },
 });

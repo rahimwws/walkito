@@ -35,6 +35,7 @@ export const CORE_EN = {
   /** Names the language following the device would actually give, so the row
    * is a statement rather than a riddle. */
   'language.systemHint': 'Match device - {language}',
+  'language.deviceHint': 'Match device — {language}',
   'language.note': 'The choice is remembered on this device.',
   'language.a11yLabel': 'Language, {language}',
   'language.a11yHint': 'Changes the language of the app',
@@ -57,7 +58,7 @@ export const CORE_EN = {
   'settings.email.section': 'Email',
   /** The address the emails go to, often an Apple relay address. */
   'settings.email.address': 'Sent to {email}',
-  'settings.email.none': 'No email address yet. Signing in adds one.',
+  'settings.email.none': 'No email address yet.',
   'settings.email.unavailable': 'Email settings could not load. Try again with a connection.',
   /** Every lifecycle email and the offers. */
   'settings.email.tips': 'Tips & reminders',
@@ -95,6 +96,11 @@ export const CORE_EN = {
   'settings.sound.tempo': 'Session sounds',
   'settings.sound.voice': 'Voice counting',
   'settings.notifications.title': 'Notifications',
+  'settings.notifications.blocked': 'Notifications are off on this device. Your choices below are saved.',
+  'settings.notifications.morning': 'Morning in bed',
+  'settings.notifications.tomorrow': 'Once, tomorrow',
+  'settings.notifications.once': 'Once, on {date}',
+  'settings.notifications.plan': 'Plan reminder',
   'settings.notifications.offers': 'Offers and discounts',
   'settings.equipment': 'What I have at home',
   'settings.equipment.step': 'A step',
@@ -105,7 +111,12 @@ export const CORE_EN = {
   'settings.account.saveTitle': 'Keep your progress',
   'settings.account.saveBody': 'Sign in with Apple and your plan, check-ins and tests come back on a new phone or after reinstalling.',
   'settings.account.saveBodyGoogle': 'Sign in with Google and your plan, check-ins and tests come back on a new phone or after reinstalling.',
-  'settings.account.signedIn': 'Signed in with Apple. Your progress is saved to your account.',
+  'settings.account.title': 'Account',
+  'settings.account.signedIn': 'Signed in',
+  'settings.subscription.active': 'Access is active',
+  'settings.subscription.free': 'Free access',
+  'settings.subscription.expired': 'Access has ended',
+  'settings.subscription.restored': 'Purchases restored.',
   'settings.lastSync': 'Last synced {time}',
   'settings.lastSyncNever': 'Not synced yet',
   'settings.reminder': 'Reminder time',

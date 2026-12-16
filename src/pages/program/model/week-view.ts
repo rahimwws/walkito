@@ -49,5 +49,6 @@ export function playlistOf(exercises: readonly PlannedExercise[]): PlaylistStep[
       ? { cadence: { tempo: e.dose.tempo, reps: e.dose.reps, sets: e.dose.sets } }
       : {}),
     ...(e.dose.addWeight === true ? { addWeight: true } : {}),
+    ...(e.isNew === true ? { isNew: true } : {}),
   }));
 }

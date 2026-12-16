@@ -1,71 +1,97 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
-import { wakeLabel } from '@/entities/notifications';
-import { v3MaxScale, v3Palette, v3Pastels, v3Radius, v3Space, v3Type } from '@/shared/config';
+import { firstStepAt, firstStepMessage, wakeLabel } from '@/entities/notifications';
+import { v3MaxScale, v3Palette, v3Radius, v3Space, v3Type } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
 import { FluentIcon } from '@/shared/ui/fluent-icon';
-import { idleRig } from '@/shared/ui/mascot';
+import { reminderRig } from '@/shared/ui/mascot';
 import { TimePicker } from '@/shared/ui/time-picker';
+import { V3Banner } from '@/shared/ui/v3/banner';
 import { V3Button } from '@/shared/ui/v3/button';
+import { V3Display } from '@/shared/ui/v3/display';
+import { V3MascotStage } from '@/shared/ui/v3/mascot-stage';
+import { V3Body } from '@/shared/ui/v3/screen';
 
-import { moved, wakeOf } from '../../../model/story';
 import type { V3StepProps } from '../step-props';
-import { CAskSheet } from './c-ask-sheet';
-import { CMarked } from './c-marked';
+import { morningPatch, useHabitAnswers, wakeMinutesOf } from './plan-habit';
 
-/**
- * When she gets up, minutes past midnight, kept as a string (`'420'`)
- * (spec C19). The wheel is the system's own and follows the phone's 12 or 24
- * hour setting; under it, the first promise with a clock time on it
- * rewrites itself as the wheel turns.
- *
- * The button writes the time on the wheel even when it was never moved: 7:00
- * left as it is is an answer, and the reminder is set from it
- * (`reminderFrom`). The engine counts `wake_time_set`.
- */
-export function WakeStep({ answers, setAnswer, next, busy }: V3StepProps) {
+export function WakeStep(props: V3StepProps) {
   const t = useT();
   const language = useLanguage();
-  const minutes = wakeOf(answers);
+  const { height, width, fontScale } = useWindowDimensions();
+  const { latest, change, submit } = useHabitAnswers(props);
+  const minutes = wakeMinutesOf(props.answers);
+  const time = wakeLabel(minutes, language);
+  const date = new Intl.DateTimeFormat(language, { weekday: 'short', month: 'short', day: 'numeric' })
+    .format(new Date(firstStepAt(Date.now(), minutes)));
+
   return (
-    <CAskSheet
-      rig={idleRig}
-      line={moved(answers) ? t('v3.wake.askMoved') : t('v3.wake.ask')}
-      footer={<V3Button label={t('v3.wake.cta')} onPress={() => next({ wake: String(minutes) })} loading={busy} />}>
-      <View style={styles.wheel}>
-        <TimePicker minutes={minutes} onChange={(value) => setAnswer(String(value))} variant="wheel" />
+    <V3Body
+      footer={
+        <>
+          <Text style={styles.consent} maxFontSizeMultiplier={v3MaxScale.button}>
+            {t('planHabit.permission')}
+          </Text>
+          <V3Button
+            label={t('planHabit.once')}
+            onPress={() => submit(morningPatch(latest.current, 'yes'))}
+            loading={props.busy}
+          />
+          <V3Button
+            variant="ghost"
+            label={t('v3.notify.notNow')}
+            onPress={() => submit(morningPatch(latest.current, 'no'))}
+            disabled={props.busy}
+          />
+        </>
+      }>
+      <View style={styles.date} accessible>
+        <FluentIcon name="calendar" size={22} />
+        <Text style={styles.when} maxFontSizeMultiplier={v3MaxScale.body}>
+          {t('planHabit.tomorrow', { date })}
+        </Text>
       </View>
-      <View style={styles.result}>
-        <FluentIcon name="morning" size={34} />
-        <CMarked
-          text={t('v3.wake.result', { time: wakeLabel(minutes, language) })}
-          style={styles.resultText}
-          maxFontSizeMultiplier={v3MaxScale.body}
-        />
+      <V3Display text={t('planHabit.ifThen', { time })} />
+      <View style={[styles.clock, (fontScale > 1.2 || width < 360) && styles.stacked]}>
+        <Text style={styles.question} maxFontSizeMultiplier={v3MaxScale.body}>
+          {t('story.wake.title')}
+        </Text>
+        <View pointerEvents={props.busy ? 'none' : 'auto'}>
+          <TimePicker minutes={minutes} onChange={(value) => change('wake', String(value))} />
+        </View>
       </View>
-    </CAskSheet>
+      <V3Banner title={t('planHabit.preview')} time={time} body={firstStepMessage(language).title} behind={0} />
+      {height >= 740 && fontScale < 1.35 && (
+        <View style={styles.mascot}>
+          <V3MascotStage rig={reminderRig} disc="mint" size={124} />
+        </View>
+      )}
+    </V3Body>
   );
 }
 
 const styles = StyleSheet.create({
-  wheel: {
-    minHeight: 156,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-    borderRadius: v3Radius.card,
-    borderCurve: 'continuous',
-    backgroundColor: v3Palette.surface,
-  },
-  result: {
+  date: {
+    alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: v3Space.md,
-    paddingVertical: v3Space.lg,
-    paddingHorizontal: v3Space.lg + 2,
-    borderRadius: v3Radius.card,
+    gap: v3Space.sm,
+    paddingHorizontal: v3Space.md,
+    paddingVertical: v3Space.sm,
+    backgroundColor: v3Palette.surface,
+    borderRadius: v3Radius.option,
     borderCurve: 'continuous',
-    backgroundColor: v3Pastels.mint,
   },
-  resultText: { ...v3Type.bodyStrong, flex: 1, color: v3Palette.ink },
+  when: { ...v3Type.label, color: v3Palette.ink, flexShrink: 1 },
+  clock: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: v3Space.md,
+    paddingVertical: v3Space.sm,
+  },
+  stacked: { flexDirection: 'column', alignItems: 'flex-start' },
+  question: { ...v3Type.bodyStrong, flexShrink: 1, color: v3Palette.ink },
+  mascot: { alignItems: 'center', paddingTop: v3Space.sm },
+  consent: { ...v3Type.caption, color: v3Palette.inkMuted, textAlign: 'center', marginBottom: v3Space.xs },
 });

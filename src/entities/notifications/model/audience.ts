@@ -10,9 +10,11 @@
 export type Audience = {
   /** The sport that loads their legs, from onboarding. */
   sport: string | null;
+  showStreak: boolean;
+  restOn: string | null;
 };
 
-let audience: Audience = { sport: null };
+let audience: Audience = { sport: null, showStreak: true, restOn: null };
 
 export function setAudience(next: Audience): void {
   audience = next;

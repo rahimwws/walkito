@@ -1,12 +1,15 @@
+import SmartPhone01Icon from '@hugeicons/core-free-icons/SmartPhone01Icon';
 import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
+import { useLocales } from 'expo-localization';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fonts, radius, target } from '@/shared/config';
 import {
   LANGUAGES,
   LANGUAGE_META,
+  asLanguage,
   getDeviceLanguage,
   setLanguagePreference,
   useLanguagePreference,
@@ -22,7 +25,7 @@ import { LanguageFlag } from './language-flag';
  *
  * A checkmark list rather than a segmented control: segments split the width
  * evenly, and a segment has no room for the second line that makes the System
- * row honest ("Match device - Русский" says what following the device gives).
+ * row honest ("Match device — Русский" says what following the device gives).
  *
  * Shared by the onboarding's language sheet and Settings, so both offer the
  * same options.
@@ -37,6 +40,8 @@ export function LanguageOptions() {
   const t = useT();
 
   const device = getDeviceLanguage();
+  const [primary] = useLocales();
+  const matches = asLanguage(primary?.languageCode ?? primary?.languageTag) === device;
 
   return (
     <View style={styles.list}>
@@ -47,7 +52,7 @@ export function LanguageOptions() {
         const label = system ? t('language.system') : LANGUAGE_META[option].name;
         // Only the System row carries a hint. A row that says "Русский" needs
         // no second line explaining that it means Russian.
-        const hint = system ? t('language.systemHint', { language: LANGUAGE_META[device].name }) : null;
+        const hint = system && matches ? t('language.deviceHint', { language: LANGUAGE_META[device].name }) : null;
 
         return (
           <Pressable
@@ -66,8 +71,11 @@ export function LanguageOptions() {
               index > 0 && styles.divided,
               pressed && styles.pressed,
             ]}>
-            {/* The System row shows the flag of what following the device gives. */}
-            <LanguageFlag language={system ? device : option} width={27} />
+            {system ? (
+              <HugeiconsIcon icon={SmartPhone01Icon} size={27} color={colors.text} strokeWidth={1.7} />
+            ) : (
+              <LanguageFlag language={option} width={27} />
+            )}
             <View style={styles.rowText}>
               <Text style={styles.rowLabel}>{label}</Text>
               {hint != null && <Text style={styles.rowHint}>{hint}</Text>}

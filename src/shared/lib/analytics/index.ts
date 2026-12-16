@@ -12,12 +12,14 @@ export {
 } from './analytics';
 export type {
   AcquisitionSource,
+  AppSource,
   AppUpdateKind,
   AnalyticsEvent,
   AnalyticsEvents,
   CancelOffer,
   CancelReason,
   NotificationOpenType,
+  NotificationPlacement,
   NotificationsPermission,
   OnboardingFlow,
   PassPlacement,

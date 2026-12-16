@@ -1,0 +1,15 @@
+export const atlasSources: Record<string, number> = {
+  ankle_rocks: require('@assets/exercise-motion/atlases/ankle_rocks.webp'),
+  fascia_stretch: require('@assets/exercise-motion/atlases/fascia_stretch.webp'),
+  foot_roll: require('@assets/exercise-motion/atlases/foot_roll.webp'),
+  heel_raise_hold: require('@assets/exercise-motion/atlases/heel_raise_hold.webp'),
+  heel_raise_plain: require('@assets/exercise-motion/atlases/heel_raise_plain.webp'),
+  heel_raise_towel: require('@assets/exercise-motion/atlases/heel_raise_towel.webp'),
+  heel_toe_walk: require('@assets/exercise-motion/atlases/heel_toe_walk.webp'),
+  hip_abduction: require('@assets/exercise-motion/atlases/hip_abduction.webp'),
+  knee_to_wall: require('@assets/exercise-motion/atlases/knee_to_wall.webp'),
+  short_foot_double: require('@assets/exercise-motion/atlases/short_foot_double.webp'),
+  short_foot_seated: require('@assets/exercise-motion/atlases/short_foot_seated.webp'),
+  short_foot_single: require('@assets/exercise-motion/atlases/short_foot_single.webp'),
+  toe_spread: require('@assets/exercise-motion/atlases/toe_spread.webp'),
+};

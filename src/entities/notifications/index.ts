@@ -6,6 +6,8 @@ export {
   syncExpiryNotice,
   cancelWinback,
   notificationsAllowed,
+  onNotificationsGranted,
+  notificationsAskable,
   registerPushToken,
   reportNotificationPermission,
   requestNotificationAccess,
@@ -23,12 +25,15 @@ export {
   deliveryState,
   explainToday,
   holdPlanNudgesWhile,
+  trialWeekWhen,
   markDelivered,
   maybeSendStepCheck,
   onAppOpen,
   planWindow,
   refresh,
+  setReminderEnabled,
   scheduledPushDates,
+  type PlanOptions,
   type PlannedItem,
 } from './model/scheduler';
 
@@ -80,12 +85,17 @@ export {
 export {
   devFirstStep,
   firstStepDueAt,
+  firstStepPendingAt,
+  firstStepTimeOfDay,
   firstStepDueNow,
   firstStepHandled,
   isFirstStepTap,
   markFirstStepHandled,
+  layFirstStepIfOwed,
   scheduleFirstStep,
+  setFirstStepTime,
   setFirstStepReady,
+  upcomingFirstStep,
   useFirstStepReady,
 } from './model/first-step-push';
 export { PREVIEW_KIND, previewNotification, type PreviewOptions } from './model/preview';
@@ -101,10 +111,31 @@ export {
   onDayOneTap,
   scheduleDayOneReminders,
   scheduleNextDayPush,
+  layTrialReminder,
   scheduleTrialReminder,
   takeDayOneTap,
+  trialEndingDay,
   trialEndingMessage,
+  type RenewalPeriod,
+  type TrialReminder,
 } from './model/offer-pushes';
 export { DAY_ONE_REMINDERS, dayOneMessage } from './model/day-one';
-export { notificationOpenOf, type NotificationOpen } from './model/tapped';
+export { notificationOpenOf, notificationTimeMs, type NotificationOpen } from './model/tapped';
 export { offerPushesAllowed, setOfferPushes, useOfferPushes, withholdOfferPushes } from './model/offer-prefs';
+export { reminderEnabled, useReminderEnabled, type Reminder } from './model/reminder-prefs';
+export { trialReminderAt, TRIAL_REMINDER_DAYS } from './model/renewal-alert';
+export { firstStepMinutes, firstStepOwed, firstStepRetimed, minutesOfDay, planReminderMinutes } from './model/first-step';
+export {
+  LAST_TRIAL_PUSH_DAY,
+  TRIAL_WEEK_DAYS,
+  planTrialWeek,
+  trialPushDays,
+  type TrialDayFacts,
+  type TrialPush,
+  type TrialReason,
+} from './model/trial-week';
+export { trialMessage } from './model/copy';
+export { readReminderReach, useReminderReach, useRemindersReachable, type ReminderReach } from './model/reach';
+export { OFF_BANNER_QUIET_DAYS, dismissOffBanner, offBannerDue } from './model/off-banner';
+export { RemindersOffBanner } from './ui/reminders-off-banner';
+export { foregroundSource, sourceOfUrl } from './model/foreground';

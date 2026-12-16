@@ -1,7 +1,7 @@
 import Clock01Icon from '@hugeicons/core-free-icons/Clock01Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, {
   ReduceMotion,
@@ -15,8 +15,9 @@ import Animated, {
 import Svg, { Path } from 'react-native-svg';
 
 import { setProfileEmail } from '@/entities/profile';
+import { DAY_ONE_MINUTES } from '@/features/first-session';
 import { SignInSheet } from '@/features/sign-in';
-import { v3MaxScale, v3Motion, v3Palette, v3Radius, v3Shadow, v3Size, v3Space, v3Type, v3Vivid } from '@/shared/config';
+import { v3Fonts, v3MaxScale, v3Motion, v3Palette, v3Radius, v3Shadow, v3Size, v3Space, v3Type, v3Vivid } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { waveRig } from '@/shared/ui/mascot';
@@ -53,17 +54,24 @@ const PROPS: readonly Prop[] = [
  * one obvious thing to tap. Nothing she needs has to arrive: the headline,
  * the line and the button are on the first frame; only the character
  * performs (it pops in and waves once, the bubble pops after it, six small
- * shapes fade in). No typing. Its button is the first tap of a first launch:
- * the engine asks tracking permission on the way out, so nothing here is in
- * front of that sheet. Writes nothing.
+ * shapes fade in). No typing.
  */
-export function WelcomeStep({ next, busy }: V3StepProps) {
+export function WelcomeStep({ next, busy, canContinue }: V3StepProps) {
   const t = useT();
-  const { height } = useWindowDimensions();
-  const small = height < SHORT_SCREEN;
+  const { height, fontScale } = useWindowDimensions();
+  const small = height < SHORT_SCREEN || fontScale > 1.2;
   const size = small ? Math.round(HERO * 0.7) : HERO;
   const [signIn, setSignIn] = useState(false);
+  const lastAdvance = useRef(0);
+  const setup = t('yourPlanCare.setup', { time: t('v3.welcome.time') });
   useV3ScreenTint('lilac');
+
+  const leaving = () => Date.now() - lastAdvance.current < v3Motion.timing.stepExit;
+  const advance = () => {
+    if (!canContinue || busy || leaving()) return;
+    lastAdvance.current = Date.now();
+    next();
+  };
 
   return (
     <>
@@ -71,17 +79,19 @@ export function WelcomeStep({ next, busy }: V3StepProps) {
         contentStyle={styles.content}
         footer={
           <>
-            <View style={styles.chip} accessible accessibilityLabel={t('v3.welcome.time')}>
+            <View style={styles.chip} accessible accessibilityLabel={setup}>
               <HugeiconsIcon icon={Clock01Icon} size={20} color={v3Palette.violet} strokeWidth={2} />
               <Text style={styles.chipLabel} maxFontSizeMultiplier={v3MaxScale.chrome}>
-                {t('v3.welcome.time')}
+                {setup}
               </Text>
             </View>
-            <V3Button label={t('v3.welcome.cta')} onPress={() => next()} loading={busy} />
+            <V3Button label={t('v3.welcome.cta')} onPress={advance} disabled={!canContinue || signIn} loading={busy} />
             <Pressable
               accessibilityRole="button"
+              disabled={busy || signIn}
               hitSlop={6}
               onPress={() => {
+                if (leaving()) return;
                 void Haptics.selectionAsync();
                 track('sign_in_opened', { from: 'intro' });
                 setSignIn(true);
@@ -94,21 +104,22 @@ export function WelcomeStep({ next, busy }: V3StepProps) {
           </>
         }>
         <Hero size={size} hello={t('v3.welcome.hello')} />
-        <V3Display text={t('v3.welcome.title')} align="center" style={styles.title} />
+        <V3Display text={t('yourPlanCare.welcome')} align="center" style={styles.title} />
         <Text style={styles.sub} maxFontSizeMultiplier={v3MaxScale.body}>
-          {t('v3.welcome.sub')}
+          {t('yourPlanCare.promise', { duration: t('quick.minutes', { count: DAY_ONE_MINUTES }) })}
         </Text>
       </V3Body>
       <SignInSheet
         visible={signIn}
         onClose={() => setSignIn(false)}
         onSignedIn={({ email }) => {
+          if (leaving()) return;
           setSignIn(false);
           if (email != null) {
             setProfileEmail(email, 'onboarding');
             track('sign_in_completed', { method: 'email', status: 'signed-in' });
           }
-          next();
+          advance();
         }}
       />
     </>
@@ -147,7 +158,7 @@ function Hero({ size, hello }: { size: number; hello: string }) {
   return (
     <View style={styles.hero}>
       {PROPS.map((prop, i) => (
-        <Shape key={i} prop={prop} delay={PROPS_AT + i * PROPS_STEP} />
+        <Shape key={i} prop={prop} delay={PROPS_AT + i * PROPS_STEP} scale={size / HERO} />
       ))}
       <Animated.View style={[styles.bubble, saying]}>
         <V3Bubble text={hello} tail="bottom" style={styles.bubbleBox} />
@@ -159,7 +170,7 @@ function Hero({ size, hello }: { size: number; hello: string }) {
   );
 }
 
-function Shape({ prop, delay }: { prop: Prop; delay: number }) {
+function Shape({ prop, delay, scale }: { prop: Prop; delay: number; scale: number }) {
   const shown = useSharedValue(0);
   useEffect(() => {
     shown.value = withDelay(delay, withTiming(1, { duration: 180, reduceMotion: ReduceMotion.Never }));
@@ -171,7 +182,7 @@ function Shape({ prop, delay }: { prop: Prop; delay: number }) {
       pointerEvents="none"
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
-      style={[styles.shape, style as object, fade]}>
+      style={[styles.shape, style as object, { top: style.top * scale }, fade]}>
       {kind === 'dot' && <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color }} />}
       {kind === 'star' && (
         <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -194,20 +205,22 @@ const styles = StyleSheet.create({
   bubbleBox: { boxShadow: v3Shadow.small },
   shape: { position: 'absolute' },
   title: { marginTop: v3Space.sm },
-  sub: { ...v3Type.body, color: v3Palette.inkMuted, textAlign: 'center', paddingHorizontal: v3Space.md },
+  sub: { ...v3Type.bodyStrong, color: v3Palette.ink, textAlign: 'center' },
   chip: {
     alignSelf: 'center',
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: v3Space.sm - 2,
-    height: 36,
+    minHeight: 36,
+    paddingVertical: v3Space.xs,
     paddingHorizontal: v3Space.lg,
     marginBottom: v3Space.xs,
     borderRadius: v3Radius.pill,
     backgroundColor: v3Palette.surface,
   },
-  chipLabel: { ...v3Type.label, color: v3Palette.ink },
+  chipLabel: { ...v3Type.label, flexShrink: 1, color: v3Palette.ink, textAlign: 'center' },
   link: { minHeight: v3Size.target, alignItems: 'center', justifyContent: 'center' },
-  linkLabel: { ...v3Type.caption, fontWeight: '500', color: v3Palette.inkMuted },
+  linkLabel: { ...v3Fonts.medium(17), color: v3Palette.inkMuted, textAlign: 'center' },
   pressed: { opacity: 0.6 },
 });

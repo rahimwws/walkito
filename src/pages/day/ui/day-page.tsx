@@ -1,4 +1,3 @@
-import Share08Icon from '@hugeicons/core-free-icons/Share08Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
@@ -25,10 +24,9 @@ import {
   type SessionKind,
   type ZoneKey,
 } from '@/entities/program';
-import { accents, fonts, meterColors, palette } from '@/shared/config';
+import { colors, fonts } from '@/shared/config';
 import { useLanguage, useT, type Key, type Language } from '@/shared/lib/i18n';
-import { useColorScheme } from '@/shared/lib/theme';
-import { ActionButton } from '@/shared/ui/action-button';
+import { Action } from '@/shared/ui/dawn';
 import { REPLAY_MASK } from '@/shared/ui/replay-mask';
 
 /**
@@ -123,10 +121,6 @@ function CheckpointBody({
   retest?: Retest;
 }) {
   const router = useRouter();
-  const scheme = useColorScheme();
-  const colors = palette[scheme];
-  const meter = meterColors[scheme];
-  const accent = accents[scheme].orange;
   const t = useT();
   const language = useLanguage();
 
@@ -161,23 +155,22 @@ function CheckpointBody({
               key={row.zone}
               style={[
                 styles.row,
-                index > 0 && { borderTopWidth: 1, borderTopColor: meter.track },
+                index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.separator },
               ]}>
-              <Text style={[styles.rowLabel, { color: colors.foreground }]}>
+              <Text style={[styles.rowLabel, { color: colors.text }]}>
                 {t(ZONE_KEY[row.zone])}
               </Text>
               <View style={styles.rowValues}>
-                <Text style={[styles.rowMeasure, { color: meter.unit }]}>{row.from}</Text>
-                <Text style={[styles.rowArrow, { color: meter.unit }]}>→</Text>
-                <Text style={[styles.rowMeasure, { color: colors.foreground }]}>{row.to}</Text>
+                <Text style={[styles.rowMeasure, { color: colors.text3 }]}>{row.from}</Text>
+                <Text style={[styles.rowArrow, { color: colors.text3 }]}>→</Text>
+                <Text style={[styles.rowMeasure, { color: colors.text }]}>{row.to}</Text>
               </View>
-              <Text style={[styles.rowLevel, { color: meter.label }]}>{levelLabel(row)}</Text>
+              <Text style={[styles.rowLevel, { color: colors.text2 }]}>{levelLabel(row)}</Text>
             </View>
           ))}
         </View>
-        <ActionButton
+        <Action
           label={t('pages.day.share')}
-          icon={Share08Icon}
           onPress={() => {
             Share.share({
               message: retest.rows
@@ -206,8 +199,9 @@ function CheckpointBody({
           subtitle={meta}
         />
         <Note>{t('pages.day.retestTodayNote')}</Note>
-        <ActionButton
+        <Action
           label={t('pages.day.startRetest')}
+          play
           onPress={() => {
             // The tests run in the player, which is a screen — this sheet is
             // sized to its own contents and cannot hold one. So the ask is left
@@ -232,8 +226,8 @@ function CheckpointBody({
           title={t('pages.day.blockTitle', { block: day.block, name: blockName(day.block) })}
         />
         <View style={styles.iconNote}>
-          <HugeiconsIcon icon={CHECKPOINT_ICON} size={22} color={accent.fill} strokeWidth={1.9} />
-          <Text style={[styles.noteText, { color: meter.caption }]}>
+          <HugeiconsIcon icon={CHECKPOINT_ICON} size={22} color={colors.accent} strokeWidth={1.9} />
+          <Text style={[styles.noteText, { color: colors.text2 }]}>
             {t('pages.day.retestMissed')}
           </Text>
         </View>
@@ -249,8 +243,8 @@ function CheckpointBody({
         subtitle={meta}
       />
       <View style={styles.iconNote}>
-        <HugeiconsIcon icon={CHECKPOINT_ICON} size={22} color={accent.fill} strokeWidth={1.9} />
-        <Text style={[styles.noteText, { color: meter.caption }]}>
+        <HugeiconsIcon icon={CHECKPOINT_ICON} size={22} color={colors.accent} strokeWidth={1.9} />
+        <Text style={[styles.noteText, { color: colors.text2 }]}>
           {t('pages.day.retestOpensOn', {
             date: shortDate(dateFor(day.index, Date.now()), language),
           })}
@@ -262,11 +256,7 @@ function CheckpointBody({
 
 /** An ordinary training day, past or ahead. */
 function SessionBody({ day, status }: { day: ProgramDay; status: DayStatus }) {
-  const scheme = useColorScheme();
-  const colors = palette[scheme];
-  const meter = meterColors[scheme];
   const kind = SESSION_META[day.kind];
-  const accent = accents[scheme][kind.accent];
   const behind = status === 'done' || status === 'rest';
   // Subscribed to the language, not merely reading it: `movesFor` resolves the
   // exercise titles through whatever language is current at the moment it is
@@ -296,21 +286,21 @@ function SessionBody({ day, status }: { day: ProgramDay; status: DayStatus }) {
         <View style={styles.list}>
           {movesFor(day).map((exercise) => (
             <View key={exercise} style={styles.listRow}>
-              <HugeiconsIcon icon={kind.icon} size={20} color={accent.fill} strokeWidth={1.9} />
-              <Text style={[styles.listLabel, { color: colors.foreground }]}>{exercise}</Text>
+              <HugeiconsIcon icon={kind.icon} size={20} color={colors.accent} strokeWidth={1.9} />
+              <Text style={[styles.listLabel, { color: colors.text }]}>{exercise}</Text>
             </View>
           ))}
         </View>
       )}
 
       {behind && (
-        <View style={[styles.painRow, { borderTopColor: meter.track }]}>
-          <Text style={[styles.painLabel, { color: meter.label }]}>
+        <View style={[styles.painRow, { borderTopColor: colors.separator }]}>
+          <Text style={[styles.painLabel, { color: colors.text2 }]}>
             {t('pages.day.painLabel')}
           </Text>
-          <Text style={[styles.painValue, { color: colors.foreground }]}>
+          <Text style={[styles.painValue, { color: colors.text }]}>
             {painFor(day.index)}
-            <Text style={[styles.painMax, { color: meter.unit }]}>
+            <Text style={[styles.painMax, { color: colors.text3 }]}>
               {' '}
               {t('pages.day.painOutOf', { max: PAIN_MAX })}
             </Text>
@@ -338,38 +328,34 @@ function Header({
   title: string;
   subtitle?: string;
 }) {
-  const scheme = useColorScheme();
-  const colors = palette[scheme];
-  const meter = meterColors[scheme];
   return (
     <View style={styles.header}>
-      <Text style={[styles.eyebrow, { color: meter.label }]}>{eyebrow}</Text>
-      <Text style={[styles.title, { color: colors.foreground }]}>{title}</Text>
+      <Text style={[styles.eyebrow, { color: colors.text2 }]}>{eyebrow}</Text>
+      <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
       {subtitle != null && (
-        <Text style={[styles.subtitle, { color: meter.caption }]}>{subtitle}</Text>
+        <Text style={[styles.subtitle, { color: colors.text2 }]}>{subtitle}</Text>
       )}
     </View>
   );
 }
 
 function Note({ children }: { children: ReactNode }) {
-  const scheme = useColorScheme();
-  const meter = meterColors[scheme];
-  return <Text style={[styles.noteText, { color: meter.caption }]}>{children}</Text>;
+  return <Text style={[styles.noteText, { color: colors.text2 }]}>{children}</Text>;
 }
 
 const styles = StyleSheet.create({
   sheet: {
-    paddingTop: 22,
-    paddingHorizontal: 20,
-    gap: 18,
+    paddingTop: 24,
+    paddingHorizontal: 24,
+    gap: 20,
+    backgroundColor: colors.bg,
   },
   header: {
     gap: 3,
   },
-  eyebrow: fonts.semibold(13, 0.2),
-  title: fonts.bold(24, -0.4),
-  subtitle: fonts.regular(15),
+  eyebrow: fonts.medium(15),
+  title: fonts.bold(32, -0.85),
+  subtitle: fonts.regular(17),
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -378,7 +364,7 @@ const styles = StyleSheet.create({
   },
   rowLabel: {
     width: 88,
-    ...fonts.semibold(16),
+    ...fonts.semibold(17),
   },
   rowValues: {
     flex: 1,
@@ -386,9 +372,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
   },
-  rowMeasure: fonts.medium(16),
+  rowMeasure: fonts.medium(17),
   rowArrow: fonts.medium(15),
-  rowLevel: fonts.semibold(13),
+  rowLevel: fonts.medium(15),
   list: {
     gap: 14,
   },
@@ -397,7 +383,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-  listLabel: fonts.medium(17),
+  listLabel: { ...fonts.medium(17), flex: 1 },
   iconNote: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -405,17 +391,16 @@ const styles = StyleSheet.create({
   },
   noteText: {
     flex: 1,
-    ...fonts.regular(15),
-    lineHeight: 21,
+    ...fonts.regular(17),
   },
   painRow: {
     flexDirection: 'row',
     alignItems: 'baseline',
     justifyContent: 'space-between',
-    borderTopWidth: 1,
+    borderTopWidth: StyleSheet.hairlineWidth,
     paddingTop: 14,
   },
-  painLabel: fonts.medium(15),
+  painLabel: fonts.medium(17),
   painValue: fonts.bold(22, -0.3),
   // Nested in `painValue`, whose -0.3 it has always inherited: spelled out,
   // because a `fonts.*` call replaces the spacing it would inherit.

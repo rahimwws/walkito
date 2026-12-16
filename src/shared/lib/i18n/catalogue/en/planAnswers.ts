@@ -1,0 +1,17 @@
+export const planAnswers = {
+  'planAnswers.insoles': 'Insoles provide support. Your plan also includes work on foot strength.',
+  'planAnswers.stretching': 'You’ve tried stretching. Your plan also includes strength exercises.',
+  'planAnswers.shoes': 'You’ve tried changing shoes. The plan focuses on foot strength and mobility.',
+  'planAnswers.rest': 'You’ve tried rest. You can still take a day off without losing your entries.',
+  'planAnswers.physio': 'If you’re working with a physical therapist, their guidance comes first.',
+  'planAnswers.why': 'Why include [strength exercises]?',
+  'planAnswers.noPain': 'The plan works on foot strength and mobility. This study looked at people with heel pain, not at preventing pain.',
+  'planAnswers.study': 'In a trial of 48 people with heel pain, the group doing weighted heel raises had better foot function scores at 3 months than the stretching group. Walkito itself hasn’t been tested in a trial.',
+  'planAnswers.source': 'Read the study on PubMed',
+  'planAnswers.unavailable': 'Couldn’t open the study. Search PubMed for 25145882.',
+  'planAnswers.goals': 'Choose one or more goals. You’ll see them all in {progress}.',
+  'planAnswers.onPlan': 'Also shown in {plan}',
+  'planAnswers.skip': 'We’ll skip the practice stretch and the checks that require movement.',
+  'planAnswers.high': 'With morning pain at 6 or more out of 10, we’ll skip the practice stretch and movement checks.',
+  'planAnswers.protected': 'Your plan leaves out hops and balance exercises with your eyes closed.',
+} as const;

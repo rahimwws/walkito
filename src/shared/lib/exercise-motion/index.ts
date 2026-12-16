@@ -1,0 +1,19 @@
+import source from './exercise-motion.json';
+
+type SideRole = 'support' | 'leg' | 'foot';
+type Entry = { thumbnail: number[]; sideRole: string };
+
+const entries: Record<string, Entry> = source.exercises;
+
+export function thumbnailFocus(exerciseId: string) {
+  if (!Object.hasOwn(entries, exerciseId)) return null;
+  const [x, y, zoom] = entries[exerciseId].thumbnail;
+  return { x, y, zoom };
+}
+
+export function sideRole(exerciseId: string): SideRole {
+  const role = entries[exerciseId]?.sideRole;
+  return role === 'support' || role === 'leg' ? role : 'foot';
+}
+
+export { source as exerciseMotion };

@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
 import { useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, View, useWindowDimensions } from 'react-native';
 import { runOnJS, useAnimatedReaction } from 'react-native-reanimated';
 
+import { useTrialReviewHomeGuard } from '@/app/providers';
 import { useYoureInPresenter } from '@/pages/youre-in';
 import { colors } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
@@ -39,34 +40,35 @@ function useSessionOpen(): boolean {
     (now, was) => {
       if (now !== was) runOnJS(setOpen)(now);
     },
-    [detail],
   );
   return open;
 }
 
 function TabsChrome() {
   const t = useT();
+  const { width } = useWindowDimensions();
   const sessionOpen = useSessionOpen();
   // "You're in", once, after a purchase or a restore.
   useYoureInPresenter();
+  useTrialReviewHomeGuard();
   return (
     <View style={{ flex: 1 }}>
       <NativeTabs hidden={sessionOpen} minimizeBehavior="never" tintColor={colors.accent}>
-        <NativeTabs.Trigger name="index">
+        <NativeTabs.Trigger name="index" disableAutomaticContentInsets={Platform.OS === 'ios'}>
           <NativeTabs.Trigger.Label>{t('tabs.today')}</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf="sun.max" md="wb_sunny" />
+          <NativeTabs.Trigger.Icon sf={{ default: 'sun.horizon', selected: 'sun.horizon.fill' }} md="wb_sunny" />
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="plan" disableAutomaticContentInsets={Platform.OS === 'ios'}>
           <NativeTabs.Trigger.Label>{t('tabs.plan')}</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon sf="calendar" md="calendar_month" />
         </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="exercises" disableAutomaticContentInsets={Platform.OS === 'ios'}>
-          <NativeTabs.Trigger.Label>{t('tabs.exercises')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger name="exercises" accessibilityLabel={t('tabs.exercises')} disableAutomaticContentInsets={Platform.OS === 'ios'}>
+          <NativeTabs.Trigger.Label>{t(width <= 414 ? 'quick.stepsLabel' : 'tabs.exercises')}</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon sf="figure.flexibility" md="self_improvement" />
         </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="progress">
+        <NativeTabs.Trigger name="progress" disableAutomaticContentInsets={Platform.OS === 'ios'}>
           <NativeTabs.Trigger.Label>{t('tabs.progress')}</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf="chart.bar" md="bar_chart" />
+          <NativeTabs.Trigger.Icon sf={{ default: 'chart.bar', selected: 'chart.bar.fill' }} md="bar_chart" />
         </NativeTabs.Trigger>
       </NativeTabs>
       {/* Over the bar: what a tab screen shows above everything (Home's

@@ -1,4 +1,5 @@
 import type { RetestResult } from '@/entities/program';
+export { intakeScore } from '@/entities/program';
 
 /**
  * The numbers the Progress screen draws, worked out from what is on file.
@@ -123,11 +124,6 @@ export function painSummary(series: readonly (number | null)[], days: number): P
   };
 }
 
-/**
- * Where the dashed "start" line sits: the mean of the plan's first week, or
- * null before any morning in it was logged. The same baseline the morning-pain
- * goal is measured from, so the line and the goal never disagree.
- */
 export function painStart(firstWeek: readonly (number | null)[]): number | null {
   const value = mean(firstWeek);
   return value == null ? null : round1(value);
@@ -229,4 +225,74 @@ export type HeatCell = { attended: boolean; future: boolean; inPlan: boolean };
 export function heatSummary(cells: readonly HeatCell[]): { done: number; total: number } {
   const counted = cells.filter((c) => c.inPlan && !c.future);
   return { done: counted.filter((c) => c.attended).length, total: counted.length };
+}
+
+// ── First steps, as a list ───────────────────────────────────────────────────
+
+export type Reading = { date: string; value: number };
+
+/**
+ * The mornings that carry a reading, oldest first, each with its date. `series`
+ * is one value per day ending on `endDate`; nothing is filled in for a day
+ * without one.
+ */
+export function readingsOf(series: readonly (number | null)[], endDate: string): Reading[] {
+  const first = shiftKey(endDate, -(series.length - 1));
+  const out: Reading[] = [];
+  series.forEach((value, i) => {
+    if (value != null) out.push({ date: shiftKey(first, i), value });
+  });
+  return out;
+}
+
+export function morningProgress(
+  history: readonly (number | null)[],
+  today: string,
+  range: RangeKey,
+  inPlan: number,
+  dayOne: number | null,
+  recorded?: readonly Reading[],
+) {
+  const { days } = RANGES[range];
+  const series = history.slice();
+  const first = series.length - inPlan;
+  if (inPlan > 0 && first >= 0) series[first] ??= dayOne;
+  const readings = recorded ?? readingsOf(series, today);
+  const start = first < 0 && dayOne != null ? { date: shiftKey(today, 1 - inPlan), value: dayOne } : readings[0] ?? null;
+  return {
+    readings,
+    start,
+    summary: painSummary(series, days),
+    bars: painBars(series, today, range),
+    counts: painCounts(series.slice(-days), inPlan),
+  };
+}
+
+export function painAxis(bars: readonly PainBar[], start: number | null): number[] {
+  const values = bars.flatMap((bar) => bar.value == null ? [] : [bar.value]);
+  if (values.length === 0) return [10, 5, 0];
+  if (start != null) values.push(start);
+  const low = Math.floor(Math.min(...values));
+  const high = Math.ceil(Math.max(...values));
+  const span = Math.max(4, Math.ceil((high - low) / 2) * 2);
+  const bottom = Math.max(0, Math.min(10 - span, Math.floor((low + high - span) / 2)));
+  return [bottom + span, bottom + span / 2, bottom];
+}
+
+// ── Plan adaptations ─────────────────────────────────────────────────────────
+
+export type Adaptation =
+  | { kind: 'stepped-back'; steps: number }
+  | { kind: 'focus'; focus: 'calf' | 'hip' };
+
+/**
+ * What the plan has really been changed by, from what is on file: a step back
+ * the engine took (`progressionOffset`, never positive) and the focus the
+ * person's own answer set. Empty for a plan as written.
+ */
+export function adaptationsOf(state: { progressionOffset: number; focus: string }): Adaptation[] {
+  const out: Adaptation[] = [];
+  if (state.progressionOffset < 0) out.push({ kind: 'stepped-back', steps: Math.abs(state.progressionOffset) });
+  if (state.focus === 'calf' || state.focus === 'hip') out.push({ kind: 'focus', focus: state.focus });
+  return out;
 }

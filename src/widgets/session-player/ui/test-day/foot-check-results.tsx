@@ -1,5 +1,6 @@
 import Calendar03Icon from '@hugeicons/core-free-icons/Calendar03Icon';
 import Flag02Icon from '@hugeicons/core-free-icons/Flag02Icon';
+import Target01Icon from '@hugeicons/core-free-icons/Target01Icon';
 import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
@@ -11,17 +12,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useIntake } from '@/entities/profile';
 import { GOAL_SPECS, fromDateKey, retestResults, type TestDayOutcome } from '@/entities/program';
-import { bitepal, colors, derive, fonts } from '@/shared/config';
+import { colors, fonts } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useLanguage, useT, type Translate } from '@/shared/lib/i18n';
-import { FluentIcon } from '@/shared/ui/fluent-icon';
-import { thumbsUpRig, trophyRig } from '@/shared/ui/mascot';
+import { Action } from '@/shared/ui/dawn';
 
 import { goalValuesOf, legsOf, resultRows, type ResultRow, type TestKind } from '../../model/test-day';
-import { Bar, BigNumber, CardLabel, Capsule, NUMERAL_SCALE, SIDE, SessionMascot, TITLE_SCALE, TextButton, cardStyle, ink, sceneStyle } from '../player/kit';
+import { GUTTER, NUMERAL_SCALE, Rule, TITLE_SCALE, TextAction, dawnType, peach } from '../player/dawn-parts';
 import { CARD_ORDER, daysBetween, realGain, signed, verdictOf, type CardGoal, type Verdict } from './results-math';
 import { GoalFlag } from './goal-flag';
-import { testColor } from './test-meta';
 import { TestRing } from './test-visuals';
 
 const NAME_KEY = {
@@ -121,7 +120,6 @@ type Card = ResultRow & { type: CardGoal };
 
 /** The character in the header: the trophy for the first test day, a
  * thumbs-up on every later one, whatever the numbers say. */
-const RESULTS_MASCOT = 120;
 
 /**
  * What the Foot Check found, in the Bend style the session screens share: the
@@ -204,25 +202,16 @@ export function FootCheckResults({ outcome, side, onDone }: FootCheckResultsProp
   return (
     <View style={styles.root}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={[sceneStyle, styles.head, largeText && styles.headStacked]}>
-          <View style={styles.headText}>
-            <Text maxFontSizeMultiplier={TITLE_SCALE} style={styles.title} accessibilityRole="header">
-              {heroTitle(t, hero)}
-            </Text>
-            {dateLine != null && (
-              <View style={styles.lead}>
-                <HugeiconsIcon icon={Calendar03Icon} size={18} color={ink.grey} strokeWidth={2} />
-                <Text style={styles.leadText}>{dateLine}</Text>
-              </View>
-            )}
-          </View>
-          <SessionMascot
-            rig={hero.kind === 'first' ? trophyRig : thumbsUpRig}
-            shot={hero.kind === 'first' ? 'present' : 'nod'}
-            size={RESULTS_MASCOT}
-            surface={sceneStyle.backgroundColor}
-            style={largeText && styles.mascotStacked}
-          />
+        <View style={styles.head}>
+          <Text maxFontSizeMultiplier={TITLE_SCALE} style={styles.title} accessibilityRole="header">
+            {heroTitle(t, hero)}
+          </Text>
+          {dateLine != null && (
+            <View style={styles.lead}>
+              <HugeiconsIcon icon={Calendar03Icon} size={18} color={colors.text2} strokeWidth={2} />
+              <Text style={styles.leadText}>{dateLine}</Text>
+            </View>
+          )}
         </View>
 
         <View style={styles.cards}>
@@ -230,6 +219,7 @@ export function FootCheckResults({ outcome, side, onDone }: FootCheckResultsProp
             <ResultCard
               key={row.type}
               row={row}
+              divider={index > 0}
               delay={200 + index * 120}
               previous={read?.before?.[row.type] ?? null}
               history={read?.history ?? []}
@@ -242,30 +232,23 @@ export function FootCheckResults({ outcome, side, onDone }: FootCheckResultsProp
           ))}
         </View>
 
-        <View style={[styles.card, styles.info, largeText && styles.infoStacked]}>
-          <View style={styles.well}>
-            <FluentIcon name="calendar" size={30} />
-          </View>
-          <View style={styles.infoText}>
+        <View style={styles.info}>
+          <View style={[styles.infoRow, largeText && styles.infoStacked]}>
+            <HugeiconsIcon icon={Calendar03Icon} size={24} color={colors.accent} strokeWidth={1.8} />
             <Text maxFontSizeMultiplier={TITLE_SCALE} style={styles.infoTitle}>{t('testday.results.nextTest', { date: nextTest })}</Text>
           </View>
-        </View>
-
-        {goalLine != null && (
-          <View style={[styles.card, styles.info, largeText && styles.infoStacked]}>
-            <View style={styles.well}>
-              <FluentIcon name="target" size={30} />
-            </View>
-            <View style={styles.infoText}>
+          {goalLine != null && (
+            <View style={[styles.infoRow, largeText && styles.infoStacked]}>
+              <HugeiconsIcon icon={Target01Icon} size={24} color={colors.accent} strokeWidth={1.8} />
               <Text maxFontSizeMultiplier={TITLE_SCALE} style={styles.infoTitle}>{t(goalLine)}</Text>
             </View>
-          </View>
-        )}
+          )}
+        </View>
       </ScrollView>
 
       <View style={[styles.dock, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-        <Capsule label={t('testday.results.done')} onPress={onDone} />
-        {cards.length > 0 && <TextButton label={t('testday.results.share')} onPress={() => setSharing(true)} maxScale={TITLE_SCALE} />}
+        <Action label={t('testday.results.done')} onPress={onDone} />
+        {cards.length > 0 && <TextAction label={t('testday.results.share')} quiet onPress={() => setSharing(true)} />}
       </View>
 
       {sharing && read != null && <ShareOverlay rows={cards} date={day(read.date)} onClose={() => setSharing(false)} />}
@@ -311,6 +294,8 @@ function heroTitle(t: Translate, hero: Hero): string {
 
 type CardProps = {
   row: Card;
+  /** A hairline above, between two tests. */
+  divider: boolean;
   delay: number;
   /** Last test's figure, as the goal reads it. Null on a first test. */
   previous: number | null;
@@ -324,21 +309,22 @@ type CardProps = {
   day: (key: string) => string;
 };
 
-/** One test on a white card: its picture in the goal ring, its name and what
+/** One test as an unboxed block: its picture in the goal ring, its name and what
  * is left to the goal, the figure large with the change under it. Opens to
  * the details. */
-function ResultCard({ row, delay, previous, history, legs, gap, open, onToggle, day }: CardProps) {
+function ResultCard({ row, divider, delay, previous, history, legs, gap, open, onToggle, day }: CardProps) {
   const t = useT();
   const seconds = row.type !== 'calf_raises';
   const figure = useCountUp(previous ?? 0, row.value);
   const left = Math.max(0, row.target - row.value);
   const stacked = useWindowDimensions().fontScale > 1.6;
-  const tone = { fill: testColor(KIND_OF[row.type]), track: bitepal.track };
+  const tone = { fill: colors.accent, track: colors.separator };
   const share = (value: number | null) => (value == null ? 0 : value / Math.max(1, row.target));
   const gained = row.change != null && row.change > 0 && realGain(row.type, row.change);
 
   return (
-    <View style={styles.card}>
+    <View>
+      {divider && <Rule />}
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
@@ -357,28 +343,30 @@ function ResultCard({ row, delay, previous, history, legs, gap, open, onToggle, 
         style={({ pressed }) => [styles.cardBody, pressed && styles.pressed]}>
         <View style={[styles.cardRow, stacked && styles.cardRowStacked]}>
           <View style={styles.cardCopy}>
-            <CardLabel>{t(NAME_KEY[row.type])}</CardLabel>
-            <BigNumber
-              value={figure}
-              unit={seconds ? t('testday.results.secondsShort') : t('testday.results.unitRaises', { count: row.value })}
-              size={48}
-            />
-            <View style={[styles.chip, gained && styles.chipGain]}>
-              <Text style={[styles.chipText, gained && styles.gain]}>{chipLabel(t, row)}</Text>
+            <Text style={styles.small}>{t(NAME_KEY[row.type])}</Text>
+            <View style={styles.figure}>
+              <Text maxFontSizeMultiplier={NUMERAL_SCALE} style={styles.number}>
+                {figure}
+              </Text>
+              <Text style={styles.unit}>
+                {seconds ? t('testday.results.secondsShort') : t('testday.results.unitRaises', { count: row.value })}
+              </Text>
             </View>
+            <Text style={[styles.chipText, gained && styles.gain]}>{chipLabel(t, row)}</Text>
           </View>
           <TestRing kind={KIND_OF[row.type]} from={share(previous)} to={share(row.value)} tone={tone} delay={delay} size={76} stroke={6} />
         </View>
         <View style={styles.goalRow}>
-          <Bar value={share(row.value)} color={tone.fill} style={styles.goalBar} />
-          {row.reached && <HugeiconsIcon icon={Tick02Icon} size={18} color={ink.grey} strokeWidth={2.6} />}
+          <View style={styles.goalBar}>
+            <View style={[styles.goalFill, { width: `${Math.min(1, Math.max(0, share(row.value))) * 100}%` }]} />
+          </View>
+          {row.reached && <HugeiconsIcon icon={Tick02Icon} size={18} color={colors.accent} strokeWidth={2.6} />}
           <GoalFlag target={row.target} seconds={seconds} />
         </View>
       </Pressable>
 
       {open && (
         <Animated.View entering={FadeIn.duration(200)} exiting={FadeOut.duration(140)} style={styles.details}>
-          <View style={styles.rule} />
           <Bars
             values={history.map((entry) => entry.values[row.type])}
             dates={history.map((entry) => day(entry.date))}
@@ -536,51 +524,49 @@ function ShareOverlay({ rows, date, onClose }: { rows: readonly Card[]; date: st
         </View>
       </View>
       <View style={styles.shareActions}>
-        <Capsule label={t('testday.results.share')} onPress={() => void share()} disabled={busy} />
-        <TextButton label={t('testday.close')} onPress={onClose} quiet />
+        <Action label={t('testday.results.share')} onPress={() => void share()} disabled={busy} />
+        <TextAction label={t('testday.close')} onPress={onClose} quiet />
       </View>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: ink.canvas },
+  root: { flex: 1, backgroundColor: colors.bg },
   pressed: { opacity: 0.55 },
-  content: { paddingHorizontal: SIDE - 4, paddingTop: 8, paddingBottom: 32 },
-  card: cardStyle,
+  content: { paddingBottom: 32 },
 
-  head: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 20, paddingRight: 8, marginTop: 8 },
-  headStacked: { flexDirection: 'column-reverse', alignItems: 'stretch', paddingRight: 20 },
-  mascotStacked: { alignSelf: 'center' },
-  headText: { flex: 1, gap: 4 },
-  title: { ...fonts.heavy(32, -0.8), color: ink.text },
-  lead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
-  leadText: { ...fonts.medium(17), color: ink.grey, flexShrink: 1 },
+  head: {
+    backgroundColor: peach,
+    borderBottomLeftRadius: 40,
+    borderBottomRightRadius: 40,
+    borderCurve: 'continuous',
+    paddingHorizontal: GUTTER,
+    paddingTop: 20,
+    paddingBottom: 32,
+    gap: 8,
+  },
+  title: { ...dawnType.title, color: colors.text },
+  lead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
+  leadText: { ...dawnType.meta, color: colors.text2, flexShrink: 1 },
 
-  cards: { marginTop: 20, gap: 12 },
-  cardBody: { padding: 20, gap: 12 },
+  cards: { marginTop: 8, paddingHorizontal: GUTTER },
+  cardBody: { paddingVertical: 20, gap: 14 },
   cardRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   cardRowStacked: { flexDirection: 'column-reverse', alignItems: 'flex-start' },
-  cardCopy: { flex: 1, alignSelf: 'stretch' },
+  cardCopy: { flex: 1, alignSelf: 'stretch', gap: 2 },
+  figure: { flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' },
+  number: { ...fonts.bold(48, -1), color: colors.text, fontVariant: ['tabular-nums'] },
+  unit: { ...dawnType.body, color: colors.text2 },
   goalRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  goalBar: { flex: 1 },
-  chip: { alignSelf: 'flex-start', marginTop: 6, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, backgroundColor: bitepal.well },
-  chipGain: { backgroundColor: derive(colors.good, (hex) => hex + '24') },
-  chipText: { ...fonts.bold(17), color: ink.text },
-  small: { ...fonts.regular(17), color: ink.grey },
+  goalBar: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.separator, overflow: 'hidden' },
+  goalFill: { height: 4, borderRadius: 2, backgroundColor: colors.accent },
+  chipText: { ...dawnType.bodyStrong, color: colors.text2 },
+  small: { ...dawnType.meta, color: colors.text2 },
   gain: { color: colors.good },
-  well: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: bitepal.well,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  body: { ...fonts.regular(17), color: ink.text },
-  rule: { height: StyleSheet.hairlineWidth, backgroundColor: ink.rule, marginBottom: 4 },
+  body: { ...dawnType.body, color: colors.text },
 
-  details: { gap: 16, paddingHorizontal: 16, paddingBottom: 18 },
+  details: { gap: 16, paddingBottom: 18 },
   legs: { gap: 4 },
   goalTag: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   barsHead: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', columnGap: 12 },
@@ -595,17 +581,17 @@ const styles = StyleSheet.create({
   },
   barCol: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
   bar: { alignSelf: 'stretch', maxWidth: 48, marginHorizontal: 'auto', borderRadius: 8, borderCurve: 'continuous' },
-  barValue: { ...fonts.medium(17), color: ink.grey, fontVariant: ['tabular-nums'] },
-  barValueLast: { ...fonts.bold(17), color: ink.text },
+  barValue: { ...fonts.medium(17), color: colors.text2, fontVariant: ['tabular-nums'] },
+  barValueLast: { ...fonts.bold(17), color: colors.text },
   barDates: { flexDirection: 'row', gap: 10, marginTop: 6 },
-  barDate: { flex: 1, ...fonts.regular(17), color: ink.grey, textAlign: 'center' },
+  barDate: { flex: 1, ...fonts.regular(15), color: colors.text2, textAlign: 'center' },
 
-  info: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 20, marginTop: 12 },
+  info: { marginTop: 8, marginHorizontal: GUTTER, gap: 16, paddingTop: 24, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.separator },
+  infoRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   infoStacked: { flexDirection: 'column', alignItems: 'flex-start' },
-  infoText: { flexGrow: 1, flexShrink: 1, gap: 2 },
-  infoTitle: { ...fonts.bold(19), color: ink.text },
+  infoTitle: { ...dawnType.bodyStrong, color: colors.text, flexShrink: 1 },
 
-  dock: { paddingHorizontal: SIDE, paddingTop: 12, gap: 4, backgroundColor: ink.canvas },
+  dock: { paddingHorizontal: GUTTER, paddingTop: 12, gap: 4, backgroundColor: colors.bg },
 
   overlay: {
     position: 'absolute',
@@ -613,8 +599,8 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: ink.canvas,
-    paddingHorizontal: SIDE,
+    backgroundColor: colors.bg,
+    paddingHorizontal: GUTTER,
   },
   shareWrap: { flex: 1, justifyContent: 'center' },
   shareCard: { padding: 24, gap: 4, borderRadius: 24, borderCurve: 'continuous', backgroundColor: colors.accent },

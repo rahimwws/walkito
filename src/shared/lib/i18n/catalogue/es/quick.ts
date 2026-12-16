@@ -6,7 +6,15 @@ export const QUICK_ES = {
   'quick.situations': 'Situaciones',
   'quick.bodyParts': 'Zonas',
   'quick.allMoves': 'Todos los ejercicios',
+  'quick.fromPlan': 'De tu plan',
+  'quick.otherMoves': 'Más ejercicios',
   'quick.showAll': 'Ver todo',
+  'quick.part.hip': 'Cadera',
+  'quick.part.shin': 'Espinilla',
+  'quick.part.knee': 'Rodilla',
+  'quick.exampleDose': 'Ejemplo: {dose}',
+  'quick.findSwap': '¿No puedes hacerlo? Busca otra opción',
+  'quick.alternative': 'Alternativa: {move}',
 
   'quick.flare.title': 'Me duele ahora',
   'quick.preRun.title': 'Antes de correr',
@@ -59,13 +67,7 @@ export const QUICK_ES = {
   'quick.morning.why':
     'Los primeros pasos del día suelen ser los más duros. Estirar la planta antes de levantarte le da un comienzo suave.',
   'quick.moves': { one: '{count} ejercicio', other: '{count} ejercicios' },
-  'quick.stepSeconds': { one: '{count} s', other: '{count} s' },
-  'quick.stepSwitch': {
-    one: '{count} s, cambia de pierna a la mitad',
-    other: '{count} s, cambia de pierna a la mitad',
-  },
-  'quick.startMinutes': {
-    one: 'Empezar · {count} min',
-    other: 'Empezar · {count} min',
-  },
+  'quick.minutesSeconds': '{minutes} min {seconds} s',
+  'quick.stepSwitch': '{duration}, cambia de lado a la mitad',
+  'quick.startDuration': 'Empezar · {duration}',
 };

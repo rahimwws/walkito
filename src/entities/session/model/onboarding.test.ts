@@ -83,10 +83,11 @@ describe('onboarding is reachable', () => {
     // One gate, inside the player, so none of the screens that open a session
     // can forget it.
     expect(player).toContain('useSessionsLocked()');
-    // The one exception is a routine marked free (the morning stretch). For
-    // somebody looking around after skipping the paywall, only Day 1 is open.
+    // The exceptions are a routine marked free (the morning stretch) and the
+    // routine open to everybody (the first steps). For somebody looking around
+    // after skipping the paywall, only Day 1 and those first steps are open.
     expect(player).toContain('useLookingAround()');
-    expect(player).toContain("const open = looking ? props.dayOne === true : !lapsedLock || props.free === true;");
+    expect(player).toContain("const open = looking ? props.dayOne === true || props.everyone === true : !lapsedLock || props.free === true || props.everyone === true;");
     expect(player).toMatch(/if \(open\) return <SessionRun/);
   });
 

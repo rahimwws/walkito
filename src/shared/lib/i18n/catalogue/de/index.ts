@@ -9,6 +9,8 @@ import { JOURNEY_DE } from './journey';
 import { ONBOARDING_DE } from './onboarding';
 import { PAGES_DE } from './pages';
 import { PROFILE_DE } from './profile';
+import { DAWN_PROGRESS_DE } from './dawn-progress';
+import { DAWN_OFFER_DE } from './dawn-offer';
 import { PROGRESS_DE } from './progress';
 import { QUICK_DE } from './quick';
 import { PLAYER_DE } from './player';
@@ -31,6 +33,25 @@ import { V3_B_DE } from './v3-b';
 import { V3_C_DE } from './v3-c';
 import { V3_D_DE } from './v3-d';
 import { OFFER3_DE } from './offer3';
+import { FIRST72_DE } from './first72';
+import { FIRST_RUN_DE } from './first-run';
+import { paymentCare } from './paymentCare';
+import { trialRecap } from './trialRecap';
+import { renewalAlert } from './renewalAlert';
+import { personalOffer } from './personalOffer';
+import { freeStart } from './freeStart';
+import { trialPath } from './trialPath';
+import { yourPlanCare } from './yourPlanCare';
+import { planAnswers } from './planAnswers';
+import { sampleCare } from './sampleCare';
+import { openingCare } from './openingCare';
+import { everydayCare } from './everydayCare';
+import { planHabit } from './planHabit';
+import { morningCare } from './morningCare';
+import { careWeek } from './careWeek';
+import { gentleCare } from './gentleCare';
+import { restCare } from './restCare';
+import { tomorrowCare } from './tomorrowCare';
 
 /**
  * Assembled from its domain files, then checked against English as a whole.
@@ -46,6 +67,8 @@ export const de: CatalogueFor<'de'> = {
   ...JOURNEY_DE,
   ...HOME_DE,
   ...PROGRESS_DE,
+  ...DAWN_OFFER_DE,
+  ...DAWN_PROGRESS_DE,
   ...QUICK_DE,
   ...PROFILE_DE,
   ...OFFER_DE,
@@ -72,4 +95,23 @@ export const de: CatalogueFor<'de'> = {
   ...V3_C_DE,
   ...V3_D_DE,
   ...OFFER3_DE,
+  ...FIRST72_DE,
+  ...FIRST_RUN_DE,
+  ...paymentCare,
+  ...trialRecap,
+  ...renewalAlert,
+  ...personalOffer,
+  ...freeStart,
+  ...trialPath,
+  ...yourPlanCare,
+  ...planAnswers,
+  ...sampleCare,
+  ...openingCare,
+  ...everydayCare,
+  ...planHabit,
+  ...morningCare,
+  ...careWeek,
+  ...gentleCare,
+  ...restCare,
+  ...tomorrowCare,
 };

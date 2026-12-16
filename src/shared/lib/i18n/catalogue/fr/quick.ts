@@ -6,7 +6,15 @@ export const QUICK_FR = {
   'quick.situations': 'Situations',
   'quick.bodyParts': 'Zones',
   'quick.allMoves': 'Tous les exercices',
+  'quick.fromPlan': 'De ton programme',
+  'quick.otherMoves': 'Autres exercices',
   'quick.showAll': 'Tout afficher',
+  'quick.part.hip': 'Hanche',
+  'quick.part.shin': 'Tibia',
+  'quick.part.knee': 'Genou',
+  'quick.exampleDose': 'Exemple : {dose}',
+  'quick.findSwap': 'Tu n’y arrives pas ? Trouve une alternative',
+  'quick.alternative': 'Autre possibilité : {move}',
 
   'quick.flare.title': 'J’ai mal maintenant',
   'quick.preRun.title': 'Avant une course',
@@ -60,13 +68,7 @@ export const QUICK_FR = {
   'quick.morning.why':
     'Les premiers pas de la journée sont souvent les plus durs. Étirer la voûte avant de te lever lui donne un départ en douceur.',
   'quick.moves': { one: '{count} exercice', other: '{count} exercices' },
-  'quick.stepSeconds': { one: '{count} s', other: '{count} s' },
-  'quick.stepSwitch': {
-    one: '{count} s, change de jambe à la moitié',
-    other: '{count} s, change de jambe à la moitié',
-  },
-  'quick.startMinutes': {
-    one: 'Commencer · {count} min',
-    other: 'Commencer · {count} min',
-  },
+  'quick.minutesSeconds': '{minutes} min {seconds} s',
+  'quick.stepSwitch': '{duration}, change de côté à mi-parcours',
+  'quick.startDuration': 'Commencer · {duration}',
 };

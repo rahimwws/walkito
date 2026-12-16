@@ -38,6 +38,8 @@ export const DONE_RU = {
   'sessionDone.easier': 'Сделать завтра полегче',
   'sessionDone.easierDone': 'Завтра начнём на шаг легче.',
   'sessionDone.tomorrowAt': 'Завтра в {time}',
+  'sessionDone.ask.remindAt': 'Напомнить завтра в {time}',
+  'sessionDone.ask.notSet': 'Напоминание не установлено.',
   'sessionDone.nextOn': 'Следующее занятие: {day}',
   'sessionDone.complete': 'Занятие завершено',
   'sessionDone.tileSetsA11y': {

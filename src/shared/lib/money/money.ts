@@ -22,6 +22,20 @@
  */
 export const PLACEHOLDER_CURRENCY = 'USD';
 
+export type StorePeriod = {
+  readonly unit: 'day' | 'week' | 'month' | 'year';
+  readonly count: number;
+};
+
+export function samePeriod(a: StorePeriod, b: StorePeriod): boolean {
+  const inMonths = (p: StorePeriod) => (p.unit === 'year' ? p.count * 12 : p.unit === 'month' ? p.count : null);
+  const inDays = (p: StorePeriod) => (p.unit === 'week' ? p.count * 7 : p.unit === 'day' ? p.count : null);
+  const ma = inMonths(a);
+  const mb = inMonths(b);
+  if (ma != null || mb != null) return ma === mb;
+  return inDays(a) === inDays(b);
+}
+
 /**
  * A price, formatted for the device.
  *

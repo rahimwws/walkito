@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import { adjustToday } from '@/entities/program/model/plan/today';
 import type { Goal } from '@/entities/program/model/plan/goals';
 import type { PlanDay, WeekPlan } from '@/entities/program/model/plan/week';
-import { CLIPS } from '@/shared/config/clip-manifest';
+import { PHOTOGRAPHED } from '@/shared/config/photos';
 import { LANGUAGES, translatorFor } from '@/shared/lib/i18n';
 import { en as EN } from '@/shared/lib/i18n/catalogue/en';
 
@@ -87,7 +87,7 @@ describe('the plan screen', () => {
       exercises: [{ id: 'heel_raise_hold', level: 2, dose: { sets: 3, holdSec: 20, perSide: false }, focus: true }],
     };
     const ctx = {
-      clips: new Set(Object.keys(CLIPS)),
+      clips: new Set([...PHOTOGRAPHED]),
       equipmentMissing: [],
       cantDo: new Set<string>(),
       painLast14: Array(14).fill(3),

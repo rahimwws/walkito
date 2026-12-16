@@ -1,0 +1,6812 @@
+{
+  "version": 1,
+  "viewBox": [
+    402,
+    301.5
+  ],
+  "mirrorRule": "Flip the entire stage once on opposite unilateral targets. No flip for both, none, unknown or null targets. Labels stay outside the flip.",
+  "exercises": {
+    "ankle_rocks": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.ankleRocks.step1",
+          "role": "start",
+          "art": "ankle_rocks-1",
+          "sha256": "5f2b1b12074bff5f137c4486a320d334a0da389ca7f751ed336325db60edc265",
+          "photoSha256": "dc92f58ed16f8573a3725ab36775c3e8320eeb220e1ab16f6d5b6114787d616e",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Left-facing profile: foreground thigh crosses the farther shorts and continues into the forward shin. Front heel is the planted contact.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "point",
+              "path": [
+                [
+                  157,
+                  60
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  70,
+                  284
+                ],
+                [
+                  113,
+                  284
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.ankleRocks.step2",
+          "role": "move",
+          "art": "ankle_rocks-2",
+          "sha256": "d650b8dd6b43093b81ffa66191882c1a55b181d0b9123889b8fcf4a8770cdbe5",
+          "photoSha256": "004eec828ec02b56211dde41ee0e07d2c18c68722d85f20969e783a83ccd37bc",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "medium",
+          "sideEvidence": "The hand still rests on the near/front knee; its lower leg occludes the far leg in the same left-facing setup.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "travel",
+          "marks": [
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  89,
+                  86
+                ],
+                [
+                  27,
+                  86
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  89,
+                  284
+                ],
+                [
+                  125,
+                  284
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "rig",
+            "frames": [
+              0,
+              15
+            ]
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.ankleRocks.step3",
+          "role": "end",
+          "art": "ankle_rocks-3",
+          "sha256": "357b124fdc4c2b7106549c05f55d4676afb7e7f901d777d7679454d78064f25f",
+          "photoSha256": "eee45182ee897c26cb9d3aff9362355a2615b4f7e4224c27bb0680bb879c6aaa",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "medium",
+          "sideEvidence": "The near left thigh crosses the far leg; the hand stays on the same forward knee. Unlike photo 3, the front knee reaches over the toes while the front heel stays planted. Mark the endpoint, not another push.",
+          "hadPhotoOverlay": true,
+          "mirror": "targetDiffers",
+          "phase": "end",
+          "marks": [
+            {
+              "kind": "point",
+              "path": [
+                [
+                  45,
+                  99
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  77,
+                  285
+                ],
+                [
+                  114,
+                  284
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": {
+        "file": "atlases/ankle_rocks.webp",
+        "sha256": "7c2d4d20788c08742c11330da9183378eba7cf555a982b00b23254dade9b9eab",
+        "cols": 4,
+        "rows": 4,
+        "tile": [
+          672,
+          504
+        ]
+      },
+      "pairAudit": {
+        "12": {
+          "verdict": "clean",
+          "changed": 0.068
+        },
+        "23": {
+          "verdict": "part",
+          "changed": 0.2011,
+          "method": "r2: max absolute RGB delta > 40, native resolution"
+        }
+      },
+      "thumbnail": [
+        0.33,
+        0.66,
+        1.48
+      ],
+      "sideRole": "leg"
+    },
+    "balance_pillow": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.balancePillow.step1",
+          "role": "start",
+          "art": "balance_pillow-1",
+          "sha256": "51fe8db2a88d7871478194558ad0e161440e11f332ad0525202475b6e8fb7719",
+          "photoSha256": "cef1bb7339e3744884b50b1100fb5ce6aa10761932d4db0f978e6a363dc03952",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "high",
+          "sideEvidence": "Front view: two separate feet depress the same pillow. Bilateral setup before either knee rises.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  253,
+                  215
+                ],
+                [
+                  331,
+                  215
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              292,
+              142
+            ],
+            "radius": 92,
+            "source": [
+              201,
+              248
+            ],
+            "zoom": 2.4,
+            "focus": [
+              201,
+              266
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            -64,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.balancePillow.step2",
+          "role": "move",
+          "art": "balance_pillow-2",
+          "sha256": "cb0d49217039787f6e212d715a670f4cc5559f6008ef6de0cbd80b3afc593ad0",
+          "photoSha256": "e9f4a6f29b0921cda0f962086aebf8d8547672513afa8990247043293a0be853",
+          "drawnSide": "left",
+          "originalSide": "right",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Unlike the release photo, the viewer-left foot lifts. The viewer-right shin runs down to the pillow: the subject supports on her left.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "lift",
+          "marks": [
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  229,
+                  168
+                ],
+                [
+                  229,
+                  112
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  297,
+                  215
+                ],
+                [
+                  329,
+                  215
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              292,
+              142
+            ],
+            "radius": 92,
+            "source": [
+              201,
+              248
+            ],
+            "zoom": 2.4,
+            "focus": [
+              209,
+              266
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            -64,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.balancePillow.step3",
+          "role": "hold",
+          "art": "balance_pillow-3",
+          "sha256": "c62c3bc5b7eb62782d27dbd0b6abad0a849cf3bacac66e68fd05f67fe199e88c",
+          "photoSha256": "a778bb1d85b1c42d06b5223fec9eef2be639c3fc1fbfe2398d535a0dcd048094",
+          "drawnSide": "left",
+          "originalSide": "right",
+          "sourceConfidence": "medium",
+          "sideEvidence": "The lifted right knee is higher on viewer-left. The left sole is still planted in the same pillow hollow on viewer-right, opposite the release photo.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "hold",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  297,
+                  215
+                ],
+                [
+                  329,
+                  215
+                ]
+              ]
+            },
+            {
+              "kind": "point",
+              "path": [
+                [
+                  309,
+                  161
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              292,
+              142
+            ],
+            "radius": 92,
+            "source": [
+              201,
+              248
+            ],
+            "zoom": 2.4,
+            "focus": [
+              209,
+              266
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            -64,
+            0,
+            402
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": null,
+      "pairAudit": {
+        "12": {
+          "verdict": "part",
+          "changed": 0.039
+        },
+        "23": {
+          "verdict": "clean",
+          "changed": 0.027
+        }
+      },
+      "thumbnail": [
+        0.5,
+        0.765,
+        2.1
+      ],
+      "sideRole": "support"
+    },
+    "band_inversion": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.bandInversion.step1",
+          "role": "start",
+          "art": "band_inversion-1",
+          "sha256": "26cc9beed02d74c9ebec8090a9a488a41e178e4252b13a384d008ed4f5601306",
+          "photoSha256": "f071066293551f62917ae2d8910998727b6474a99657caeb4394550df9f379bd",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "high",
+          "sideEvidence": "Front setup: the two separate soles have their big toes on the inside edges. Both heels rest on the floor and the same band crosses both soles. Neither foot has turned yet.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "point",
+              "path": [
+                [
+                  129,
+                  244
+                ]
+              ]
+            },
+            {
+              "kind": "point",
+              "path": [
+                [
+                  273,
+                  244
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  126,
+                  291
+                ],
+                [
+                  147,
+                  291
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  255,
+                  291
+                ],
+                [
+                  276,
+                  291
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.bandInversion.step2",
+          "role": "move",
+          "art": "band_inversion-2",
+          "sha256": "5846400f6b20466a39734a05ff24bd1025536fed19a680a5f021a269a7c2b728",
+          "photoSha256": "087b12227c6471a02a002a4da6e56f696d62d9c896d166a4aef1707ddf0d3f77",
+          "drawnSide": "right",
+          "originalSide": "right",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Front view: the viewer-left forefoot (her right) narrows and turns toward the stationary left sole. Both heels stay down; the band still crosses both forefeet and the right knee stays over the same line.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "turn",
+          "marks": [
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  39,
+                  87
+                ],
+                [
+                  36,
+                  40
+                ],
+                [
+                  91,
+                  40
+                ]
+              ]
+            },
+            {
+              "kind": "point",
+              "path": [
+                [
+                  167,
+                  211
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  130,
+                  292
+                ],
+                [
+                  150,
+                  292
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  254,
+                  292
+                ],
+                [
+                  275,
+                  292
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              77,
+              84
+            ],
+            "radius": 72,
+            "source": [
+              133,
+              214
+            ],
+            "zoom": 1.65,
+            "focus": [
+              120,
+              243
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.bandInversion.step3",
+          "role": "end",
+          "art": "band_inversion-3",
+          "sha256": "2916da5055b404ff586334a787f939371c6271ce4c7e3aeaffe471332080c5b6",
+          "photoSha256": "ae161e2ec9852e9bfc6352d98fef15e8935e34d1a091656458846565b9809285",
+          "drawnSide": "right",
+          "originalSide": "right",
+          "sourceConfidence": "medium",
+          "sideEvidence": "The viewer-left sole is now more edge-on and angled toward the other foot. The subject’s right knee stays aligned; both heels remain separate on the floor and the same loop spans both feet.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "end",
+          "marks": [
+            {
+              "kind": "point",
+              "path": [
+                [
+                  167,
+                  211
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  116,
+                  291
+                ],
+                [
+                  137,
+                  291
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  254,
+                  291
+                ],
+                [
+                  275,
+                  291
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              77,
+              84
+            ],
+            "radius": 72,
+            "source": [
+              131.2,
+              210
+            ],
+            "zoom": 1.65,
+            "focus": [
+              119,
+              239
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            1.8,
+            4,
+            402
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": null,
+      "pairAudit": {
+        "12": {
+          "verdict": "fail",
+          "changed": 0.361
+        },
+        "23": {
+          "verdict": "fail",
+          "changed": 0.198
+        }
+      },
+      "thumbnail": [
+        0.51,
+        0.66,
+        1.44
+      ],
+      "sideRole": "foot"
+    },
+    "barefoot_home": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.barefootHome.step1",
+          "role": "start",
+          "art": "barefoot_home-1",
+          "sha256": "fc16729c3ed0690f4c29fb096c4c8b60042940f41378a4ad7daaacfd4f6184d9",
+          "photoSha256": "4ebd7dfb5e4553b2e986ad80b18515f563e5c37c0adc6807ae2c92fc4e4ea104",
+          "drawnSide": "none",
+          "originalSide": "none",
+          "sourceConfidence": "high",
+          "sideEvidence": "Bilateral stance, no prescribed side.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  139,
+                  261
+                ],
+                [
+                  183,
+                  261
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  193,
+                  280
+                ],
+                [
+                  243,
+                  280
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.barefootHome.step2",
+          "role": "move",
+          "art": "barefoot_home-2",
+          "sha256": "bc59473fcd538b86483b7e5bfa13e3bbe246531af5eefacecb76cc209afb85c5",
+          "photoSha256": "27ccf88443a308ac3f34ae14589f68076b331d1268bb7bdc21c82363be1c0eca",
+          "drawnSide": "none",
+          "originalSide": "none",
+          "sourceConfidence": "high",
+          "sideEvidence": "Alternating walking sequence, not a unilateral prescription.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "step",
+          "marks": [
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  128,
+                  191
+                ],
+                [
+                  100,
+                  201
+                ],
+                [
+                  82,
+                  245
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  143,
+                  282
+                ],
+                [
+                  195,
+                  282
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.barefootHome.step3",
+          "role": "move",
+          "art": "barefoot_home-3",
+          "sha256": "19484e47f4f28ca7163aab77853e69d895b90aa8530e13bbb676b04f8a722eef",
+          "photoSha256": "7ac60a58b1dd2aeabc62f53fe4010576e6405c8133e08c208eeacb3a63ad1caf",
+          "drawnSide": "none",
+          "originalSide": "none",
+          "sourceConfidence": "high",
+          "sideEvidence": "Alternating gait, second contact.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "step",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  129,
+                  274
+                ],
+                [
+                  198,
+                  274
+                ]
+              ]
+            },
+            {
+              "kind": "point",
+              "path": [
+                [
+                  163,
+                  257
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": null,
+      "pairAudit": {
+        "12": {
+          "verdict": "part",
+          "changed": 0.13
+        },
+        "23": {
+          "verdict": "fail",
+          "changed": 0.168
+        }
+      },
+      "thumbnail": [
+        0.51,
+        0.76,
+        2.12
+      ],
+      "sideRole": "foot"
+    },
+    "big_toe_lift": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.bigToeLift.step1",
+          "role": "start",
+          "art": "big_toe_lift-1",
+          "sha256": "e6f79904b605bc86a672fa685d29dee703241921a329b0bfd1c8c9e367d9a425",
+          "photoSha256": "3554ffb48a7a161b79213ea11703bb96737a8ccbbfdaa56dfbd37991f66292da",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Five nail beds are distinct. In this left-pointing oblique view the broad hallux is on the upper, far edge; the four smaller toes descend towards the near edge. Left foot shown flat as a detail of the bilateral task.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  50,
+                  252
+                ],
+                [
+                  78,
+                  256
+                ],
+                [
+                  120,
+                  255
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  302,
+                  249
+                ],
+                [
+                  331,
+                  252
+                ],
+                [
+                  356,
+                  249
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              100,
+              94
+            ],
+            "radius": 86,
+            "source": [
+              77,
+              222
+            ],
+            "focus": [
+              65,
+              216
+            ],
+            "zoom": 1.4
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.bigToeLift.step2",
+          "role": "move",
+          "art": "big_toe_lift-2",
+          "sha256": "3d4813b9628bd7826d0b3e856c76166fd69e275b7b5ef9a44fbb89d07e58ddc6",
+          "photoSha256": "7c79b0edb49a3f3db0ad22a39618c5c3393d2ce0a58601a4b22a81d61a94ab82",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Same left foot: the far hallux starts to clear the floor, while four nearer toe pads, the ball and heel stay down. The release photo lifts the lesser toes; this drawing follows the cue instead.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "lift",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  50,
+                  252
+                ],
+                [
+                  78,
+                  256
+                ],
+                [
+                  120,
+                  255
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  302,
+                  249
+                ],
+                [
+                  331,
+                  252
+                ],
+                [
+                  356,
+                  249
+                ]
+              ]
+            },
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  57,
+                  68
+                ],
+                [
+                  57,
+                  33
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              100,
+              94
+            ],
+            "radius": 86,
+            "source": [
+              77,
+              221
+            ],
+            "focus": [
+              65,
+              213
+            ],
+            "zoom": 1.4
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.bigToeLift.step3",
+          "role": "end",
+          "art": "big_toe_lift-3",
+          "sha256": "f64c7f7f0812758540769d163874df3628417d419a1788f48e7192f7dfbefbe2",
+          "photoSha256": "1ef663621d314f3d5c11a4d5e07c9854cf17afa9bdd7a04f2be1c058deda6e56",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Same left foot and digit order. The wide hallux alone has a clear gap under it. Four separate lesser toe pads still contact the floor and the heel remains supported. The plan trains both feet together.",
+          "hadPhotoOverlay": true,
+          "mirror": "targetDiffers",
+          "phase": "hold",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  50,
+                  252
+                ],
+                [
+                  78,
+                  256
+                ],
+                [
+                  120,
+                  255
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  302,
+                  249
+                ],
+                [
+                  331,
+                  252
+                ],
+                [
+                  356,
+                  249
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              100,
+              94
+            ],
+            "radius": 86,
+            "source": [
+              77,
+              220
+            ],
+            "focus": [
+              65,
+              208
+            ],
+            "zoom": 1.4
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": null,
+      "pairAudit": {
+        "12": {
+          "verdict": "fail",
+          "changed": 0.117
+        },
+        "23": {
+          "verdict": "part",
+          "changed": 0.097
+        }
+      },
+      "thumbnail": [
+        0.51,
+        0.71,
+        1.05
+      ],
+      "sideRole": "foot"
+    },
+    "breathing_reset": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.breathingReset.step1",
+          "role": "start",
+          "art": "breathing_reset-1",
+          "sha256": "8de0a9e7c05ec165acb1bb80dfddfb90ddf33f71cc255e5c473eebac022fe049",
+          "photoSha256": "0685b03f6aab90c44f9e0bc588b8ff0c4bd92107cdc3f7136989ba83daf3b493",
+          "drawnSide": "none",
+          "originalSide": "none",
+          "sourceConfidence": "high",
+          "sideEvidence": "No target foot.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "point",
+              "path": [
+                [
+                  225,
+                  178
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.breathingReset.step2",
+          "role": "move",
+          "art": "breathing_reset-2",
+          "sha256": "2b7ddb341250d5097eab0dcc2b9440992050421764781215a35d444005eb64e4",
+          "photoSha256": "42cc45ef21fcc72cb38580c95b87f7218ad0f3ee7a55b5ae2c4f924696ec31c9",
+          "drawnSide": "none",
+          "originalSide": "none",
+          "sourceConfidence": "high",
+          "sideEvidence": "No target foot.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "inhale",
+          "marks": [
+            {
+              "kind": "point",
+              "path": [
+                [
+                  241,
+                  140
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.breathingReset.step3",
+          "role": "end",
+          "art": "breathing_reset-3",
+          "sha256": "732e13e42fd793f65af50cb50475f219fcb93ca3f5453a167e6bc2cbefea3335",
+          "photoSha256": "fffdb01a8fd09bfd894b86ea4b23b0660e19d9950b1761a13dedce8ab3f027a2",
+          "drawnSide": "none",
+          "originalSide": "none",
+          "sourceConfidence": "high",
+          "sideEvidence": "No target foot.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "exhale",
+          "marks": [
+            {
+              "kind": "feel",
+              "path": [
+                [
+                  255,
+                  89
+                ],
+                [
+                  270,
+                  85
+                ],
+                [
+                  283,
+                  95
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": null,
+      "pairAudit": {
+        "12": {
+          "verdict": "clean",
+          "changed": 0.013
+        },
+        "23": {
+          "verdict": "clean",
+          "changed": 0.015
+        }
+      },
+      "thumbnail": [
+        0.61,
+        0.4,
+        1.48
+      ],
+      "sideRole": "foot"
+    },
+    "calf_stretch_bent": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.calfStretchBent.step1",
+          "role": "start",
+          "art": "calf_stretch_bent-1",
+          "sha256": "c3fc212c536d2e27e4a43c76cafa0a6514f53e9bc928d2ff02ee35dd6d66aa3e",
+          "photoSha256": "0593712a848e0975d42379499bb4408e2e30da4d0ba560c841a5f9cee8537509",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "high",
+          "sideEvidence": "Both hands and both feet visible.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  112,
+                  30
+                ],
+                [
+                  112,
+                  59
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  212,
+                  295
+                ],
+                [
+                  255,
+                  295
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.calfStretchBent.step2",
+          "role": "move",
+          "art": "calf_stretch_bent-2",
+          "sha256": "0fdc14cdddd43cb4902c3585fc012eaaf2f96d95809a8a1007911754003d624d",
+          "photoSha256": "0f60ec61b36537c16385c0210816fccc0a4296935175c1aaac7795ae9cb2f6f8",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "high",
+          "sideEvidence": "Both knees bend toward the wall.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "bend",
+          "marks": [
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  172,
+                  179
+                ],
+                [
+                  138,
+                  188
+                ],
+                [
+                  130,
+                  224
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  197,
+                  295
+                ],
+                [
+                  224,
+                  295
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.calfStretchBent.step3",
+          "role": "hold",
+          "art": "calf_stretch_bent-3",
+          "sha256": "d612c644ee7dd2ba1b0b7bdeaa7dbd0d2994a0ffc912c2715cf7258c167f07cc",
+          "photoSha256": "40fc6d891d58757bed72179a23af8a0479125983032534cb1c31b3adcdde545c",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "high",
+          "sideEvidence": "Bilateral wall hold in profile. Both knees flex together, with the feet close and the visible heel flat. The far foot overlaps behind it.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "hold",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  298,
+                  243
+                ],
+                [
+                  344,
+                  243
+                ]
+              ]
+            },
+            {
+              "kind": "feel",
+              "path": [
+                [
+                  156,
+                  226
+                ],
+                [
+                  168,
+                  236
+                ],
+                [
+                  178,
+                  256
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              301,
+              175
+            ],
+            "radius": 88,
+            "source": [
+              234,
+              263
+            ],
+            "zoom": 2.25,
+            "focus": [
+              251,
+              280
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            -72,
+            0,
+            402
+          ],
+          "status": "ready",
+          "reason": "Bilateral picture and step cues. Keep unflipped even when the session supplies a side."
+        }
+      ],
+      "atlas": null,
+      "pairAudit": {
+        "12": {
+          "verdict": "clean",
+          "changed": 0.078
+        },
+        "23": {
+          "verdict": "clean",
+          "changed": 0.073
+        }
+      },
+      "thumbnail": [
+        0.57,
+        0.77,
+        2.26
+      ],
+      "sideRole": "leg"
+    },
+    "calf_stretch_straight": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.calfStretchStraight.step1",
+          "role": "start",
+          "art": "calf_stretch_straight-1",
+          "sha256": "6b5a501932341f8f25cb843571c520b95f6345bb6e63d83e5c5f19874595770d",
+          "photoSha256": "d2b5c84b1d7a1695bd491c7b154411b1a3ac3209acd0b86f133b4a17b8545a93",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Both feet are together under hips, hands on wall.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  88,
+                  25
+                ],
+                [
+                  88,
+                  59
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  174,
+                  295
+                ],
+                [
+                  211,
+                  295
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.calfStretchStraight.step2",
+          "role": "move",
+          "art": "calf_stretch_straight-2",
+          "sha256": "2999983ff65c7a3475190972b7fe05657d0fe3be47c94c67377b635bb8ff4e8e",
+          "photoSha256": "6a425f388ac65f5c1b46359f6b250e991fbadce99dfca77accbcb561cf31f61a",
+          "drawnSide": "left",
+          "originalSide": "right",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Facing left, the foreground shorts cross in front of the other thigh and lead to the rear leg. Its toes sit lower in the image than the planted front foot. The near left leg moves away from the wall.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "step",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  89,
+                  24
+                ],
+                [
+                  89,
+                  51
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  146,
+                  291
+                ],
+                [
+                  181,
+                  291
+                ]
+              ]
+            },
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  251,
+                  110
+                ],
+                [
+                  278,
+                  100
+                ],
+                [
+                  311,
+                  118
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              313,
+              99
+            ],
+            "radius": 78,
+            "source": [
+              235,
+              257
+            ],
+            "focus": [
+              252,
+              270
+            ],
+            "zoom": 1.74
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready",
+          "reason": "Step-back cue only. Heel still raised on entry; not the final heel-down stretch. Front contact differs from the setup, so use a cut, not a tracked motion."
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.calfStretchStraight.step3",
+          "role": "hold",
+          "art": "calf_stretch_straight-3",
+          "sha256": "06d837b76029758ff3883f1073c2b6b53c324f0a229bd16df0007ff7c46bcbc3",
+          "photoSha256": "103bf1540bc76977ae51fab72dfaa73c1aaea162ec71d796f1d02c3e12dc3dae",
+          "drawnSide": "left",
+          "originalSide": "right",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Left-facing profile as in step 2. The nearer thigh overlaps the bent front thigh and continues into the straight rear leg. Its left foot sits lower in the image, now with heel and forefoot both grounded.",
+          "hadPhotoOverlay": true,
+          "mirror": "targetDiffers",
+          "phase": "hold",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  89,
+                  28
+                ],
+                [
+                  89,
+                  55
+                ]
+              ]
+            },
+            {
+              "kind": "feel",
+              "path": [
+                [
+                  273,
+                  224
+                ],
+                [
+                  284,
+                  235
+                ],
+                [
+                  289,
+                  251
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  330,
+                  147
+                ],
+                [
+                  351,
+                  147
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              319,
+              86
+            ],
+            "radius": 78,
+            "source": [
+              289,
+              258
+            ],
+            "focus": [
+              301,
+              278
+            ],
+            "zoom": 1.8
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": null,
+      "pairAudit": {
+        "12": {
+          "verdict": "part",
+          "changed": 0.121
+        },
+        "23": {
+          "verdict": "clean",
+          "changed": 0.177
+        }
+      },
+      "thumbnail": [
+        0.5,
+        0.8,
+        2.42
+      ],
+      "sideRole": "leg"
+    },
+    "eyes_closed_stand": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.eyesClosedStand.step1",
+          "role": "start",
+          "art": "eyes_closed_stand-1",
+          "sha256": "090535ee49a3c6d17623ddd648eef413dd32eaef91caf5878477c4a37e2dcc55",
+          "photoSha256": "b0f6b99ef0e20cb1e5fd71d9a5cba8c7bdbc1097f102fb23adb2d1b74da6faa8",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "high",
+          "sideEvidence": "Both feet together under an upright torso, arms already crossed. Eyes open in this setup, before the close-eyes cue.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  248,
+                  296
+                ],
+                [
+                  282,
+                  296
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              109,
+              118
+            ],
+            "radius": 87,
+            "source": [
+              197,
+              54
+            ],
+            "zoom": 1.76,
+            "focus": [
+              170,
+              69
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            68,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.eyesClosedStand.step2",
+          "role": "hold",
+          "art": "eyes_closed_stand-2",
+          "sha256": "dbba46e3bf1764eac5c07ff671a18bafafd6dfa7b44821b07b25cef9a4d98a07",
+          "photoSha256": "dc1d526933099e7b0c11bc237885d9eddb0f1cf54b16574967b4db2ed65f0e7c",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "high",
+          "sideEvidence": "The same front stance and crossed arms stay fixed, with both eyelids closed as in the original face detail. Both feet still support.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "hold",
+          "marks": [
+            {
+              "kind": "point",
+              "path": [
+                [
+                  65,
+                  115
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              109,
+              118
+            ],
+            "radius": 87,
+            "source": [
+              197,
+              28
+            ],
+            "zoom": 3.6,
+            "focus": [
+              183,
+              27
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            68,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.eyesClosedStand.step3",
+          "role": "hold",
+          "art": "eyes_closed_stand-3",
+          "sha256": "3db12b3c5134f9a7c6f855c21577b6f955712990b7258e1d7d63040f6a76b088",
+          "photoSha256": "6e8c8d2499cb55acaa720f731a2336e684370d30127bd4ab78c4d29593ae5000",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "high",
+          "sideEvidence": "Both feet stay together on the floor beside the wall; neither is lifted or designated as the only support. Eyes stay shut.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "hold",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  60,
+                  225
+                ],
+                [
+                  158,
+                  225
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              109,
+              164
+            ],
+            "radius": 88,
+            "source": [
+              197,
+              275
+            ],
+            "zoom": 3.32,
+            "focus": [
+              190,
+              278
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            68,
+            0,
+            402
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": null,
+      "pairAudit": {
+        "12": {
+          "verdict": "fail",
+          "changed": 0.197
+        },
+        "23": {
+          "verdict": "fail",
+          "changed": 0.202
+        }
+      },
+      "thumbnail": [
+        0.49,
+        0.23,
+        2.17
+      ],
+      "sideRole": "foot"
+    },
+    "fascia_stretch": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.fasciaStretch.step1",
+          "role": "start",
+          "art": "fascia_stretch-1",
+          "sha256": "28571150636252a346311910c93c58b4e443819b8ae2e754dc42ef81d2379422",
+          "photoSha256": "659894d70742209ff246cca412f9251aa392f3ac1fe38ebabe5b7711d837a89f",
+          "drawnSide": "left",
+          "originalSide": "right",
+          "sourceConfidence": "low",
+          "sideEvidence": "Plantar view: rotate toes upright without reflection. Hallux on viewer-left means a left sole, opposite Gray 269 right plantar view.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  65,
+                  176
+                ],
+                [
+                  125,
+                  193
+                ]
+              ]
+            },
+            {
+              "kind": "point",
+              "path": [
+                [
+                  99,
+                  186
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready",
+          "label": [
+            "knee",
+            101,
+            241,
+            99,
+            186
+          ]
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.fasciaStretch.step2",
+          "role": "move",
+          "art": "fascia_stretch-2",
+          "sha256": "61451d9dd9bb47d547795e994c93fb89e15e8c45d3fb9429bd726bfaeab65385",
+          "photoSha256": "e7984b8cfb15daddb942464949f0590b513f81b307a614d12bbaa8d5870289af",
+          "drawnSide": "left",
+          "originalSide": "right",
+          "sourceConfidence": "low",
+          "sideEvidence": "Same sole. The hand hooks the superior hallux, still viewer-left when toes point up.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "grip",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  302,
+                  239
+                ],
+                [
+                  329,
+                  227
+                ],
+                [
+                  353,
+                  197
+                ]
+              ]
+            },
+            {
+              "kind": "point",
+              "path": [
+                [
+                  327,
+                  226
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready",
+          "label": [
+            "grip",
+            276,
+            266,
+            327,
+            226
+          ]
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.fasciaStretch.step3",
+          "role": "hold",
+          "art": "fascia_stretch-3",
+          "sha256": "41c2a09750b59c39160591a4c7d4046af4f9f7f5795972cb62b30c0afc1b2aaa",
+          "photoSha256": "225c3ebd84c788742c4658c58fa21a6e1a3eba1517e8548056ef8dec6ab783d4",
+          "drawnSide": "left",
+          "originalSide": "right",
+          "sourceConfidence": "low",
+          "sideEvidence": "Same heel-on-knee and thumb over superior hallux. Toe order and medial arch agree with #1 and #2.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "pull",
+          "marks": [
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  382,
+                  104
+                ],
+                [
+                  377,
+                  45
+                ],
+                [
+                  300,
+                  32
+                ]
+              ]
+            },
+            {
+              "kind": "feel",
+              "path": [
+                [
+                  90,
+                  145
+                ],
+                [
+                  158,
+                  113
+                ],
+                [
+                  242,
+                  145
+                ]
+              ]
+            },
+            {
+              "kind": "point",
+              "path": [
+                [
+                  159,
+                  130
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "rig",
+            "frames": [
+              0,
+              15
+            ]
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready",
+          "label": [
+            "arch",
+            144,
+            244,
+            159,
+            130
+          ]
+        }
+      ],
+      "atlas": {
+        "file": "atlases/fascia_stretch.webp",
+        "sha256": "654c07670cfe25ba83937a1661377656f1de6ff35d69898638e170f0ef7a6edf",
+        "cols": 4,
+        "rows": 4,
+        "tile": [
+          672,
+          504
+        ]
+      },
+      "pairAudit": {
+        "12": {
+          "verdict": "part",
+          "changed": 0.098
+        },
+        "23": {
+          "verdict": "part",
+          "changed": 0.104
+        }
+      },
+      "thumbnail": [
+        0.54,
+        0.53,
+        1.14
+      ],
+      "sideRole": "foot"
+    },
+    "foot_roll": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.footRoll.step1",
+          "role": "start",
+          "art": "foot_roll-1",
+          "sha256": "a1c49b93f7d154e5be7f92ca6aac7b4d5832c5fdca3f76dc3b55649e9e80b35c",
+          "photoSha256": "e6e85bbbd678c237006146c5355fa8c886a4792f9de6d093fe83d332f057fd73",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Left-facing profile: the near shin crosses in front of the planted leg to the left foot. The ball is under its arch; the back foot stays on the floor.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  216,
+                  227
+                ],
+                [
+                  241,
+                  227
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  105,
+                  141
+                ],
+                [
+                  132,
+                  141
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              98,
+              97
+            ],
+            "radius": 91,
+            "source": [
+              118,
+              230
+            ],
+            "zoom": 1.28,
+            "focus": [
+              133.6,
+              244.2
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            55,
+            0,
+            360
+          ],
+          "status": "ready",
+          "plainCrop": [
+            0.294,
+            0.763,
+            2.2
+          ]
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.footRoll.step2",
+          "role": "move",
+          "art": "foot_roll-2",
+          "sha256": "f2edc2740b9c31eb924b28a1da5a78c3fe163974306bf6b606b841005bb14a45",
+          "photoSha256": "479dee7929ece5ef711d6ced3d4687e46ef48c9489c1df2c444c47c3461a41c0",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "medium",
+          "sideEvidence": "The near left shin extends away from the chair. Unlike release photo 2, the ball now contacts the heel end of that sole, not the forefoot; the far foot stays planted.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "travel",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  216,
+                  227
+                ],
+                [
+                  241,
+                  227
+                ]
+              ]
+            },
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  99,
+                  66
+                ],
+                [
+                  39,
+                  66
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              98,
+              97
+            ],
+            "radius": 91,
+            "source": [
+              118,
+              230
+            ],
+            "zoom": 1.28,
+            "focus": [
+              116.5,
+              243.8
+            ],
+            "track": [
+              [
+                116.5,
+                243.8
+              ],
+              [
+                153.15,
+                244.65
+              ]
+            ]
+          },
+          "motion": {
+            "type": "rig",
+            "frames": [
+              7,
+              0
+            ]
+          },
+          "fit": [
+            55,
+            0,
+            360
+          ],
+          "status": "ready",
+          "plainCrop": [
+            0.294,
+            0.763,
+            2.2
+          ]
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.footRoll.step3",
+          "role": "end",
+          "art": "foot_roll-3",
+          "sha256": "09f2b770a2de360ecf7d68daca0ae1a11d2736c39f3a1dbf2ed46c095be95ea0",
+          "photoSha256": "6900451a5dc93bfea2ec2c4e0cb9856f121b092e42979bca65efc322e5b7867b",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "medium",
+          "sideEvidence": "The same near left heel returns toward the chair in front of the other toes. The ball contacts the forefoot of that near foot, not the planted right foot.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "return",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  216,
+                  227
+                ],
+                [
+                  241,
+                  227
+                ]
+              ]
+            },
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  47,
+                  66
+                ],
+                [
+                  112,
+                  66
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              98,
+              97
+            ],
+            "radius": 91,
+            "source": [
+              118,
+              230
+            ],
+            "zoom": 1.28,
+            "focus": [
+              133.6,
+              246.1
+            ],
+            "track": [
+              [
+                121,
+                245
+              ],
+              [
+                138,
+                246.1
+              ]
+            ]
+          },
+          "motion": {
+            "type": "rig",
+            "frames": [
+              0,
+              15
+            ]
+          },
+          "fit": [
+            55,
+            0,
+            360
+          ],
+          "status": "ready",
+          "plainCrop": [
+            0.294,
+            0.763,
+            2.2
+          ]
+        }
+      ],
+      "atlas": {
+        "file": "atlases/foot_roll.webp",
+        "sha256": "5ad20a47ef66ca8a9044f180410d04d970f5b9bd7165978d836c0117a5ba3bfa",
+        "cols": 4,
+        "rows": 4,
+        "tile": [
+          672,
+          504
+        ]
+      },
+      "pairAudit": {
+        "12": {
+          "verdict": "fail",
+          "changed": 0.309
+        },
+        "23": {
+          "verdict": "fail",
+          "changed": 0.27
+        }
+      },
+      "thumbnail": [
+        0.345,
+        0.767,
+        2.12
+      ],
+      "sideRole": "foot"
+    },
+    "heel_drop_straight": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.heelDropStraight.step1",
+          "role": "start",
+          "art": "heel_drop_straight-1",
+          "sha256": "00bc6a67b0888360ab668e5d4486304b29d8b81234c059972be59f8d1cdc11cc",
+          "photoSha256": "2b6db0c6ae5bc5f74c8a220b2c350419b7ce7d8655c72f52389020addc77c4e3",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "high",
+          "sideEvidence": "Left-facing profile: two overlapping toe lines are planted at the block edge. Both legs are straight and the raised heels project beyond the right edge, unlike the old centered support.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "lift",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  68,
+                  198
+                ],
+                [
+                  117,
+                  198
+                ]
+              ]
+            },
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  182,
+                  165
+                ],
+                [
+                  182,
+                  102
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              112,
+              137
+            ],
+            "radius": 100,
+            "source": [
+              216,
+              244
+            ],
+            "zoom": 3.6,
+            "focus": [
+              218,
+              247
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            70,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.heelDropStraight.step2",
+          "role": "move",
+          "art": "heel_drop_straight-2",
+          "sha256": "17e3b201a710202c368262c419e94a19f11482e56b598def0361954baad5d949",
+          "photoSha256": "3111b1ce96d71561eb41e9c1f0781603c97960e9d733c53a22453485aeb0cf95",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "low",
+          "sideEvidence": "The near straight shin crosses in front of the bent far leg in the same left-facing profile. The near left forefoot stays at the edge, heel still raised. The far foot is clear; mark the support, not a descent.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "transfer",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  69,
+                  198
+                ],
+                [
+                  117,
+                  198
+                ]
+              ]
+            },
+            {
+              "kind": "point",
+              "path": [
+                [
+                  284,
+                  181
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              112,
+              137
+            ],
+            "radius": 100,
+            "source": [
+              216,
+              244
+            ],
+            "zoom": 3.6,
+            "focus": [
+              218,
+              247
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            70,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.heelDropStraight.step3",
+          "role": "end",
+          "art": "heel_drop_straight-3",
+          "sha256": "2a2bbf425b3a8d3f05ddec4d5a458e9e5b0f1fec4d62110866c4a462ec443c74",
+          "photoSha256": "fb8c70bde7f8cff7904903f779253f61fe0689f7fe61827a4c5729639d0c86fc",
+          "drawnSide": "left",
+          "originalSide": "right",
+          "sourceConfidence": "low",
+          "sideEvidence": "Same left-facing profile as step 2, not the reversed close-up in the release photo. The near left shin stays straight in front of the bent far leg. The left forefoot stays on the block; its heel has descended past the top edge.",
+          "hadPhotoOverlay": true,
+          "mirror": "targetDiffers",
+          "phase": "lower",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  79,
+                  183
+                ],
+                [
+                  117,
+                  183
+                ]
+              ]
+            },
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  179,
+                  110
+                ],
+                [
+                  179,
+                  198
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              112,
+              137
+            ],
+            "radius": 100,
+            "source": [
+              206,
+              241
+            ],
+            "zoom": 3.1,
+            "focus": [
+              218,
+              253
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            82.9,
+            5.3,
+            402
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": null,
+      "pairAudit": {
+        "12": {
+          "verdict": "clean",
+          "changed": 0.044
+        },
+        "23": {
+          "verdict": "fail",
+          "changed": 0.304
+        }
+      },
+      "thumbnail": [
+        0.527,
+        0.815,
+        2.67
+      ],
+      "sideRole": "leg"
+    },
+    "heel_raise_double": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.heelRaiseDouble.step1",
+          "role": "start",
+          "art": "heel_raise_double-1",
+          "sha256": "3a21db07391df80b3e8002c50709a637d101f6fd041a62402c5d18b076ea46dc",
+          "photoSha256": "3cf13bfa310cd904b46ab1681218a98ea78e9a473aebef7c9ef16f8610921be1",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "high",
+          "sideEvidence": "Both heels on ground.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  254,
+                  218
+                ],
+                [
+                  331,
+                  218
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              293,
+              150
+            ],
+            "radius": 92,
+            "source": [
+              207,
+              258
+            ],
+            "zoom": 2.1,
+            "focus": [
+              209,
+              277
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            -73,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.heelRaiseDouble.step2",
+          "role": "move",
+          "art": "heel_raise_double-2",
+          "sha256": "ae6c3d8a2dcc8fba5feebd23aae10d544c28421adca4f176c9f415a21d0954bf",
+          "photoSha256": "977b1d9583f68316d1c5348304d93f0c53accfd1a974e6bdf5b228cce47e0aa5",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "high",
+          "sideEvidence": "Both forefeet stay grounded. The nearer heel clears the floor and the far sole inclines behind it, with its heel partly occluded. The palm remains on the original wall. The release photo is still flat; this accepted intermediate follows the cue, not the photo timing.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "lift",
+          "marks": [
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  363,
+                  189
+                ],
+                [
+                  363,
+                  134
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  258,
+                  211
+                ],
+                [
+                  297,
+                  211
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  230,
+                  187
+                ],
+                [
+                  251,
+                  187
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              293,
+              150
+            ],
+            "radius": 92,
+            "source": [
+              210,
+              264
+            ],
+            "zoom": 2.08,
+            "focus": [
+              226,
+              273
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            -73,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.heelRaiseDouble.step3",
+          "role": "end",
+          "art": "heel_raise_double-3",
+          "sha256": "5ba71636f9597e478b36ced7e6646ed3d1fae84f5f56281a71e716c53893ba68",
+          "photoSha256": "9af738126e7c16832341aff9ef04e0f2f06ad49b74aa6feef154671ad66cd497",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "high",
+          "sideEvidence": "Two elevated heels and forefoot contacts.",
+          "hadPhotoOverlay": true,
+          "mirror": "never",
+          "phase": "end",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  259,
+                  208
+                ],
+                [
+                  300,
+                  208
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              293,
+              150
+            ],
+            "radius": 92,
+            "source": [
+              202,
+              262
+            ],
+            "zoom": 2.18,
+            "focus": [
+              214,
+              263
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            -73,
+            0,
+            402
+          ],
+          "status": "ready",
+          "reason": "In #3 the hand loses the wall. Match setup in the next edit."
+        }
+      ],
+      "atlas": null,
+      "pairAudit": {
+        "12": {
+          "verdict": "clean",
+          "changed": 0.0021,
+          "method": "r2: max absolute RGB delta > 40, native resolution"
+        },
+        "23": {
+          "verdict": "part",
+          "changed": 0.0944,
+          "method": "r2: max absolute RGB delta > 40, native resolution"
+        }
+      },
+      "thumbnail": [
+        0.5,
+        0.79,
+        2.34
+      ],
+      "sideRole": "foot"
+    },
+    "heel_raise_hold": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.heelRaiseHold.step1",
+          "role": "start",
+          "art": "heel_raise_hold-1",
+          "sha256": "90706e531ccd7c5f16048a389a9806eaea1fd64c181c8a911b6b0f8ea6aab46a",
+          "photoSha256": "89a15c5e34722aa571a3d784ae893825d7937f70b770a2340f60d357b872f387",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "high",
+          "sideEvidence": "Both feet flat.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  100,
+                  284
+                ],
+                [
+                  186,
+                  284
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  89,
+                  258
+                ],
+                [
+                  132,
+                  258
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.heelRaiseHold.step2",
+          "role": "move",
+          "art": "heel_raise_hold-2",
+          "sha256": "4b94d186438dd213449b13a06b0d503e5c982dd85d53fcf5298cfee303fe32b9",
+          "photoSha256": "b780cb24c054f475e42a1c459db2a94a937081a68e4ab7d5069f3889f9d1d60c",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "high",
+          "sideEvidence": "Both heels rising.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "lift",
+          "marks": [
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  227,
+                  258
+                ],
+                [
+                  227,
+                  188
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  107,
+                  283
+                ],
+                [
+                  141,
+                  283
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "rig",
+            "frames": [
+              0,
+              15
+            ]
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.heelRaiseHold.step3",
+          "role": "hold",
+          "art": "heel_raise_hold-3",
+          "sha256": "4d5557898c07ba8bac43c5b1a12c58211da3b1b393647cc08e44897d282d167c",
+          "photoSha256": "5a3fb3518fa3d6e1c590453e6626522240eab6bd5b858dd09ed27a815d710013",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "high",
+          "sideEvidence": "Both forefeet supporting with heels elevated.",
+          "hadPhotoOverlay": true,
+          "mirror": "never",
+          "phase": "hold",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  136,
+                  288
+                ],
+                [
+                  170,
+                  288
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  98,
+                  265
+                ],
+                [
+                  122,
+                  265
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": {
+        "file": "atlases/heel_raise_hold.webp",
+        "sha256": "b3adc9e6ff4eb754131d93c28d2ea7e40cdbf21137b5a635370bdf857a6e4354",
+        "cols": 4,
+        "rows": 4,
+        "tile": [
+          672,
+          504
+        ]
+      },
+      "pairAudit": {
+        "12": {
+          "verdict": "clean",
+          "changed": 0.093
+        },
+        "23": {
+          "verdict": "clean",
+          "changed": 0.088
+        }
+      },
+      "thumbnail": [
+        0.38,
+        0.76,
+        1.6
+      ],
+      "sideRole": "foot"
+    },
+    "heel_raise_plain": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.heelRaisePlain.step1",
+          "role": "start",
+          "art": "heel_raise_plain-1",
+          "sha256": "3d58f6f50b3075bffa365b8637c738a70290d0c0ac4590b1f0834514cd60382d",
+          "photoSha256": "018132b14ee487c626bad83d33f8af9082a885f3bbb95bdf7ccbfbbbe0a8ac08",
+          "drawnSide": "right",
+          "originalSide": "right",
+          "sourceConfidence": "low",
+          "sideEvidence": "Right-facing profile: the near straight shin is in front of the flexed far leg and reaches the floor. This is the anatomical right support.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  72,
+                  207
+                ],
+                [
+                  167,
+                  207
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  382,
+                  54
+                ],
+                [
+                  382,
+                  83
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              111,
+              143
+            ],
+            "radius": 99,
+            "source": [
+              205,
+              266
+            ],
+            "zoom": 2.54,
+            "focus": [
+              194,
+              279
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            92,
+            16,
+            375
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.heelRaisePlain.step2",
+          "role": "move",
+          "art": "heel_raise_plain-2",
+          "sha256": "f0547ebf2edab836ac5bb9145bd0aa71a90a5aacefb6ca6e7a1f18bc4727e9ca",
+          "photoSha256": "8146daf4433338d258f3a465a6b7cc609b36b4a9e37fcc00eed3ceb1cdb85105",
+          "drawnSide": "right",
+          "originalSide": "right",
+          "sourceConfidence": "low",
+          "sideEvidence": "Near/right knee and shin still occlude the raised rear leg. Near forefoot stays on the floor.",
+          "hadPhotoOverlay": true,
+          "mirror": "targetDiffers",
+          "phase": "lift",
+          "marks": [
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  46,
+                  184
+                ],
+                [
+                  46,
+                  118
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  133,
+                  207
+                ],
+                [
+                  163,
+                  207
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  382,
+                  54
+                ],
+                [
+                  382,
+                  83
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              111,
+              143
+            ],
+            "radius": 99,
+            "source": [
+              205,
+              266
+            ],
+            "zoom": 2.54,
+            "focus": [
+              194,
+              274
+            ],
+            "track": [
+              [
+                193,
+                284
+              ],
+              [
+                200,
+                270
+              ]
+            ]
+          },
+          "motion": {
+            "type": "rig",
+            "frames": [
+              0,
+              15
+            ]
+          },
+          "fit": [
+            92,
+            16,
+            375
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.heelRaisePlain.step3",
+          "role": "hold",
+          "art": "heel_raise_plain-3",
+          "sha256": "a74d293e6fca004de5c739a7695c21d4c42beca971265af5a1e2a8f2c2df36fe",
+          "photoSha256": "a874d7bf130bbac3d79ea99f3060e286ceef157c09111d9dde9e096efa5b2d86",
+          "drawnSide": "right",
+          "originalSide": "right",
+          "sourceConfidence": "low",
+          "sideEvidence": "Bent free leg remains behind the near shin; working right heel lifts above the same planted forefoot.",
+          "hadPhotoOverlay": true,
+          "mirror": "targetDiffers",
+          "phase": "lower",
+          "marks": [
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  46,
+                  118
+                ],
+                [
+                  46,
+                  184
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  133,
+                  207
+                ],
+                [
+                  163,
+                  207
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  382,
+                  54
+                ],
+                [
+                  382,
+                  83
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              111,
+              143
+            ],
+            "radius": 99,
+            "source": [
+              205,
+              266
+            ],
+            "zoom": 2.54,
+            "focus": [
+              194,
+              274
+            ],
+            "track": [
+              [
+                193,
+                284
+              ],
+              [
+                200,
+                270
+              ]
+            ]
+          },
+          "motion": {
+            "type": "rig",
+            "frames": [
+              15,
+              0
+            ]
+          },
+          "fit": [
+            92,
+            16,
+            375
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": {
+        "file": "atlases/heel_raise_plain.webp",
+        "sha256": "72bde7cd7e18a596f38643355ed9d2e945c9d1425a86c107ea374a6b4ce576ec",
+        "cols": 4,
+        "rows": 4,
+        "tile": [
+          672,
+          504
+        ]
+      },
+      "pairAudit": {
+        "12": {
+          "verdict": "clean",
+          "changed": 0.014
+        },
+        "23": {
+          "verdict": "clean",
+          "changed": 0.015
+        }
+      },
+      "thumbnail": [
+        0.46,
+        0.79,
+        2.12
+      ],
+      "sideRole": "foot"
+    },
+    "heel_raise_seated": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.heelRaiseSeated.step1",
+          "role": "start",
+          "art": "heel_raise_seated-1",
+          "sha256": "a45e5f8fcb5910ec9f98ace1fdea5a77c7db63fe045a4eee03258c69cdc10f25",
+          "photoSha256": "12bb79993775ad398b635463529039442d7357f7ac8522802155e6cc02f51e30",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "high",
+          "sideEvidence": "Both feet flat; seated.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  72,
+                  194
+                ],
+                [
+                  161,
+                  194
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  33,
+                  171
+                ],
+                [
+                  78,
+                  171
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              101,
+              139
+            ],
+            "radius": 90,
+            "source": [
+              154,
+              243
+            ],
+            "zoom": 1.41,
+            "focus": [
+              165,
+              267
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            111,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.heelRaiseSeated.step2",
+          "role": "move",
+          "art": "heel_raise_seated-2",
+          "sha256": "46591af0c8b32eeca97c8127561fde0594ce9e002facf09b531eabf0f3b88593",
+          "photoSha256": "ec91a0c3b4e6c4e79412b3ad8400d27a53cba461a2394027dced71b0cc762402",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "high",
+          "sideEvidence": "Both heels clear the floor and both forefeet remain in contact. The seated figure keeps each hand on its knee and the chair stays fixed. The foot placement shifts back slightly from setup as it does in the photo; use a cut, not a continuous rig.",
+          "hadPhotoOverlay": true,
+          "mirror": "never",
+          "phase": "lift",
+          "marks": [
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  170,
+                  170
+                ],
+                [
+                  170,
+                  116
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  83,
+                  204
+                ],
+                [
+                  119,
+                  204
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  34,
+                  183
+                ],
+                [
+                  59,
+                  183
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              101,
+              139
+            ],
+            "radius": 90,
+            "source": [
+              164,
+              245
+            ],
+            "zoom": 1.5,
+            "focus": [
+              192,
+              252
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            111,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.heelRaiseSeated.step3",
+          "role": "end",
+          "art": "heel_raise_seated-3",
+          "sha256": "e8f1dc1b4860365221cee359d2b37447de76f0d5067a0792f26112f0986d2e5c",
+          "photoSha256": "eb8fff22b9bcee38dcaef97aa352f241ad0c57082587eac2186263eb3434f7cf",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "high",
+          "sideEvidence": "Both heels finish slightly higher than step 2, with both forefeet on the floor, hands on the knees and the same chair. Highlight the two forefoot contacts without a moving arrow.",
+          "hadPhotoOverlay": true,
+          "mirror": "never",
+          "phase": "end",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  84,
+                  203
+                ],
+                [
+                  120,
+                  203
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  35,
+                  184
+                ],
+                [
+                  60,
+                  184
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              101,
+              139
+            ],
+            "radius": 90,
+            "source": [
+              164,
+              245
+            ],
+            "zoom": 1.5,
+            "focus": [
+              172,
+              273
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            111,
+            0,
+            402
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": null,
+      "pairAudit": {
+        "12": {
+          "verdict": "part",
+          "changed": 0.0114,
+          "method": "r2: max absolute RGB delta > 40, native resolution"
+        },
+        "23": {
+          "verdict": "clean",
+          "changed": 0.0048,
+          "method": "r2: max absolute RGB delta > 40, native resolution"
+        }
+      },
+      "thumbnail": [
+        0.4,
+        0.77,
+        2.1
+      ],
+      "sideRole": "foot"
+    },
+    "heel_raise_towel": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.heelRaiseTowel.step1",
+          "role": "start",
+          "art": "heel_raise_towel-1",
+          "sha256": "4f5d53c5c0f7888d718f7888e1249db7e1416a3114506eb6aeab83761370d513",
+          "photoSha256": "4e425be0729fd1a75e57c549444f2c7d9122a670c0833523a43c35d57bab75f4",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "low",
+          "sideEvidence": "Left-pointing profile. The toes nearest camera are smaller and the outer ankle is visible, consistent with lateral view of a left foot.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  116,
+                  217
+                ],
+                [
+                  157,
+                  217
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  228,
+                  268
+                ],
+                [
+                  274,
+                  268
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.heelRaiseTowel.step2",
+          "role": "move",
+          "art": "heel_raise_towel-2",
+          "sha256": "4ac4967d2e3233bdba8999ea67348c38ef72699fa806deb923ccfaf202cbfea8",
+          "photoSha256": "3a8b928c965b97e692143b996043124a80beef23285d5a37b8c4e63b9ef3ff9c",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "low",
+          "sideEvidence": "Same lateral ankle and outside toes; rolled towel under the forefoot. No change of viewing side.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "lift",
+          "marks": [
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  320,
+                  233
+                ],
+                [
+                  320,
+                  144
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  115,
+                  217
+                ],
+                [
+                  160,
+                  217
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "rig",
+            "frames": [
+              0,
+              15
+            ]
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.heelRaiseTowel.step3",
+          "role": "end",
+          "art": "heel_raise_towel-3",
+          "sha256": "62663537d3974d60cae3f62b08493807323999412694ed5a9af9e49adadfc396",
+          "photoSha256": "a3525846e93c0721c428bd2e56bd0a3d56a02f6614d23a16230c836c1fed15a4",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "low",
+          "sideEvidence": "Little toes still visible on the near edge of the roll. Same left-facing external view, heel well above roll.",
+          "hadPhotoOverlay": true,
+          "mirror": "targetDiffers",
+          "phase": "lower",
+          "marks": [
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  320,
+                  142
+                ],
+                [
+                  320,
+                  233
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  115,
+                  216
+                ],
+                [
+                  160,
+                  216
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "rig",
+            "frames": [
+              15,
+              0
+            ]
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": {
+        "file": "atlases/heel_raise_towel.webp",
+        "sha256": "96693e88804003088cc5e4d9a79527b43d3219036039d4a269ed37c650cfcb8c",
+        "cols": 4,
+        "rows": 4,
+        "tile": [
+          672,
+          504
+        ]
+      },
+      "pairAudit": {
+        "12": {
+          "verdict": "clean",
+          "changed": 0.056
+        },
+        "23": {
+          "verdict": "part",
+          "changed": 0.213
+        }
+      },
+      "thumbnail": [
+        0.5,
+        0.72,
+        1.55
+      ],
+      "sideRole": "foot"
+    },
+    "heel_toe_walk": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.heelToeWalk.step1",
+          "role": "start",
+          "art": "heel_toe_walk-1",
+          "sha256": "7f7b83b9362fa3709f8a503d26eb9b3192ffffb3edd645964f060a95c4fdc85e",
+          "photoSha256": "c26c0b958df97b63985c97d4848ecd41c9d1318f570d7974f4676258fdff1f3b",
+          "drawnSide": "none",
+          "originalSide": "none",
+          "sourceConfidence": "high",
+          "sideEvidence": "Gait, heel contact.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "land",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  119,
+                  269
+                ],
+                [
+                  154,
+                  269
+                ]
+              ]
+            },
+            {
+              "kind": "point",
+              "path": [
+                [
+                  143,
+                  253
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.heelToeWalk.step2",
+          "role": "move",
+          "art": "heel_toe_walk-2",
+          "sha256": "032ce5e5a184ec27e606d0ac1ba46761c5d40bcb6e016db69175661624af02b0",
+          "photoSha256": "d8536d30875362631a529ffb735f3ff62085563e0255529b05b4ad9ed150ab95",
+          "drawnSide": "none",
+          "originalSide": "none",
+          "sourceConfidence": "high",
+          "sideEvidence": "Gait, same front foot.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "transfer",
+          "marks": [
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  134,
+                  206
+                ],
+                [
+                  90,
+                  194
+                ],
+                [
+                  67,
+                  226
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  120,
+                  268
+                ],
+                [
+                  154,
+                  268
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "rig",
+            "frames": [
+              0,
+              15
+            ]
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.heelToeWalk.step3",
+          "role": "end",
+          "art": "heel_toe_walk-3",
+          "sha256": "a3a29fa55511bcb4131f87548040961fdcf0172e87c8ca47c1dde5f9667798f2",
+          "photoSha256": "3d8c7e72142873101c486eb1e1b516da40b7e05378256329575ae1d9eeeee522",
+          "drawnSide": "none",
+          "originalSide": "none",
+          "sourceConfidence": "high",
+          "sideEvidence": "Gait, rear heel now lifting.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "lift",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  83,
+                  270
+                ],
+                [
+                  164,
+                  270
+                ]
+              ]
+            },
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  365,
+                  228
+                ],
+                [
+                  365,
+                  166
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": {
+        "file": "atlases/heel_toe_walk.webp",
+        "sha256": "3b674ed5aa4767252f90524d3a350fbd868e2125b8d88ee8207549e46b6f0391",
+        "cols": 4,
+        "rows": 4,
+        "tile": [
+          672,
+          504
+        ]
+      },
+      "pairAudit": {
+        "12": {
+          "verdict": "clean",
+          "changed": 0.035
+        },
+        "23": {
+          "verdict": "clean",
+          "changed": 0.103
+        }
+      },
+      "thumbnail": [
+        0.51,
+        0.68,
+        1.22
+      ],
+      "sideRole": "foot"
+    },
+    "hip_abduction": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.hipAbduction.step1",
+          "role": "start",
+          "art": "hip_abduction-1",
+          "sha256": "0fb813311fc68afa6cfbcdf5335495405c8fe943a191dd346c0a58018cff7ed2",
+          "photoSha256": "5db8afd91c6eb9497bff7140bb3af93253120517df6af1541fab6154d3a988c6",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Front of torso visible with head at screen left. Mentally rotate upright; upper side becomes viewer-right, subject left.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  297,
+                  208
+                ],
+                [
+                  368,
+                  208
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.hipAbduction.step2",
+          "role": "move",
+          "art": "hip_abduction-2",
+          "sha256": "cd92982f521728328ff1f43661f4461e8d9364e531381a6e8eab3531b7495eac",
+          "photoSha256": "f732bf383c4f56cad55628c73e7dcd22e4e18297b3c9f955bc5c548561bb566e",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Top thigh separates from lower thigh while the same lower elbow and right hip remain on the mat. Top leg is left.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "lift",
+          "marks": [
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  368,
+                  143
+                ],
+                [
+                  389,
+                  60
+                ],
+                [
+                  332,
+                  28
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  283,
+                  208
+                ],
+                [
+                  361,
+                  208
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "rig",
+            "frames": [
+              0,
+              15
+            ]
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.hipAbduction.step3",
+          "role": "end",
+          "art": "hip_abduction-3",
+          "sha256": "ce510f87a4b8d532d37418a17ce194a3e8d62800619fee54054f7d6ca268f873",
+          "photoSha256": "ae5eaa505997a81ab80d6afff4f0ce97867c58ecfb56fa090cdee8d1ed1e2dc9",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Same top left leg, continuous from hip through toes. No change to supporting side.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "lower",
+          "marks": [
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  340,
+                  47
+                ],
+                [
+                  386,
+                  87
+                ],
+                [
+                  373,
+                  146
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  287,
+                  208
+                ],
+                [
+                  363,
+                  208
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "rig",
+            "frames": [
+              15,
+              0
+            ]
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": {
+        "file": "atlases/hip_abduction.webp",
+        "sha256": "42aecb0b74bcf1359e60f86cacffa5935699b86eedaf934f3c9155f1b4072e19",
+        "cols": 4,
+        "rows": 4,
+        "tile": [
+          672,
+          504
+        ]
+      },
+      "pairAudit": {
+        "12": {
+          "verdict": "part",
+          "changed": 0.068
+        },
+        "23": {
+          "verdict": "clean",
+          "changed": 0.041
+        }
+      },
+      "thumbnail": [
+        0.51,
+        0.55,
+        1.04
+      ],
+      "sideRole": "leg"
+    },
+    "knee_to_wall": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.kneeToWall.step1",
+          "role": "start",
+          "art": "knee_to_wall-1",
+          "sha256": "fb73e45ced9b266923482ad6f99e20f83c66827b08cbac6f8a63c04e8a0928e8",
+          "photoSha256": "bc3348932431d08dd827b35124b18b027e57706e92f67b475d4028107eecedba",
+          "drawnSide": "right",
+          "originalSide": "right",
+          "sourceConfidence": "low",
+          "sideEvidence": "Right-facing profile: near forward thigh sits in front of far thigh. Near/right leg bears the planted front foot.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  115,
+                  279
+                ],
+                [
+                  161,
+                  279
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  239,
+                  281
+                ],
+                [
+                  281,
+                  281
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.kneeToWall.step2",
+          "role": "move",
+          "art": "knee_to_wall-2",
+          "sha256": "81aca5c0d251fe3ccb136d54cb52f4ec9fe6fdbbc5c290af85ed69df35b4374c",
+          "photoSha256": "1245ae9ea9741af3fc74e9b4069671359d7320a65688cad36ac7b36c407ac417",
+          "drawnSide": "right",
+          "originalSide": "right",
+          "sourceConfidence": "low",
+          "sideEvidence": "The same near shorts hem and shin lead to the front heel; far knee remains on mat.",
+          "hadPhotoOverlay": true,
+          "mirror": "targetDiffers",
+          "phase": "travel",
+          "marks": [
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  204,
+                  181
+                ],
+                [
+                  268,
+                  181
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  231,
+                  282
+                ],
+                [
+                  252,
+                  282
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "rig",
+            "frames": [
+              0,
+              15
+            ]
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.kneeToWall.step3",
+          "role": "end",
+          "art": "knee_to_wall-3",
+          "sha256": "7224f3e0653cd763dc9dcea670aa39df7150ac0fb34adebf25cf6948da1e37a8",
+          "photoSha256": "8f2e94e4d89d3f1d282ceda5138cfc7b6468bb9426d9c60890c678794b56f9b4",
+          "drawnSide": "right",
+          "originalSide": "right",
+          "sourceConfidence": "low",
+          "sideEvidence": "Near right knee advances over its own foot; other shin stays behind on the mat.",
+          "hadPhotoOverlay": true,
+          "mirror": "targetDiffers",
+          "phase": "end",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  231,
+                  282
+                ],
+                [
+                  254,
+                  282
+                ]
+              ]
+            },
+            {
+              "kind": "point",
+              "path": [
+                [
+                  272,
+                  188
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": {
+        "file": "atlases/knee_to_wall.webp",
+        "sha256": "00c3f2bb2894d92b65fd6dd3a0683873ba2387ba0d0dbf0d9503eda022a3b1d7",
+        "cols": 4,
+        "rows": 4,
+        "tile": [
+          672,
+          504
+        ]
+      },
+      "pairAudit": {
+        "12": {
+          "verdict": "clean",
+          "changed": 0.062
+        },
+        "23": {
+          "verdict": "clean",
+          "changed": 0.118
+        }
+      },
+      "thumbnail": [
+        0.58,
+        0.69,
+        1.66
+      ],
+      "sideRole": "leg"
+    },
+    "pogo_hops": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.pogoHops.step1",
+          "role": "start",
+          "art": "pogo_hops-1",
+          "sha256": "467f83367d70db918c3cf7b4f5721c78e448f9001bd57858bca87f112e87bb50",
+          "photoSha256": "7bae2f9fca4394738e3f9c62659b78906e42315f84ec196092337bcbb5dba27a",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "high",
+          "sideEvidence": "Frontal upright stance with both hands at the waist. Both forefeet share a floor line, on opposite sides of the center of the shadow.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  52,
+                  212
+                ],
+                [
+                  73,
+                  212
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  139,
+                  212
+                ],
+                [
+                  160,
+                  212
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              106,
+              141
+            ],
+            "radius": 98,
+            "source": [
+              201,
+              263
+            ],
+            "zoom": 2.56,
+            "focus": [
+              201,
+              286
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            67,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.pogoHops.step2",
+          "role": "move",
+          "art": "pogo_hops-2",
+          "sha256": "34130b853a01829e0012a806cffb03246690903db4b02d5c10c0a307d0125c18",
+          "photoSha256": "d9897c18e2bb37b87e33ecd82cd37b6eb31fd1a5dce26fdf803494fc8f93cf0a",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "high",
+          "sideEvidence": "Frontal bilateral preparation. Both forefeet remain grounded, with slight symmetric knee softening instead of the one-foot lift in the old photo. Mark both ankles, not an airborne phase or a prescribed angle.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "bend",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  51,
+                  212
+                ],
+                [
+                  73,
+                  212
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  139,
+                  212
+                ],
+                [
+                  161,
+                  212
+                ]
+              ]
+            },
+            {
+              "kind": "point",
+              "path": [
+                [
+                  61,
+                  149
+                ]
+              ]
+            },
+            {
+              "kind": "point",
+              "path": [
+                [
+                  151,
+                  149
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              106,
+              141
+            ],
+            "radius": 98,
+            "source": [
+              201,
+              263
+            ],
+            "zoom": 2.56,
+            "focus": [
+              201,
+              286
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            67,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.pogoHops.step3",
+          "role": "end",
+          "art": "pogo_hops-3",
+          "sha256": "c91d8ceb652fd68c6827582c196166d9b2ff0de116703cca3ef031833b376163",
+          "photoSha256": "a6862da9ca23172c0f4fc63dd2e217c3b3e306c7612dc44bef20117aaa54b8fb",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "high",
+          "sideEvidence": "Frontal bilateral hop with hands on hips. Both forefeet point down at the same height with clear air above a separate shadow. The accepted drawing, unlike the asymmetric photo, shows a simultaneous hop rather than a step.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "hop",
+          "marks": [
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  106,
+                  169
+                ],
+                [
+                  106,
+                  111
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              106,
+              141
+            ],
+            "radius": 98,
+            "source": [
+              200,
+              262
+            ],
+            "zoom": 2.65,
+            "focus": [
+              200,
+              267
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            62,
+            -9.5,
+            415
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": null,
+      "pairAudit": {
+        "12": {
+          "verdict": "clean",
+          "changed": 0.015
+        },
+        "23": {
+          "verdict": "clean",
+          "changed": 0.062
+        }
+      },
+      "thumbnail": [
+        0.5,
+        0.787,
+        2.31
+      ],
+      "sideRole": "foot"
+    },
+    "retest_calf_raise": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.retestCalfRaise.step1",
+          "role": "start",
+          "art": "retest_calf_raise-1",
+          "sha256": "e4d4bb24af749a002bb11e12b0e533be6bbdab98f2d278a32957eb4777e859f2",
+          "photoSha256": "85fc7dcd402a507ba6dd2584d84cf1bf0ca3be1a0b4afc444665bac317d8fb8c",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "low",
+          "sideEvidence": "Left-facing profile: the foreground straight left leg overlaps the bent right leg. The left sole is flat. The far fingertips touch the wall; arm position does not identify the loaded side.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  115,
+                  49
+                ],
+                [
+                  115,
+                  68
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  42,
+                  230
+                ],
+                [
+                  119,
+                  228
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              90,
+              174
+            ],
+            "radius": 83,
+            "source": [
+              204,
+              267
+            ],
+            "zoom": 2.65,
+            "focus": [
+              207,
+              279
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.retestCalfRaise.step2",
+          "role": "move",
+          "art": "retest_calf_raise-2",
+          "sha256": "085fb53b4edd5121508fb7f88ffe521adb2c218edc86214332fc3d321feb8ff4",
+          "photoSha256": "68b1f00e34127c396f897097f6db7dba1710104dda0352935f028fbdf6f43249",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "low",
+          "sideEvidence": "The near left shin still crosses in front of the bent right leg. Only the left forefoot is planted; the left heel has lifted. The free foot remains behind, clear of the floor.",
+          "hadPhotoOverlay": true,
+          "mirror": "targetDiffers",
+          "phase": "lift",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  115,
+                  49
+                ],
+                [
+                  115,
+                  68
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  51,
+                  230
+                ],
+                [
+                  80,
+                  230
+                ]
+              ]
+            },
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  145,
+                  186
+                ],
+                [
+                  145,
+                  133
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              90,
+              174
+            ],
+            "radius": 83,
+            "source": [
+              204,
+              267
+            ],
+            "zoom": 2.65,
+            "focus": [
+              214,
+              268
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.retestCalfRaise.step3",
+          "role": "hold",
+          "art": "retest_calf_raise-3",
+          "sha256": "5e5ced86613f95ed00123808a36b2a0015dc939ef4add7bd14b9247273ec2279",
+          "photoSha256": "2772f298f6ad8b886e2cc0b78bd45110b0e8f124652e62bde0d2b7fbc85cb638",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "low",
+          "sideEvidence": "Left-facing profile: the straight foreground left shin crosses the bent right leg. The left forefoot bears weight with the heel raised and the right foot clear. This holds the height shown in cue 2, not a second lift.",
+          "hadPhotoOverlay": true,
+          "mirror": "targetDiffers",
+          "phase": "end",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  115,
+                  49
+                ],
+                [
+                  115,
+                  68
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  53,
+                  230
+                ],
+                [
+                  83,
+                  230
+                ]
+              ]
+            },
+            {
+              "kind": "point",
+              "path": [
+                [
+                  118,
+                  179
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              90,
+              174
+            ],
+            "radius": 83,
+            "source": [
+              204,
+              267
+            ],
+            "zoom": 2.65,
+            "focus": [
+              214.5,
+              269
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": null,
+      "pairAudit": {},
+      "thumbnail": [
+        0.52,
+        0.79,
+        2.16
+      ],
+      "sideRole": "foot"
+    },
+    "short_foot_double": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.shortFootDouble.step1",
+          "role": "start",
+          "art": "short_foot_double-1",
+          "sha256": "b8176a31defffab5037bfc4b02bdd27474041eb0884af5f7ffc10fae746f43f5",
+          "photoSha256": "d8fc1a4a70aa4288e6b3a31f248e15fadb09aa8a54090499af3bb3addbb2f7f9",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Five dorsal digits point left; the broad far hallux and the nearer smaller toes identify the person’s left foot. One planted left-foot detail of a bilateral stance; the cue applies to both feet, never a side assignment.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  55,
+                  226
+                ],
+                [
+                  96,
+                  239
+                ],
+                [
+                  149,
+                  237
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  295,
+                  227
+                ],
+                [
+                  318,
+                  229
+                ],
+                [
+                  340,
+                  225
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.shortFootDouble.step2",
+          "role": "move",
+          "art": "short_foot_double-2",
+          "sha256": "5687630bca4d5769daf21499864ffe29aa3aef990f37e6544ac955de993c04ba",
+          "photoSha256": "5ebe06b95c228a6740bcc9478a6207b7c443ab4a4fcf49f1e6cc17430902ce51",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Five dorsal digits point left; the broad far hallux and the nearer smaller toes identify the person’s left foot. The arch starts rising over the same planted toes and heel. The photo now shows the medial edge; the drawing retains its lateral toe order.",
+          "hadPhotoOverlay": true,
+          "mirror": "targetDiffers",
+          "phase": "lift",
+          "marks": [
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  237,
+                  274
+                ],
+                [
+                  237,
+                  218
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  55,
+                  226
+                ],
+                [
+                  96,
+                  239
+                ],
+                [
+                  149,
+                  237
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  295,
+                  227
+                ],
+                [
+                  318,
+                  229
+                ],
+                [
+                  340,
+                  225
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "rig",
+            "frames": [
+              0,
+              15
+            ]
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.shortFootDouble.step3",
+          "role": "hold",
+          "art": "short_foot_double-3",
+          "sha256": "e2116197b2a6335e7162514bd016718f0cf76fff89e48e43e4801adb0d95bae9",
+          "photoSha256": "a0152770f6d3b19e6a8a53b1b667e2f9a5c388384e4a409c2270ebf0dfa683b7",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Five dorsal digits point left; the broad far hallux and the nearer smaller toes identify the person’s left foot. The arch reaches its dome over the same two supports. The guide is a static highlight, not a second lift.",
+          "hadPhotoOverlay": true,
+          "mirror": "targetDiffers",
+          "phase": "hold",
+          "marks": [
+            {
+              "kind": "feel",
+              "path": [
+                [
+                  188,
+                  206
+                ],
+                [
+                  235,
+                  173
+                ],
+                [
+                  282,
+                  203
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  55,
+                  226
+                ],
+                [
+                  96,
+                  239
+                ],
+                [
+                  149,
+                  237
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  295,
+                  227
+                ],
+                [
+                  318,
+                  229
+                ],
+                [
+                  340,
+                  225
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": {
+        "file": "atlases/short_foot_double.webp",
+        "sha256": "868c8a10c75a79feb17a1930edb3e35e30cc1dda783b007c1ba827f1fb0d0465",
+        "cols": 4,
+        "rows": 4,
+        "tile": [
+          672,
+          504
+        ]
+      },
+      "pairAudit": {
+        "12": {
+          "verdict": "clean",
+          "changed": 0.0083,
+          "method": "r2: max absolute RGB delta > 40, native resolution"
+        },
+        "23": {
+          "verdict": "clean",
+          "changed": 0.0095,
+          "method": "r2: max absolute RGB delta > 40, native resolution"
+        }
+      },
+      "thumbnail": [
+        0.505,
+        0.637,
+        1
+      ],
+      "sideRole": "foot"
+    },
+    "short_foot_seated": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.shortFootSeated.step1",
+          "role": "start",
+          "art": "short_foot_seated-1",
+          "sha256": "c4a5aa4493db69222224a8535d17e8f5f4a68d19eefec4ef91fa5575d580b3aa",
+          "photoSha256": "e0ed5af41aa5626f985f832a1fced656d477b4ee06ba45e3d99a8cc37d755b41",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Five dorsal digits point left; the broad far hallux and the nearer smaller toes identify the person’s left foot. Planted foot at rest; seated setup is given by the cue, not inferred from the cropped shin.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  48,
+                  224
+                ],
+                [
+                  94,
+                  238
+                ],
+                [
+                  147,
+                  235
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  295,
+                  224
+                ],
+                [
+                  317,
+                  226
+                ],
+                [
+                  341,
+                  223
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.shortFootSeated.step2",
+          "role": "move",
+          "art": "short_foot_seated-2",
+          "sha256": "f9df1896da2da4ae183b3f052cda02dd75aca92716b35f649862e8de8c6b593f",
+          "photoSha256": "d46be4466700eb612d1ca46909efb53e89cd61befd6339963aa0fa5d06247dab",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Five dorsal digits point left; the broad far hallux and the nearer smaller toes identify the person’s left foot. Arch lifts with no toe curl or heel lift. Direction follows the actual lift cue; the forefoot stays planted.",
+          "hadPhotoOverlay": true,
+          "mirror": "targetDiffers",
+          "phase": "lift",
+          "marks": [
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  240,
+                  270
+                ],
+                [
+                  240,
+                  211
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  48,
+                  224
+                ],
+                [
+                  94,
+                  238
+                ],
+                [
+                  147,
+                  235
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  295,
+                  224
+                ],
+                [
+                  317,
+                  226
+                ],
+                [
+                  341,
+                  223
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "rig",
+            "frames": [
+              0,
+              15
+            ]
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.shortFootSeated.step3",
+          "role": "hold",
+          "art": "short_foot_seated-3",
+          "sha256": "def5a33db90e3bd961d1f43c382f860040be238f9fdc7d2f8718155ed595406e",
+          "photoSha256": "dee6b28c4b16fea64fcad10019434993a65eeb40ce0ce39f9042261991e7a316",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Five dorsal digits point left; the broad far hallux and the nearer smaller toes identify the person’s left foot. The drawing keeps the same left ankle and five toes; the source photo changes to the medial edge. Hold the dome, no directional mark.",
+          "hadPhotoOverlay": true,
+          "mirror": "targetDiffers",
+          "phase": "hold",
+          "marks": [
+            {
+              "kind": "feel",
+              "path": [
+                [
+                  191,
+                  202
+                ],
+                [
+                  237,
+                  170
+                ],
+                [
+                  284,
+                  200
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  48,
+                  224
+                ],
+                [
+                  94,
+                  238
+                ],
+                [
+                  147,
+                  235
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  295,
+                  224
+                ],
+                [
+                  317,
+                  226
+                ],
+                [
+                  341,
+                  223
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": {
+        "file": "atlases/short_foot_seated.webp",
+        "sha256": "503308fe08bf26587bd6f46a045c7d3e03e6cbe0885c0ed8311fb181be2bce11",
+        "cols": 4,
+        "rows": 4,
+        "tile": [
+          672,
+          504
+        ]
+      },
+      "pairAudit": {
+        "12": {
+          "verdict": "clean",
+          "changed": 0.0087,
+          "method": "r2: max absolute RGB delta > 40, native resolution"
+        },
+        "23": {
+          "verdict": "clean",
+          "changed": 0.0099,
+          "method": "r2: max absolute RGB delta > 40, native resolution"
+        }
+      },
+      "thumbnail": [
+        0.497,
+        0.632,
+        1
+      ],
+      "sideRole": "foot"
+    },
+    "short_foot_single": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.shortFootSingle.step1",
+          "role": "start",
+          "art": "short_foot_single-1",
+          "sha256": "27723ffffd61b0d550be60019171bf93107742e5661da8cc18eb5dd39c77e89c",
+          "photoSha256": "34363bdb9077d720ce9fa08962e64e7660b33b641e0c6fd5c05eac04c0dbb93c",
+          "drawnSide": "right",
+          "originalSide": "right",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Five dorsal digits point right; the broad far hallux and the nearer smaller toes identify the person’s right foot. The grounded right foot is the working foot. Long toes and heel are planted, not a heel raise.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  252,
+                  240
+                ],
+                [
+                  302,
+                  243
+                ],
+                [
+                  345,
+                  230
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  72,
+                  231
+                ],
+                [
+                  92,
+                  235
+                ],
+                [
+                  111,
+                  233
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.shortFootSingle.step2",
+          "role": "move",
+          "art": "short_foot_single-2",
+          "sha256": "e6893732c761e293bbc25334230174e8a39ec930d401481b99aef30f3192a08e",
+          "photoSha256": "e22cc5cc2f0109858d4c9c7ab383856e518daebf5dd3e2f9fac47ecd5346713f",
+          "drawnSide": "right",
+          "originalSide": "right",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Five dorsal digits point right; the broad far hallux and the nearer smaller toes identify the person’s right foot. Midfoot rises; heel, nail positions and toe pads stay registered. Photo switches to the medial edge; the drawing does not.",
+          "hadPhotoOverlay": true,
+          "mirror": "targetDiffers",
+          "phase": "lift",
+          "marks": [
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  169,
+                  278
+                ],
+                [
+                  169,
+                  223
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  252,
+                  240
+                ],
+                [
+                  302,
+                  243
+                ],
+                [
+                  345,
+                  230
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  72,
+                  231
+                ],
+                [
+                  92,
+                  235
+                ],
+                [
+                  111,
+                  233
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "rig",
+            "frames": [
+              0,
+              15
+            ]
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.shortFootSingle.step3",
+          "role": "hold",
+          "art": "short_foot_single-3",
+          "sha256": "0c627a55e052fd23ebc235a27bf1e6a33f92a1a11de4bc1db13492731a404a7a",
+          "photoSha256": "c12e60013e6ce77f065aa8d3f902142c443bf86748a05ec506399c001ad0327a",
+          "drawnSide": "right",
+          "originalSide": "right",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Five dorsal digits point right; the broad far hallux and the nearer smaller toes identify the person’s right foot. Peak dome with unchanged hallux and heel. Static arch highlight over the support foot only, not the raised free leg.",
+          "hadPhotoOverlay": true,
+          "mirror": "targetDiffers",
+          "phase": "hold",
+          "marks": [
+            {
+              "kind": "feel",
+              "path": [
+                [
+                  124,
+                  209
+                ],
+                [
+                  170,
+                  178
+                ],
+                [
+                  216,
+                  210
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  252,
+                  240
+                ],
+                [
+                  302,
+                  243
+                ],
+                [
+                  345,
+                  230
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  72,
+                  231
+                ],
+                [
+                  92,
+                  235
+                ],
+                [
+                  111,
+                  233
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": {
+        "file": "atlases/short_foot_single.webp",
+        "sha256": "b5d7224bcaaf68bc83a8014612abcb907727e5421e28229bd8c07cec734d1393",
+        "cols": 4,
+        "rows": 4,
+        "tile": [
+          672,
+          504
+        ]
+      },
+      "pairAudit": {
+        "12": {
+          "verdict": "clean",
+          "changed": 0.0077,
+          "method": "r2: max absolute RGB delta > 40, native resolution"
+        },
+        "23": {
+          "verdict": "clean",
+          "changed": 0.0099,
+          "method": "r2: max absolute RGB delta > 40, native resolution"
+        }
+      },
+      "thumbnail": [
+        0.511,
+        0.65,
+        1
+      ],
+      "sideRole": "foot"
+    },
+    "single_leg_hold": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.singleLegHold.step1",
+          "role": "start",
+          "art": "single_leg_hold-1",
+          "sha256": "c7c5bf05ec3a2d271cc8faf099ee178ece4d3222d286433bda5dec0b5f90bb7b",
+          "photoSha256": "855c54a888da1bfbabb4b9530d03ccc0fbd9c175c7c97f137aac83ccc8a5ee0f",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "high",
+          "sideEvidence": "Both soles are on the floor. The hands now rest on the hips as cued and as in steps 2 and 3, correcting the arms-down release photo.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  124,
+                  293
+                ],
+                [
+                  164,
+                  293
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              298,
+              139
+            ],
+            "radius": 86,
+            "source": [
+              201,
+              124
+            ],
+            "zoom": 1.75,
+            "focus": [
+              233,
+              131
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            -57,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.singleLegHold.step2",
+          "role": "move",
+          "art": "single_leg_hold-2",
+          "sha256": "209282ae7179d1f972f068fe7867c637f0ef6a7d4f28098046f7b5f4f8af9521",
+          "photoSha256": "f2338f54e651fabdbb39c5673720f340b4b03172f649a4e9aa63546d08755bfd",
+          "drawnSide": "left",
+          "originalSide": "right",
+          "sourceConfidence": "low",
+          "sideEvidence": "Weight-bearing foot on viewer-right is subject left. Viewer-left toes retain light contact as weight transfers.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "transfer",
+          "marks": [
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  100,
+                  77
+                ],
+                [
+                  156,
+                  77
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  191,
+                  292
+                ],
+                [
+                  217,
+                  292
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.singleLegHold.step3",
+          "role": "hold",
+          "art": "single_leg_hold-3",
+          "sha256": "be609f2c68969670ad397095e57e0b6b8d9417af1ed387cc5493f7d081b0d4a4",
+          "photoSha256": "81cd5ec1ddc4c2fef2a7cd21f239ded31e7666ecd7216c033110af3bf997648e",
+          "drawnSide": "left",
+          "originalSide": "right",
+          "sourceConfidence": "low",
+          "sideEvidence": "The viewer-right leg alone reaches floor; bent leg is viewer-left, subject right. Working side is the left supporting leg.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "hold",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  187,
+                  295
+                ],
+                [
+                  216,
+                  295
+                ]
+              ]
+            },
+            {
+              "kind": "point",
+              "path": [
+                [
+                  202,
+                  273
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": null,
+      "pairAudit": {
+        "12": {
+          "verdict": "fail",
+          "changed": 0.143
+        },
+        "23": {
+          "verdict": "part",
+          "changed": 0.085
+        }
+      },
+      "thumbnail": [
+        0.5,
+        0.31,
+        1.74
+      ],
+      "sideRole": "support"
+    },
+    "sole_massage": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.soleMassage.step1",
+          "role": "start",
+          "art": "sole_massage-1",
+          "sha256": "22c503af605c08ea87c783e0d2cd35cd0d7750a9d91554df191216cd7ce18fc0",
+          "photoSha256": "f5f78f8b0a14ca386b99fa09c6bec0c42c04ef1f1a1e7183b38161a57653f68e",
+          "drawnSide": "right",
+          "originalSide": "right",
+          "sourceConfidence": "medium",
+          "sideEvidence": "The raised knee on viewer-left crosses onto the opposite knee. The plantar hallux is uppermost with toes pointing left: her right sole. Both thumbs start together on the heel pad, further back than in release photo 1.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "feel",
+              "path": [
+                [
+                  143,
+                  149
+                ],
+                [
+                  156,
+                  155
+                ],
+                [
+                  167,
+                  151
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  264,
+                  164
+                ],
+                [
+                  290,
+                  164
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              102,
+              137
+            ],
+            "radius": 94,
+            "source": [
+              180.53,
+              158.19
+            ],
+            "focus": [
+              225.94,
+              161.54
+            ],
+            "zoom": 1.18
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            124,
+            -8,
+            356
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.soleMassage.step2",
+          "role": "move",
+          "art": "sole_massage-2",
+          "sha256": "57ee0a6e0740500f4d09135dd66b46a7de74c4ee9862e03f1ad983588298158c",
+          "photoSha256": "6c64fba9079dff0bac0b349f7556a0b5d2a2f5a9603838af85aff0cc3ded40d6",
+          "drawnSide": "right",
+          "originalSide": "right",
+          "sourceConfidence": "medium",
+          "sideEvidence": "The same right foot rests across the left knee. The hallux lies above the four smaller toes and both thumbs have moved from the heel to the middle of the arch.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "press",
+          "marks": [
+            {
+              "kind": "press",
+              "path": [
+                [
+                  150,
+                  88
+                ],
+                [
+                  140,
+                  105
+                ],
+                [
+                  131,
+                  130
+                ]
+              ]
+            },
+            {
+              "kind": "feel",
+              "path": [
+                [
+                  110,
+                  151
+                ],
+                [
+                  130,
+                  159
+                ],
+                [
+                  151,
+                  155
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              102,
+              137
+            ],
+            "radius": 94,
+            "source": [
+              170.48,
+              149.63
+            ],
+            "focus": [
+              193.93,
+              157.08
+            ],
+            "zoom": 1.28
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            128,
+            0,
+            360
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.soleMassage.step3",
+          "role": "end",
+          "art": "sole_massage-3",
+          "sha256": "57d2baa98097e173336fa01ce2318e809a8d39648b5f3e0ee115425355fee433",
+          "photoSha256": "22ecf42d2fb8b4284dc6668431c202bbdec8bde5aaaf7efe70528c72125fb4ce",
+          "drawnSide": "right",
+          "originalSide": "right",
+          "sourceConfidence": "medium",
+          "sideEvidence": "The hallux remains uppermost on the left-pointing sole, the right foot in plantar view. Both thumb tips now contact the forefoot pad just behind the toes, unlike the indistinct finish in release photo 3.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "end",
+          "marks": [
+            {
+              "kind": "feel",
+              "path": [
+                [
+                  53,
+                  143
+                ],
+                [
+                  62,
+                  155
+                ],
+                [
+                  77,
+                  155
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              102,
+              137
+            ],
+            "radius": 94,
+            "source": [
+              170.48,
+              149.63
+            ],
+            "focus": [
+              142.93,
+              150.75
+            ],
+            "zoom": 1.28
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            128,
+            0,
+            360
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": null,
+      "pairAudit": {
+        "12": {
+          "verdict": "clean",
+          "changed": 0.038
+        },
+        "23": {
+          "verdict": "clean",
+          "changed": 0.037
+        }
+      },
+      "thumbnail": [
+        0.45,
+        0.523,
+        1.68
+      ],
+      "sideRole": "foot"
+    },
+    "step_down": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.stepDown.step1",
+          "role": "start",
+          "art": "step_down-1",
+          "sha256": "73c0c7cd672e94c8eff673029672ac04a7e6628e0599a53b2f4fdfbb1dcd6ae2",
+          "photoSha256": "5c85ec5c89283affd8ff626d2f6fb19840f9c5309e1f4ea1bdb680145cc73517",
+          "drawnSide": "both",
+          "originalSide": "right",
+          "sourceConfidence": "low",
+          "sideEvidence": "Setup on the platform, two feet overlap; no unique support assigned yet.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  133,
+                  254
+                ],
+                [
+                  187,
+                  254
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.stepDown.step2",
+          "role": "move",
+          "art": "step_down-2",
+          "sha256": "9acd5ef9ba9668f31c26cd0dd7bcacb95f82eb18e1df3a150eb348fa55bceb72",
+          "photoSha256": "8c47159e8e4dc6a8efe6c35023a08822f78ad66823c5046c535f891be6c5bfb1",
+          "drawnSide": "left",
+          "originalSide": "right",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Facing left, the near shorts hem overlaps the descending thigh. The near leg continues into the foot flat on top of the block: left support. The far right foot is clear of the floor.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "lower",
+          "marks": [
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  69,
+                  195
+                ],
+                [
+                  69,
+                  252
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  147,
+                  252
+                ],
+                [
+                  187,
+                  252
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              301,
+              114
+            ],
+            "radius": 86,
+            "source": [
+              139,
+              239
+            ],
+            "focus": [
+              179,
+              228
+            ],
+            "zoom": 1.43
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready",
+          "reason": "Lowering only: no floor contact yet. The support side is opposite the release photo; verify the same support in the next drawing before joining the sequence."
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.stepDown.step3",
+          "role": "end",
+          "art": "step_down-3",
+          "sha256": "63096a445b7bafccd64e0c7e996601ed4531ec6f2f19731b270e4f0208ba9ddd",
+          "photoSha256": "80c25814f6b65bb31966eeed2037102ad007a11706eafa18edc1ba2470c16972",
+          "drawnSide": "left",
+          "originalSide": "right",
+          "sourceConfidence": "low",
+          "sideEvidence": "As in step 2, the left-facing figure’s near thigh overlaps the descending leg at the shorts and bent knee. It continues to the left foot flat on the block. Only the far right heel touches the floor; its toes clear the ground. This replaces the full-foot landing and differs from the low-confidence right support tag.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "tap",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  145,
+                  250
+                ],
+                [
+                  188,
+                  249
+                ]
+              ]
+            },
+            {
+              "kind": "point",
+              "path": [
+                [
+                  287,
+                  183
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              301,
+              114
+            ],
+            "radius": 86,
+            "source": [
+              78,
+              248
+            ],
+            "focus": [
+              72,
+              270
+            ],
+            "zoom": 1.97
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": null,
+      "pairAudit": {
+        "12": {
+          "verdict": "part",
+          "changed": 0.118
+        },
+        "23": {
+          "verdict": "part",
+          "changed": 0.0824,
+          "method": "r2: max absolute RGB delta > 40, native resolution"
+        }
+      },
+      "thumbnail": [
+        0.45,
+        0.73,
+        2.07
+      ],
+      "sideRole": "support"
+    },
+    "tibialis_raise": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.tibialisRaise.step1",
+          "role": "start",
+          "art": "tibialis_raise-1",
+          "sha256": "9ba8f2158000aff3cc2f35be714895c33380bda2ba599934d1aa69a9137fb0ea",
+          "photoSha256": "73e9aeb3aae2c808dd35b0f573eb1eb7687ae6b0da38f59f9a4a4cd530ed3196",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "high",
+          "sideEvidence": "Both heels and forefeet rest on the floor in front of the wall. The two feet have separate contact lines in this oblique front view; neither side is the sole support.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  241,
+                  72
+                ],
+                [
+                  241,
+                  112
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  264,
+                  203
+                ],
+                [
+                  290,
+                  197
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  309,
+                  217
+                ],
+                [
+                  332,
+                  215
+                ],
+                [
+                  356,
+                  199
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              312,
+              170
+            ],
+            "radius": 79,
+            "source": [
+              196,
+              267
+            ],
+            "zoom": 2.3,
+            "focus": [
+              208,
+              274
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.tibialisRaise.step2",
+          "role": "move",
+          "art": "tibialis_raise-2",
+          "sha256": "8ff7f8bf9b0933613e3a3cafdd194d887bee23dc5bf41f0b9f4d1c57231d2f9f",
+          "photoSha256": "390cf305f10274f8b681a8f93e9277b88be755cd97f325d76cc6476d3267d11b",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "high",
+          "sideEvidence": "Both forefeet tip up, revealing the undersides of the toes. Both heels remain on the floor, the nearer left heel slightly lower in the view. Her back stays against the wall.",
+          "hadPhotoOverlay": false,
+          "mirror": "never",
+          "phase": "lift",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  241,
+                  72
+                ],
+                [
+                  241,
+                  112
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  298,
+                  195
+                ],
+                [
+                  318,
+                  195
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  344,
+                  205
+                ],
+                [
+                  363,
+                  205
+                ]
+              ]
+            },
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  276,
+                  144
+                ],
+                [
+                  276,
+                  111
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              312,
+              170
+            ],
+            "radius": 79,
+            "source": [
+              193,
+              262
+            ],
+            "zoom": 2.3,
+            "focus": [
+              196,
+              264
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            0,
+            402
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.tibialisRaise.step3",
+          "role": "end",
+          "art": "tibialis_raise-3",
+          "sha256": "1ceca1f47e6728a660fd64b46e75b7a006a34edbfaa70263be7beac400924be9",
+          "photoSha256": "dea0dc800308f1ae671bd0e9032fceab70af6a002853e2592d5d468834ead564",
+          "drawnSide": "both",
+          "originalSide": "both",
+          "sourceConfidence": "high",
+          "sideEvidence": "Both soles are visible with the toes high and both heels still planted. The nearer left forefoot overlaps the far ankle; it is not a single-foot lift. Her back stays against the wall.",
+          "hadPhotoOverlay": true,
+          "mirror": "never",
+          "phase": "end",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  241,
+                  72
+                ],
+                [
+                  241,
+                  112
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  296,
+                  195
+                ],
+                [
+                  316,
+                  195
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  343,
+                  204
+                ],
+                [
+                  362,
+                  204
+                ]
+              ]
+            },
+            {
+              "kind": "point",
+              "path": [
+                [
+                  276,
+                  141
+                ]
+              ]
+            },
+            {
+              "kind": "point",
+              "path": [
+                [
+                  324,
+                  149
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              312,
+              170
+            ],
+            "radius": 79,
+            "source": [
+              187,
+              258.5
+            ],
+            "zoom": 2.3,
+            "focus": [
+              192,
+              249
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            0,
+            -4.5,
+            414
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": null,
+      "pairAudit": {},
+      "thumbnail": [
+        0.49,
+        0.8,
+        2.48
+      ],
+      "sideRole": "foot"
+    },
+    "toe_spread": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.toeSpread.step1",
+          "role": "start",
+          "art": "toe_spread-1",
+          "sha256": "e0023ffcc7ddaff28d47e35772a1a44e05d9fd1ac2da6caf2b6ca3e7903f357c",
+          "photoSha256": "c9a49ec6cd757785af762d055aeca34881ae3bb06c4d6911440120de1429f963",
+          "drawnSide": "right",
+          "originalSide": "right",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Dorsal right foot, toes up and hallux on viewer-left. Five relaxed toes with narrow natural clefts as in photo 1; no active fan. Pins identify the first and fifth toes below the nails.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "point",
+              "path": [
+                [
+                  149,
+                  111
+                ]
+              ]
+            },
+            {
+              "kind": "point",
+              "path": [
+                [
+                  270,
+                  165
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            -41.9333,
+            -72.0667,
+            522
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.toeSpread.step2",
+          "role": "move",
+          "art": "toe_spread-2",
+          "sha256": "588bfdeef709f195637ff104a29532900fd5dc07c938de33e0158b83660e415e",
+          "photoSha256": "0e6096daf77df6314bee5ba6556d7ed3471ad74c9283c84db7ad49d388d07372",
+          "drawnSide": "right",
+          "originalSide": "right",
+          "sourceConfidence": "medium",
+          "sideEvidence": "The same five right toes begin separating along the floor. The hallux moves viewer-left and the fifth toe moves right, with the midfoot fixed. The arrows indicate lateral spread, not lifting.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "spread",
+          "marks": [
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  73,
+                  94
+                ],
+                [
+                  24,
+                  94
+                ]
+              ]
+            },
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  335,
+                  164
+                ],
+                [
+                  382,
+                  164
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "rig",
+            "frames": [
+              0,
+              2
+            ]
+          },
+          "fit": [
+            -40,
+            -45,
+            522
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.toeSpread.step3",
+          "role": "end",
+          "art": "toe_spread-3",
+          "sha256": "1f18ea969e472c0e8d5eeba28d3641d4c7bcf7d31f797491db4aec572fc76872",
+          "photoSha256": "f6cab09029ab046349996b446ff57ae9aaae63f986ea1cff2157ecb84dafb9c0",
+          "drawnSide": "right",
+          "originalSide": "right",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Dorsal right foot, hallux on viewer-left and little toe on viewer-right. Four distinct gaps between the five fanned toes. The two pins locate the outer contacts for the press without implying toe lift.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "hold",
+          "marks": [
+            {
+              "kind": "point",
+              "path": [
+                [
+                  118,
+                  109
+                ]
+              ]
+            },
+            {
+              "kind": "point",
+              "path": [
+                [
+                  300,
+                  172
+                ]
+              ]
+            }
+          ],
+          "lens": null,
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            -40,
+            -45,
+            522
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": {
+        "file": "atlases/toe_spread.webp",
+        "sha256": "075240031a07cd96edcf2ede602487dd1dab486890965076e12ce724a72859c1",
+        "cols": 3,
+        "rows": 1,
+        "tile": [
+          1080,
+          810
+        ]
+      },
+      "pairAudit": {
+        "12": {
+          "verdict": "clean",
+          "changed": 0.021
+        },
+        "23": {
+          "verdict": "clean",
+          "changed": 0.022
+        }
+      },
+      "thumbnail": [
+        0.468,
+        0.526,
+        1.78
+      ],
+      "sideRole": "foot"
+    },
+    "towel_scrunch": {
+      "steps": [
+        {
+          "step": 1,
+          "cueKey": "exercises.towelScrunch.step1",
+          "role": "start",
+          "art": "towel_scrunch-1",
+          "sha256": "7ba812c18527e03618ce316cdb0eb4bdc245ad9613500fe8cddfb9ebbc1933a6",
+          "photoSha256": "da8d5d3509ad6007aecb0f06cd157f8cdcb5f9fb92b9804343428f3cad308c06",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Facing left while seated, the near shin crosses in front of the other shin and leads to the left foot on the towel. Toes lie long and heel stays in contact; the far foot is behind.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "position",
+          "marks": [
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  61,
+                  159
+                ],
+                [
+                  174,
+                  159
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              107,
+              112
+            ],
+            "radius": 97,
+            "source": [
+              158,
+              254
+            ],
+            "zoom": 2,
+            "focus": [
+              137,
+              267
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            46,
+            0,
+            374
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 2,
+          "cueKey": "exercises.towelScrunch.step2",
+          "role": "move",
+          "art": "towel_scrunch-2",
+          "sha256": "6c046ee4c41573c0f3924aafca26913ccace86078aff0dd96ed6cf492ef352c8",
+          "photoSha256": "b3f4a5a50e82316f5e37c76ea496f0b1793b6efe2e41480bace9d9f21c7bc95a",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "medium",
+          "sideEvidence": "The near left toes curl against the first folds of the cloth. The heel stays down in the same place and the rear foot does not move. The hook runs down and back toward the heel, not upward off the towel.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "curl",
+          "marks": [
+            {
+              "kind": "arrow",
+              "path": [
+                [
+                  36,
+                  121
+                ],
+                [
+                  32,
+                  180
+                ],
+                [
+                  92,
+                  170
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  149,
+                  158
+                ],
+                [
+                  175,
+                  158
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              107,
+              112
+            ],
+            "radius": 97,
+            "source": [
+              158,
+              254
+            ],
+            "zoom": 2,
+            "focus": [
+              137,
+              267
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            46,
+            0,
+            374
+          ],
+          "status": "ready"
+        },
+        {
+          "step": 3,
+          "cueKey": "exercises.towelScrunch.step3",
+          "role": "end",
+          "art": "towel_scrunch-3",
+          "sha256": "d149f503ac448a470e9dfc8a8861e997bf73726dd70cf6842d24b32252d1f3ac",
+          "photoSha256": "cf3ef9e0b60dc3ba055ec764955a3dbaeb7bc00371868b3e2784dbb9161bacda",
+          "drawnSide": "left",
+          "originalSide": "left",
+          "sourceConfidence": "medium",
+          "sideEvidence": "Facing left, the near shin crosses in front of the other leg and leads to the left foot. Its toes curl down around a larger fold drawn back toward the chair; the left heel stays planted and the far foot stays behind. Unlike the photo and prior art this is a grip, not toe extension.",
+          "hadPhotoOverlay": false,
+          "mirror": "targetDiffers",
+          "phase": "hold",
+          "marks": [
+            {
+              "kind": "feel",
+              "path": [
+                [
+                  64,
+                  136
+                ],
+                [
+                  75,
+                  150
+                ],
+                [
+                  93,
+                  151
+                ]
+              ]
+            },
+            {
+              "kind": "anchor",
+              "path": [
+                [
+                  149,
+                  158
+                ],
+                [
+                  175,
+                  158
+                ]
+              ]
+            }
+          ],
+          "lens": {
+            "center": [
+              107,
+              112
+            ],
+            "radius": 97,
+            "source": [
+              158,
+              254
+            ],
+            "zoom": 2,
+            "focus": [
+              145,
+              262
+            ]
+          },
+          "motion": {
+            "type": "static"
+          },
+          "fit": [
+            46,
+            0,
+            374
+          ],
+          "status": "ready"
+        }
+      ],
+      "atlas": null,
+      "pairAudit": {
+        "12": {
+          "verdict": "clean",
+          "changed": 0.021
+        },
+        "23": {
+          "verdict": "clean",
+          "changed": 0.012
+        }
+      },
+      "thumbnail": [
+        0.406,
+        0.806,
+        2.33
+      ],
+      "sideRole": "foot"
+    }
+  }
+}

@@ -15,6 +15,7 @@ export type LinkTarget =
   | { to: 'program'; request: ProgramRequest }
   | { to: 'progress' }
   | { to: 'library'; protocol: 'morning' }
+  | { to: 'routine'; id: 'first_steps' }
   | { to: 'offer'; offering: string | null }
   | { to: 'settings' }
   | { to: 'guide'; url: string }
@@ -29,7 +30,7 @@ const EXERCISE_ID = /^[a-z0-9_]+$/;
 const GUIDE_SLUG = /^[a-z0-9]+(?:[-/][a-z0-9]+)*$/;
 
 /** The paths an email link already uses, which a OneLink may name as they are. */
-const PASSTHROUGH = new Set(['today', 'plan', 'test', 'progress', 'settings', 'library/morning']);
+const PASSTHROUGH = new Set(['today', 'plan', 'test', 'progress', 'settings', 'library/morning', 'first-steps']);
 
 /**
  * A OneLink's `deep_link_value`, as an `/open/…` path ('' for Home).
@@ -42,6 +43,7 @@ const PASSTHROUGH = new Set(['today', 'plan', 'test', 'progress', 'settings', 'l
 export function deepLinkPath(value: string | null): string {
   const v = value?.trim().toLowerCase() ?? '';
   if (v === 'paywall') return 'paywall';
+  if (v === 'first_steps') return 'first-steps';
   if (v.startsWith('exercise_')) {
     const id = v.slice('exercise_'.length);
     return EXERCISE_ID.test(id) ? `exercise/${id}` : 'plan';
@@ -76,6 +78,9 @@ export function linkTarget(segments: readonly string[], params: { minutes?: stri
       return { to: 'program', request: { kind: 'test' } };
     case 'progress':
       return { to: 'progress' };
+    case 'first-steps':
+    case 'routine/first_steps':
+      return { to: 'routine', id: 'first_steps' };
     case 'library/morning':
       return { to: 'library', protocol: 'morning' };
     case 'paywall':

@@ -1,55 +1,58 @@
+import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
 import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { HugeiconsIcon } from '@hugeicons/react-native';
+import * as Haptics from 'expo-haptics';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { EXERCISES_BY_ID, exerciseById, markCantDo, planMeta, type CantDoReason } from '@/entities/program';
-import { bitepal, clipShape, colors, fonts, target } from '@/shared/config';
+import {
+  EXERCISES_BY_ID,
+  exerciseById,
+  formatExerciseDose,
+  libraryDose,
+  markCantDo,
+  planMeta,
+  swapFor,
+  type CantDoReason,
+  type Equipment,
+} from '@/entities/program';
+import { colors, fonts } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
-import {
-  CardLabel,
-  CantDoReasons,
-  ExercisePreview,
-  RoundButton,
-  StepList,
-  TITLE_SCALE,
-  cardStyle,
-  moveColor,
-  pastel,
-  stepsOf,
-} from '@/widgets/session-player';
+import { CantDoReasons, StepList, stepsOf } from '@/widgets/session-player';
+import { useIntake } from '@/entities/profile';
+import { StepStrip } from '@/shared/ui/step-photos';
 
-const SIDE = 16;
-const STUDIO = '#ECF0F1';
+const TITLE_SCALE = 2;
 
-/**
- * One move, as a native form sheet, in BitePal's card language: the clip
- * looping in a circle on the disc of the part it works, its name, "How to do
- * it" as the grey label of a white card of numbered steps, why it is in the
- * plan on another, and
- * "Can't do this" in words, which takes it out of the plan with the player's
- * reasons and store. It starts nothing.
- */
+const SIDE = 24;
+
 export function ExerciseSheetPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const t = useT();
+  const side = useIntake()?.side;
   const [asking, setAsking] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [alternative, setAlternative] = useState<string | null>(null);
 
-  if (id == null || EXERCISES_BY_ID[id] == null) return null;
+  if (id == null || !Object.hasOwn(EXERCISES_BY_ID, id)) return null;
   const exercise = exerciseById(id);
-  const wide = clipShape(id) > 1;
-  const disc = Math.round(Math.min(width - 96, 300));
-  const inner = Math.round(disc * 0.9);
+  const meta = planMeta(id);
+  const equipment: readonly Equipment[] = meta?.equipment ?? (id === 'towel_scrunch' ? ['towel'] : []);
+  const dose = libraryDose(exercise);
+  const facts = [
+    dose == null ? null : t('quick.exampleDose', { dose: formatExerciseDose(t, id, dose) }),
+    ...equipment.map((item) => t(`settings.equipment.${item}`)),
+  ].filter(Boolean).join(' · ');
 
   const pick = (reason: CantDoReason) => {
     markCantDo(id, reason);
     track('exercise_cant_do', { exercise: id, reason: reason === 'hurts' ? 'other' : reason });
+    setAlternative(swapFor(id));
     setAsking(false);
     setSaved(true);
   };
@@ -60,47 +63,58 @@ export function ExerciseSheetPage() {
       contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 20) + 16 }}
       showsVerticalScrollIndicator={false}>
       <View style={styles.bar}>
-        <RoundButton icon={Cancel01Icon} size={44} label={t('common.close')} onPress={() => router.back()} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('common.close')}
+          hitSlop={4}
+          onPress={() => {
+            void Haptics.selectionAsync();
+            router.back();
+          }}
+          style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
+          <HugeiconsIcon icon={Cancel01Icon} size={24} color={colors.text} strokeWidth={2} />
+        </Pressable>
       </View>
 
       <View style={styles.top}>
-        <View style={[styles.disc, { width: disc, height: disc, borderRadius: disc / 2, backgroundColor: pastel(moveColor(id)) }]}>
-          <View style={[styles.inner, { width: inner, height: inner, borderRadius: inner / 2 }]}>
-            <ExercisePreview
-              exerciseId={id}
-              aspectRatio={wide ? 16 / 9 : 9 / 16}
-              style={wide ? { height: inner, aspectRatio: 16 / 9 } : { height: inner, aspectRatio: 9 / 16 }}
-            />
-          </View>
-        </View>
         <Text maxFontSizeMultiplier={TITLE_SCALE} accessibilityRole="header" style={styles.title}>
           {exercise.title}
         </Text>
+        {facts.length > 0 && <Text style={styles.facts}>{facts}</Text>}
       </View>
 
+      <StepStrip exerciseId={id} side={side} gutter={SIDE} style={styles.strip} />
+
       <View style={styles.body}>
-        <View style={styles.card}>
-          <CardLabel>{t('player.sheet.stepsTitle')}</CardLabel>
-          <StepList steps={stepsOf(exercise.cue)} />
-        </View>
+        <Text accessibilityRole="header" style={styles.section}>
+          {t('player.sheet.stepsTitle')}
+        </Text>
+        <StepList steps={stepsOf(exercise.cue)} />
 
         {exercise.rationale.length > 0 && (
-          <View style={styles.card}>
-            <CardLabel>{t('player.detail.whyTitle')}</CardLabel>
+          <>
+            <View style={styles.rule} />
+            <Text accessibilityRole="header" style={styles.section}>
+              {t('quick.whyTitle')}
+            </Text>
             <Text style={styles.why}>{exercise.rationale}</Text>
-          </View>
+          </>
         )}
 
+        <View style={styles.rule} />
         {saved ? (
-          <Text style={styles.saved} accessibilityLiveRegion="polite">
-            {t('player.sheet.saved')}
-          </Text>
+          <View style={styles.ask} accessibilityLiveRegion="polite">
+            <Text style={styles.saved}>{t('player.sheet.saved')}</Text>
+            {alternative != null && (
+              <Text style={styles.why}>{t('quick.alternative', { move: exerciseById(alternative).title })}</Text>
+            )}
+          </View>
         ) : asking ? (
-          <View style={styles.card}>
+          <View style={styles.ask}>
             <Text accessibilityRole="header" style={styles.section}>
               {t('player.sheet.cantDoTitle')}
             </Text>
-            <CantDoReasons equipment={planMeta(id)?.equipment ?? []} onPick={pick} />
+            <CantDoReasons equipment={equipment} onPick={pick} />
             <Pressable
               accessibilityRole="button"
               onPress={() => setAsking(false)}
@@ -111,9 +125,13 @@ export function ExerciseSheetPage() {
         ) : (
           <Pressable
             accessibilityRole="button"
-            onPress={() => setAsking(true)}
-            style={({ pressed }) => [styles.text, styles.cantDo, pressed && styles.pressed]}>
-            <Text style={styles.textLabel}>{t('player.cantDo.button')}</Text>
+            onPress={() => {
+              void Haptics.selectionAsync();
+              setAsking(true);
+            }}
+            style={({ pressed }) => [styles.cantDo, pressed && styles.pressed]}>
+            <Text style={styles.textLabel}>{t(meta == null ? 'player.cantDo.button' : 'quick.findSwap')}</Text>
+            <HugeiconsIcon icon={ArrowRight01Icon} size={20} color={colors.accent} strokeWidth={2} />
           </Pressable>
         )}
       </View>
@@ -122,20 +140,22 @@ export function ExerciseSheetPage() {
 }
 
 const styles = StyleSheet.create({
-  root: { backgroundColor: bitepal.page },
-  bar: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 16, paddingTop: 14 },
-  top: { alignItems: 'center', paddingHorizontal: SIDE, gap: 16 },
-  disc: { alignItems: 'center', justifyContent: 'center' },
-  inner: { overflow: 'hidden', backgroundColor: STUDIO, alignItems: 'center', justifyContent: 'center' },
-  title: { ...fonts.heavy(30, -0.6), color: colors.text, textAlign: 'center' },
-  body: { paddingHorizontal: SIDE, paddingTop: 20, gap: 12 },
-  card: { ...cardStyle, padding: 20, gap: 12 },
-  why: { ...fonts.regular(19), color: colors.text },
-  section: { ...fonts.semibold(19), color: colors.text },
-  text: { minHeight: target.min, justifyContent: 'center' },
-  cantDo: { alignSelf: 'center' },
-  textLabel: { ...fonts.bold(19), color: colors.text },
-  textQuiet: { ...fonts.medium(19), color: colors.text2 },
-  saved: { ...fonts.regular(19), color: colors.text, textAlign: 'center' },
+  root: { backgroundColor: colors.bg },
+  bar: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: SIDE - 10, paddingTop: 14 },
+  top: { paddingHorizontal: SIDE },
+  strip: { flexGrow: 0, marginTop: 16 },
+  title: { ...fonts.bold(32, -0.85), color: colors.text },
+  facts: { ...fonts.regular(17), color: colors.text2, marginTop: 8 },
+  body: { paddingHorizontal: SIDE, paddingTop: 28, gap: 12 },
+  section: { ...fonts.bold(22, -0.45), color: colors.text },
+  why: { ...fonts.regular(17), color: colors.text2 },
+  rule: { height: StyleSheet.hairlineWidth, backgroundColor: colors.separator, marginVertical: 12 },
+  ask: { gap: 4 },
+  close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  text: { minHeight: 48, justifyContent: 'center' },
+  cantDo: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  textLabel: { ...fonts.semibold(17), color: colors.accent, flex: 1 },
+  textQuiet: { ...fonts.regular(17), color: colors.text2 },
   pressed: { opacity: 0.55 },
+  saved: { ...fonts.regular(17), color: colors.text },
 });

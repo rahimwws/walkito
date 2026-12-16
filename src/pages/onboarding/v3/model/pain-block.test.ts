@@ -63,8 +63,8 @@ describe('the morning number', () => {
 });
 
 describe('the date to compare on', () => {
-  test('is fifteen days from today', () => {
-    expect(retestDate(new Date(2026, 11, 2)).getDate()).toBe(17);
+  test('is eighteen days from today (first test on day 5, then a fortnight)', () => {
+    expect(retestDate(new Date(2026, 11, 2)).getDate()).toBe(20);
     expect(retestDate(new Date(2026, 11, 20)).getMonth()).toBe(0);
   });
 });

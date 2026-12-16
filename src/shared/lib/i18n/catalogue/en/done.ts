@@ -37,6 +37,8 @@ export const DONE_EN = {
   'sessionDone.easier': 'Make tomorrow easier',
   'sessionDone.easierDone': 'Tomorrow starts one step back.',
   'sessionDone.tomorrowAt': 'Tomorrow at {time}',
+  'sessionDone.ask.remindAt': 'Remind me tomorrow at {time}',
+  'sessionDone.ask.notSet': 'No reminder was set.',
   'sessionDone.nextOn': 'Next session on {day}',
 
   // ── Redesign v1.1 (Bend): the Done screen's title, sets tile and day path ──

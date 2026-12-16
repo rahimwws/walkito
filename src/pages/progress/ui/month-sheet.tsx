@@ -6,14 +6,13 @@ import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { programState, todayKey, useLogsVersion } from '@/entities/program';
-import { bitepal, colors, fonts } from '@/shared/config';
+import { useCareStreakVisible } from '@/features/care-week';
+import { colors, fonts } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
-import { FluentIcon } from '@/shared/ui/fluent-icon';
-import { Mascot, idleRig } from '@/shared/ui/mascot';
-import { CardLabel, RoundButton, cardStyle } from '@/widgets/session-player';
+import { RoundButton } from '@/widgets/session-player';
 
 import { doneDaysIn, monthOf } from '../model/month-days';
-import { NUMBER_SCALE, SLOT_SCALE, useLargeText } from './kit';
+import { GUTTER, Meta, NUMBER_SCALE, Rule, SLOT_SCALE } from './kit';
 
 const CELL = 100 / 7 + '%';
 
@@ -39,7 +38,7 @@ export function MonthSheet({
   const t = useT();
   const language = useLanguage();
   const insets = useSafeAreaInsets();
-  const large = useLargeText();
+  const showStreak = useCareStreakVisible();
   useLogsVersion();
   const today = todayKey();
   const [thisYear, thisMonth] = monthOf(today);
@@ -49,8 +48,8 @@ export function MonthSheet({
   const canBack = year * 12 + month > firstYear * 12 + firstMonth;
   const canForward = year * 12 + month < thisYear * 12 + thisMonth;
 
-  const count = doneDaysIn(thisYear, thisMonth, today).size;
   const done = doneDaysIn(year, month, today);
+  const count = done.size;
   const todayDate = Number(today.slice(8, 10));
   const isThisMonth = year === thisYear && month === thisMonth;
   const firstWeekday = (new Date(year, month - 1, 1).getDay() + 6) % 7;
@@ -81,98 +80,85 @@ export function MonthSheet({
           showsVerticalScrollIndicator={false}>
           <RoundButton icon={Cancel01Icon} label={t('common.close')} onPress={close} size={48} />
 
-          <View style={styles.head}>
-            <View style={styles.headText} accessible accessibilityLabel={t('sessionDone.month.a11y', { count })}>
-              <Text style={styles.count} maxFontSizeMultiplier={NUMBER_SCALE}>
-                {count}
-              </Text>
-              <Text style={styles.title} accessibilityRole="header">
-                {t('progress.month.sheetTitle', { count })}
-              </Text>
-            </View>
-            {!large && (
-              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                <Mascot rig={idleRig} size={132} paused={!visible} easterEgg={false} />
-              </View>
-            )}
+          <View accessible accessibilityLabel={t('careWeek.sessionDays', { count })}>
+            <Text style={styles.count} maxFontSizeMultiplier={NUMBER_SCALE}>
+              {count}
+            </Text>
+            <Text style={styles.title} accessibilityRole="header">
+              {t('careWeek.sessionTitle')}
+            </Text>
           </View>
 
-          <View style={styles.card}>
-            <View style={styles.monthRow}>
-              <Text style={styles.monthName} maxFontSizeMultiplier={SLOT_SCALE} accessibilityRole="header">
-                {monthName}
+          <View style={styles.monthRow}>
+            <Text style={styles.monthName} maxFontSizeMultiplier={SLOT_SCALE} accessibilityRole="header">
+              {monthName}
+            </Text>
+            <RoundButton
+              icon={ArrowLeft01Icon}
+              label={t('progress.month.prev')}
+              onPress={() => move(-1)}
+              disabled={!canBack}
+              size={48}
+              tone="well"
+            />
+            <RoundButton
+              icon={ArrowRight01Icon}
+              label={t('progress.month.next')}
+              onPress={() => move(1)}
+              disabled={!canForward}
+              size={48}
+              tone="well"
+            />
+          </View>
+          <View
+            style={styles.grid}
+            accessible
+            accessibilityLabel={t('streak.tileA11y', { label: monthName, days: t('careWeek.sessionDays', { count }) })}>
+            {weekdays.map((day, i) => (
+              <Text key={'w' + i} style={[styles.cell, styles.weekday]} maxFontSizeMultiplier={SLOT_SCALE}>
+                {day}
               </Text>
-              <RoundButton
-                icon={ArrowLeft01Icon}
-                label={t('progress.month.prev')}
-                onPress={() => move(-1)}
-                disabled={!canBack}
-                size={48}
-                tone="well"
-              />
-              <RoundButton
-                icon={ArrowRight01Icon}
-                label={t('progress.month.next')}
-                onPress={() => move(1)}
-                disabled={!canForward}
-                size={48}
-                tone="well"
-              />
-            </View>
-            <View
-              style={styles.grid}
-              accessible
-              accessibilityLabel={t('progress.month.gridA11y', { month: monthName, count: done.size })}>
-              {weekdays.map((day, i) => (
-                <Text key={'w' + i} style={[styles.cell, styles.weekday]} maxFontSizeMultiplier={SLOT_SCALE}>
-                  {day}
-                </Text>
-              ))}
-              {cells.map((date, i) => {
-                const isToday = isThisMonth && date === todayDate;
-                const isDone = date != null && done.has(date);
-                const ahead = isThisMonth && date != null && date > todayDate;
-                return (
-                  <View key={i} style={styles.cellBox}>
-                    {date != null && (
-                      <View style={[styles.day, isDone && styles.dayDone, isToday && styles.dayToday]}>
-                        <Text
-                          style={[styles.dayText, ahead && styles.dayAhead, isDone && styles.dayTextDone, isToday && styles.dayTextToday]}
-                          maxFontSizeMultiplier={SLOT_SCALE}>
-                          {date}
-                        </Text>
-                        <View style={[styles.dot, isDone && { backgroundColor: isToday ? colors.onInk : bitepal.selected }]} />
-                      </View>
-                    )}
-                  </View>
-                );
-              })}
-            </View>
+            ))}
+            {cells.map((date, i) => {
+              const isToday = isThisMonth && date === todayDate;
+              const isDone = date != null && done.has(date);
+              const ahead = isThisMonth && date != null && date > todayDate;
+              return (
+                <View key={i} style={styles.cellBox}>
+                  {date != null && (
+                    <View style={[styles.day, isDone && styles.dayDone, isToday && styles.dayToday]}>
+                      <Text
+                        style={[styles.dayText, ahead && styles.dayAhead, isDone && styles.dayTextDone, isToday && styles.dayTextToday]}
+                        maxFontSizeMultiplier={SLOT_SCALE}>
+                        {date}
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              );
+            })}
           </View>
 
-          <View style={[styles.card, styles.runs]}>
+          {showStreak && <View>
             {[
-              { label: t('progress.currentStreak'), count: current, art: 'seedling' as const },
-              { label: t('progress.longestStreak'), count: longest, art: 'trophy' as const },
-            ].map((run) => (
-              <View
-                key={run.label}
-                style={styles.run}
-                accessible
-                accessibilityLabel={t('streak.tileA11y', { label: run.label, days: t('streak.dayCount', { count: run.count }) })}>
-                <View style={styles.runText}>
-                  <CardLabel>{run.label}</CardLabel>
+              { label: t('careWeek.currentLabel'), count: current },
+              { label: t('careWeek.bestLabel'), count: longest },
+            ].map((run, i) => (
+              <View key={run.label}>
+                {i > 0 && <Rule />}
+                <View
+                  style={styles.run}
+                  accessible
+                  accessibilityLabel={t('streak.tileA11y', { label: run.label, days: t('streak.dayCount', { count: run.count }) })}>
+                  <Text style={styles.runLabel}>{run.label}</Text>
                   <Text style={styles.runValue} maxFontSizeMultiplier={NUMBER_SCALE}>
                     {t('streak.dayCount', { count: run.count })}
                   </Text>
                 </View>
-                <View style={styles.runIcon}>
-                  <FluentIcon name={run.art} size={30} />
-                </View>
               </View>
             ))}
-            <Text style={styles.caption}>{t('progress.streakCaption')}</Text>
-          </View>
+            <Meta>{t('careWeek.rule')}</Meta>
+          </View>}
         </ScrollView>
       </View>
     </Modal>
@@ -180,38 +166,24 @@ export function MonthSheet({
 }
 
 const styles = StyleSheet.create({
-  sheet: { flex: 1, backgroundColor: bitepal.page },
-  body: { paddingHorizontal: 16, paddingTop: 20, gap: 16 },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 4 },
-  headText: { flex: 1 },
-  count: { ...fonts.heavy(88, -2), color: colors.text, fontVariant: ['tabular-nums'] },
-  title: { ...fonts.heavy(28, -0.6), color: colors.text },
-  card: { ...cardStyle, padding: 16 },
-  monthRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4, paddingBottom: 12 },
-  monthName: { ...fonts.heavy(24, -0.4), color: colors.text, flex: 1 },
+  sheet: { flex: 1, backgroundColor: colors.bg },
+  body: { paddingHorizontal: GUTTER, paddingTop: 20, gap: 20 },
+  count: { ...fonts.bold(72, -2), color: colors.text, fontVariant: ['tabular-nums'] },
+  title: { ...fonts.bold(32, -0.85), color: colors.text },
+  monthRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  monthName: { ...fonts.bold(22, -0.45), color: colors.text, flex: 1 },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   cell: { width: CELL, textAlign: 'center' },
-  cellBox: { width: CELL, alignItems: 'center', paddingVertical: 4 },
-  weekday: { ...fonts.semibold(17), color: colors.text3, paddingBottom: 8 },
-  day: { minWidth: 42, paddingVertical: 5, borderRadius: 14, borderCurve: 'continuous', alignItems: 'center' },
-  dayDone: { backgroundColor: bitepal.selectedSoft },
-  dayToday: { backgroundColor: bitepal.primary },
-  dayText: { ...fonts.semibold(17), color: colors.text, fontVariant: ['tabular-nums'] },
+  cellBox: { width: CELL, alignItems: 'center', paddingVertical: 3 },
+  weekday: { ...fonts.medium(15), color: colors.text2, paddingBottom: 8 },
+  day: { minWidth: 42, minHeight: 42, justifyContent: 'center', borderRadius: 21, alignItems: 'center' },
+  dayDone: { backgroundColor: colors.accentSoft },
+  dayToday: { backgroundColor: colors.accent },
+  dayText: { ...fonts.regular(17), color: colors.text, fontVariant: ['tabular-nums'] },
   dayAhead: { color: colors.text3 },
-  dayTextDone: { ...fonts.heavy(17), color: bitepal.selected },
-  dayTextToday: { color: colors.onInk },
-  dot: { width: 6, height: 6, borderRadius: 3, marginTop: 2 },
-  runs: { padding: 20, gap: 16 },
-  run: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  runText: { flex: 1 },
-  runValue: { ...fonts.heavy(28, -0.4), color: colors.text },
-  runIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: bitepal.well,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  caption: { ...fonts.medium(17), color: colors.text3 },
+  dayTextDone: { ...fonts.semibold(17), color: colors.accent },
+  dayTextToday: { ...fonts.semibold(17), color: colors.onAccent },
+  run: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 56 },
+  runLabel: { ...fonts.regular(17), color: colors.text, flexShrink: 1 },
+  runValue: { ...fonts.semibold(19), color: colors.text },
 });

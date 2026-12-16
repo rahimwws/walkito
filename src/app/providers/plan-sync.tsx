@@ -4,7 +4,7 @@ import { AppState } from 'react-native';
 import { scheduledPushDates } from '@/entities/notifications';
 import { getIntake, syncEmailContext } from '@/entities/profile';
 import { useLogsVersion, usePlanVersion } from '@/entities/program';
-import { onPlanPushRequested, pushPlan, restorePlan, type SyncOutcome } from '@/entities/program/sync';
+import { onPlanPushRequested, pushPlan, restorePlan, type PushTrigger, type SyncOutcome } from '@/entities/program/sync';
 
 /**
  * Ordinary writes are gathered for this long before one push goes up.
@@ -15,6 +15,11 @@ import { onPlanPushRequested, pushPlan, restorePlan, type SyncOutcome } from '@/
  * on the way back in.
  */
 const DEBOUNCE_MS = 1000;
+/** After the app comes forward, the radio and the session's refresh are given this
+ * long before the push, which used to ride a stale socket and fail on resume. */
+const RESUME_DELAY_MS = 2500;
+/** One retry of a push that failed or found no session, while the app is in front. */
+const RETRY_MS = 8000;
 
 /** When the app last came forward: the launch, then every return to the
  * foreground. Null for a launch iOS made in the background until somebody
@@ -94,21 +99,37 @@ export function usePlanSync(onboarded: boolean): void {
     if (!onboarded) return;
     restoring.current = null;
     if (opened()) void restored();
-    const pushNow = () => {
+    let retry: ReturnType<typeof setTimeout> | null = null;
+    let resume: ReturnType<typeof setTimeout> | null = null;
+    const pushNow = (trigger: PushTrigger, again = true) => {
       if (!opened()) return;
       void restored()
-        .then(() => pushPlan(facts(), { urgent: true }))
+        .then(() => pushPlan(facts(), { urgent: true, trigger }))
         .then(afterPush)
+        .then((outcome) => {
+          if (outcome === 'pushed' || !again || AppState.currentState !== 'active') return outcome;
+          if (retry != null) clearTimeout(retry);
+          retry = setTimeout(() => pushNow('retry', false), RETRY_MS);
+          return outcome;
+        })
         .catch(() => 'failed');
     };
     const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') lastOpenAt = Date.now();
-      if (state === 'active' || state === 'background' || state === 'inactive') pushNow();
+      if (state === 'active') {
+        lastOpenAt = Date.now();
+        if (resume != null) clearTimeout(resume);
+        resume = setTimeout(() => pushNow('foreground'), RESUME_DELAY_MS);
+      } else if (state === 'background') {
+        if (resume != null) clearTimeout(resume);
+        pushNow('background', false);
+      }
     });
-    const off = onPlanPushRequested(pushNow);
+    const off = onPlanPushRequested(() => pushNow('finish'));
     return () => {
       sub.remove();
       off();
+      if (retry != null) clearTimeout(retry);
+      if (resume != null) clearTimeout(resume);
     };
   }, [onboarded]);
 

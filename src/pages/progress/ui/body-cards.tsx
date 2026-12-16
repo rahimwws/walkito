@@ -1,19 +1,17 @@
-import PencilEdit02Icon from '@hugeicons/core-free-icons/PencilEdit02Icon';
 import * as Haptics from 'expo-haptics';
-import { Platform, Pressable, StyleSheet, Text, View, type ColorValue } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { healthCache, useHealthSignals } from '@/entities/health';
-import { addDays, dayNumberFor, painOn, programState, todayKey } from '@/entities/program';
-import { bitepal, bodyColors, colors, fonts, target } from '@/shared/config';
+import { addDays, todayKey } from '@/entities/program';
+import { bitepal, colors, fonts } from '@/shared/config';
 import { useLanguage, useT, type Language } from '@/shared/lib/i18n';
-import { type FluentName } from '@/shared/ui/fluent-icon';
 import { ReplayMask } from '@/shared/ui/replay-mask';
-import { BigNumber, CardLabel, RoundButton } from '@/widgets/session-player';
 
 import { grouped } from '../lib/grouped';
 import { PATTERN_LEARN_DAYS, patternsFrom, type Pattern } from '../model/patterns';
+import type { Reading } from '../model/progress-data';
 import { SHOE_AGES, SHOES_SOON_KM, clearShoes, setShoesAge, shoeKm, shoeState, useShoesSince } from '../model/shoes';
-import { CardFoot, CardHead, IconDisc, NUMBER_SCALE, ProgressCard } from './kit';
+import { Meta, NUMBER_SCALE, Rule, Section } from './kit';
 
 /** A figure to one decimal place where it has one, in the language's mark. */
 function decimal(value: number, language: Language): string {
@@ -22,33 +20,25 @@ function decimal(value: number, language: Language): string {
   return language === 'en' ? text : text.replace('.', ',');
 }
 
-const morningPain = (date: string) => painOn(dayNumberFor(programState(), date));
-
 // ── What your days say ────────────────────────────────────────────────────
 
-const PATTERN_ICON: Record<Pattern['id'], { art: FluentName; tone: ColorValue }> = {
-  'on-feet': { art: 'foot', tone: bodyColors.calf },
-  'short-sleep': { art: 'moon', tone: bodyColors.ankle },
-  workout: { art: 'run', tone: bodyColors.heel },
-  'big-steps': { art: 'shoe', tone: bodyColors.arch },
-};
-
 /**
- * Patterns in this person's own days, as rows with BitePal's round colourful
- * icons: what tends to come before a harder morning. Learning until there are
- * two weeks of mornings to compare; then what stands out or, honestly, that
- * nothing does.
+ * Patterns in this person's own days: what tends to come before a harder
+ * morning. Learning until there are two weeks of mornings to compare; then
+ * what stands out or, honestly, that nothing does.
  */
-export function PatternsCard() {
+export function PatternsCard({ readings }: { readings: readonly Reading[] }) {
   const t = useT();
   const language = useLanguage();
   const signals = useHealthSignals();
+  const byDate = new Map(readings.map(({ date, value }) => [date, value]));
   const { found, pairedDays } = patternsFrom({
     days: healthCache().days,
-    painOn: morningPain,
+    painOn: (date) => byDate.get(date) ?? null,
     nextDate: (date) => addDays(date, 1),
     onFeetThreshold: signals.onFeetThreshold,
   });
+  if (pairedDays === 0 && found.length === 0) return null;
 
   const line = (pattern: Pattern): string => {
     switch (pattern.id) {
@@ -65,29 +55,35 @@ export function PatternsCard() {
     }
   };
 
+  const lines =
+    found.length > 0
+      ? found.map((pattern) => ({ id: pattern.id as string, text: line(pattern) }))
+      : [
+          {
+            id: 'none',
+            text:
+              pairedDays < PATTERN_LEARN_DAYS
+                ? t(Platform.OS === 'android' ? 'progress.patterns.learningAndroid' : 'progress.patterns.learning', {
+                    count: pairedDays,
+                    need: PATTERN_LEARN_DAYS,
+                  })
+                : t('progress.patterns.none'),
+          },
+        ];
+
   return (
     <ReplayMask>
-      <ProgressCard>
-        <CardLabel>{t('progress.patterns.title')}</CardLabel>
-        {found.length > 0 ? (
-          found.map((pattern) => (
-            <View key={pattern.id} style={styles.item}>
-              <IconDisc name={PATTERN_ICON[pattern.id].art} tone={PATTERN_ICON[pattern.id].tone} size={48} />
-              <Text style={styles.itemText}>{line(pattern)}</Text>
+      <Section title={t('progress.patterns.title')}>
+        <View>
+          {lines.map((item, i) => (
+            <View key={item.id}>
+              {i > 0 && <Rule />}
+              <Text style={styles.item}>{item.text}</Text>
             </View>
-          ))
-        ) : (
-          <View style={styles.item}>
-            <IconDisc name="bulb" tone={bodyColors.toes} size={48} />
-            <Text style={styles.itemText}>
-              {pairedDays < PATTERN_LEARN_DAYS
-                ? t('progress.patterns.learning', { count: pairedDays, need: PATTERN_LEARN_DAYS })
-                : t('progress.patterns.none')}
-            </Text>
-          </View>
-        )}
-        <CardFoot>{t('progress.patterns.note')}</CardFoot>
-      </ProgressCard>
+          ))}
+        </View>
+        <Meta>{t('progress.patterns.note')}</Meta>
+      </Section>
     </ReplayMask>
   );
 }
@@ -104,7 +100,7 @@ function stepLengths(): (number | null)[] {
   return Array.from({ length: GAIT_DAYS }, (_, i) => byDate.get(addDays(today, i - GAIT_DAYS + 1))?.stepLengthCm ?? null);
 }
 
-/** Whether the gait card has anything to draw: three days of step length. */
+/** Whether the gait section has anything to draw: three days of step length. */
 export function hasGaitData(): boolean {
   return stepLengths().filter((v) => v != null).length >= 3;
 }
@@ -133,17 +129,15 @@ export function GaitCard() {
         : signals.stepLengthTrend === 'stable'
           ? t('progress.gait.stable')
           : t('progress.gait.learning');
-  const tone = bodyColors.toes;
 
   return (
     <ReplayMask>
-      <ProgressCard>
-        <CardHead aside={<IconDisc name="run" tone={tone} size={64} />}>
-          <CardLabel>{t('progress.gait.title')}</CardLabel>
-          {signals.stepLengthWeek != null && (
-            <BigNumber value={t('progress.gait.cm', { value: Math.round(signals.stepLengthWeek) })} size={36} maxScale={NUMBER_SCALE} />
-          )}
-        </CardHead>
+      <Section title={t('progress.gait.title')}>
+        {signals.stepLengthWeek != null && (
+          <Text style={styles.big} maxFontSizeMultiplier={NUMBER_SCALE}>
+            {t('progress.gait.cm', { value: Math.round(signals.stepLengthWeek) })}
+          </Text>
+        )}
         <View style={styles.bars} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           {baseline != null && (
             <View style={[styles.guide, { bottom: ((baseline - bottom) / (top - bottom)) * GAIT_BARS }]} />
@@ -157,7 +151,7 @@ export function GaitCard() {
                     ? styles.stub
                     : {
                         height: Math.max(4, ((value - bottom) / (top - bottom)) * GAIT_BARS),
-                        backgroundColor: i === values.length - 1 ? tone : colors.text3,
+                        backgroundColor: i === values.length - 1 ? colors.accent : colors.text3,
                         opacity: i === values.length - 1 ? 1 : 0.55,
                       },
                 ]}
@@ -169,15 +163,15 @@ export function GaitCard() {
         {(signals.runContactMsWeek != null || signals.runStrideMWeek != null) && (
           <View style={styles.run}>
             {signals.runContactMsWeek != null && (
-              <Text style={styles.runText}>{t('progress.gait.contact', { value: Math.round(signals.runContactMsWeek) })}</Text>
+              <Meta>{t('progress.gait.contact', { value: Math.round(signals.runContactMsWeek) })}</Meta>
             )}
             {signals.runStrideMWeek != null && (
-              <Text style={styles.runText}>{t('progress.gait.stride', { value: decimal(signals.runStrideMWeek, language) })}</Text>
+              <Meta>{t('progress.gait.stride', { value: decimal(signals.runStrideMWeek, language) })}</Meta>
             )}
           </View>
         )}
-        <CardFoot>{t('progress.gait.note')}</CardFoot>
-      </ProgressCard>
+        <Meta>{t('progress.gait.note')}</Meta>
+      </Section>
     </ReplayMask>
   );
 }
@@ -186,57 +180,79 @@ export function GaitCard() {
 
 /**
  * The current pair's kilometres, from Health's walking and running distance
- * since the person said they got them: the distance as the big number with
- * the round pencil that asks again. Asked once, changeable any time.
+ * since the person said they got them. Asked once, as rows to pick from;
+ * changeable any time.
  */
 export function ShoesCard() {
   const t = useT();
   const language = useLanguage();
   const since = useShoesSince();
   useHealthSignals();
-  const km = since == null ? null : shoeKm(healthCache().days, since, todayKey());
+  const today = todayKey();
+  const km = since == null ? null : shoeKm(healthCache().days, since, today);
+  const ageLabel = (months: number) =>
+    months <= 0
+      ? t('progress.shoes.thisMonth')
+      : months >= 12
+        ? t('progress.shoes.yearPlus')
+        : t('progress.shoes.monthsAgo', { count: months });
 
   if (since == null) {
     return (
-      <ProgressCard>
-        <CardHead aside={<IconDisc name="shoe" tone={bodyColors.heel} size={64} />}>
-          <CardLabel>{t('progress.shoes.title')}</CardLabel>
-          <Text style={styles.question}>{t('progress.shoes.ask')}</Text>
-        </CardHead>
-        <View style={styles.ages}>
-          {SHOE_AGES.map((age) => (
-            <Pressable
-              key={age}
-              accessibilityRole="button"
-              onPress={() => {
-                void Haptics.selectionAsync();
-                setShoesAge(age);
-              }}
-              style={({ pressed }) => [styles.age, pressed && styles.pressed]}>
-              <Text style={styles.ageText}>
-                {age === 0
-                  ? t('progress.shoes.thisMonth')
-                  : age === 12
-                    ? t('progress.shoes.yearPlus')
-                    : t('progress.shoes.monthsAgo', { count: age })}
-              </Text>
-            </Pressable>
+      <Section title={t('progress.shoes.title')}>
+        <Text style={styles.question}>{t('progress.shoes.ask')}</Text>
+        <View accessibilityRole="radiogroup" accessibilityLabel={t('progress.shoes.ask')}>
+          {SHOE_AGES.map((age, i) => (
+            <View key={age}>
+              {i > 0 && <Rule />}
+              <Pressable
+                accessibilityRole="radio"
+                accessibilityState={{ checked: false }}
+                onPress={() => {
+                  void Haptics.selectionAsync();
+                  setShoesAge(age);
+                }}
+                style={({ pressed }) => [styles.age, pressed && styles.pressed]}>
+                <View style={styles.radio} />
+                <Text style={styles.ageText}>{ageLabel(age)}</Text>
+              </Pressable>
+            </View>
           ))}
         </View>
-      </ProgressCard>
+      </Section>
     );
   }
 
   const state = km == null ? null : shoeState(km);
+  const [year, month] = today.split('-').map(Number);
+  const [startYear, startMonth] = since.split('-').map(Number);
+  const age = (year - startYear) * 12 + month - startMonth;
   return (
-    <ProgressCard>
-      <CardHead
-        aside={<RoundButton icon={PencilEdit02Icon} label={t('progress.shoes.change')} onPress={clearShoes} size={64} tone="well" />}>
-        <CardLabel>{t('progress.shoes.title')}</CardLabel>
-        {km != null && (
-          <BigNumber value={t('progress.shoes.km', { value: grouped(Math.round(km), language) })} size={40} maxScale={NUMBER_SCALE} />
-        )}
-      </CardHead>
+    <Section
+      title={t('progress.shoes.title')}
+      aside={
+        <Pressable
+          accessibilityRole="button"
+          hitSlop={8}
+          onPress={() => {
+            void Haptics.selectionAsync();
+            clearShoes();
+          }}
+          style={({ pressed }) => [styles.change, pressed && styles.pressed]}>
+          <Text style={styles.changeText}>{t('progress.shoes.change')}</Text>
+        </Pressable>
+      }>
+      <View style={styles.age} accessible accessibilityRole="radio" accessibilityState={{ checked: true }}>
+        <View style={[styles.radio, styles.radioSelected]}>
+          <View style={styles.dot} />
+        </View>
+        <Text style={styles.ageText}>{ageLabel(age)}</Text>
+      </View>
+      {km != null && (
+        <Text style={styles.big} maxFontSizeMultiplier={NUMBER_SCALE}>
+          {t('progress.shoes.km', { value: grouped(Math.round(km), language) })}
+        </Text>
+      )}
       <Text style={styles.sentence}>
         {km == null
           ? Platform.OS === 'android'
@@ -248,30 +264,27 @@ export function ShoesCard() {
               ? t('progress.shoes.soon')
               : t('progress.shoes.fresh', { value: Math.round(Math.max(0, SHOES_SOON_KM - km)) })}
       </Text>
-    </ProgressCard>
+    </Section>
   );
 }
 
 const styles = StyleSheet.create({
-  item: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  itemText: { ...fonts.medium(19), color: colors.text, flex: 1 },
+  item: { ...fonts.regular(17), color: colors.text, paddingVertical: 14 },
+  big: { ...fonts.bold(40, -1), color: colors.text },
   bars: { flexDirection: 'row', alignItems: 'flex-end', height: GAIT_BARS, gap: 4 },
   barColumn: { flex: 1, alignItems: 'center', justifyContent: 'flex-end' },
   bar: { width: '100%', maxWidth: 10, borderRadius: 5 },
   stub: { height: 4, backgroundColor: bitepal.track },
   guide: { position: 'absolute', left: 0, right: 0, height: 1.5, backgroundColor: colors.separator },
-  sentence: { ...fonts.medium(19), color: colors.text },
-  run: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
-  runText: { ...fonts.semibold(17), color: colors.text2 },
-  question: { ...fonts.bold(22, -0.3), color: colors.text, marginTop: 4 },
-  ages: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  age: {
-    minHeight: target.min,
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-    borderRadius: 999,
-    backgroundColor: bitepal.well,
-  },
-  ageText: { ...fonts.semibold(17), color: colors.text },
+  sentence: { ...fonts.regular(17), color: colors.text },
+  run: { gap: 4 },
+  question: { ...fonts.regular(17), color: colors.text },
+  age: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
+  ageText: { ...fonts.regular(17), color: colors.text, flex: 1 },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.text3, alignItems: 'center', justifyContent: 'center' },
+  radioSelected: { borderColor: colors.accent },
+  dot: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.accent },
   pressed: { opacity: 0.6 },
+  change: { minHeight: 44, justifyContent: 'center' },
+  changeText: { ...fonts.semibold(17), color: colors.accent },
 });

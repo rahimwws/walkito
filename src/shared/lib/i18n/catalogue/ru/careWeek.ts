@@ -1,0 +1,36 @@
+export const careWeek = {
+  'careWeek.title': 'Дни заботы',
+  'careWeek.days': {
+    one: '{count} день заботы',
+    few: '{count} дня заботы',
+    many: '{count} дней заботы',
+  },
+  'careWeek.unit': {
+    one: 'день заботы',
+    few: 'дня заботы',
+    many: 'дней заботы',
+  },
+  'careWeek.streak': {
+    one: '{count} день заботы подряд',
+    few: '{count} дня заботы подряд',
+    many: '{count} дней заботы подряд',
+  },
+  'careWeek.goal': 'Цель недели: {goal} из 7 дней',
+  'careWeek.open': 'Открывает календарь дней заботы.',
+  'careWeek.show': 'Показывать серию дней заботы',
+  'careWeek.rule': 'День засчитывается за отметку о первых шагах, занятие или упражнение из библиотеки. Если больно, достаточно отметки.',
+  'careWeek.session': 'Занятие или упражнение',
+  'careWeek.rating': 'Только отметка',
+  'careWeek.spare': 'Запасной день',
+  'careWeek.spares': 'Запасные дни: {available} из 2',
+  'careWeek.howSpares': 'Каждую неделю добавляется один запасной день. Он автоматически сохраняет серию при пропуске, но не идёт в зачёт цели недели.',
+  'careWeek.currentLabel': 'Серия дней заботы',
+  'careWeek.bestLabel': 'Самая длинная серия дней заботы',
+  'careWeek.best': 'Лучшая серия дней заботы: {days}',
+  'careWeek.sessionDays': {
+    one: '{count} день с занятием',
+    few: '{count} дня с занятиями',
+    many: '{count} дней с занятиями',
+  },
+  'careWeek.sessionTitle': 'Дни с занятиями',
+} as const;

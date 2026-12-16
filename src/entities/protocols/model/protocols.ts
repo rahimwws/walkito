@@ -1,4 +1,5 @@
 import type { AccentName } from '@/shared/config';
+import { hasPhotos } from '@/shared/config/photos';
 import type { Key } from '@/shared/lib/i18n';
 
 /**
@@ -9,7 +10,7 @@ import type { Key } from '@/shared/lib/i18n';
  * between sessions. These are that answer.
  *
  * Everything here is assembled from what already exists: every exercise is in
- * the catalogue, every clip is already in the bucket, every colour is a token
+ * the catalogue, every one has step photographs, every colour is a token
  * already used for a day type. Nothing was recorded, drawn or invented for
  * this, which is what keeps five new entry points from becoming five new
  * things to maintain.
@@ -25,8 +26,8 @@ export type ProtocolId = 'flare' | 'pre_run' | 'post_run' | 'at_work' | 'morning
 export type ProtocolPosition = 'seated' | 'standing' | 'in_bed';
 
 export type ProtocolStep = {
-  /** Catalogue id. The clip and the cue are looked up from it, so a protocol
-   * cannot name footage the catalogue does not have. */
+  /** Catalogue id. The photographs and the cue are looked up from it, so a
+   * protocol cannot name a move the catalogue has no photographs of. */
   readonly exerciseId: string;
   readonly seconds: number;
   /**
@@ -49,12 +50,27 @@ export type Protocol = {
   /** An existing accent, matched to the day type that means the same thing. */
   readonly accent: AccentName;
   readonly titleKey: Key;
-  /** The one line shown in the player. Sets the intent before the first clip. */
+  /** The one line shown in the player. Sets the intent before the first move. */
   readonly cueKey: Key;
   readonly steps: readonly ProtocolStep[];
   /** Runnable without paying: the flare (`FREE_PROTOCOL`) and the morning stretch. */
   readonly free: boolean;
+  /** Open to everybody, including somebody who has not bought and is looking
+   * around: the first-steps routine, the free morning the first session
+   * promises. The one routine `routineLocked` never closes. */
+  readonly everyone?: boolean;
 };
+
+/**
+ * Whether a routine is closed to somebody now: without access only the free
+ * ones open, and while looking around (before any purchase) not even those,
+ * except the routine that is open to everybody. One rule for the cards, the
+ * routine's own page, the Exercises tab and the player's gate.
+ */
+export function routineLocked(protocol: Pick<Protocol, 'free' | 'everyone'>, access: { entitled: boolean; looking: boolean }): boolean {
+  if (access.entitled || protocol.everyone === true) return false;
+  return !protocol.free || access.looking;
+}
 
 /**
  * The flare protocol is free. The morning stretch is the other free one — the
@@ -88,7 +104,7 @@ export const PROTOCOLS_ADVANCE_PROGRAM = false;
 const FLARE_FORBIDS = { loadsFascia: true, standing: true } as const;
 export const FLARE_RULES = FLARE_FORBIDS;
 
-export const PROTOCOLS: readonly Protocol[] = [
+const WRITTEN: readonly Protocol[] = [
   {
     id: 'flare',
     minutes: 3,
@@ -145,9 +161,9 @@ export const PROTOCOLS: readonly Protocol[] = [
     cueKey: 'quick.atWork.cue',
     free: false,
     steps: [
-      { exerciseId: 'short_foot_double', seconds: 45 },
+      { exerciseId: 'ankle_rocks', seconds: 45 },
       { exerciseId: 'single_leg_hold', seconds: 45, switchAtHalf: true },
-      { exerciseId: 'ankle_rocks', seconds: 30 },
+      { exerciseId: 'short_foot_double', seconds: 30 },
     ],
   },
   {
@@ -168,12 +184,11 @@ export const PROTOCOLS: readonly Protocol[] = [
     // Free, and the paywall says so (`offer.freeLine`): the one routine that
     // helps most should never be behind the price.
     free: true,
-    steps: [
-      // One entry per foot rather than one entry switching at half. The switch
-      // is the point of the protocol, not an aside inside a longer move.
-      { exerciseId: 'fascia_stretch', seconds: 100 },
-      { exerciseId: 'fascia_stretch', seconds: 100 },
-    ],
+    // Open to somebody looking around before any purchase too: Home and the
+    // first session promise the free morning, and this is the same morning
+    // in the Library, under the same name.
+    everyone: true,
+    steps: [{ exerciseId: 'fascia_stretch', seconds: 200, switchAtHalf: true }],
   },
 ];
 
@@ -184,24 +199,42 @@ export const PROTOCOLS: readonly Protocol[] = [
  * all seated, nothing to hold, each with its clip and still, and the same
  * three the web funnel shows. Forty seconds each, two minutes on the card.
  *
- * Not in the Library's list (`PROTOCOLS`): it is opened from the morning
- * notification, or on her first open that morning, and from nowhere else.
- * Part of the plan, so it is for subscribers, as the plan's sessions are.
+ * Not in the Library's list (`PROTOCOLS`): it is opened from Home, the
+ * morning notification, or on her first open that morning. It is free to
+ * everybody, bought or not: the first session promises this morning, and the
+ * plan's sessions are what a subscription adds.
  */
-export const FIRST_STEPS: Protocol = {
+const FIRST_STEPS_WRITTEN: Protocol = {
   id: 'first_steps',
   minutes: 2,
   position: 'in_bed',
   accent: 'amber',
   titleKey: 'story.firstSteps.title',
   cueKey: 'story.firstSteps.cue',
-  free: false,
+  free: true,
+  everyone: true,
   steps: [
     { exerciseId: 'fascia_stretch', seconds: 40 },
     { exerciseId: 'big_toe_lift', seconds: 40 },
     { exerciseId: 'short_foot_seated', seconds: 40 },
   ],
 };
+
+/** A protocol as it is offered: only the moves that have step photographs, so a
+ * routine never names a move that would show nothing. */
+function withPhotos(protocol: Protocol): Protocol {
+  return { ...protocol, steps: protocol.steps.filter((step) => hasPhotos(step.exerciseId)) };
+}
+
+/** The moves a routine is written with and cannot show, for the test that
+ * holds the written routines to the photographed set. Empty when nothing is
+ * being dropped. */
+export const ROUTINE_STEPS_WITHOUT_PHOTOS: readonly string[] = [...WRITTEN, FIRST_STEPS_WRITTEN].flatMap((protocol) =>
+  protocol.steps.filter((step) => !hasPhotos(step.exerciseId)).map((step) => `${protocol.id}:${step.exerciseId}`),
+);
+
+export const PROTOCOLS: readonly Protocol[] = WRITTEN.map(withPhotos);
+export const FIRST_STEPS: Protocol = withPhotos(FIRST_STEPS_WRITTEN);
 
 export const PROTOCOLS_BY_ID: Readonly<Record<ProtocolId, Protocol>> = Object.fromEntries(
   [...PROTOCOLS, FIRST_STEPS].map((protocol) => [protocol.id, protocol]),

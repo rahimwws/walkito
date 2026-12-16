@@ -1,104 +1,67 @@
 import ArrowLeft02Icon from '@hugeicons/core-free-icons/ArrowLeft02Icon';
-import BedIcon from '@hugeicons/core-free-icons/BedIcon';
-import Chair01Icon from '@hugeicons/core-free-icons/Chair01Icon';
-import Clock01Icon from '@hugeicons/core-free-icons/Clock01Icon';
-import LeftToRightListNumberIcon from '@hugeicons/core-free-icons/LeftToRightListNumberIcon';
-import ManIcon from '@hugeicons/core-free-icons/ManIcon';
-import SquareLock02Icon from '@hugeicons/core-free-icons/SquareLock02Icon';
-import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react-native';
-import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
+import { HugeiconsIcon } from '@hugeicons/react-native';
+import { Redirect, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import Animated, {
-  interpolate,
-  runOnJS,
-  useAnimatedReaction,
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  useSharedValue,
-} from 'react-native-reanimated';
+import { useEffect } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { exerciseById } from '@/entities/program';
 import {
-  PROTOCOL_ART,
   PROTOCOLS_BY_ID,
+  PROTOCOL_ART,
+  formatProtocolDuration,
+  protocolSeconds,
   type Protocol,
   type ProtocolId,
-  type ProtocolPosition,
 } from '@/entities/protocols';
-import { accents, fonts, meterColors, palette } from '@/shared/config';
-import { colors as tokens } from '@/shared/config';
+import { useBrowsingLapsed, useEntitled, useLookingAround } from '@/entities/purchase';
+import { GentleDay } from '@/features/gentle-day';
+import { colors, fonts } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
-import { useColorScheme } from '@/shared/lib/theme';
+import { Action } from '@/shared/ui/dawn';
 import { NavGlass, useNavGlass } from '@/shared/ui/glass';
-import { PRIMARY_BUTTON_HEIGHT, PrimaryButton } from '@/shared/ui/primary-button';
-import { thumbFor } from '@/widgets/session-player';
+import { ExerciseThumbnail } from '@/shared/ui/step-photos';
+import { readPlaylistResume } from '@/widgets/session-player';
 
 import { POSITION_KEYS, WHY_KEYS } from '../config/copy';
 import { useStartRoutine } from '../model/use-start-routine';
 import { RoutinePlayer } from './routine-player';
 
 /**
- * One routine, as a page of its own: what it is, why it helps, the moves in
- * order, and one button.
- *
- * It used to be a small bottom sheet with three figures and Start, which never
- * listed the moves and could not fit a longer title. A routine is something you
- * look at before you commit two minutes to it, so it gets the shape the best
- * workout apps give a workout: a full-bleed picture with the title on it, the
- * facts as chips, the list, and Start pinned where the thumb is.
+ * One routine, as a page of its own, in Dawn: its collection cover across
+ * the top, the title and a single quiet line of facts under it, why it helps,
+ * the moves as an unboxed timeline with a hairline rail, and Start pinned
+ * where the thumb is.
  */
 
-/** Share of the window the picture takes before the page starts. */
-const HERO_SHARE = 0.46;
-/** The band at the foot of the picture that melts it into the page. */
-const BLEND = 48;
-const SIDE_PAD = 20;
+const GUTTER = 24;
 const BACK_SIZE = 48;
-const TILE = 52;
-
-/** Over the photograph the text is always light, whatever the scheme. */
-const ON_PHOTO = '#FFFFFF';
-const ON_PHOTO_MUTED = 'rgba(255,255,255,0.78)';
-
-const POSITION_ICONS: Readonly<Record<ProtocolPosition, IconSvgElement>> = {
-  seated: Chair01Icon,
-  standing: ManIcon,
-  in_bed: BedIcon,
-};
-
-/** `#RRGGBB` at zero alpha, so a gradient fades into the page's own colour
- * rather than through grey, which is what `transparent` (black at zero) does. */
-function clear(hex: string): string {
-  const n = parseInt(hex.slice(1), 16);
-  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},0)`;
-}
+const MARKER = 12;
 
 export function RoutinePage() {
+  const entitled = useEntitled();
+  const trying = useLookingAround();
+  const browsing = useBrowsingLapsed();
   const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
   const protocol: Protocol | null =
-    id != null && id in PROTOCOLS_BY_ID ? PROTOCOLS_BY_ID[id as ProtocolId] : null;
+    id != null && Object.hasOwn(PROTOCOLS_BY_ID, id) ? PROTOCOLS_BY_ID[id as ProtocolId] : null;
 
   // A link to a routine that does not exist lands on the list of the ones
   // that do, rather than on a blank page.
-  if (protocol == null) return <Redirect href="/exercises" />;
-  return <Routine protocol={protocol} from={from} />;
+  if (protocol == null || (!entitled && !trying && !browsing && !protocol.everyone)) return <Redirect href="/" />;
+  return <Routine key={protocol.id} protocol={protocol} from={from} />;
 }
 
 function Routine({ protocol, from }: { protocol: Protocol; from?: string }) {
-  const scheme = useColorScheme();
-  const colors = palette[scheme];
-  const meter = meterColors[scheme];
-  const tone = accents[scheme][protocol.accent];
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
+  const { width } = useWindowDimensions();
   const router = useRouter();
   const t = useT();
 
-  const { locked, running, start, stop } = useStartRoutine(protocol);
+  const { gentle, locked, running, start, stop } = useStartRoutine(protocol, from === 'home');
+  const resume = !gentle && !running && readPlaylistResume(protocol.steps.map((step) => step.exerciseId)) != null;
   // The first-step routine, opened from its morning: counted from start to end.
   const firstSteps = protocol?.id === 'first_steps';
   useEffect(() => {
@@ -106,180 +69,89 @@ function Routine({ protocol, from }: { protocol: Protocol; from?: string }) {
       track('first_step_session_started', { from: from === 'notification' ? 'notification' : 'app_open' });
   }, [running, firstSteps, from]);
 
-  const heroHeight = Math.round(height * HERO_SHARE);
-
   const leave = () => {
     if (router.canGoBack()) router.back();
     else router.replace('/exercises');
   };
 
-  /**
-   * Scrolled past the picture, the status bar goes back to following the
-   * scheme and a wash of the page rises behind it. Over the photo it stays
-   * light, which is the only colour that reads on it.
-   */
-  const scrollY = useSharedValue(0);
-  const [pastHero, setPastHero] = useState(false);
-  const onScroll = useAnimatedScrollHandler((event) => {
-    scrollY.value = event.contentOffset.y;
-  });
-  const threshold = heroHeight - insets.top - BLEND;
-  useAnimatedReaction(
-    () => scrollY.value > threshold,
-    (past, before) => {
-      if (past !== before) runOnJS(setPastHero)(past);
-    },
-    [threshold],
-  );
-  const topWash = useAnimatedStyle(() => ({
-    opacity: interpolate(scrollY.value, [threshold - 40, threshold], [0, 1], 'clamp'),
-  }));
-
-  const page = colors.background;
   const glass = useNavGlass();
+  const duration = formatProtocolDuration(t, protocolSeconds(protocol));
+  const facts = [
+    duration,
+    t('quick.moves', { count: protocol.steps.length }),
+    t(POSITION_KEYS[protocol.position]),
+  ].join(' · ');
 
   return (
     <View style={styles.screen}>
-      <StatusBar style={pastHero ? 'auto' : 'light'} />
+      <Stack.Screen options={{ scrollEdgeEffects: { top: 'hidden' } }} />
+      <StatusBar style="auto" />
 
-      <Animated.ScrollView
-        onScroll={onScroll}
-        scrollEventThrottle={16}
+      <ScrollView
+        style={{ marginTop: insets.top }}
+        contentInsetAdjustmentBehavior="never"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{
-          paddingBottom: PRIMARY_BUTTON_HEIGHT + Math.max(insets.bottom, 16) + 48,
-        }}>
-        <View style={[styles.hero, { height: heroHeight }]}>
-          {/* In a pinned frame, stretched to fill it: a bundled image's own
-              pixel size would otherwise leak into the layout (see
-              `FeatureCard`). */}
-          <View style={StyleSheet.absoluteFill}>
-            <Image source={PROTOCOL_ART[protocol.id]} style={styles.art} resizeMode="cover" />
-          </View>
-          {/* Keeps the light status bar readable at the top, and the title at
-              the bottom. */}
-          <View
-            pointerEvents="none"
-            style={[
-              StyleSheet.absoluteFill,
-              {
-                experimental_backgroundImage:
-                  'linear-gradient(to bottom, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,0) 42%, rgba(0,0,0,0.72) 100%)',
-              },
-            ]}
-          />
-          <View
-            pointerEvents="none"
-            style={[
-              styles.blend,
-              {
-                experimental_backgroundImage: `linear-gradient(to top, ${page} 0%, ${clear(page)} 100%)`,
-              },
-            ]}
-          />
-
-          <View style={styles.heroText}>
-            <Text style={styles.kicker}>{t('quick.kicker')}</Text>
-            <Text style={styles.title} accessibilityRole="header">
-              {t(protocol.titleKey)}
-            </Text>
-          </View>
-        </View>
+        contentContainerStyle={{ paddingBottom: gentle ? Math.max(insets.bottom, 24) : 24 }}>
+        <Image
+          source={PROTOCOL_ART[protocol.id]}
+          style={{ width, height: Math.round(width * 9 / 16) }}
+          resizeMode="contain"
+          accessibilityIgnoresInvertColors
+          accessible={false}
+        />
 
         <View style={styles.body}>
-          <View style={styles.chips}>
-            <Chip
-              icon={Clock01Icon}
-              label={t('quick.minutes', { count: protocol.minutes })}
-              tint={tone.fill}
-              surface={colors.card}
-              ink={colors.foreground}
-            />
-            <Chip
-              icon={LeftToRightListNumberIcon}
-              label={t('quick.moves', { count: protocol.steps.length })}
-              tint={tone.fill}
-              surface={colors.card}
-              ink={colors.foreground}
-            />
-            <Chip
-              icon={POSITION_ICONS[protocol.position]}
-              label={t(POSITION_KEYS[protocol.position])}
-              tint={tone.fill}
-              surface={colors.card}
-              ink={colors.foreground}
-            />
-          </View>
-
-          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
-            {t('quick.whyTitle')}
+          {gentle && (
+            <>
+              <GentleDay />
+              <View style={styles.rule} />
+            </>
+          )}
+          <Text style={styles.kicker}>{t(gentle ? 'gentleCare.reference' : 'quick.kicker')}</Text>
+          <Text style={styles.title} accessibilityRole="header" maxFontSizeMultiplier={2}>
+            {t(protocol.titleKey)}
           </Text>
-          <Text style={[styles.why, { color: colors.foreground }]}>{t(WHY_KEYS[protocol.id])}</Text>
+          <Text style={styles.facts}>{facts}</Text>
 
-          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
+          <View style={styles.rule} />
+
+          {!gentle && (
+            <>
+              <Text style={styles.sectionTitle} accessibilityRole="header">
+                {t('quick.whyTitle')}
+              </Text>
+              <Text style={styles.why}>{t(WHY_KEYS[protocol.id])}</Text>
+              {protocol.id === 'morning' && <Text style={styles.why}>{t(protocol.cueKey)}</Text>}
+              <View style={styles.rule} />
+            </>
+          )}
+
+          <Text style={styles.sectionTitle} accessibilityRole="header">
             {t('quick.stepsLabel')}
           </Text>
-          <View style={[styles.card, { backgroundColor: colors.card }]}>
+          <View style={styles.timeline}>
             {protocol.steps.map((step, i) => (
-              <View key={`${step.exerciseId}-${i}`}>
-                {i > 0 && <View style={[styles.separator, { backgroundColor: meter.track }]} />}
-                <View style={styles.row}>
-                  {thumbFor(step.exerciseId) != null ? (
-                    // The move's still, as wide as its clip, with its place
-                    // in the routine on it.
-                    <View>
-                      <Image
-                        source={thumbFor(step.exerciseId)!}
-                        resizeMode="cover"
-                        style={styles.thumb}
-                        accessibilityIgnoresInvertColors
-                      />
-                      <View style={[styles.thumbNumber, { backgroundColor: tone.fill }]}>
-                        <Text style={[styles.thumbNumberText, { color: colors.card }]}>{i + 1}</Text>
-                      </View>
-                    </View>
-                  ) : (
-                    // No still yet: the number, in a tile the still's size
-                    // whenever the routine has stills, so the names line up.
-                    <View
-                      style={[
-                        styles.tile,
-                        protocol.steps.some((other) => thumbFor(other.exerciseId) != null) && styles.thumb,
-                        { backgroundColor: tone.track },
-                      ]}>
-                      <Text style={[styles.tileNumber, { color: tone.fill }]}>{i + 1}</Text>
-                    </View>
-                  )}
-                  <View style={styles.rowText}>
-                    <Text style={[styles.moveName, { color: colors.foreground }]} numberOfLines={2}>
-                      {t(exerciseById(step.exerciseId).titleKey)}
-                    </Text>
-                    <Text style={[styles.moveDose, { color: meter.caption }]}>
-                      {step.switchAtHalf === true
-                        ? t('quick.stepSwitch', { count: step.seconds })
-                        : t('quick.stepSeconds', { count: step.seconds })}
-                    </Text>
-                  </View>
+              <View key={`${step.exerciseId}-${i}`} style={styles.step}>
+                <View style={styles.rail}>
+                  <View style={styles.marker} />
+                  {i < protocol.steps.length - 1 && <View style={styles.line} />}
+                </View>
+                <ExerciseThumbnail exerciseId={step.exerciseId} width={64} />
+                <View style={styles.stepBody}>
+                  <Text style={styles.moveName}>
+                    {t(exerciseById(step.exerciseId).titleKey)}
+                  </Text>
+                  <Text style={styles.moveDose}>
+                    {step.switchAtHalf === true
+                      ? t('quick.stepSwitch', { duration: formatProtocolDuration(t, step.seconds) })
+                      : formatProtocolDuration(t, step.seconds)}
+                  </Text>
                 </View>
               </View>
             ))}
           </View>
         </View>
-      </Animated.ScrollView>
-
-      {/* The page's own colour rising behind the status bar once the picture
-          has scrolled away, so the list never runs under the clock. */}
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          styles.topWash,
-          {
-            height: insets.top + BACK_SIZE + 16,
-            experimental_backgroundImage: `linear-gradient(to bottom, ${page} 0%, ${page} 60%, ${clear(page)} 100%)`,
-          },
-          topWash,
-        ]}
-      />
+      </ScrollView>
 
       <Pressable
         accessibilityRole="button"
@@ -287,40 +159,24 @@ function Routine({ protocol, from }: { protocol: Protocol; from?: string }) {
         onPress={leave}
         style={[styles.back, { top: insets.top + 8 }]}>
         <NavGlass variant="clear" style={styles.backFace}>
-          <HugeiconsIcon
-            icon={ArrowLeft02Icon}
-            size={22}
-            color={glass ? ON_PHOTO : tokens.text}
-            strokeWidth={2}
-          />
+          <HugeiconsIcon icon={ArrowLeft02Icon} size={22} color={glass ? '#FFFFFF' : colors.text} strokeWidth={2} />
         </NavGlass>
       </Pressable>
 
-      {/* Start, pinned over a fade of the page so the last row shows through
-          on its way under. */}
-      <View
-        pointerEvents="box-none"
-        style={[
-          styles.dock,
-          {
-            paddingBottom: Math.max(insets.bottom, 16),
-            experimental_backgroundImage: `linear-gradient(to top, ${page} 0%, ${page} 55%, ${clear(page)} 100%)`,
-          },
-        ]}>
-        <PrimaryButton
-          label={t('quick.startMinutes', { count: protocol.minutes })}
-          icon={locked ? SquareLock02Icon : undefined}
-          onPress={start}
-        />
-        {locked && (
-          <Text style={[styles.lockedHint, { color: meter.caption }]}>{t('quick.lockedHint')}</Text>
-        )}
-      </View>
+      {!gentle && (
+        <View style={[styles.dock, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+          <Action label={resume && !locked ? t('firstRun.session.resume') : t('quick.startDuration', { duration })} play={!locked} onPress={start} />
+          {locked && <Text style={styles.lockedHint}>{t('quick.lockedHint')}</Text>}
+        </View>
+      )}
 
       {running && (
         <RoutinePlayer
           protocol={protocol}
-          onClose={stop}
+          onClose={() => {
+            stop();
+            if (from === 'home') leave();
+          }}
           onFinished={() => {
             if (firstSteps) track('first_step_session_completed');
             stop();
@@ -332,105 +188,23 @@ function Routine({ protocol, from }: { protocol: Protocol; from?: string }) {
   );
 }
 
-function Chip({
-  icon,
-  label,
-  tint,
-  surface,
-  ink,
-}: {
-  icon: IconSvgElement;
-  label: string;
-  tint: string;
-  surface: string;
-  ink: string;
-}) {
-  return (
-    <View style={[styles.chip, { backgroundColor: surface }]}>
-      <HugeiconsIcon icon={icon} size={16} color={tint} strokeWidth={2} />
-      <Text style={[styles.chipLabel, { color: ink }]} numberOfLines={1}>
-        {label}
-      </Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  hero: {
-    width: '100%',
-    backgroundColor: palette.dark.background,
-    overflow: 'hidden',
-  },
-  art: { flex: 1, width: undefined, height: undefined },
-  blend: { position: 'absolute', left: 0, right: 0, bottom: 0, height: BLEND },
-  heroText: {
-    position: 'absolute',
-    left: SIDE_PAD,
-    right: SIDE_PAD,
-    bottom: BLEND + 4,
-    gap: 4,
-  },
-  kicker: { ...fonts.semibold(14), color: ON_PHOTO_MUTED },
-  title: { ...fonts.heavy(34, -1), lineHeight: 40, color: ON_PHOTO },
-  body: { paddingHorizontal: SIDE_PAD, gap: 12 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: {
-    height: 34,
-    paddingHorizontal: 12,
-    borderRadius: 17,
-    borderCurve: 'continuous',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  chipLabel: fonts.semibold(14),
-  sectionTitle: { ...fonts.heavy(20, -0.4), marginTop: 16 },
-  why: { ...fonts.medium(16, -0.2), lineHeight: 23, opacity: 0.72 },
-  card: {
-    borderRadius: 24,
-    borderCurve: 'continuous',
-    paddingHorizontal: 14,
-    paddingVertical: 4,
-  },
-  separator: { height: StyleSheet.hairlineWidth, marginLeft: TILE + 14 },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    paddingVertical: 12,
-  },
-  tile: {
-    width: TILE,
-    height: TILE,
-    borderRadius: 16,
-    borderCurve: 'continuous',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  tileNumber: fonts.heavy(20, -0.4),
-  thumb: {
-    width: 96,
-    height: 64,
-    borderRadius: 14,
-    borderCurve: 'continuous',
-  },
-  thumbNumber: {
-    position: 'absolute',
-    left: 6,
-    top: 6,
-    minWidth: 22,
-    height: 22,
-    borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 6,
-  },
-  thumbNumberText: fonts.heavy(13),
-  rowText: { flex: 1, gap: 2 },
-  moveName: fonts.semibold(16),
-  moveDose: fonts.medium(14),
-  topWash: { position: 'absolute', top: 0, left: 0, right: 0 },
+  body: { paddingHorizontal: GUTTER, paddingTop: 24 },
+  kicker: { ...fonts.regular(17), color: colors.text2 },
+  title: { ...fonts.bold(32, -0.85), color: colors.text, marginTop: 4 },
+  facts: { ...fonts.regular(17), color: colors.text2, marginTop: 8 },
+  rule: { height: StyleSheet.hairlineWidth, backgroundColor: colors.separator, marginVertical: 24 },
+  sectionTitle: { ...fonts.bold(22, -0.45), color: colors.text },
+  why: { ...fonts.regular(17), color: colors.text2, marginTop: 8 },
+  timeline: { marginTop: 16 },
+  step: { flexDirection: 'row', gap: 16 },
+  rail: { width: MARKER, alignItems: 'center', paddingTop: 6 },
+  marker: { width: MARKER, height: MARKER, borderRadius: MARKER / 2, backgroundColor: colors.accent },
+  line: { flex: 1, width: StyleSheet.hairlineWidth * 2, backgroundColor: colors.separator, marginTop: 4 },
+  stepBody: { flex: 1, paddingBottom: 24 },
+  moveName: { ...fonts.semibold(17), color: colors.text },
+  moveDose: { ...fonts.regular(17), color: colors.text2, marginTop: 2 },
   back: { position: 'absolute', left: 16 },
   backFace: {
     width: BACK_SIZE,
@@ -441,13 +215,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   dock: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    paddingHorizontal: SIDE_PAD,
-    paddingTop: 36,
+    paddingHorizontal: GUTTER,
+    paddingTop: 8,
     gap: 8,
   },
-  lockedHint: { ...fonts.medium(13), textAlign: 'center' },
+  lockedHint: { ...fonts.regular(15), color: colors.text2, textAlign: 'center' },
 });

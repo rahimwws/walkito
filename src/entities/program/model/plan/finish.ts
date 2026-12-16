@@ -1,3 +1,4 @@
+import { track } from '@/shared/lib/analytics';
 import { kv } from '@/shared/lib/storage';
 
 import { RETESTS, RETEST_MINUTES, recordRetest, retestResults, type Retest, type RetestMeasurements } from '../program';
@@ -16,7 +17,7 @@ import {
   type ExerciseOutcome,
   type SessionRecord,
 } from './store';
-import { addDays } from './week';
+import { addDays, FIRST_WEEK_DAYS } from './week';
 
 /**
  * Finishing things: the one way a plan session ends, and the one way a test
@@ -53,13 +54,15 @@ export type CompletePlanSessionInput = {
  * `build` in `store.ts`), and re-planning it here was the bug.
  *
  * Once per day for the plan: a day whose plan session is already done returns
- * null and writes nothing. The celebration's Done can be pressed twice while it
+ * null and writes nothing; so does one whose every move was passed over. The celebration's Done can be pressed twice while it
  * fades, and each press used to file the session again — two records, two
  * rows on the server, one "Too easy" read as the two that move the plan up, and
  * a step back paid off twice. Home already asked first; now nobody has to.
  */
 export function completePlanSession(input: CompletePlanSessionInput): SessionRecord | null {
   if (input.source === 'plan' && planSessionDone(input.date)) return null;
+  // Every move passed over: nothing was done, so no session and no streak day.
+  if (input.exerciseIds.length > 0 && input.exerciseIds.every((id) => input.skippedIds?.includes(id) === true)) return null;
   const saved = recordSession({
     date: input.date,
     source: input.source,
@@ -71,6 +74,10 @@ export function completePlanSession(input: CompletePlanSessionInput): SessionRec
     inSessionPain: null,
     completedAt: input.now ?? Date.now(),
   });
+  // The first week names a new move a day (`introduceNewMoves`) from what she
+  // has done, so the days after this one are planned again with it on file.
+  if (input.source === 'plan' && dayNumberFor(programState(), input.date) < FIRST_WEEK_DAYS) rebuildRestOfWeek(input.now ?? Date.now());
+  if (input.source === 'plan' && dayNumberFor(programState(), input.date) === 2) track('day2_session_completed');
   requestPlanPush();
   return saved;
 }

@@ -1,0 +1,26 @@
+import type { SourceEntry } from '../entry';
+
+export const trialRecap = {
+  'trialRecap.week': 'Your free week [so far]',
+  'trialRecap.title': 'Your trial [so far]',
+  'trialRecap.day': '{date} · Day {day}',
+  'trialRecap.end': 'Your free trial ends on {date}.',
+  'trialRecap.renewal.on': 'Auto-renewal is on. Check the amount in your store subscriptions.',
+  'trialRecap.renewal.off': 'Auto-renewal is off. You don’t need to cancel.',
+  'trialRecap.renewal.family': 'This trial is shared with you. Only the family member who subscribed can change renewal.',
+  'trialRecap.renewal.unknown': 'Check your store subscriptions for the renewal status and amount.',
+  'trialRecap.keep': 'Keep my plan',
+  'trialRecap.how': 'How to cancel',
+  'trialRecap.view': 'View subscriptions',
+  'trialRecap.apple': 'In Settings, tap your name, then Subscriptions. Choose Walkito and tap Cancel Free Trial or Cancel Subscription. Apple recommends cancelling at least 24 hours before the trial ends.',
+  'trialRecap.google': 'In Google Play, tap your profile, then Payments & subscriptions and Subscriptions. Choose Walkito, tap Cancel subscription and confirm.',
+  'trialRecap.other': 'Open subscriptions in the store where you signed up. Select Walkito and follow the steps to cancel.',
+  'trialRecap.checking': 'Checking your subscription',
+  'trialRecap.unavailable': 'We can’t confirm an active trial. Check your subscriptions for dates, charges and cancellation options.',
+  'trialRecap.pause': 'Pause your plan and see a doctor.',
+  'trialRecap.sessions': 'Sessions',
+  'trialRecap.mornings': 'Mornings',
+  'trialRecap.minutes': 'Minutes',
+  'trialRecap.point': '{date}: {score}/10',
+  'trialRecap.empty': 'No first-step ratings recorded during this trial.',
+} as const satisfies Record<string, SourceEntry>;

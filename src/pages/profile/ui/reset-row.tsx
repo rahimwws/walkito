@@ -3,11 +3,11 @@ import { Alert } from 'react-native';
 
 import { resetIntake } from '@/entities/profile';
 import { resetOnboarding } from '@/entities/session';
-import { accents } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { kv } from '@/shared/lib/storage';
-import { GroupedRow } from '@/shared/ui/grouped-list';
-import { clearClips } from '@/widgets/session-player';
+import { clearVoice } from '@/widgets/session-player';
+
+import { Row } from './dawn-list';
 
 /**
  * Start again from the first screen. Development builds only.
@@ -50,7 +50,7 @@ export function ResetRow() {
             kv.clearAll();
             // The answers are also held in memory, which `clearAll` cannot reach.
             resetIntake();
-            clearClips();
+            clearVoice();
             resetOnboarding();
           },
         },
@@ -59,9 +59,8 @@ export function ResetRow() {
   };
 
   return (
-    <GroupedRow
+    <Row
       icon={Refresh01Icon}
-      tone={accents.light.amber.fill}
       label={t('profile.resetLabel')}
       accessibilityLabel={t('profile.resetA11y')}
       onPress={confirm}

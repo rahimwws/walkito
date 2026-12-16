@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { EXERCISES_BY_ID } from '../src/entities/program/model/exercises';
 import { PAIN_ZONES, type LegZone } from '../src/entities/leg-zone/model/leg-zones';
-import { CLIPS } from '../src/shared/config/clip-manifest';
+import { PHOTOGRAPHED } from '../src/shared/config/photos';
 import {
   RELIEF_DEFAULT,
   RELIEF_LIMIT,
@@ -27,10 +27,10 @@ describe('the pairings are real', () => {
     expect([...new Set(unknown)]).toEqual([]);
   });
 
-  test('every suggested exercise has a clip', () => {
+  test('every suggested exercise has photos', () => {
     // The whole request was "show the video that suits". An exercise with no
     // footage answers it with a paragraph.
-    const silent = everyId.filter((id) => CLIPS[id] == null);
+    const silent = everyId.filter((id) => !PHOTOGRAPHED.has(id));
     expect([...new Set(silent)]).toEqual([]);
   });
 

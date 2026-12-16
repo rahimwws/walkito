@@ -7,7 +7,7 @@ import { CHAINS, FALLBACKS, planMeta, type ChainName, type Equipment } from './c
  * builder and the morning adjustment ask one question and get one answer.
  */
 export type EligibilityContext = {
-  /** Catalogue ids with a clip in the manifest. The rule: no clip, no slot. */
+  /** Catalogue ids with step photos (`PHOTOGRAPHED`). The rule: no photos, no slot. Named for the video this used to be. */
   clips: ReadonlySet<string>;
   equipmentMissing: readonly Equipment[];
   /** Marked "can't do" by the user, for any reason. */
@@ -50,8 +50,8 @@ export function pogoAllowed(painLast14: readonly (number | null)[]): boolean {
 }
 
 /**
- * The id to actually schedule for `id`: itself when it has a clip, else its
- * fallback, else nothing. Only the clip question — the other rules are in
+ * The id to actually schedule for `id`: itself when it has photos, else its
+ * fallback, else nothing. Only the photos question — the other rules are in
  * `allowed`.
  */
 export function playableId(id: string, ctx: Pick<EligibilityContext, 'clips' | 'equipmentMissing'>): string | null {

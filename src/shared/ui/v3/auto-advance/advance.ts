@@ -4,7 +4,8 @@
  *
  * - A pick starts the wait. A second pick inside the wait starts it again
  *   (she changed her mind; the first answer does not go).
- * - A tap on the answer already chosen skips the wait: "go on".
+ * - A repeat tap skips a pending wait. After Back the answer remains, but
+ *   there is no timer, so the tap starts a new wait.
  * - Somebody using a screen reader never moves on by themselves: they have
  *   to be able to read the answer and its reply, and they press Continue.
  */
@@ -23,6 +24,6 @@ export function showsContinue({ multi, screenReader }: AdvanceInput): boolean {
 export type PickResult = 'wait' | 'skip';
 
 /** What a tap on `value` does when `chosen` is already the answer. */
-export function pickResult(chosen: readonly string[], value: string): PickResult {
-  return chosen.length === 1 && chosen[0] === value ? 'skip' : 'wait';
+export function pickResult(chosen: readonly string[], value: string, pending: boolean): PickResult {
+  return pending && chosen.length === 1 && chosen[0] === value ? 'skip' : 'wait';
 }

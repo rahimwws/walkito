@@ -13,11 +13,7 @@ export type ReturnMode =
   /** They are drawn into the bottom centre in a tightening spiral, shedding stardust. */
   | 'vortex';
 
-export type CookbookBackground =
-  /** A looping, muted video drawn inside the canvas so the lens bends it. `poster` is its first frame. */
-  | { kind: 'video'; source: number; poster: number }
-  /** A still in two layers: the base, and a glow added as light that dissipates through the glass as the sphere rises. */
-  | { kind: 'layers'; base: number; glow: number };
+export type CookbookBackground = { kind: 'layers'; base: number; glow: number };
 
 /**
  * The words on the screen.

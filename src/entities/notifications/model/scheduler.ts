@@ -15,28 +15,48 @@ import * as Notifications from 'expo-notifications';
 
 import { STEP_CHECK_MARK, healthSignals } from '@/entities/health';
 import { currentDay, nextSession, painEntriesOn, toDateKey } from '@/entities/program';
+import { SUPPORT_EMAIL } from '@/shared/config';
 import { getLanguage } from '@/shared/lib/i18n';
 import { kv } from '@/shared/lib/storage';
 
-import { messageFor, onFeetMessage, retestFollowUpBody, stepsCheckMessage } from './copy';
+import { announceReminders } from './announce';
+import { currentAudience } from './audience';
+import { readDelivery, writeDelivery } from './delivery-store';
+import { messageFor, onFeetMessage, retestFollowUpBody, stepsCheckMessage, trialMessage } from './copy';
 import {
+  ESSENTIAL_THROUGH,
   FOLLOW_UP_HOURS,
   PRIORITY,
   RETEST_FOLLOW_UP,
+  WINBACK_DAYS,
   decide,
   type NotificationKind,
 } from './ladder';
 import {
-  EMPTY_DELIVERY,
   QUIET_FROM_MINUTES,
   forget,
   recordOpened,
   recordSent,
+  withoutBackoff,
   type DeliveryState,
 } from './limits';
-import { CHANNEL_ID, ensureNotificationChannel, notificationsAllowed } from './notifications';
+import {
+  cancelFirstStep,
+  firstStepDueAt,
+  firstStepDueNow,
+  firstStepHandled,
+  firstStepPendingAt,
+  firstStepTimeOfDay,
+  layFirstStepIfOwed,
+  scheduleFirstStep,
+  setFirstStepTime,
+} from './first-step-push';
+import { CHANNEL_ID, ensureNotificationChannel, notificationsAllowed, onNotificationsGranted } from './notifications';
+import { layTrialReminder, trialEndingDay } from './offer-pushes';
 import { recordOpen } from './opens';
-import { signalsFor, windowDays } from './signals';
+import { reminderEnabled, saveReminderPreference, type Reminder } from './reminder-prefs';
+import { daysAway as signalsAway, doneSoFar, signalsFor, trialWeekFor, windowDays, winbackSignals } from './signals';
+import type { TrialReason } from './trial-week';
 import { STEP_CHECK, stepCheckBlocked, type StepCheckBlocked } from './steps-check';
 import {
   ON_FEET_CHECK,
@@ -63,36 +83,9 @@ export const PLAN_KIND = 'plan-notification';
  * system will hold, even once the offer flow adds its own two. */
 export const WINDOW_DAYS = 7;
 
-const STATE_KEY = 'notify/delivery';
 const SCHEDULED_KEY = 'notify/scheduled';
 /** What the last refresh laid down, with the times it laid them at. */
 const LAID_KEY = 'notify/laid';
-
-function readDelivery(): DeliveryState {
-  const raw = kv.getString(STATE_KEY);
-  if (raw == null) return EMPTY_DELIVERY;
-  try {
-    const parsed = JSON.parse(raw) as Partial<DeliveryState>;
-    return {
-      sentOn: Array.isArray(parsed.sentOn) ? parsed.sentOn : [],
-      sentByKind: typeof parsed.sentByKind === 'object' && parsed.sentByKind != null
-        ? (parsed.sentByKind as DeliveryState['sentByKind'])
-        : {},
-      unopenedStreak: Number(parsed.unopenedStreak) || 0,
-      pausedOn: typeof parsed.pausedOn === 'string' ? parsed.pausedOn : null,
-      reentrySent: parsed.reentrySent === true,
-    };
-  } catch (error) {
-    // An unreadable record costs the user a slightly chattier fortnight, not
-    // the app. Never throw on the read path.
-    console.warn('[notify] delivery record unreadable, starting fresh', error);
-    return EMPTY_DELIVERY;
-  }
-}
-
-function writeDelivery(state: DeliveryState): void {
-  kv.set(STATE_KEY, JSON.stringify(state));
-}
 
 export function deliveryState(): DeliveryState {
   return readDelivery();
@@ -112,7 +105,7 @@ function laidItems(): Laid[] {
 }
 
 /** Kinds that ask for a session: the email scheduler's "session" intent. */
-const SESSION_KINDS: ReadonlySet<NotificationKind> = new Set(['session', 'plan', 'flare', 'block']);
+const SESSION_KINDS: ReadonlySet<NotificationKind> = new Set(['session', 'plan', 'flare', 'block', 'trial']);
 
 /**
  * The days the window has a session nudge or a retest nudge laid for.
@@ -191,7 +184,34 @@ export type PlannedItem = {
   body: string;
   /** The retest tail. The only second message of a day the app ever sends. */
   followUp?: boolean;
+  /** Which of the first week's reasons it is, for a `trial` push. */
+  reason?: TrialReason;
+  /** What a tap opens, when it is not just the app. */
+  open?: 'morning-score';
+  /** Days after Day 1 it is for, for the event that says it was laid. */
+  dayIndex?: number;
 };
+
+/** What `planWindow` is told about the world outside the ladder. */
+export type PlanOptions = {
+  /** Lay the first week's own pushes (`trial-week.ts`) in place of the
+   * ladder's for the days they cover. */
+  trialWeek?: boolean;
+  /** Dates already spoken for by another push (the first-step morning, the
+   * trial's reminder): nothing but the irreplaceable is laid on them. */
+  busyDays?: readonly string[];
+};
+
+let trialWeekOn: () => boolean = () => false;
+
+/**
+ * Says whose first week gets the first week's own pushes, as the app layer
+ * judges it (`useDayOneReminder`: somebody with a plan, bought). Asked at every
+ * refresh, so the answer is never a render old.
+ */
+export function trialWeekWhen(on: () => boolean): void {
+  trialWeekOn = on;
+}
 
 /**
  * What the next week should say, without touching the system.
@@ -214,18 +234,49 @@ export type PlannedItem = {
  * The language is read once for the window rather than per message, so a
  * preference that changes mid-loop cannot produce a half-translated week.
  */
-export function planWindow(now: number = Date.now()): PlannedItem[] {
+export function planWindow(now: number = Date.now(), options: PlanOptions = {}): PlannedItem[] {
   const today = currentDay(now);
   const language = getLanguage();
+  const busy = new Set(options.busyDays ?? []);
   // A projection, not the real record: these have not been delivered yet, and
   // writing them back would silence the week they are meant to fill.
   let projected = readDelivery();
   const planned: PlannedItem[] = [];
 
+  // The first week's own pushes. Nothing here is projected into the record the
+  // ladder reads: three unopened pushes laid a week ahead are not three missed
+  // days, and counting them was what made the week run dry by Day 5.
+  const trial = options.trialWeek === true ? trialWeekFor(now, today, busy) : [];
+  const done = doneSoFar();
+  const trialByDate = new Map(trial.map((push) => [push.dateKey, push]));
+
   for (const dayNumber of windowDays(now, WINDOW_DAYS)) {
     const signals = signalsFor(dayNumber, now, today);
-    const decision = decide(signals, projected);
+    if (signals.dateKey === currentAudience().restOn) continue;
+    const winbackDay = (WINBACK_DAYS as readonly number[]).includes(signals.daysAway);
+    const decision = decide(signals, winbackDay ? withoutBackoff(projected) : projected);
+    const push = trialByDate.get(signals.dateKey);
+
+    if (push != null) {
+      // Only what no other app could say outranks the first week's push.
+      const outranks = decision.send && decision.candidate.priority < PRIORITY.retest;
+      if (!outranks) {
+        planned.push({
+          kind: 'trial',
+          dateKey: push.dateKey,
+          at: push.at,
+          ...trialMessage(push, done, SUPPORT_EMAIL, language),
+          reason: push.reason,
+          open: push.reason === 'score' ? 'morning-score' : undefined,
+          dayIndex: push.dayIndex,
+        });
+        continue;
+      }
+    }
+
     if (!decision.send) continue;
+    // One push on a morning that already has one: only the irreplaceable adds.
+    if (busy.has(signals.dateKey) && decision.candidate.priority > ESSENTIAL_THROUGH) continue;
 
     const message = messageFor(decision.candidate.kind, signals, language);
     if (message == null) continue;
@@ -262,7 +313,44 @@ export function planWindow(now: number = Date.now()): PlannedItem[] {
     }
   }
 
-  return planned;
+  // The first week's pushes on days past the window's end (it lays seven days
+  // from today, they run to Day 8).
+  const covered = new Set(planned.map((item) => item.dateKey));
+  for (const push of trial) {
+    if (covered.has(push.dateKey)) continue;
+    planned.push({
+      kind: 'trial',
+      dateKey: push.dateKey,
+      at: push.at,
+      ...trialMessage(push, done, SUPPORT_EMAIL, language),
+      reason: push.reason,
+      open: push.reason === 'score' ? 'morning-score' : undefined,
+      dayIndex: push.dayIndex,
+    });
+  }
+
+  // The 10- and 30-day win-backs lie beyond the window: laid for the day that
+  // many days after her last open, when nothing else is known of it.
+  const windowEnd = today + WINDOW_DAYS - 1;
+  for (const away of WINBACK_DAYS) {
+    const dayNumber = today + (away - signalsAway(now));
+    if (dayNumber <= windowEnd) continue;
+    const signals = winbackSignals(dayNumber, now, today);
+    if (busy.has(signals.dateKey)) continue;
+    const decision = decide(signals, withoutBackoff(projected));
+    if (!decision.send || decision.candidate.kind !== 'winback') continue;
+    const message = messageFor('winback', signals, language);
+    if (message == null) continue;
+    planned.push({
+      kind: 'winback',
+      dateKey: signals.dateKey,
+      at: decision.candidate.at,
+      title: message.title,
+      body: message.body,
+    });
+  }
+
+  return planned.sort((a, b) => (a.dateKey === b.dateKey ? a.at - b.at : a.dateKey < b.dateKey ? -1 : 1));
 }
 
 /** A stable identifier per slot, so a rebuild replaces rather than duplicates.
@@ -307,8 +395,46 @@ export function holdPlanNudgesWhile(held: () => boolean): void {
  * log is written. Everything it does is idempotent, and the cheapest correct
  * thing is to rebuild rather than reason about what changed.
  */
-export async function refresh(now: number = Date.now()): Promise<PlannedItem[]> {
-  if (!(await notificationsAllowed())) return [];
+export function refresh(now: number = Date.now()): Promise<PlannedItem[]> {
+  const run = refreshQueue.then(() => refreshNow(now), () => refreshNow(now));
+  refreshQueue = run.catch(() => undefined);
+  return run;
+}
+
+export async function setReminderEnabled(kind: Reminder, enabled: boolean, tomorrowMinutes?: number): Promise<void> {
+  const before = kind === 'renewal' ? trialEndingDay() : null;
+  saveReminderPreference(kind, enabled);
+  if (kind === 'renewal') {
+    await layTrialReminder();
+    if (before === trialEndingDay()) return;
+  }
+  if (kind === 'morning' && enabled) {
+    if (tomorrowMinutes == null) await setFirstStepTime(firstStepTimeOfDay());
+    else await scheduleFirstStep(tomorrowMinutes);
+  }
+  await refresh();
+}
+
+/** One refresh at a time: a permission answered and an app coming forward land
+ * together, and two windows cancelling and laying over each other leave
+ * neither whole. */
+let refreshQueue: Promise<unknown> = Promise.resolve();
+
+/** The kinds a laid push may be reported as. A flare, a load warning or a gait
+ * note says something about her body, which is never sent. */
+const REPORTABLE: ReadonlySet<NotificationKind> = new Set(['trial', 'session', 'retest', 'winback', 'checkin', 'streak', 'block']);
+
+async function refreshNow(now: number): Promise<PlannedItem[]> {
+  if (!reminderEnabled('morning')) await cancelFirstStep();
+  if (!(await notificationsAllowed())) {
+    if (!reminderEnabled('plan')) await clearAll();
+    return [];
+  }
+
+  // Owed to somebody who said yes after the onboarding: the first-step morning
+  // and the trial's reminder, which the purchase no longer asks permission for.
+  await layFirstStepIfOwed(now);
+  await layTrialReminder(now);
 
   for (const id of scheduledIds()) {
     try {
@@ -320,13 +446,17 @@ export async function refresh(now: number = Date.now()): Promise<PlannedItem[]> 
   }
 
   // Cancelled above and not laid again: see `holdPlanNudgesWhile`.
-  if (nudgesHeld()) {
+  if (nudgesHeld() || !reminderEnabled('plan')) {
     kv.remove(SCHEDULED_KEY);
     kv.remove(LAID_KEY);
     return [];
   }
 
-  const planned = planWindow(now);
+  const firstStepAt = firstStepHandled() || firstStepDueNow(now) ? firstStepDueAt() : await firstStepPendingAt();
+  const busyDays = [firstStepAt == null ? null : toDateKey(new Date(firstStepAt)), trialEndingDay()].filter(
+    (day): day is string => day != null,
+  );
+  const planned = planWindow(now, { trialWeek: trialWeekOn(), busyDays });
   const laid: string[] = [];
   await ensureNotificationChannel();
 
@@ -363,7 +493,14 @@ export async function refresh(now: number = Date.now()): Promise<PlannedItem[]> 
         content: {
           title: item.title,
           body: item.body,
-          data: { kind: PLAN_KIND, notification: item.kind, date: item.dateKey },
+          sound: item.kind === 'trial' ? true : undefined,
+          data: {
+            kind: PLAN_KIND,
+            notification: item.kind,
+            date: item.dateKey,
+            ...(item.reason == null ? {} : { reason: item.reason }),
+            ...(item.open == null ? {} : { open: item.open }),
+          },
         },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: when, channelId: CHANNEL_ID },
       });
@@ -374,6 +511,13 @@ export async function refresh(now: number = Date.now()): Promise<PlannedItem[]> 
   }
 
   kv.set(SCHEDULED_KEY, JSON.stringify(laid));
+  const onCalendarIds = new Set(laid);
+  announceReminders(
+    'plan',
+    planned
+      .filter((item) => item.followUp !== true && REPORTABLE.has(item.kind) && onCalendarIds.has(identifierFor(item)))
+      .map((item) => ({ dateKey: item.dateKey, kind: item.kind === 'trial' ? `trial_${item.reason ?? 'plain'}` : item.kind })),
+  );
   // Remembered with their times, so the next open can tell what went out while
   // the app was not running. See `reconcile`. Only what was actually laid: a
   // nudge dropped above, or one the system refused, never went out, and
@@ -427,6 +571,12 @@ export async function onAppOpen(now: number = Date.now()): Promise<void> {
 export function markDelivered(kind: NotificationKind, dateKey: string): void {
   writeDelivery(recordSent(readDelivery(), kind, dateKey));
 }
+
+// Said yes to notifications (anywhere: the onboarding, the Day 1 done screen,
+// Settings): lay the window at once rather than at the next open.
+onNotificationsGranted(() => {
+  void refresh();
+});
 
 /** Cancels everything this scheduler owns and forgets it. Used when the user
  * turns notifications off — the promise includes stopping when asked. */
@@ -550,6 +700,7 @@ export async function maybeSendOnFeetCheck(
   if (appActive) return 'in-app';
   const date = new Date(now);
   const dateKey = toDateKey(date);
+  if (dateKey === currentAudience().restOn) return 'not-allowed';
   const delivery = reconcile(now, readDelivery());
   writeDelivery(delivery);
   const stepCheckAt = Number(kv.getString(STEP_CHECK_AT_KEY) ?? 0);

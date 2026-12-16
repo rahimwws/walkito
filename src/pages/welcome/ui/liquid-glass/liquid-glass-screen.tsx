@@ -9,9 +9,7 @@ import {
   Shader,
   Skia,
   useImage,
-  useVideo,
 } from '@shopify/react-native-skia';
-import { Asset } from 'expo-asset';
 import { StatusBar } from 'expo-status-bar';
 
 import { classicFonts as fonts } from '@/shared/config';
@@ -89,25 +87,8 @@ export function LiquidGlassScreen({ theme, copy, initialState = 'gate', onAction
 
   // ── the scene, drawn inside the canvas so the lens bends it ──────────────
   const background = theme.background;
-  // The clip is played from a local file: AVPlayer needs byte-range requests,
-  // which the Metro asset server does not serve, so in development the module
-  // is downloaded to the asset cache first (the root layout's preload already
-  // did this); in a release build it is the bundled file.
-  const [videoUri, setVideoUri] = React.useState<string | null>(null);
-  React.useEffect(() => {
-    if (background.kind !== 'video') return;
-    let live = true;
-    const asset = Asset.fromModule(background.source);
-    void asset.downloadAsync().then(
-      () => { if (live) setVideoUri(asset.localUri ?? asset.uri); },
-      () => { if (live) setVideoUri(asset.uri); },
-    );
-    return () => { live = false; };
-  }, [background]);
-  const { currentFrame: videoFrame } = useVideo(videoUri, { looping: true, volume: 0 });
-  const poster = useImage(background.kind === 'video' ? background.poster : null);
-  const base = useImage(background.kind === 'layers' ? background.base : null);
-  const glowImg = useImage(background.kind === 'layers' ? background.glow : null);
+  const base = useImage(background.base);
+  const glowImg = useImage(background.glow);
 
   const p = useSharedValue(initialState === 'open' ? 1 : 0);   // 0 = gate, 1 = open (past 1: thrown above it)
   const p0 = useSharedValue(0);
@@ -385,16 +366,10 @@ export function LiquidGlassScreen({ theme, copy, initialState = 'gate', onAction
         <StatusBar style={theme.statusBar} />
         {/* one canvas: the scene, the stickers, the lens that bends them both, the glass */}
         <Canvas pointerEvents="none" style={StyleSheet.absoluteFill}>
-          {background.kind === 'video' && poster ? (
-            <SkImage fit="cover" height={height} image={poster} width={width} x={0} y={0} />
-          ) : null}
-          {background.kind === 'video' ? (
-            <SkImage fit="cover" height={height} image={videoFrame} width={width} x={0} y={0} />
-          ) : null}
-          {background.kind === 'layers' && base ? (
+          {base ? (
             <SkImage fit="cover" height={height} image={base} width={width} x={0} y={0} />
           ) : null}
-          {background.kind === 'layers' && glowImg ? (
+          {glowImg ? (
             <>
               <SkImage blendMode="plus" fit="cover" height={height} image={glowImg} opacity={glowAlpha}
                 width={width} x={0} y={0} />

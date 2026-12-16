@@ -82,7 +82,7 @@ export {
   useBrowsingLapsed,
   useSessionsLocked,
 } from './model/lapse';
-export { devPreviewHomeOffer, devPreviewPaywall, paywallSkipped, skipPaywall, usePaywallSkipped } from './model/skip';
+export { devPreviewHomeOffer, devPreviewPaywall, openFreeMorning, paywallSkipped, skipPaywall, usePaywallSkipped } from './model/skip';
 export {
   askForPlans,
   closePlans,
@@ -94,7 +94,8 @@ export {
   type PlansAskedFrom,
 } from './model/look';
 export { devSetTrialAudience, isMetaInstall, useTrialOnFirstPaywall } from './model/trial-audience';
-export { trialDay } from './model/trial-start';
+export { isTrialWindowKnown, isWeekTrial, subscribeTrialWindow, trialDay, trialDayOf, trialWindow, useTrialWindow, type TrialWindow } from './model/trial-start';
+export { finishFreeStart, markFreeStart, useFreeStart } from './model/free-start';
 export {
   isSamplePlan,
   samplePricesOn,
