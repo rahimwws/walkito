@@ -1,13 +1,14 @@
+import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LEG_ASPECT, LegMap, toggleZone, type LegZone } from '@/entities/leg-zone';
 import { useT } from '@/shared/lib/i18n';
 import { ReplayMask } from '@/shared/ui/replay-mask';
-import { BackSquare, Heading, SIDE, SlabButton, TopLine, Wash } from '@/shared/ui/ref-kit';
+import { CircleButton, sheet, Wash } from '@/shared/ui/workout';
 
 import { saveZones, useZones } from '../model/last-zones';
 
@@ -17,18 +18,20 @@ export function ReliefWherePage() {
   const saved = useZones();
   const [draft, setDraft] = useState<LegZone[] | null>(null);
   const zones = draft ?? saved;
-  const { layout, edit } = useLocalSearchParams<{ layout?: string; edit?: string }>();
+  const { edit } = useLocalSearchParams<{ edit?: string }>();
 
   return (
     <View style={styles.screen}>
-      <Wash from={0.62} strength={0.55} />
+      <Wash />
       <SafeAreaView edges={['top', 'bottom']} style={styles.safe}>
+        <View style={sheet.nav}>
+          <CircleButton icon={Cancel01Icon} label={t('common.close')} onPress={() => router.back()} />
+          <Text style={sheet.title}>{t('home.whereItHurts')}</Text>
+          <View style={sheet.spacer} />
+        </View>
         <View style={styles.top}>
-          <TopLine fraction={1 / 3} />
-          <View style={styles.squares}>
-            <BackSquare onPress={() => router.back()} />
-          </View>
-          <Heading title={t('relief.where.title')} subtitle={t('relief.where.subtitle')} />
+          <Text style={sheet.section}>{t('relief.where.title')}</Text>
+          <Text style={sheet.muted}>{t('relief.where.subtitle')}</Text>
         </View>
         <ReplayMask style={styles.mapArea}>
           <View style={styles.map}>
@@ -44,9 +47,9 @@ export function ReliefWherePage() {
             />
           </View>
         </ReplayMask>
-        <SlabButton
-          label={t(edit ? 'common.done' : 'onboarding.cta.next')}
-          style={styles.next}
+        <Pressable
+          accessibilityRole="button"
+          style={({ pressed }) => [sheet.button, styles.next, pressed && sheet.press]}
           onPress={() => {
             saveZones(zones);
             setDraft(null);
@@ -54,9 +57,10 @@ export function ReliefWherePage() {
               router.back();
               return;
             }
-            router.push(layout === 'stack' ? { pathname: '/relief/how', params: { layout } } : '/relief/how');
-          }}
-        />
+            router.push('/relief/how');
+          }}>
+          <Text style={sheet.buttonText}>{t(edit ? 'common.done' : 'onboarding.cta.next')}</Text>
+        </Pressable>
       </SafeAreaView>
     </View>
   );
@@ -65,9 +69,8 @@ export function ReliefWherePage() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   safe: { flex: 1 },
-  top: { paddingTop: 4, paddingHorizontal: SIDE },
-  squares: { marginTop: 9, height: 40, marginBottom: 29 },
+  top: { paddingTop: 12, paddingHorizontal: 18, gap: 6 },
   mapArea: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 12 },
   map: { height: '100%', aspectRatio: LEG_ASPECT, maxWidth: '100%' },
-  next: { marginHorizontal: SIDE, marginBottom: 4 },
+  next: { marginHorizontal: 16, marginBottom: 4 },
 });

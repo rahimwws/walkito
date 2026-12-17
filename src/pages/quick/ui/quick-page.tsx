@@ -1,5 +1,4 @@
-import UserIcon from '@hugeicons/core-free-icons/UserIcon';
-import { HugeiconsIcon } from '@hugeicons/react-native';
+import ArrowLeft01Icon from '@hugeicons/core-free-icons/ArrowLeft01Icon';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -18,21 +17,15 @@ import {
 } from '@/entities/program';
 import { askForPlans, browsingLapsed, clearBrowsingLapsed, useEntitled, useLookingAround } from '@/entities/purchase';
 import { clearProtocolRequest, protocolById, routineLocked, useProtocolRequest, type Protocol } from '@/entities/protocols';
-import { colors, fonts, hasPhotos, stepsFor } from '@/shared/config';
+import { exerciseCovers, fonts, hasPhotos } from '@/shared/config';
 import { useT, type Translate } from '@/shared/lib/i18n';
-import { SIDE, Square, Wash } from '@/shared/ui/ref-kit';
+import { CircleButton, sheet, tones, Wash } from '@/shared/ui/workout';
 
 
 type Move = { exercise: Exercise; part: LibraryPart | null; seconds: number | null };
 
-/** The tabs along the top, as Alan's back areas: the parts of the foot. */
 const TABS: readonly LibraryPart[] = ['heel', 'arch', 'calf', 'toes', 'ankle'];
 
-/**
- * The Exercises tab, as Alan's exercise list: a tinted bar with the title,
- * the parts of the foot as tabs, and every move as a big picture, its name and
- * what it is.
- */
 export function QuickPage() {
   const t = useT();
   const router = useRouter();
@@ -74,17 +67,11 @@ export function QuickPage() {
 
   return (
     <View style={styles.screen}>
-      <View style={[styles.bar, { paddingTop: insets.top }]}>
-        <Wash top from={1} strength={1} />
-        <View style={styles.barRow}>
-          <View style={styles.squareSpace} />
-          <Text style={styles.title} accessibilityRole="header">
-            {t('tabs.exercises')}
-          </Text>
-          <Square label={t('common.profile')} onPress={() => router.push('/profile')}>
-            <HugeiconsIcon icon={UserIcon} size={20} color={colors.text2} strokeWidth={2} />
-          </Square>
-        </View>
+      <Wash />
+      <View style={[sheet.nav, { marginTop: insets.top }]}>
+        <CircleButton icon={ArrowLeft01Icon} label={t('common.back')} onPress={() => router.navigate('/')} />
+        <Text style={sheet.title} accessibilityRole="header">{t('tabs.exercises')}</Text>
+        <View style={sheet.spacer} />
       </View>
       <ScrollView
         horizontal
@@ -111,10 +98,12 @@ export function QuickPage() {
           );
         })}
       </ScrollView>
-      <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
-        {shown.map((move) => (
-          <MoveRow key={move.exercise.id} move={move} onPress={() => openMove(move.exercise.id)} />
-        ))}
+      <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 90 }]} showsVerticalScrollIndicator={false}>
+        <View style={sheet.grid}>
+          {shown.map((move) => (
+            <MoveRow key={move.exercise.id} move={move} onPress={() => openMove(move.exercise.id)} />
+          ))}
+        </View>
       </ScrollView>
     </View>
   );
@@ -130,7 +119,6 @@ function lengthLabel(t: Translate, seconds: number): string {
 function MoveRow({ move, onPress }: { move: Move; onPress: () => void }) {
   const t = useT();
   const kind = exerciseCategoryLabel(move.exercise.category);
-  const still = stepsFor(move.exercise.id)?.find((pose) => pose.image != null)?.image;
   return (
     <Pressable
       accessibilityRole="button"
@@ -138,36 +126,24 @@ function MoveRow({ move, onPress }: { move: Move; onPress: () => void }) {
         void Haptics.selectionAsync();
         onPress();
       }}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-      <View style={styles.thumb}>{still != null && <Image source={still} resizeMode="cover" style={styles.thumbImage} fadeDuration={0} />}</View>
-      <View style={styles.rowText}>
-        <Text style={styles.rowName}>{t(move.exercise.titleKey)}</Text>
-        <Text style={styles.meta}>{move.seconds == null ? kind : `${kind} · ${lengthLabel(t, move.seconds)}`}</Text>
+      style={({ pressed }) => [sheet.item, pressed && sheet.press]}>
+      <View style={sheet.photo}>
+        <Image source={exerciseCovers[move.exercise.id]} style={styles.cover} fadeDuration={0} />
       </View>
+      <Text style={sheet.body}>{t(move.exercise.titleKey)}</Text>
+      <Text style={sheet.muted}>{move.seconds == null ? kind : `${lengthLabel(t, move.seconds)} · ${kind}`}</Text>
     </Pressable>
   );
 }
 
-const THUMB = 100;
-
 const styles = StyleSheet.create({
+  cover: { width: '100%', height: '100%' },
   screen: { flex: 1 },
-  bar: { overflow: 'hidden' },
-  barRow: { height: 72, paddingHorizontal: SIDE, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  squareSpace: { width: 40 },
-  title: { ...fonts.medium(17), color: colors.text },
   tabsScroll: { flexGrow: 0 },
-  tabs: { paddingHorizontal: SIDE - 8, paddingVertical: 12, gap: 4 },
-  tab: { minHeight: 40, paddingHorizontal: 12, borderRadius: 20, justifyContent: 'center' },
-  tabOn: { backgroundColor: colors.accentSoft },
-  tabText: { ...fonts.regular(17), color: colors.text2 },
-  tabTextOn: { ...fonts.medium(17), color: colors.accent },
-  list: { paddingHorizontal: SIDE, paddingTop: 14, paddingBottom: 120, gap: 16 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  thumb: { width: THUMB, height: THUMB, borderRadius: 14, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: colors.surface2 },
-  thumbImage: { width: THUMB, height: THUMB },
-  rowText: { flex: 1, gap: 4 },
-  rowName: { ...fonts.semibold(17), color: colors.text },
-  meta: { ...fonts.regular(17), color: colors.text2 },
-  pressed: { opacity: 0.75 },
+  tabs: { paddingHorizontal: 12, paddingBottom: 16, gap: 8 },
+  tab: { minHeight: 36, paddingHorizontal: 14, borderRadius: 22, justifyContent: 'center', backgroundColor: tones.glass },
+  tabOn: { backgroundColor: tones.ink },
+  tabText: { ...fonts.regular(17, -0.4), color: tones.muted },
+  tabTextOn: { color: tones.mist },
+  list: { paddingHorizontal: 16, paddingTop: 6 },
 });

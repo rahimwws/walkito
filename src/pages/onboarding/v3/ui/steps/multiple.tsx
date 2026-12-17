@@ -2,26 +2,12 @@ import { useRef } from 'react';
 import { Text } from 'react-native';
 
 import { useT } from '@/shared/lib/i18n';
-import type { FluentName } from '@/shared/ui/fluent-icon';
 import { toggleOption } from '@/shared/ui/v3/option-card';
 
 import { listOf } from '../../model/flow';
 import { V3_QUESTIONS } from '../../model/questions';
 import { Action, AnswerRow, Question, text } from '../question';
 import type { V3StepProps } from '../step-props';
-
-const icons: Record<string, FluentName> = {
-  mornings: 'sunrise',
-  walk: 'leg',
-  shift: 'briefcase',
-  runs: 'runningShoe',
-  shoes: 'sandal',
-  evenings: 'moon',
-  insoles: 'foot',
-  stretching: 'stretch',
-  rest: 'rest',
-  physio: 'healthWorker',
-};
 
 export function Multiple({ page, onSubmit, notice }: { page: V3StepProps; onSubmit?: (values: string[]) => void; notice?: string }) {
   const t = useT();
@@ -42,10 +28,9 @@ export function Multiple({ page, onSubmit, notice }: { page: V3StepProps; onSubm
     <Question page={page} title={title} footer={<Action label={cta} onPress={submit} disabled={!none && !selected.length} />}>
       {question.options
         .filter((option) => option !== none)
-        .map(({ value, emoji, label }) => (
+        .map(({ value, label }) => (
           <AnswerRow
             key={value}
-            icon={emoji ?? icons[value]}
             label={label(t)}
             multi
             selected={selected.includes(value)}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Modal, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
   ReduceMotion,
@@ -13,10 +13,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { v3MaxScale, v3Motion, v3Palette, v3Shadow, v3Space, v3Type } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
-import { heartRig } from '@/shared/ui/mascot';
 import { REPLAY_MASK } from '@/shared/ui/replay-mask';
 import { V3Button } from '@/shared/ui/v3/button';
-import { V3MascotStage } from '@/shared/ui/v3/mascot-stage';
 
 import { listOf } from '../../model/flow';
 import { safetyFeedback } from '../../model/plan-answers';
@@ -26,7 +24,6 @@ import { Multiple } from './multiple';
 /** What the scrim is: the ink at 42%. */
 const SCRIM = 'rgba(31, 27, 46, 0.42)';
 const SHEET_RADIUS = 32;
-const DISC = 108;
 /** How far below its place the sheet starts: past the foot of any screen. */
 const SHEET_TRAVEL = 640;
 
@@ -77,7 +74,6 @@ function SafetySheet({ kind, protectFeet, onDone }: { kind: 'doctor' | 'seated';
   const t = useT();
   const reduceMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
-  const { height, fontScale } = useWindowDimensions();
   const [leaving, setLeaving] = useState(false);
   const exit = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shown = useSharedValue(0);
@@ -116,7 +112,6 @@ function SafetySheet({ kind, protectFeet, onDone }: { kind: 'doctor' | 'seated';
           accessibilityViewIsModal
           style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, v3Space.lg) + v3Space.sm }, body]}>
           <ScrollView style={styles.scroll} contentContainerStyle={styles.advice}>
-            {height >= 740 && fontScale < 1.35 && <V3MascotStage rig={heartRig} size={DISC} disc="sky" surface={v3Palette.surface} />}
             <Text accessibilityRole="header" style={styles.title} maxFontSizeMultiplier={v3MaxScale.title}>
               {t('v3.safety.sheetTitle')}
             </Text>

@@ -1,10 +1,7 @@
-import { StyleSheet, Text, useWindowDimensions } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import { ZONE_LABEL_KEYS } from '@/entities/leg-zone';
-import { colors } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
-import { MascotStill, thumbsUpRig } from '@/shared/ui/mascot';
-import { Wash } from '@/shared/ui/ref-kit';
 
 import { openingCareOf } from '../../model/opening-care';
 import { Action, Interlude, text } from '../question';
@@ -12,7 +9,6 @@ import type { V3StepProps } from '../step-props';
 
 export function StartingPointStep(page: V3StepProps) {
   const t = useT();
-  const { height } = useWindowDimensions();
   const { zones, side, score, noPain } = openingCareOf(page.answers);
   const places = zones.map((zone) => t(ZONE_LABEL_KEYS[zone])).join(', ');
   const title = noPain
@@ -25,10 +21,8 @@ export function StartingPointStep(page: V3StepProps) {
   return (
     <Interlude
       back={page.back}
-      backdrop={<Wash start={0.35} />}
       contentStyle={s.center}
       footer={<Action label={t('onboarding.cta.continue')} disabled={!page.canContinue} onPress={() => page.next()} />}>
-      <MascotStill rig={thumbsUpRig} size={Math.min(height * 0.265, 238)} surface={colors.surface} />
       <Text accessibilityRole="header" style={[text.title, text.center, s.title]}>
         {title}
       </Text>

@@ -24,6 +24,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnUI } from 'react-native-worklets';
 
 import { EXERCISES_BY_ID, IN_SESSION_STOP_PAIN, exerciseById, type CantDoReason, type Equipment } from '@/entities/program';
+import { isPilot, TechniquePreview } from '@/features/technique';
 import { colors, fonts, stepsFor, themed } from '@/shared/config';
 import { useT, type Key } from '@/shared/lib/i18n';
 import { Action } from '@/shared/ui/dawn';
@@ -395,7 +396,7 @@ export function InfoSheet({ visible, active, reduced, exerciseId, width, side, o
   const [{ demo, position }, setReplay] = useState<{ demo: number | null; position: number }>({ demo: null, position: 0 });
   const steps = stepsFor(exerciseId ?? '');
   const count = steps?.length ?? 0;
-  const illustrated = steps != null && steps.some((step) => step.image != null);
+  const illustrated = steps != null && steps.some((step) => step.image != null) && !isPilot(exerciseId ?? '');
   const index = Math.max(0, Math.min(position, count - 1));
   const replaying = visible && demo != null && !reduced;
   const replay = () => {
@@ -430,6 +431,19 @@ export function InfoSheet({ visible, active, reduced, exerciseId, width, side, o
   );
   if (exerciseId == null || EXERCISES_BY_ID[exerciseId] == null) return <Sheet visible={false} onClose={onClose}>{null}</Sheet>;
   const exercise = exerciseById(exerciseId);
+  if (isPilot(exerciseId)) {
+    return (
+      <Sheet visible={visible} onClose={onClose} bleed>
+        <Text style={styles.techniqueTitle} accessibilityRole="header">{t(exercise.titleKey)}</Text>
+        <View style={styles.technique}>
+          {visible && <TechniquePreview key={exerciseId} id={exerciseId} width={width} active={active} />}
+        </View>
+        <Pressable accessibilityRole="button" onPress={onClose} style={({ pressed }) => [styles.dismiss, pressed && styles.pressed]}>
+          <Text style={styles.dismissLabel}>{t('common.close')}</Text>
+        </Pressable>
+      </Sheet>
+    );
+  }
   return (
     <Sheet visible={visible} onClose={onClose} bleed={illustrated}>
       {illustrated && (
@@ -546,6 +560,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   infoTitle: { flex: 1 },
+  techniqueTitle: { ...fonts.display(22, -0.75), color: colors.text, marginTop: 18, textAlign: 'center' },
+  technique: { marginHorizontal: -GUTTER, alignItems: 'center' },
+  dismiss: { minHeight: 46, borderRadius: 24, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' },
+  dismissLabel: { ...fonts.medium(17), color: colors.text },
   replay: { maxWidth: '45%', minHeight: 48, flexDirection: 'row', gap: 6, alignItems: 'center' },
   replayText: { ...dawnType.bodyStrong, color: colors.accent, flexShrink: 1 },
   poseRow: { flexDirection: 'row', minHeight: 52, paddingVertical: 6, gap: 12, alignItems: 'center' },

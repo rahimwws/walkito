@@ -1,13 +1,15 @@
+import ArrowLeft01Icon from '@hugeicons/core-free-icons/ArrowLeft01Icon';
+import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
+import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
+import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, derive, fonts } from '@/shared/config';
-import { mix } from '@/shared/lib/color';
+import { colors, fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
-import { FluentIcon, type FluentName } from '@/shared/ui/fluent-icon';
-import { BackSquare, Heading, SIDE, SlabButton, TopLine } from '@/shared/ui/ref-kit';
+import { SIDE } from '@/shared/ui/ref-kit';
 import { ReplayMask } from '@/shared/ui/replay-mask';
 
 import type { V3StepProps } from './step-props';
@@ -26,15 +28,11 @@ export function Action({
   const t = useT();
   const inactive = disabled || busy;
   return (
-    <View pointerEvents={inactive ? 'none' : 'auto'} accessibilityState={{ disabled: inactive, busy }}>
-      <SlabButton
-        label={busy ? t('onboarding.cta.checking') : label}
-        onPress={() => {
-          if (!inactive) onPress();
-        }}
-        style={inactive && s.disabled}
-      />
-    </View>
+    <Pressable accessibilityRole="button" accessibilityState={{ disabled: inactive, busy }} disabled={inactive}
+      onPress={onPress} style={({ pressed }) => [s.action, (pressed || inactive) && s.disabled]}>
+      <Text style={s.cta}>{busy ? t('onboarding.cta.checking') : label}</Text>
+      <HugeiconsIcon icon={ArrowRight01Icon} size={22} color="#162828" strokeWidth={2} />
+    </Pressable>
   );
 }
 
@@ -51,6 +49,15 @@ export function Link({ label, onPress }: { label: string; onPress: () => void })
       <Text style={s.linkText} maxFontSizeMultiplier={1.4}>
         {label}
       </Text>
+    </Pressable>
+  );
+}
+
+function Back({ onPress }: { onPress: () => void }) {
+  const t = useT();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={onPress} style={s.back}>
+      <HugeiconsIcon icon={ArrowLeft01Icon} size={20} color={colors.text} strokeWidth={2} />
     </Pressable>
   );
 }
@@ -80,20 +87,19 @@ export function Question({
     <ReplayMask style={[s.fill, { paddingTop: top + 4, paddingBottom: Math.max(bottom, 16) }]}>
       {backdrop}
       <View style={s.header}>
-        <View accessible accessibilityRole="progressbar" accessibilityValue={{ min: 1, now: at, max: of }}>
-          <TopLine fraction={(at - 1) / (of - 1)} />
+        <Back onPress={page.back} />
+        <View style={s.track} accessible accessibilityRole="progressbar" accessibilityValue={{ min: 1, now: at, max: of }}>
+          <View style={[s.progress, { width: `${100 * at / Math.max(1, of)}%` }]} />
         </View>
-        <View style={s.nav}>
-          <BackSquare onPress={page.back} />
-          {trailing}
-        </View>
+        {trailing}
       </View>
       <ScrollView
         style={s.fill}
         contentContainerStyle={s.scroll}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
-        <Heading title={title} subtitle={subtitle} />
+        <Text style={s.title} accessibilityRole="header">{title}</Text>
+        {subtitle && <Text style={s.subtitle}>{subtitle}</Text>}
         <View style={[s.content, contentStyle]}>{children}</View>
       </ScrollView>
       {footer && <View style={s.footer}>{footer}</View>}
@@ -104,7 +110,6 @@ export function Question({
 export function AnswerRow({
   label,
   lead,
-  icon,
   selected,
   onPress,
   multi,
@@ -112,7 +117,6 @@ export function AnswerRow({
 }: {
   label: string;
   lead?: ReactNode;
-  icon?: FluentName;
   selected: boolean;
   onPress: () => void;
   multi?: boolean;
@@ -127,7 +131,7 @@ export function AnswerRow({
         onPress();
       }}
       style={({ pressed }) => [s.row, selected && s.rowSelected, pressed && s.pressed]}>
-      {lead ?? (icon && <FluentIcon name={icon} size={30} />)}
+      {lead}
       <View style={s.fill}>
         <Text style={s.rowLabel} maxFontSizeMultiplier={1.4}>
           {label}
@@ -137,6 +141,9 @@ export function AnswerRow({
             {caption}
           </Text>
         )}
+      </View>
+      <View style={[s.check, multi && s.square, selected && s.mark]}>
+        {selected && <HugeiconsIcon icon={Tick02Icon} size={15} color="#172729" strokeWidth={3} />}
       </View>
     </Pressable>
   );
@@ -161,7 +168,7 @@ export function Interlude({
       {backdrop}
       {back && (
         <View style={s.header}>
-          <BackSquare onPress={back} />
+          <Back onPress={back} />
         </View>
       )}
       <ScrollView style={s.fill} contentContainerStyle={[s.centered, contentStyle]} showsVerticalScrollIndicator={false}>
@@ -173,40 +180,34 @@ export function Interlude({
 }
 
 export const text = StyleSheet.create({
-  title: { ...fonts.semibold(26, -0.2), lineHeight: 32, color: colors.text },
+  title: { ...fonts.display(31, -1), lineHeight: 37, color: colors.text },
   body: { ...fonts.regular(17), lineHeight: 24, color: colors.text2 },
   center: { textAlign: 'center' },
 });
 
 const s = StyleSheet.create({
   fill: { flex: 1 },
-  header: { paddingHorizontal: SIDE },
-  nav: { marginTop: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', height: 40 },
+  header: { paddingHorizontal: SIDE, flexDirection: 'row', alignItems: 'center', minHeight: 50, gap: 16 },
+  back: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.text3, alignItems: 'center', justifyContent: 'center' },
+  track: { flex: 1, height: 3, borderRadius: 2, backgroundColor: colors.separator },
+  progress: { height: 3, borderRadius: 2, backgroundColor: '#85E6DD' },
+  title: { ...fonts.regular(23, -0.55), color: colors.text },
+  subtitle: { ...fonts.regular(17, -0.35), lineHeight: 23, marginTop: 9, color: colors.text2 },
+  action: { minHeight: 50, borderRadius: 27, paddingHorizontal: 21, backgroundColor: '#85E6DD', gap: 12, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', justifyContent: 'center' },
+  cta: { ...fonts.medium(18, -0.4), color: '#162828', flexShrink: 1 },
   scroll: { flexGrow: 1, paddingHorizontal: SIDE, paddingTop: 28, paddingBottom: 12 },
-  content: { marginTop: 24, gap: 16, flexGrow: 1 },
+  content: { marginTop: 24, gap: 5, flexGrow: 1 },
   footer: { paddingHorizontal: SIDE, paddingTop: 4 },
   centered: { flexGrow: 1, paddingHorizontal: SIDE, paddingVertical: 16, justifyContent: 'center', alignItems: 'center' },
   disabled: { opacity: 0.45 },
   link: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  linkText: { ...fonts.semibold(17), color: colors.accent, textAlign: 'center' },
-  row: {
-    minHeight: 72,
-    paddingVertical: 15,
-    paddingHorizontal: 19,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 18,
-    borderWidth: 1,
-    borderCurve: 'continuous',
-    borderRadius: 20,
-    backgroundColor: colors.surface,
-    borderColor: derive(colors.surface, (hex, scheme) =>
-      mix(hex, scheme === 'dark' ? '#FFFFFF' : '#5940C7', scheme === 'dark' ? 0.12 : 0.09),
-    ),
-    boxShadow: '0 2px 8px rgba(64,48,140,0.06)',
-  },
-  rowSelected: { borderWidth: 2, borderColor: colors.accent, paddingHorizontal: 18, paddingVertical: 14 },
-  rowLabel: { ...fonts.medium(17), lineHeight: 24, color: colors.text },
+  linkText: { ...fonts.medium(17), color: colors.text, textAlign: 'center' },
+  row: { minHeight: 66, paddingVertical: 14, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 12 },
+  rowSelected: { backgroundColor: colors.surface2 },
+  rowLabel: { ...fonts.regular(18, -0.35), lineHeight: 24, color: colors.text },
+  check: { width: 22, height: 22, borderWidth: 1.5, borderColor: colors.text3, alignItems: 'center', justifyContent: 'center', borderRadius: 11 },
+  square: { borderRadius: 5 },
+  mark: { backgroundColor: '#85E6DD', borderColor: '#85E6DD' },
   pressed: { opacity: 0.75 },
-  caption: { ...fonts.regular(15), lineHeight: 20, color: colors.text2 },
+  caption: { ...fonts.regular(17), lineHeight: 22, color: colors.text2 },
 });

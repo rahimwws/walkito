@@ -98,6 +98,27 @@ function Tracker({ lens, fit, frame }: { lens: Lens; fit: Step['fit']; frame: La
   );
 }
 
+function MotionMarker({ step, frame, from, to }: { step: Step; frame: LayerProps['frame']; from: number; to: number }) {
+  const arrow = step.marks.find((mark) => mark.kind === 'arrow')?.path;
+  const marker = useDerivedValue(() => {
+    const t = Math.min(1, Math.max(0, (frame.value - from) / (to - from)));
+    const a = arrow?.[0] ?? [0, 0];
+    const b = arrow?.[1] ?? a;
+    const c = arrow?.[2];
+    const u = 1 - t;
+    return c
+      ? { x: u * u * a[0] + 2 * u * t * b[0] + t * t * c[0], y: u * u * a[1] + 2 * u * t * b[1] + t * t * c[1] }
+      : { x: u * a[0] + t * b[0], y: u * a[1] + t * b[1] };
+  });
+  if (!arrow) return null;
+  return (
+    <>
+      <Circle c={marker} r={8} color="#FFFFFF" />
+      <Circle c={marker} r={5.5} color="#2A75D4" />
+    </>
+  );
+}
+
 function Scene({
   step,
   source,
@@ -210,6 +231,7 @@ function Scene({
                   <Path path={d} color={stroke} style="stroke" strokeWidth={strokeWidth} strokeCap="round" strokeJoin="round" />
                 </Group>
               ))}
+              {atlas && from !== to && phase === 'move' && !clock?.complete && <MotionMarker step={step} frame={frame} from={from} to={to} />}
             </Group>
           </Canvas>
         </View>

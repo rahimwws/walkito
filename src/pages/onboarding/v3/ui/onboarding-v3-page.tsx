@@ -8,7 +8,7 @@ import Animated from 'react-native-reanimated';
 import { OFFERINGS, collectAdIdentifiers, fetchShelf, purchases, recordAcquisitionSource } from '@/entities/purchase';
 import { setPersonOnce, track, type AcquisitionSource } from '@/shared/lib/analytics';
 import { colors } from '@/shared/config';
-import { useHoldLight } from '@/shared/lib/theme';
+import { useHoldDark } from '@/shared/lib/theme';
 import { requestTracking, trackingStatus } from '@/shared/lib/tracking';
 import { V3StepTransition, useV3StepMotion } from '@/shared/ui/v3/step-transition';
 
@@ -76,14 +76,13 @@ function reportAnswer(step: V3Step, answers: V3Answers): void {
  * - **The end.** `finishOnboardingV3`, which starts the plan and flips the
  *   root's guard: the paywall takes this screen's place.
  *
- * Light only, whatever the phone is set to (`useHoldLight`).
  *
  * Development: `walkito.dev://?onboardingStep=<key>&answers=…` jumps to a
  * step with answers given first (`model/dev-link`), and
  * `globalThis.__onboardingV3` does the same from the JS console.
  */
 export function OnboardingV3Page() {
-  useHoldLight();
+  useHoldDark();
 
   /** Where a return to the flow lands. Read once, as the screen mounts. */
   const [resumed] = useState(() => {
@@ -278,7 +277,7 @@ export function OnboardingV3Page() {
   const progress = progressOf(screens, index, answers);
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={panel === 'first-move' ? 'dark' : 'light'} />
       <V3StepTransition stepKey={panel} direction={direction} onShown={onShown}>
         <PanelView
           key={panel}

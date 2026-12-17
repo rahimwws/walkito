@@ -1,24 +1,23 @@
 import Mail01Icon from '@hugeicons/core-free-icons/Mail01Icon';
 import PencilEdit02Icon from '@hugeicons/core-free-icons/PencilEdit02Icon';
 import StarIcon from '@hugeicons/core-free-icons/StarIcon';
-import { HugeiconsIcon } from '@hugeicons/react-native';
+import Settings01Icon from '@hugeicons/core-free-icons/Settings01Icon';
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
 
 import { setProfileName, useProfileEmail, useProfileName } from '@/entities/profile';
 import { useEntitled, useSubscription } from '@/entities/purchase';
 import { FollowSheet, INSTAGRAM } from '@/features/follow';
 import { SafetySheet } from '@/features/safety-check';
-import { APP_STORE_REVIEW_URL, PLAY_STORE_URL, SUPPORT_EMAIL, colors, fonts, target } from '@/shared/config';
+import { APP_STORE_REVIEW_URL, PLAY_STORE_URL, SUPPORT_EMAIL, ROUTINE_STILLS, colors, fonts, target } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { Row, Section } from '@/shared/ui/dawn';
-import { MascotStill, waveRig } from '@/shared/ui/mascot';
-import { BackSquare, SIDE, Wash } from '@/shared/ui/ref-kit';
+import { useColorScheme } from '@/shared/lib/theme';
+import { CircleButton, Wash, sheet } from '@/shared/ui/workout';
 import { REPLAY_MASK } from '@/shared/ui/replay-mask';
 import { Activity, ActivityTabs } from '@/widgets/activity';
 
@@ -30,7 +29,7 @@ const periods = { annual: 'offer.plans.yearly', monthly: 'offer.plans.monthly', 
 export function ProfilePage() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const dark = useColorScheme() === 'dark';
   const t = useT();
   const { tab } = useLocalSearchParams<{ tab?: string }>();
   const fullName = useProfileName();
@@ -50,21 +49,21 @@ export function ProfilePage() {
 
   return (
     <View style={styles.screen} {...REPLAY_MASK}>
+      <Wash />
       <ScrollView contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
-        showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 20) + 32 }}>
-        <View style={[styles.hero, { height: Math.max(360, width * 1.04) }]}>
-          <Wash top from={1} start={0.3} />
-          <Svg style={styles.curve} width="100%" height={36} viewBox="0 0 400 36" preserveAspectRatio="none">
-            <Path d="M0 36V22 Q200 -18 400 22V36Z" fill={colors.bg} />
-          </Svg>
-          <View style={[styles.back, { top: insets.top + 6 }]}><BackSquare onPress={() => router.back()} /></View>
-          <MascotStill rig={waveRig} size={Math.min(width * 0.72, 288)} />
+        showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 20) + 88 }}>
+        <View style={{ height: insets.top + 164 }}>
+          <Image accessible={false} source={ROUTINE_STILLS.pre_run} style={styles.image} />
+          <View pointerEvents="none" style={[styles.fade, dark && styles.night]} />
+          <View style={[styles.actions, { top: insets.top + 6 }]}>
+            <CircleButton icon={PencilEdit02Icon} label={t('profile.namePrompt')} onPress={() => setDraft(fullName)} />
+            <CircleButton icon={Settings01Icon} label={t('settings.title')} onPress={() => router.push('/settings')} />
+          </View>
         </View>
         <View style={styles.body}>
-          <Pressable accessibilityRole="button" accessibilityLabel={t('profile.namePrompt')} hitSlop={8}
-            onPress={() => setDraft(fullName)} style={({ pressed }) => [styles.edit, pressed && styles.pressed]}>
-            <HugeiconsIcon icon={PencilEdit02Icon} size={20} color={colors.onAccent} strokeWidth={2} />
-          </Pressable>
+          <View style={styles.avatar}>
+            <Text style={styles.initial} maxFontSizeMultiplier={1.2}>{Array.from(fullName.trim() || t('profile.you'))[0].toUpperCase()}</Text>
+          </View>
           <Text style={styles.name} accessibilityRole="header">{fullName.trim() || t('profile.you')}</Text>
           <Text style={styles.chip}>{t(subscription ? periods[subscription.period] : entitled ? 'settings.subscription.active' : 'settings.subscription.free')}</Text>
           {draft != null && (
@@ -150,15 +149,17 @@ export function ProfilePage() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  hero: { alignItems: 'center', justifyContent: 'flex-end' },
-  curve: { position: 'absolute', bottom: 0 },
-  back: { position: 'absolute', left: SIDE },
+  image: { width: '100%', height: '100%' },
+  fade: { ...StyleSheet.absoluteFill, experimental_backgroundImage: 'linear-gradient(180deg, #080D1B55, transparent 30%, #E1E5F400 53%, #E1E5F4)' },
+  night: { experimental_backgroundImage: 'linear-gradient(180deg, #080D1B88, transparent 34%, #23253300 54%, #232533)' },
+  actions: { position: 'absolute', right: 16, flexDirection: 'row', gap: 10 },
   pressed: { opacity: 0.6 },
-  body: { paddingHorizontal: SIDE, alignItems: 'center', paddingTop: 44, paddingBottom: 8, gap: 8 },
-  edit: { position: 'absolute', right: 46, top: -6, width: 40, height: 40, borderRadius: 16, backgroundColor: colors.accent, justifyContent: 'center', alignItems: 'center' },
-  name: { ...fonts.semibold(24), textAlign: 'center', color: colors.text },
-  chip: { ...fonts.medium(17), textAlign: 'center', color: colors.text, backgroundColor: colors.accentSoft, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 12, overflow: 'hidden' },
-  help: { padding: SIDE, gap: 12 },
+  body: { paddingHorizontal: 16, marginTop: -57, paddingBottom: 18, gap: 6 },
+  avatar: { width: 92, height: 92, borderRadius: 46, backgroundColor: '#43586F', borderWidth: 3, borderColor: '#F2F4FE', justifyContent: 'center', alignItems: 'center', marginBottom: 6 },
+  initial: { ...fonts.display(40), color: '#FFF' },
+  name: sheet.heading,
+  chip: sheet.muted,
+  help: { padding: 16, gap: 12 },
   editor: { alignSelf: 'stretch', gap: 10 },
   editorTitle: { ...fonts.semibold(19), color: colors.text },
   editActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' },

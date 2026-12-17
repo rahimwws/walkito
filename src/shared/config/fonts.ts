@@ -37,6 +37,7 @@ function sized(face: Face) {
 }
 
 export const fonts = {
+  display: sized({ fontFamily: 'Georgia', fontWeight: '400' }),
   regular: sized(platformFaces.regular),
   medium: sized(platformFaces.medium),
   semibold: sized(platformFaces.semibold),

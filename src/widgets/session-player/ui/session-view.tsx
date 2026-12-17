@@ -202,6 +202,7 @@ function SessionRun(props: SessionViewProps) {
         visible={run.ruleOpen && props.dayOne === true}
         width={frame.w}
         side={run.artworkSide}
+        sideText={run.sideText}
         moves={props.playlist ?? []}
         onBegin={run.closeRule}
         onClose={() => onBack({ move: 0, via: 'intro' })}

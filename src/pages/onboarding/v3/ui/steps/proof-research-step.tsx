@@ -3,7 +3,6 @@ import Svg, { Defs, Path, RadialGradient, Stop } from 'react-native-svg';
 
 import { colors, fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
-import { Wash } from '@/shared/ui/ref-kit';
 
 import { firstAreaOf } from '../../model/pain-block';
 import { Action, Interlude, text } from '../question';
@@ -14,7 +13,6 @@ export function ProofResearchStep(page: V3StepProps) {
   return (
     <Interlude
       back={page.back}
-      backdrop={<Wash start={0.35} />}
       footer={<Action label={t('onboarding.cta.continue')} onPress={() => page.next()} />}>
       <View style={s.card}>
         <Text style={s.quote}>{t('v3.intake.review')}</Text>
@@ -53,7 +51,7 @@ const s = StyleSheet.create({
     transform: [{ rotate: '2deg' }],
   },
   quote: { ...fonts.regular(17), lineHeight: 24, color: '#201C32' },
-  author: { ...fonts.regular(14), lineHeight: 18, color: '#625F70' },
+  author: { ...fonts.regular(17), lineHeight: 22, color: '#625F70' },
   heart: { position: 'absolute', top: -38, right: 8, transform: [{ rotate: '-8deg' }] },
   title: { marginTop: 20, maxWidth: 325 },
 });

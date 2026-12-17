@@ -200,7 +200,7 @@ function GuidedMove({ answers, next, busy, startSample }: V3StepProps) {
     return { d: `M9 9 L9 0 A9 9 0 ${fraction > 0.5 ? 1 : 0} 1 ${x} ${y} Z` };
   });
 
-  if (run === 'ready' && !startSample) return <Invitation start={start} skip={() => leaveWith('skip')} />;
+  if (run === 'ready' && !startSample) return <Invitation side={side} start={start} skip={() => leaveWith('skip')} />;
   const holding = now.phase === 'hold' && !now.done;
   const sideLabel = side == null ? t('v3.intake.either') : t(`player.side.foot.${side}`);
   return (
@@ -236,7 +236,7 @@ function GuidedMove({ answers, next, busy, startSample }: V3StepProps) {
             steps={STEPS}
             width={size}
             index={holding ? 2 : 0}
-            side={side}
+            side={null}
             phase={holding ? 'pose' : 'relax'}
             reducedMotion={reduceMotion}
             active={run === 'running'}
@@ -252,7 +252,7 @@ function GuidedMove({ answers, next, busy, startSample }: V3StepProps) {
               <Rect width="100%" height="100%" fill={`url(#${edge})`} />
             </Svg>
           ))}
-          {holding && <Grip mirror={side === 'right'} />}
+          {holding && <Grip />}
         </View>
         <View style={s.line}>
           <Text style={s.side} maxFontSizeMultiplier={1.4}>
@@ -273,11 +273,11 @@ function GuidedMove({ answers, next, busy, startSample }: V3StepProps) {
   );
 }
 
-function Grip({ mirror }: { mirror: boolean }) {
+function Grip() {
   const image = STEPS[2]?.image;
   if (image == null) return null;
   return (
-    <Svg width="100%" height="100%" viewBox="0 0 402 301.5" style={[StyleSheet.absoluteFill, mirror && s.mirror]} pointerEvents="none">
+    <Svg width="100%" height="100%" viewBox="0 0 402 301.5" style={StyleSheet.absoluteFill} pointerEvents="none">
       <Defs>
         <ClipPath id="grip">
           <Circle cx={335} cy={248} r={42} />
@@ -296,7 +296,6 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: PAPER },
   stage: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   fade: { position: 'absolute', left: 0, right: 0, height: 28 },
-  mirror: { transform: [{ scaleX: -1 }] },
   top: { paddingHorizontal: SIDE, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   dots: {
     position: 'absolute',

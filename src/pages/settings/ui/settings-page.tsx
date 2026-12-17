@@ -18,6 +18,7 @@ import { useT } from '@/shared/lib/i18n';
 import { useSheetRoute } from '@/shared/lib/sheet-route';
 import { useColorScheme } from '@/shared/lib/theme';
 import { SIDE } from '@/shared/ui/ref-kit';
+import { Wash, tones } from '@/shared/ui/workout';
 import { AccountBar, ActivityTabs } from '@/widgets/activity';
 
 import { writeToUs } from '../lib/write-to-us';
@@ -53,7 +54,9 @@ export function SettingsPage() {
   useSheetRoute('delete-account', remove, '/sheet/delete-account', null, () => setRemove(false));
 
   return (
-    <ScrollView contentInsetAdjustmentBehavior="never" showsVerticalScrollIndicator={false}
+    <View style={{ flex: 1 }}>
+      <Wash />
+      <ScrollView contentInsetAdjustmentBehavior="never" showsVerticalScrollIndicator={false}
       contentContainerStyle={{ flexGrow: 1, paddingBottom: Math.max(insets.bottom, 20) }}>
       <AccountBar />
       <ActivityTabs selected="settings" onSelect={(tab) => {
@@ -79,12 +82,13 @@ export function SettingsPage() {
       <Pressable style={styles.remove} accessibilityRole="button" onPress={() => setRemove(true)}>
         <Text style={[styles.destructive, { color: danger }]}>{t('profile.deleteAccount')}</Text>
       </Pressable>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { flex: 1, paddingHorizontal: SIDE + 6, paddingTop: 8 },
+  body: { paddingHorizontal: 18, marginHorizontal: SIDE, marginTop: 20, backgroundColor: tones.glass, borderRadius: 22 },
   panel: { paddingVertical: 10, gap: 16 },
   row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 18 },
   name: { ...fonts.medium(17), color: colors.text, flex: 1 },

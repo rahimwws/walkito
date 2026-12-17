@@ -3,6 +3,8 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { exerciseById } from '@/entities/program';
+import { formatProtocolDuration } from '@/entities/protocols';
+import { isPilot } from '@/features/technique';
 import { colors, fonts, stepsFor } from '@/shared/config';
 import type { ExerciseSide } from '@/shared/lib/exercise-side';
 import { useT } from '@/shared/lib/i18n';
@@ -15,32 +17,34 @@ export type DayOneIntroProps = {
   visible: boolean;
   width: number;
   side?: ExerciseSide;
+  sideText: string | null;
   /** The moves of the session, in order, and the seconds each one runs. */
   moves: readonly { exerciseId: string; seconds: number }[];
   onBegin: () => void;
   onClose: () => void;
 };
 
-export function DayOneIntro({ visible, moves, width, side, onBegin, onClose }: DayOneIntroProps) {
+export function DayOneIntro({ visible, moves, width, side, sideText, onBegin, onClose }: DayOneIntroProps) {
   const t = useT();
   const insets = useSafeAreaInsets();
   if (!visible) return null;
-  const steps = stepsFor(moves[0]?.exerciseId ?? '');
-  const minutes = Math.max(1, Math.round(moves.reduce((sum, move) => sum + move.seconds, 0) / 60));
+  const firstId = moves[0]?.exerciseId ?? '';
+  const steps = stepsFor(firstId);
+  const duration = formatProtocolDuration(t, moves.reduce((sum, move) => sum + move.seconds, 0));
   return (
     <View style={styles.root} accessibilityViewIsModal>
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
         <View style={styles.stage}>
-          {steps != null && <StepArtwork steps={steps} index={0} width={width} side={side} />}
-          <View style={styles.bar}>
+          {steps != null && <StepArtwork steps={steps} index={0} width={width} side={isPilot(firstId) ? undefined : side} />}
+          <View style={[styles.bar, { top: insets.top + 8 }]}>
             <RoundButton icon={Cancel01Icon} size={44} label={t('player.close.a11y')} onPress={onClose} />
           </View>
         </View>
-        <Text style={styles.time}>{[t('firstRun.session.free'), t('session.minutes', { count: minutes }), t('player.detail.chipSeated')].join(' · ')}</Text>
+        <Text style={styles.time}>{t('firstRun.session.free')}</Text>
         <Text accessibilityRole="header" maxFontSizeMultiplier={TITLE_SCALE} style={styles.title}>
-          {t('player.dayOne.title')}
+          {t('relief.overview')}
         </Text>
-        <Text style={styles.lead}>{t('player.dayOne.body')}</Text>
+        {sideText && <Text style={styles.lead}>{sideText}</Text>}
         <View style={styles.card}>
           {moves.map((move, index) => {
             const seconds = Math.round(move.seconds);
@@ -51,7 +55,7 @@ export function DayOneIntro({ visible, moves, width, side, onBegin, onClose }: D
                   {exerciseById(move.exerciseId).title}
                 </Text>
                 <Text style={styles.dose}>
-                  {seconds >= 60 ? t('quick.minutes', { count: Math.round(seconds / 60) }) : t('quick.seconds', { count: seconds })}
+                  {formatProtocolDuration(t, seconds)}
                 </Text>
               </View>
             );
@@ -66,7 +70,7 @@ export function DayOneIntro({ visible, moves, width, side, onBegin, onClose }: D
         </View>
       </ScrollView>
       <View style={[styles.foot, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-        <Action play label={t('firstRun.session.start')} onPress={onBegin} />
+        <Action play label={t('quick.startDuration', { duration })} onPress={onBegin} />
       </View>
     </View>
   );
@@ -74,10 +78,10 @@ export function DayOneIntro({ visible, moves, width, side, onBegin, onClose }: D
 
 const styles = StyleSheet.create({
   root: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 90, backgroundColor: ink.page },
-  bar: { position: 'absolute', top: 16, right: 18 },
+  bar: { position: 'absolute', right: 18 },
   stage: { marginHorizontal: -24, marginBottom: 14, paddingTop: 20, paddingBottom: 8, minHeight: 60, alignItems: 'center' },
   body: { paddingHorizontal: 24, paddingBottom: 18, gap: 8 },
-  time: { ...fonts.semibold(15), color: colors.accent },
+  time: { ...fonts.semibold(17), color: colors.accent },
   title: { ...fonts.bold(31, -0.8), color: ink.text },
   lead: { ...fonts.regular(17, -0.2), color: ink.grey },
   card: { paddingTop: 8 },

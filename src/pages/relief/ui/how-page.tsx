@@ -1,66 +1,54 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
+import { useRouter } from 'expo-router';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/shared/lib/i18n';
-import type { FluentName } from '@/shared/ui/fluent-icon';
-import { REPLAY_MASK } from '@/shared/ui/replay-mask';
+import { ReplayMask } from '@/shared/ui/replay-mask';
+import { CircleButton, sheet, tones } from '@/shared/ui/workout';
 
-import { RELIEF_HOWS, type ReliefHow } from '../model/pick';
-import { BackSquare, ChoiceRow, Heading, SIDE, TopLine, Wash } from '@/shared/ui/ref-kit';
-import { ReliefSessionPage } from './session-page';
 import { SelectedArea } from './selected-area';
+import { situationCover } from './situations';
+import { useReliefSession } from './use-relief-session';
 
-const ICONS: Readonly<Record<ReliefHow, FluentName>> = {
-  first_steps: 'sunrise',
-  flare: 'fire',
-  at_work: 'briefcase',
-  pre_run: 'runningShoe',
-  post_run: 'personRunning',
-  aching: 'foot',
-};
-
-/** "How does it hurt?": Alan's pain description, one tap per answer. */
 export function ReliefHowPage() {
-  const { layout } = useLocalSearchParams<{ layout?: string }>();
-  return layout === 'stack' ? <ReliefSessionPage stacked /> : <AlanHow />;
-}
-
-function AlanHow() {
   const t = useT();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
+  const { bottom } = useSafeAreaInsets();
+  const { choices, urgent } = useReliefSession('home');
   return (
-    <View style={styles.screen} {...REPLAY_MASK}>
-      <Wash from={1} />
-      <ScrollView
-        contentInsetAdjustmentBehavior="never"
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + 4, paddingBottom: insets.bottom + 16 }]}>
-        <TopLine fraction={2 / 3} />
-        <View style={styles.squares}>
-          <BackSquare onPress={() => router.back()} />
-          <SelectedArea />
-        </View>
-        <Heading title={t('relief.how.title')} subtitle={t('relief.how.subtitle')} />
-        <View style={styles.rows}>
-          {RELIEF_HOWS.map((how) => (
-            <ChoiceRow
-              key={how}
-              icon={ICONS[how]}
-              label={t(`relief.how.${how}`)}
-              selected={false}
-              onPress={() => router.push({ pathname: '/relief/session', params: { how } })}
-            />
-          ))}
-        </View>
+    <ReplayMask style={s.screen}>
+      <View style={sheet.nav}>
+        <CircleButton icon={Cancel01Icon} label={t('common.close')} onPress={() => router.back()} />
+        <Text style={sheet.title} accessibilityRole="header">{t('relief.home.more')}</Text>
+        <View style={sheet.spacer} />
+      </View>
+      <View style={sheet.tabs}>
+        <View style={[sheet.tab, sheet.selected]}><Text style={sheet.body}>{t('quick.situations')}</Text></View>
+        <SelectedArea />
+      </View>
+      <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.content, { paddingBottom: bottom + 36 }]}>
+        <Text style={sheet.section}>{t(urgent ? 'restCare.stop' : 'relief.how.title')}</Text>
+        <Text style={s.intro}>{t(urgent ? 'safety.resultA' : 'relief.how.subtitle')}</Text>
+        {!urgent && (
+          <View style={sheet.grid}>
+            {choices.map(({ key, session }) => (
+              <Pressable key={key} accessibilityRole="button" style={({ pressed }) => [sheet.item, pressed && sheet.press]}
+                onPress={() => router.push({ pathname: '/relief/session', params: { how: key } })}>
+                <Image style={sheet.photo} source={situationCover(key)} />
+                <Text style={sheet.body}>{t(`relief.how.${key}`)}</Text>
+                <Text style={sheet.muted}>{t('quick.minutes', { count: Math.max(1, Math.round(session.seconds / 60)) })}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
       </ScrollView>
-    </View>
+    </ReplayMask>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  content: { paddingHorizontal: SIDE },
-  squares: { marginTop: 9, minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 25 },
-  rows: { marginTop: 29, gap: 18 },
+const s = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: tones.mist },
+  content: { paddingHorizontal: 16, paddingTop: 24 },
+  intro: { ...sheet.muted, marginTop: 4, marginBottom: 17 },
 });

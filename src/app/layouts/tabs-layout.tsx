@@ -52,10 +52,10 @@ function TabsChrome() {
   useTrialReviewHomeGuard();
   return (
     <View style={{ flex: 1 }}>
-      <NativeTabs hidden={sessionOpen} minimizeBehavior="never" tintColor={colors.accent}>
+      <NativeTabs hidden={sessionOpen} minimizeBehavior="never" tintColor={colors.text}>
         <NativeTabs.Trigger name="index" disableAutomaticContentInsets={Platform.OS === 'ios'}>
-          <NativeTabs.Trigger.Label>{t('relief.tab')}</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf={{ default: 'bandage', selected: 'bandage.fill' }} md="healing" />
+          <NativeTabs.Trigger.Label>{t('relief.home.tab')}</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="plan" hidden disableAutomaticContentInsets={Platform.OS === 'ios'}>
           <NativeTabs.Trigger.Label>{t('tabs.plan')}</NativeTabs.Trigger.Label>
@@ -68,6 +68,10 @@ function TabsChrome() {
         <NativeTabs.Trigger name="progress" disableAutomaticContentInsets={Platform.OS === 'ios'}>
           <NativeTabs.Trigger.Label>{t('tabs.progress')}</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon sf={{ default: 'chart.bar', selected: 'chart.bar.fill' }} md="bar_chart" />
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="profile" disableAutomaticContentInsets={Platform.OS === 'ios'}>
+          <NativeTabs.Trigger.Label>{t('common.profile')}</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon sf={{ default: 'person.crop.circle', selected: 'person.crop.circle.fill' }} md="account_circle" />
         </NativeTabs.Trigger>
       </NativeTabs>
       {/* Over the bar: what a tab screen shows above everything (Home's

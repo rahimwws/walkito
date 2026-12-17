@@ -1,5 +1,5 @@
 import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
-import UserIcon from '@hugeicons/core-free-icons/UserIcon';
+import ArrowLeft01Icon from '@hugeicons/core-free-icons/ArrowLeft01Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -10,12 +10,12 @@ import Svg, { Circle, G, Line } from 'react-native-svg';
 import { useIntake } from '@/entities/profile';
 import { addDays, fromDateKey, libraryPartOf, partLabel, sessions, todayKey, useLogsVersion, weekStartOf, type LibraryPart } from '@/entities/program';
 import { dailyFeelings, useFeelings, type Feeling } from '@/entities/relief';
-import { colors, derive, fonts } from '@/shared/config';
-import { mix } from '@/shared/lib/color';
+import { colors, fonts } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
-import { FluentIcon, type FluentName } from '@/shared/ui/fluent-icon';
-import { BackSquare, SIDE, Square, Wash } from '@/shared/ui/ref-kit';
+import { CircleButton, sheet, tones } from '@/shared/ui/workout';
 import { REPLAY_MASK } from '@/shared/ui/replay-mask';
+
+const SIDE = 16;
 
 export function AccountBar({ progress = false }: { progress?: boolean }) {
   const router = useRouter();
@@ -23,13 +23,9 @@ export function AccountBar({ progress = false }: { progress?: boolean }) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[s.bar, { paddingTop: insets.top + 5 }]}>
-      <Wash top from={1} start={0.35} />
-      <BackSquare onPress={() => progress || !router.canGoBack() ? router.navigate('/') : router.back()} />
-      {progress && (
-        <Square label={t('common.profile')} onPress={() => router.push('/profile')}>
-          <HugeiconsIcon icon={UserIcon} size={20} color={colors.text2} />
-        </Square>
-      )}
+      {!progress && <CircleButton icon={ArrowLeft01Icon} label={t('common.back')} onPress={() => router.canGoBack() ? router.back() : router.navigate('/')} />}
+      <Text accessibilityRole="header" style={progress ? sheet.heading : sheet.title}>{t(progress ? 'tabs.progress' : 'settings.title')}</Text>
+      {!progress && <View style={sheet.spacer} />}
     </View>
   );
 }
@@ -97,32 +93,39 @@ export function Activity({ profile = false }: { profile?: boolean }) {
   const best = [...weeks.values()].sort((a, b) => b.yes - a.yes || a.total - b.total)[0];
   const weekday = new Intl.DateTimeFormat(language, { weekday: 'narrow' });
   const first = intake?.morningPain;
-  const records: [FluentName, string, string][] = [
-    ['trophy', String(history.length), t('relief.sessions')],
-    ['timer', String(history.reduce((sum, item) => sum + item.minutes, 0)), t('relief.minutes')],
-    ['foot', first == null ? '—' : `${first}/10`, t('relief.first')],
-    ['sparkles', best == null ? '—' : `${best.yes}/${best.total}`, t('relief.best')],
+  const records: [string, string][] = [
+    [String(history.length), t('relief.sessions')],
+    [String(history.reduce((sum, item) => sum + item.minutes, 0)), t('relief.minutes')],
+    [first == null ? '—' : `${first}/10`, t('relief.first')],
+    [best == null ? '—' : `${best.yes}/${best.total}`, t('relief.best')],
   ];
   return (
     <View style={s.content} {...REPLAY_MASK}>
+      {profile && <View style={s.metrics}>
+        {records.slice(0, 3).map(([value, label]) => (
+          <View key={label} style={s.grow}>
+            <Text style={s.metric}>{value}</Text>
+            <Text style={s.label}>{label}</Text>
+          </View>
+        ))}
+      </View>}
       <Pressable style={s.summary} accessibilityRole="button" onPress={() => router.navigate(profile ? '/progress' : '/profile')}>
-        <FluentIcon name="trophy" size={32} />
         <View style={s.grow}>
           <Text style={s.strong}>{t('profile.sessionsDone', { count: history.length })}</Text>
           {last != null && <Text style={s.label}>{t('relief.last', { date: new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short' }).format(fromDateKey(last.date)) })}</Text>}
         </View>
         <HugeiconsIcon icon={ArrowRight01Icon} size={16} color={colors.text2} />
       </Pressable>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filters}>
+      {!profile && <>
+      {parts.size > 0 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filters}>
         {[null, ...[...parts].filter((p) => p != null)].map((key) => (
           <Pressable key={key ?? 'all'} style={[s.filter, key === part && s.highlight]} accessibilityRole="radio"
             accessibilityState={{ checked: key === part }} onPress={() => select(key)}>
             <Text style={[s.label, key === part && s.on]}>{key == null ? t('relief.lib.all') : partLabel(t, key)}</Text>
           </Pressable>
         ))}
-      </ScrollView>
+      </ScrollView>}
       <View style={s.chart}>
-        <Wash from={0} strength={0.18} />
         <View style={s.legend}>
           {[monday, previous].map((start, i) => {
             const counts = weeks.get(start);
@@ -156,36 +159,38 @@ export function Activity({ profile = false }: { profile?: boolean }) {
       </View>
       <Text style={s.title}>{t('relief.records')}</Text>
       <View style={s.grid}>
-        {records.map(([icon, number, label]) => (
-          <View key={icon} style={s.record}>
-            <FluentIcon name={icon} size={24} />
+        {records.map(([number, label]) => (
+          <View key={label} style={s.record}>
             <View style={s.grow}>
-              <Text style={s.strong}>{number}</Text>
+              <Text style={s.metric}>{number}</Text>
               <Text style={s.label}>{label}</Text>
             </View>
           </View>
         ))}
       </View>
+      </>}
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  bar: { paddingHorizontal: SIDE, paddingBottom: 12, flexDirection: 'row', justifyContent: 'space-between' },
+  metrics: { flexDirection: 'row', gap: 12, paddingBottom: 24 },
+  metric: { ...fonts.regular(30, -1), color: tones.ink, fontVariant: ['tabular-nums'] },
+  bar: { alignItems: 'center', paddingHorizontal: SIDE, paddingBottom: 12, flexDirection: 'row', justifyContent: 'space-between' },
   tabs: { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.separator },
   tabList: { paddingHorizontal: SIDE, gap: 18 },
   tab: { minHeight: 44, justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent' },
-  underline: { borderBottomColor: colors.accent },
+  underline: { borderBottomColor: tones.ink },
   label: { ...fonts.regular(17), color: colors.text2, flexShrink: 1 },
-  on: { ...fonts.semibold(17), color: colors.accent },
+  on: { ...fonts.medium(17), color: tones.ink },
   strong: { ...fonts.semibold(17), color: colors.text },
   grow: { flex: 1, gap: 4 },
   content: { paddingHorizontal: SIDE, paddingTop: 12 },
-  summary: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 86, paddingHorizontal: 4 },
+  summary: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 72, padding: 16, borderRadius: 18, backgroundColor: tones.glass, marginBottom: 14 },
   filters: { gap: 4, paddingVertical: 12 },
   filter: { minHeight: 38, borderRadius: 16, paddingHorizontal: 16, justifyContent: 'center' },
   highlight: { backgroundColor: colors.accentSoft },
-  chart: { paddingHorizontal: 22, paddingVertical: 14, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.separator, overflow: 'hidden', marginTop: 4 },
+  chart: { backgroundColor: tones.glass, paddingHorizontal: 22, paddingVertical: 14, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.separator, overflow: 'hidden', marginTop: 4 },
   legend: { flexDirection: 'row', gap: 12 },
   key: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 9, height: 9, borderRadius: 5 },
@@ -193,8 +198,8 @@ const s = StyleSheet.create({
   dim: { color: colors.text2 },
   plot: { height: 152, justifyContent: 'center', alignItems: 'center', marginTop: 6 },
   days: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 4 },
-  title: { ...fonts.semibold(19), color: colors.text, marginVertical: 16 },
+  title: { ...sheet.section, marginVertical: 18 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
   record: { width: '48.5%', minHeight: 68, paddingVertical: 10, paddingHorizontal: 10, flexDirection: 'row', gap: 8, alignItems: 'center',
-    borderRadius: 16, backgroundColor: derive(colors.accentSoft, (hex, scheme) => mix(hex, scheme === 'light' ? '#FFFFFF' : '#000000', 0.45)) },
+    borderRadius: 16, backgroundColor: tones.glass },
 });

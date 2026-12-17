@@ -1,0 +1,81 @@
+{
+  "heel_raise_plain": {
+    "drawnSide": "right",
+    "confidence": "low",
+    "source": "assets/exercise-art/short_foot_single-1.webp",
+    "sourceHash": "27723ffffd61b0d550be60019171bf93107742e5661da8cc18eb5dd39c77e89c",
+    "master": "assets/exercise-motion/technique/raise.webp",
+    "masterHash": "72cb78cf5c085a9d91282b62bb96e7cd4b78e2d15db0fa7dbeae8931dfeed118",
+    "steps": [
+      {
+        "cueKey": "exercises.heelRaisePlain.step1",
+        "sha256": "3d58f6f50b3075bffa365b8637c738a70290d0c0ac4590b1f0834514cd60382d",
+        "photoSha256": "018132b14ee487c626bad83d33f8af9082a885f3bbb95bdf7ccbfbbbe0a8ac08"
+      },
+      {
+        "cueKey": "exercises.heelRaisePlain.step2",
+        "sha256": "f0547ebf2edab836ac5bb9145bd0aa71a90a5aacefb6ca6e7a1f18bc4727e9ca",
+        "photoSha256": "8146daf4433338d258f3a465a6b7cc609b36b4a9e37fcc00eed3ceb1cdb85105"
+      },
+      {
+        "cueKey": "exercises.heelRaisePlain.step3",
+        "sha256": "a74d293e6fca004de5c739a7695c21d4c42beca971265af5a1e2a8f2c2df36fe",
+        "photoSha256": "a874d7bf130bbac3d79ea99f3060e286ceef157c09111d9dde9e096efa5b2d86"
+      }
+    ],
+    "context": {
+      "source": "assets/exercise-motion/atlases/heel_raise_plain.webp",
+      "sha256": "72bde7cd7e18a596f38643355ed9d2e945c9d1425a86c107ea374a6b4ce576ec"
+    }
+  },
+  "foot_roll": {
+    "drawnSide": "left",
+    "confidence": "medium",
+    "source": "assets/exercise-art/short_foot_seated-1.webp",
+    "sourceHash": "c4a5aa4493db69222224a8535d17e8f5f4a68d19eefec4ef91fa5575d580b3aa",
+    "master": "assets/exercise-motion/technique/roll.webp",
+    "masterHash": "9f8694a6f8ae2388df6c4af8c3ef902c6f7d1d7f44eb2e989a4f9e2943054837",
+    "steps": [
+      {
+        "cueKey": "exercises.footRoll.step1",
+        "sha256": "a1c49b93f7d154e5be7f92ca6aac7b4d5832c5fdca3f76dc3b55649e9e80b35c",
+        "photoSha256": "e6e85bbbd678c237006146c5355fa8c886a4792f9de6d093fe83d332f057fd73"
+      },
+      {
+        "cueKey": "exercises.footRoll.step2",
+        "sha256": "f2edc2740b9c31eb924b28a1da5a78c3fe163974306bf6b606b841005bb14a45",
+        "photoSha256": "479dee7929ece5ef711d6ced3d4687e46ef48c9489c1df2c444c47c3461a41c0"
+      },
+      {
+        "cueKey": "exercises.footRoll.step3",
+        "sha256": "09f2b770a2de360ecf7d68daca0ae1a11d2736c39f3a1dbf2ed46c095be95ea0",
+        "photoSha256": "6900451a5dc93bfea2ec2c4e0cb9856f121b092e42979bca65efc322e5b7867b"
+      }
+    ]
+  },
+  "fascia_stretch": {
+    "drawnSide": "left",
+    "confidence": "low",
+    "source": "assets/exercise-art/fascia_stretch-3.webp",
+    "sourceHash": "41c2a09750b59c39160591a4c7d4046af4f9f7f5795972cb62b30c0afc1b2aaa",
+    "master": "assets/exercise-art/fascia_stretch-3.webp",
+    "masterHash": "41c2a09750b59c39160591a4c7d4046af4f9f7f5795972cb62b30c0afc1b2aaa",
+    "steps": [
+      {
+        "cueKey": "exercises.fasciaStretch.step1",
+        "sha256": "28571150636252a346311910c93c58b4e443819b8ae2e754dc42ef81d2379422",
+        "photoSha256": "659894d70742209ff246cca412f9251aa392f3ac1fe38ebabe5b7711d837a89f"
+      },
+      {
+        "cueKey": "exercises.fasciaStretch.step2",
+        "sha256": "61451d9dd9bb47d547795e994c93fb89e15e8c45d3fb9429bd726bfaeab65385",
+        "photoSha256": "e7984b8cfb15daddb942464949f0590b513f81b307a614d12bbaa8d5870289af"
+      },
+      {
+        "cueKey": "exercises.fasciaStretch.step3",
+        "sha256": "41c2a09750b59c39160591a4c7d4046af4f9f7f5795972cb62b30c0afc1b2aaa",
+        "photoSha256": "225c3ebd84c788742c4658c58fa21a6e1a3eba1517e8548056ef8dec6ab783d4"
+      }
+    ]
+  }
+}

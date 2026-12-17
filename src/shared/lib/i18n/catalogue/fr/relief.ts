@@ -1,6 +1,20 @@
 /** The relief flow. Filled per domain; see `../en/core.ts` for the rules. */
 
 export const RELIEF_FR = {
+  'relief.intro': 'Indiquez où vous avez mal, essayez un étirement assis et choisissez une courte séance pour vos pieds.',
+  'relief.example': 'Exemple de technique',
+  'relief.show': 'Voir le mouvement',
+  'relief.home.tab': 'Accueil',
+  'relief.home.more': 'Autres séances',
+  'relief.home.am': 'Bonjour, {name}',
+  'relief.home.pm': 'Bonjour, {name}',
+  'relief.home.eve': 'Bonsoir, {name}',
+  'relief.overview': 'Aperçu',
+  'relief.expand': 'Plus de commandes',
+  'relief.collapse': 'Moins de commandes',
+  'relief.guide': 'Guide',
+  'relief.previous': 'Précédent',
+  'relief.quit': 'Quitter',
   'relief.tab': 'Soulagement',
   'relief.home.hello': 'Bienvenue sur Walkito',
   'relief.home.helloNamed': 'Bonjour, {name}',

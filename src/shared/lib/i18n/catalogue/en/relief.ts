@@ -3,6 +3,20 @@
 import type { SourceEntry } from '../entry';
 
 export const RELIEF_EN = {
+  'relief.intro': 'Show where it hurts, try a seated stretch and choose a short session for your feet.',
+  'relief.example': 'Technique example',
+  'relief.show': 'Show movement',
+  'relief.home.tab': 'Home',
+  'relief.home.more': 'More sessions',
+  'relief.home.am': 'Morning, {name}',
+  'relief.home.pm': 'Afternoon, {name}',
+  'relief.home.eve': 'Evening, {name}',
+  'relief.overview': 'Overview',
+  'relief.expand': 'More controls',
+  'relief.collapse': 'Fewer controls',
+  'relief.guide': 'Guide',
+  'relief.previous': 'Previous',
+  'relief.quit': 'End',
   'relief.tab': 'Relief',
   'relief.home.hello': 'Welcome to Walkito',
   'relief.home.helloNamed': 'Hello, {name}',

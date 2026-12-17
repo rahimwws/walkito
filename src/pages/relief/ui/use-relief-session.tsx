@@ -8,11 +8,12 @@ import { askForPlans, browsingLapsed, clearBrowsingLapsed, finishFreeStart, useE
 import { urgentToday } from '@/entities/relief/safety';
 import { dayOneDone, dayOneRun, type DayOneRun } from '@/features/first-session';
 import { track } from '@/shared/lib/analytics';
+import { sideRole } from '@/shared/lib/exercise-motion';
 import { useT } from '@/shared/lib/i18n';
 import { kv } from '@/shared/lib/storage';
 import { DayOneSession } from '@/widgets/day-one-session';
 import { RoutinePlayer, type PlayableRoutine } from '@/widgets/routine-player';
-import { acknowledgePainRule } from '@/widgets/session-player';
+import { acknowledgePainRule, sideAt } from '@/widgets/session-player';
 
 import { HOW_KEY, useZones } from '../model/last-zones';
 import { RELIEF_HOWS, reliefFor, seatedOnlyFor, type ReliefHow } from '../model/pick';
@@ -54,6 +55,10 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
     : mode === 'stack' ? choice : isHow(requested) ? requested : 'aching';
   const session = choices.find((entry) => entry.key === how)!.session;
   const locked = sessionLocked(session, access);
+  const first = session.steps[0];
+  const direction = first.switchAtHalf
+    ? t(`player.side.${sideRole(first.exerciseId)}.${sideAt(0, first.seconds).side}`)
+    : null;
   const minutes = Math.max(1, Math.round(session.seconds / 60));
   const protocol = session.pick.kind === 'protocol' ? PROTOCOLS_BY_ID[session.pick.id] : null;
   const title = protocol != null ? t(protocol.titleKey) : t('relief.card.zonesTitle');
@@ -75,7 +80,7 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
       return;
     }
     if (mode !== 'home') kv.set(HOW_KEY, how);
-    acknowledgePainRule();
+    if (mode === 'card') acknowledgePainRule();
     if (!dayOneDone()) {
       // The first session ever is the one she chose, filed as Day 1.
       const base = dayOneRun();
@@ -115,5 +120,5 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
       {routine != null && <RoutinePlayer routine={routine} onClose={() => setRoutine(null)} onFinished={finished} />}
     </>
   );
-  return { session, zones, how, meta, choices, choice, choose, start, urgent, locked, firstDone, finished, player };
+  return { session, zones, how, meta, direction, choices, choice, choose, start, urgent, locked, firstDone, finished, player };
 }

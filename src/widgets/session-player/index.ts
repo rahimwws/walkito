@@ -17,7 +17,7 @@ export { SessionDonePreview } from './ui/session-done-preview';
  * and two implementations of "how long is this dose" is two answers. Home
  * reaches it through here rather than through the model file, so the widget
  * keeps one front door. */
-export { doseSeconds, type Dose } from './model/tempo';
+export { doseSeconds, sideAt, type Dose } from './model/tempo';
 /** The Live Activity the session runs on.
  *
  * Exported so the app layer can sweep one left behind by a crash at launch,

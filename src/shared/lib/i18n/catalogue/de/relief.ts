@@ -1,6 +1,20 @@
 /** The relief flow. Filled per domain; see `../en/core.ts` for the rules. */
 
 export const RELIEF_DE = {
+  'relief.intro': 'Zeig, wo es wehtut, probiere eine Dehnung im Sitzen aus und wähle eine kurze Einheit für deine Füße.',
+  'relief.example': 'Technikbeispiel',
+  'relief.show': 'Bewegung zeigen',
+  'relief.home.tab': 'Start',
+  'relief.home.more': 'Weitere Einheiten',
+  'relief.home.am': 'Guten Morgen, {name}',
+  'relief.home.pm': 'Hallo, {name}',
+  'relief.home.eve': 'Guten Abend, {name}',
+  'relief.overview': 'Übersicht',
+  'relief.expand': 'Mehr Optionen',
+  'relief.collapse': 'Weniger Optionen',
+  'relief.guide': 'Anleitung',
+  'relief.previous': 'Zurück',
+  'relief.quit': 'Ende',
   'relief.tab': 'Linderung',
   'relief.home.hello': 'Willkommen bei Walkito',
   'relief.home.helloNamed': 'Hallo, {name}',

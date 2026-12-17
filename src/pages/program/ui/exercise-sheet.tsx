@@ -4,7 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -19,6 +19,7 @@ import {
   type Equipment,
 } from '@/entities/program';
 import { colors, fonts } from '@/shared/config';
+import { isPilot, TechniquePreview } from '@/features/technique';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { CantDoReasons, StepList, stepsOf } from '@/widgets/session-player';
@@ -33,6 +34,7 @@ export function ExerciseSheetPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const t = useT();
   const side = useIntake()?.side;
   const [asking, setAsking] = useState(false);
@@ -83,13 +85,14 @@ export function ExerciseSheetPage() {
         {facts.length > 0 && <Text style={styles.facts}>{facts}</Text>}
       </View>
 
-      <StepStrip exerciseId={id} side={side} gutter={SIDE} style={styles.strip} />
+      {isPilot(id) ? <TechniquePreview key={id} id={id} width={width} />
+        : <StepStrip exerciseId={id} side={side} gutter={SIDE} style={styles.strip} />}
 
       <View style={styles.body}>
-        <Text accessibilityRole="header" style={styles.section}>
-          {t('player.sheet.stepsTitle')}
-        </Text>
-        <StepList steps={stepsOf(exercise.cue)} />
+        {!isPilot(id) && <>
+          <Text accessibilityRole="header" style={styles.section}>{t('player.sheet.stepsTitle')}</Text>
+          <StepList steps={stepsOf(exercise.cue)} />
+        </>}
 
         {exercise.rationale.length > 0 && (
           <>
@@ -144,10 +147,10 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: SIDE - 10, paddingTop: 14 },
   top: { paddingHorizontal: SIDE },
   strip: { flexGrow: 0, marginTop: 16 },
-  title: { ...fonts.bold(32, -0.85), color: colors.text },
+  title: { ...fonts.display(32, -1.2), color: colors.text },
   facts: { ...fonts.regular(17), color: colors.text2, marginTop: 8 },
   body: { paddingHorizontal: SIDE, paddingTop: 28, gap: 12 },
-  section: { ...fonts.bold(22, -0.45), color: colors.text },
+  section: { ...fonts.display(22, -0.7), color: colors.text },
   why: { ...fonts.regular(17), color: colors.text2 },
   rule: { height: StyleSheet.hairlineWidth, backgroundColor: colors.separator, marginVertical: 12 },
   ask: { gap: 4 },

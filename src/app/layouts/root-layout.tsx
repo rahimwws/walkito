@@ -394,8 +394,8 @@ function RootLayoutInner() {
                 <Stack.Protected redirectTo={door} guard={tabsReachable}>
                   <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                   <Stack.Screen name="relief/where" options={{ headerShown: false }} />
-                  <Stack.Screen name="relief/how" options={{ headerShown: false }} />
-                  <Stack.Screen name="relief/session" options={{ headerShown: false }} />
+                  <Stack.Screen name="relief/how" options={{ headerShown: false, presentation: 'modal' }} />
+                  <Stack.Screen name="relief/session" options={{ headerShown: false, presentation: 'fullScreenModal', statusBarStyle: 'light' }} />
                   <Stack.Protected redirectTo={door} guard={entitled}>
                     <Stack.Screen name="trial-review" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
                   </Stack.Protected>
@@ -406,7 +406,7 @@ function RootLayoutInner() {
                     options={{
                       presentation: 'formSheet',
                       headerShown: false,
-                      sheetAllowedDetents: [0.5, 1],
+                      sheetAllowedDetents: [1],
                       sheetGrabberVisible: true,
                       sheetCornerRadius: 28,
                     }}
@@ -418,21 +418,6 @@ function RootLayoutInner() {
                     nothing, records the click and replaces itself with the
                     screen the email meant — see `pages/open`. */}
                 <Stack.Screen name="open/[...path]" options={{ headerShown: false, animation: 'none' }} />
-
-                {/* The account, as a pushed screen rather than a sheet.
-                    Everything else reached from the header is an aside you
-                    dismiss back out of; this is somewhere you go, and it holds
-                    the exits Apple expects to be findable rather than
-                    dismissed past. */}
-                <Stack.Protected redirectTo={door} guard={tabsReachable}>
-                  <Stack.Screen
-                    name="profile"
-                    options={{
-                      headerShown: false,
-                      presentation: 'card',
-                    }}
-                  />
-                </Stack.Protected>
 
                 <Stack.Screen name="settings" options={{ headerShown: false }} />
                 {/* One day off the path, same treatment: a missed day is two

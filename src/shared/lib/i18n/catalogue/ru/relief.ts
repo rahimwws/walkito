@@ -1,6 +1,20 @@
 /** The relief flow. Filled per domain; see `../en/core.ts` for the rules. */
 
 export const RELIEF_RU = {
+  'relief.intro': 'Покажите, где болит, попробуйте растяжку сидя и выберите короткое занятие для стоп.',
+  'relief.example': 'Пример техники',
+  'relief.show': 'Показать движение',
+  'relief.home.tab': 'Главная',
+  'relief.home.more': 'Другие занятия',
+  'relief.home.am': 'Доброе утро, {name}',
+  'relief.home.pm': 'Добрый день, {name}',
+  'relief.home.eve': 'Добрый вечер, {name}',
+  'relief.overview': 'Упражнения',
+  'relief.expand': 'Все действия',
+  'relief.collapse': 'Скрыть действия',
+  'relief.guide': 'Техника',
+  'relief.previous': 'Назад',
+  'relief.quit': 'Выйти',
   'relief.tab': 'Облегчение',
   'relief.home.hello': 'Добро пожаловать в Walkito',
   'relief.home.helloNamed': 'Здравствуйте, {name}',

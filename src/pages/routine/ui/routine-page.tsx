@@ -1,10 +1,12 @@
+import ArrowDown01Icon from '@hugeicons/core-free-icons/ArrowDown01Icon';
+import ListViewIcon from '@hugeicons/core-free-icons/ListViewIcon';
 import { Redirect, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { exerciseById, exerciseCategoryLabel, libraryPartOf, partLabel } from '@/entities/program';
+import { libraryPartOf, partLabel } from '@/entities/program';
 import {
   PROTOCOLS_BY_ID,
   formatProtocolDuration,
@@ -13,21 +15,17 @@ import {
   type ProtocolId,
 } from '@/entities/protocols';
 import { useBrowsingLapsed, useEntitled, useLookingAround } from '@/entities/purchase';
-import { colors, fonts, stepsFor } from '@/shared/config';
+import { WorkoutOverview } from '@/features/workout-overview';
+import { fonts } from '@/shared/config';
+import { sideRole } from '@/shared/lib/exercise-motion';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
-import { BackSquare, SIDE, SlabButton, Wash } from '@/shared/ui/ref-kit';
+import { CircleButton, MovementCover, sheet } from '@/shared/ui/workout';
 import { RoutinePlayer } from '@/widgets/routine-player';
-import { readPlaylistResume } from '@/widgets/session-player';
+import { readPlaylistResume, sideAt } from '@/widgets/session-player';
 
 import { POSITION_KEYS } from '../config/copy';
 import { useStartRoutine } from '../model/use-start-routine';
-
-/**
- * One routine, as Alan's session page: its moves as a strip of pictures on a
- * tinted top, the title, where it works and how it is done, Start, and the
- * moves down a dashed rail.
- */
 
 export function RoutinePage() {
   const entitled = useEntitled();
@@ -45,7 +43,7 @@ export function RoutinePage() {
 
 function Routine({ protocol, from }: { protocol: Protocol; from?: string }) {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const [overview, setOverview] = useState(false);
   const router = useRouter();
   const t = useT();
 
@@ -67,92 +65,34 @@ function Routine({ protocol, from }: { protocol: Protocol; from?: string }) {
   const areas = [...new Set(protocol.steps.map((step) => libraryPartOf(step.exerciseId)).filter((part) => part != null))]
     .map((part) => partLabel(t, part))
     .join(', ');
-  const slide = Math.round(width * 0.6);
-  const slideHeight = Math.round(slide * 0.95);
+  const first = protocol.steps[0];
+  const direction = first.switchAtHalf ? t(`player.side.${sideRole(first.exerciseId)}.${sideAt(0, first.seconds).side}`) : null;
   if (gentle) return <Redirect href={{ pathname: '/relief/session', params: { how: 'flare' } }} />;
 
   return (
     <View style={styles.screen}>
       <Stack.Screen options={{ scrollEdgeEffects: { top: 'hidden' } }} />
-      <StatusBar style="auto" />
-      <View style={styles.wash}>
-        <Wash top from={0.9} />
-      </View>
-
-      <ScrollView
-        contentInsetAdjustmentBehavior="never"
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: insets.top + 80, paddingBottom: 24 }}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          snapToInterval={slide + 12}
-          decelerationRate="fast"
-          contentContainerStyle={{ paddingHorizontal: (width - slide) / 2, gap: 12 }}>
-          {protocol.steps.map((step, i) => {
-            const still = stepsFor(step.exerciseId)?.find((pose) => pose.image != null)?.image;
-            return (
-              <View key={`${step.exerciseId}-${i}`} style={[styles.slide, { width: slide, height: slideHeight }]}>
-                {still != null && <Image source={still} resizeMode="cover" style={{ width: slide, height: slideHeight }} accessible={false} />}
-              </View>
-            );
-          })}
-        </ScrollView>
-
-        <View style={styles.body}>
-          <Text style={styles.title} accessibilityRole="header" maxFontSizeMultiplier={2}>
-            {t(protocol.titleKey)}
-          </Text>
-          <View style={styles.facts}>
-            {areas.length > 0 && (
-              <Text style={styles.fact}>
-                {t('relief.detail.area')} <Text style={styles.factValue}>{areas}</Text>
-              </Text>
-            )}
-            <Text style={styles.fact}>
-              {t('relief.detail.position')} <Text style={styles.factValue}>{t(POSITION_KEYS[protocol.position])}</Text>
-            </Text>
-          </View>
-
-          <SlabButton
-            label={resume && !locked ? t('firstRun.session.resume') : t('quick.startDuration', { duration })}
-            onPress={start}
-            style={styles.start}
-          />
-
-          <View style={styles.timeline}>
-            {protocol.steps.map((step, i) => {
-              const exercise = exerciseById(step.exerciseId);
-              const still = stepsFor(step.exerciseId)?.find((pose) => pose.image != null)?.image;
-              return (
-                <View key={`${step.exerciseId}-${i}`} style={styles.step}>
-                  <View style={styles.rail}>
-                    <View style={styles.marker} />
-                    {i < protocol.steps.length - 1 && <View style={styles.line} />}
-                  </View>
-                  <View style={styles.stepBody}>
-                    <Text style={styles.moveName}>{t(exercise.titleKey)}</Text>
-                    <View style={styles.stepRow}>
-                      <View style={styles.thumb}>
-                        {still != null && <Image source={still} resizeMode="cover" style={styles.thumbImage} accessible={false} />}
-                      </View>
-                      <View style={styles.stepFacts}>
-                        <Text style={styles.moveDose}>{formatProtocolDuration(t, step.seconds)}</Text>
-                        <Text style={styles.moveDose}>{exerciseCategoryLabel(exercise.category)}</Text>
-                      </View>
-                    </View>
-                  </View>
-                </View>
-              );
-            })}
-          </View>
+      <StatusBar style="light" />
+      <MovementCover id={first.exerciseId} full />
+      <ScrollView contentInsetAdjustmentBehavior="never" showsVerticalScrollIndicator={false}
+        contentContainerStyle={[styles.body, { paddingTop: insets.top + 10, paddingBottom: Math.max(insets.bottom, 24) }]}>
+        <CircleButton icon={ArrowDown01Icon} label={t('common.back')} onPress={leave} clear white />
+        <Text style={styles.title} accessibilityRole="header">{t(protocol.titleKey)}</Text>
+        {areas.length > 0 && <Text style={styles.label}>{areas}</Text>}
+        <View style={styles.space} />
+        <View style={styles.summary}>
+          <Text style={styles.label}>{t(POSITION_KEYS[protocol.position])}</Text>
+          {!resume && direction && <Text style={styles.label}>{direction}</Text>}
+          <Text style={styles.label}>{t('relief.card.stop')}</Text>
+        </View>
+        <View style={styles.actions}>
+          <CircleButton icon={ListViewIcon} label={t('relief.overview')} onPress={() => setOverview(true)} />
+          <Pressable accessibilityRole="button" onPress={start} style={({ pressed }) => [styles.start, pressed && sheet.press]}>
+            <Text style={styles.label}>{locked ? t('yourPlanCare.options') : resume ? t('firstRun.session.resume') : t('quick.startDuration', { duration })}</Text>
+          </Pressable>
         </View>
       </ScrollView>
-
-      <View style={[styles.back, { top: insets.top + 20 }]}>
-        <BackSquare onPress={leave} />
-      </View>
-
+      <WorkoutOverview visible={overview} steps={protocol.steps} onClose={() => setOverview(false)} />
       {running && (
         <RoutinePlayer
           routine={{
@@ -181,25 +121,11 @@ function Routine({ protocol, from }: { protocol: Protocol; from?: string }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  wash: { position: 'absolute', top: 0, left: 0, right: 0, height: 420 },
-  slide: { borderRadius: 24, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: colors.surface2 },
-  body: { paddingHorizontal: SIDE, paddingTop: 22 },
-  title: { ...fonts.semibold(24), color: colors.text },
-  facts: { marginTop: 34, gap: 4 },
-  fact: { ...fonts.regular(17), color: colors.text2 },
-  factValue: { ...fonts.semibold(17), color: colors.text },
-  start: { marginTop: 22, height: 48, minHeight: 48 },
-  timeline: { marginTop: 24 },
-  step: { flexDirection: 'row', gap: 14 },
-  rail: { width: 20, alignItems: 'center', paddingTop: 2 },
-  marker: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: colors.separator },
-  line: { flex: 1, borderLeftWidth: 1.5, borderStyle: 'dashed', borderColor: colors.separator, marginTop: 4 },
-  stepBody: { flex: 1, paddingBottom: 24, gap: 10 },
-  stepRow: { flexDirection: 'row', gap: 14, alignItems: 'center' },
-  thumb: { width: 64, height: 70, borderRadius: 10, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: colors.surface2 },
-  thumbImage: { width: 64, height: 70 },
-  stepFacts: { gap: 4 },
-  moveName: { ...fonts.semibold(17), color: colors.text },
-  moveDose: { ...fonts.regular(17), color: colors.text2 },
-  back: { position: 'absolute', left: SIDE },
+  body: { flexGrow: 1, paddingHorizontal: 16, gap: 12 },
+  space: { flex: 1, minHeight: 180 },
+  title: { ...fonts.display(32, -1.2), color: '#FFF', marginTop: 12 },
+  label: { ...fonts.medium(17, -0.3), color: '#FFF', flexShrink: 1 },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  summary: { padding: 16, gap: 8, backgroundColor: '#191714AF', borderRadius: 22 },
+  start: { ...sheet.button, backgroundColor: '#202022', flex: 1, paddingHorizontal: 16 },
 });

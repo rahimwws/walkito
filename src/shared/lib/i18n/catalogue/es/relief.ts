@@ -1,6 +1,20 @@
 /** The relief flow. Filled per domain; see `../en/core.ts` for the rules. */
 
 export const RELIEF_ES = {
+  'relief.intro': 'Indica dónde te duele, prueba un estiramiento en una silla y elige una sesión corta para los pies.',
+  'relief.example': 'Ejemplo de técnica',
+  'relief.show': 'Ver movimiento',
+  'relief.home.tab': 'Inicio',
+  'relief.home.more': 'Más sesiones',
+  'relief.home.am': 'Buenos días, {name}',
+  'relief.home.pm': 'Buenas tardes, {name}',
+  'relief.home.eve': 'Buenas noches, {name}',
+  'relief.overview': 'Resumen',
+  'relief.expand': 'Más controles',
+  'relief.collapse': 'Menos controles',
+  'relief.guide': 'Guía',
+  'relief.previous': 'Anterior',
+  'relief.quit': 'Salir',
   'relief.tab': 'Alivio',
   'relief.home.hello': 'Te damos la bienvenida a Walkito',
   'relief.home.helloNamed': 'Hola, {name}',

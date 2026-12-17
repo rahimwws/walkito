@@ -30,13 +30,12 @@ export function WakeStep(page: V3StepProps) {
         times.map((time) => (
           <AnswerRow
             key={time}
-            icon="timer"
             label={wakeLabel(time, language)}
             selected={!custom && time === given}
             onPress={() => submit({ wake: String(time) })}
           />
         ))}
-      <AnswerRow icon="timer" label={t('v3.intake.other')} selected={custom} onPress={() => setCustom(!custom)} />
+      <AnswerRow label={t('v3.intake.other')} selected={custom} onPress={() => setCustom(!custom)} />
       {custom && (
         <View style={s.wheel}>
           <TimePicker variant="wheel" minutes={minutes} onChange={(value) => change('wake', String(value))} />
