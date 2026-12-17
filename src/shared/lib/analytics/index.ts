@@ -10,6 +10,8 @@ export {
   setPersonOnce,
   track,
 } from './analytics';
+export { AnalyticsRoot, analyticsLinkPath, useAnalyticsRouter } from './shotik-root';
+export { FlowStepReport, flowStepOf, type FlowStepId } from './flow-report';
 export type {
   AcquisitionSource,
   AppUpdateKind,

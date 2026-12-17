@@ -1,7 +1,7 @@
 import { View, type ViewProps } from 'react-native';
 
 /**
- * Hides what it wraps from PostHog session recordings.
+ * Hides what it wraps from PostHog session recordings, and from Shotik.
  *
  * Session replay is on, and the privacy policy promises that nothing showing
  * pain or Apple Health data appears in a recording. Wrap every such screen or
@@ -18,7 +18,10 @@ export const REPLAY_MASK = {
   accessibilityLabel: 'ph-no-capture',
   importantForAccessibility: 'no',
   collapsable: false,
-} as const satisfies ViewProps;
+  // Shotik's mask: the SDK reads this prop off the tree, and React Native
+  // drops it before the native view. Nothing else changes.
+  shotikMask: true,
+} as const satisfies ViewProps & { shotikMask: true };
 
 export function ReplayMask({ children, ...props }: ViewProps) {
   return (

@@ -24,6 +24,7 @@ import { useT, type Translate } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
 import { FluentIcon } from '@/shared/ui/fluent-icon';
 import { PrimaryButton } from '@/shared/ui/primary-button';
+import { ReplayMask } from '@/shared/ui/replay-mask';
 
 /** The figures we ask for, in the order Apple's own sheet lists them — only
  * the ones this platform's store is asked for (`SUMMARY_FIELDS`): Health
@@ -128,7 +129,8 @@ export function HealthStep({ name, summary, onConnected, onNext }: HealthStepPro
         {t(Platform.OS === 'android' ? 'onboarding.health.askBlurbAndroid' : 'onboarding.health.askBlurb')}
       </Text>
 
-      <View style={[styles.card, { backgroundColor: colors.card }]}>
+      {/* Apple Health numbers: masked, as every screen showing them is. */}
+      <ReplayMask style={[styles.card, { backgroundColor: colors.card }]}>
         {ROWS.map((row, i) => {
           const value = summary?.[row.key] ?? null;
           return (
@@ -155,7 +157,7 @@ export function HealthStep({ name, summary, onConnected, onNext }: HealthStepPro
             </View>
           );
         })}
-      </View>
+      </ReplayMask>
 
       <View style={styles.actions}>
         {/* One button, and it always says "Continue". App Review rejected the

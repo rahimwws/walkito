@@ -57,7 +57,7 @@ export default function DatenschutzDe() {
           </li>
           <li>
             Einige Dienste erhalten Daten, damit die App funktioniert: Supabase
-            (dein Konto und dein Plan), PostHog (Nutzungsanalyse), RevenueCat
+            (dein Konto und dein Plan), PostHog und Shotik (Nutzungsanalyse), RevenueCat
             (Käufe), Superwall (Abo-Bildschirme), Expo (Mitteilungen,
             App-Updates, Geschwindigkeits- und Absturzberichte), Apple (Anmeldung,
             Zahlungen und Mitteilungen), Google (Anmeldung auf Android) und
@@ -246,6 +246,25 @@ export default function DatenschutzDe() {
           <b>Nie gesendet:</b> Schmerzwerte, Schmerzbereiche, Testergebnisse,
           Werte aus Apple Health, Alter oder Gewicht. Nichts auf deinem
           Bildschirm wird aufgezeichnet.
+        </p>
+        <p>
+          <b>Warum:</b> um zu sehen, wo Menschen hängen bleiben, und die App zu
+          verbessern.
+        </p>
+
+        <h3>Shotik: Nutzungsanalyse</h3>
+        <p>
+          <b>Was:</b> Diese App nutzt Shotik zur Analyse. Gesendet werden
+          Produktereignisse und Bildschirmnamen (Tippen, Scrollen und Käufe),
+          Onboarding-Schritte und Testvarianten, Geräte- und App-Informationen
+          (Plattform, Betriebssystem- und App-Version, Gerätemodell, Sprache,
+          Zeitzone und Bildschirmgröße) und eine zufällige Installations-ID.
+          Namen oder E-Mail-Adressen werden nur gesendet, wenn die App ihre
+          Nutzer identifiziert, und Fehler, Abstürze oder Netzwerkanfragen
+          werden nur erfasst, wenn die App das einschaltet. Walkito verknüpft
+          die Daten nur mit derselben zufälligen ID, die RevenueCat nutzt, nie
+          mit deinem Namen oder deiner E-Mail-Adresse, und schaltet nichts
+          davon ein. Nichts auf deinem Bildschirm wird aufgezeichnet.
         </p>
         <p>
           <b>Warum:</b> um zu sehen, wo Menschen hängen bleiben, und die App zu

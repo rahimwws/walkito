@@ -54,6 +54,7 @@ import {
   useOnboarded,
   useSetupPending,
 } from '@/entities/session';
+import { AnalyticsRoot } from '@/shared/lib/analytics';
 import { configureObserve, markInteractive } from '@/shared/lib/observe';
 // Imported for its module-scope side effect as much as anything: reading the
 // stored preference applies the saved appearance before the first render.
@@ -112,7 +113,9 @@ function SchemeStatusBar() {
 export function RootLayout() {
   return (
     <ObserveRoot>
-      <RootLayoutInner />
+      <AnalyticsRoot>
+        <RootLayoutInner />
+      </AnalyticsRoot>
     </ObserveRoot>
   );
 }

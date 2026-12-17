@@ -25,6 +25,9 @@ import { PAGE_UPDATED, SUPPORT_EMAIL } from '@/lib/site';
  *   in the account's email, name and Supabase id (`describePerson` in
  *   `shared/lib/supabase`). Session replay
  *   is off (`enableSessionReplay: false`).
+ * - Shotik: the same events (`shotik` in `shared/lib/analytics`), screens as
+ *   route patterns, taps without labels, the RevenueCat app user id. No
+ *   wireframes or replay, no errors or network requests.
  * - Expo: EAS Update, `expo-insights` and `expo-observe` (timings, errors),
  *   the push token for invite notifications.
  * - RevenueCat: its app user id, purchases, `$posthogUserId`, media source.
@@ -74,7 +77,7 @@ export default function Privacy() {
           </li>
           <li>
             A few services receive data so the app can work: Supabase (your
-            account and plan), PostHog (usage analytics), RevenueCat (purchases),
+            account and plan), PostHog and Shotik (usage analytics), RevenueCat (purchases),
             Superwall (subscription screens),
             Expo (notifications, app updates, speed and crash reports), Apple
             (sign-in, payments and notifications) Google (sign-in on Android) and Resend (emails).
@@ -237,6 +240,22 @@ export default function Privacy() {
         <p>
           <b>Never sent:</b> pain scores, pain areas, test results, Apple Health
           readings, age or weight. Nothing on your screen is recorded.
+        </p>
+        <p>
+          <b>Why:</b> to see where people get stuck and to improve the app.
+        </p>
+
+        <h3>Shotik: usage analytics</h3>
+        <p>
+          <b>What:</b> this app uses Shotik analytics. It sends product events
+          and screen names (taps, scrolls and purchases), onboarding steps and
+          experiment variants, device and app information (platform, OS and app
+          version, device model, language, time zone and screen size) and a
+          random install ID. It sends no names or emails unless the app
+          identifies its users, and it does not record errors, crashes or
+          network requests unless the app turns them on. Walkito links it only
+          to the same random ID RevenueCat uses, never to your name or email,
+          and turns none of those on. Nothing on your screen is recorded.
         </p>
         <p>
           <b>Why:</b> to see where people get stuck and to improve the app.
