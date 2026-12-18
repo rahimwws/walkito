@@ -10,14 +10,14 @@ import { useT } from '@/shared/lib/i18n';
 
 const { map, rig } = registrations;
 const anchors = [
-  ['calf', 0, 115, 85], ['achilles', 0, 316, 86], ['heel', 0, 380, 84],
-  ['tibia', 370, 186, 135], ['ankle', 370, 266, 133], ['dorsum', 370, 325, 119], ['toes', 370, 401, 76],
-  ['arch', 124, 467, 94], ['ball', 245, 467, 146],
+  ['calf', 0, 113, 73], ['achilles', 0, 312, 71], ['heel', 0, 383, 74],
+  ['tibia', 370, 177, 135], ['ankle', 370, 264, 133], ['dorsum', 370, 323, 119], ['toes', 370, 398, 57],
+  ['arch', 128, 467, 94], ['ball', 246, 467, 146],
 ] as const;
 type Zone = keyof typeof map.landmarks;
-const fit = Math.min(235 / map.canvas[0], 411 / map.canvas[1]);
-const left = (370 - map.canvas[0] * fit) / 2;
-const top = 10 + (411 - map.canvas[1] * fit) / 2;
+const fit = 266 / map.canvas[0];
+const left = 54;
+const top = 10;
 const spots = anchors.map(([zone, tx, ty, width]) => {
   const [x, y] = map.landmarks[zone];
   return { zone, tx, ty, width, x: left + x * fit, y: top + y * fit };

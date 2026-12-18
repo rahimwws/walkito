@@ -27,15 +27,15 @@ export function contactHeight(q: number) {
 
 export function demoLayout(kind: DemoKind, width: number, height: number) {
   const [w, h] = registrations.rig.canvas;
-  const footWidth = Math.min(width * 0.525, height * (kind === 'roll' ? 1.05 : 0.925) * w / h);
+  const footWidth = Math.min(width * 0.55, height * (kind === 'roll' ? 1.05 : 0.925) * w / h);
   const scale = footWidth / w;
-  const radius = footWidth * 0.116;
+  const radius = footWidth * 0.111;
   const ground = height * 0.968;
   const left = (width - footWidth) / 2;
   return {
     left, scale, radius, ground,
     footTop: height * 0.94 - scale * h,
-    ballX: left + 0.456 * footWidth,
+    ballX: left + 0.419 * footWidth,
     ballY: ground - radius,
     travel: 0.23 * footWidth,
   };

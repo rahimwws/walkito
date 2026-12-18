@@ -2,7 +2,7 @@ import {
   Image, ImageShader, loadData, Rect, Shader, Skia, type SkImage,
 } from '@shopify/react-native-skia';
 import { useEffect, useMemo, useState } from 'react';
-import { Image as Still, View } from 'react-native';
+import { Image as Still, StyleSheet, View } from 'react-native';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
 import { makeField, type Field } from './field';
@@ -63,7 +63,7 @@ export function StaticLayers({ name, x, y, scale }: {
   scale: number;
 }) {
   return (
-    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View pointerEvents="none" style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {registrations[name].parts.map(({ image, rect: [left, top, width, height] }, i) => (
         <Still
           key={i}

@@ -1,6 +1,6 @@
 import { Canvas, Group, Image, Path } from '@shopify/react-native-skia';
 import { View } from 'react-native';
-import { useDerivedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useDerivedValue } from 'react-native-reanimated';
 
 import { clamp, ease, fitArt, type ArtName } from './geometry';
 import { useEntrance, useMotion, usePose } from './motion';
@@ -26,6 +26,18 @@ const durations = {
 const { archStart, archControl, archEnd } = registrations.stretch.landmarks;
 const tracePath = `M${archStart} Q${archControl} ${archEnd}`;
 const [cloudX, cloudY, cloudW, cloudH] = registrations.scene.parts[1].rect;
+
+function Comparison({ width, height, active = true }: Props) {
+  const { visible, reduced } = useMotion(active);
+  const time = useEntrance(durations.bunion, true, visible, reduced);
+  const fade = useAnimatedStyle(() => ({ opacity: ease(time.value / 180) }));
+  const { scale, x, y } = fitArt('bunion', width, height, false, false);
+  return (
+    <Animated.View pointerEvents="none" style={[{ width, height }, fade]}>
+      <StaticLayers name="bunion" x={x} y={y} scale={scale} />
+    </Animated.View>
+  );
+}
 
 function Artwork({ name, width, height, fit, mirror, active = true, progress, trace }: Props) {
   const texture = useTexture(name);
@@ -55,7 +67,6 @@ function Artwork({ name, width, height, fit, mirror, active = true, progress, tr
     return [{ scale: 1 }];
   });
   const cloudLeft = useDerivedValue(() => cloudX - 6 * (1 - ease(time.value / 1800)) / scale);
-  const opacity = useDerivedValue(() => name === 'bunion' ? ease(time.value / 180) : 1);
   const traceOpacity = useDerivedValue(() => clamp(pose.value));
 
   if (texture === undefined) {
@@ -74,7 +85,7 @@ function Artwork({ name, width, height, fit, mirror, active = true, progress, tr
       >
         {texture && (
           <Group transform={[{ translateX: side }, { translateY: top }, ...transform]}>
-            <Group origin={{ x: anchor[0], y: anchor[1] }} transform={entrance} opacity={opacity}>
+            <Group origin={{ x: anchor[0], y: anchor[1] }} transform={entrance}>
               <Illustration texture={texture} field={reduced ? null : field} amount={motion} />
               {texture.cloud && (
                 <Image image={texture.cloud} x={cloudLeft} y={cloudY} width={cloudW} height={cloudH} />
@@ -95,5 +106,6 @@ function Artwork({ name, width, height, fit, mirror, active = true, progress, tr
 
 export function SoftArt(props: Props) {
   if (props.width <= 0 || props.height <= 0) return null;
+  if (props.name === 'bunion') return <Comparison {...props} />;
   return <Artwork key={props.name} {...props} />;
 }

@@ -36,7 +36,9 @@ export function StartingPointStep(page: V3StepProps) {
   return (
     <Question page={page} display title={t('firstLight.map')} subtitle={mapLabel(t, { intake, zones })}
       contentStyle={s.inside} footer={<Action label={t('v3.chrome.next')} onPress={() => page.next()} />}>
-      <FootArt height={size} zones={zones} mirror={intake.side === 'right'} />
+      <View style={[sheet.plate, { width: '96%', height: size }]}>
+        <FootArt height={size * 0.96} zones={zones} mirror={intake.side === 'right'} />
+      </View>
       <View style={[s.spread, !!zones.length && s.rule]}>
         <Text style={s.header}>{t(zones.length ? 'firstLight.morning' : 'firstLight.start')}</Text>
         {!!zones.length && score != null && <Text style={s.score}>{score}/10</Text>}
@@ -61,7 +63,7 @@ export function ProofResearchStep(page: V3StepProps) {
   const open = () => void Linking.openURL('https://pubmed.ncbi.nlm.nih.gov/25145882/').catch(() => Alert.alert(t('planAnswers.unavailable')));
   return (
     <Question page={page} display title={t(paused ? 'firstLight.first' : 'firstLight.strength')} contentStyle={s.research}
-      leading={<View style={s.hero}><Landmark name={paused ? 'morning' : 'raise'} height={size} circle={size * 0.86} /></View>}
+      leading={<View style={s.hero}><Landmark name={paused ? 'morning' : 'raise'} height={size} panel /></View>}
       footer={<>
         <Pressable style={[s.link, s.study]} accessibilityRole="button" onPress={() => setStudy(true)}>
           <Text style={s.anchor}>{t('firstLight.study')}</Text>

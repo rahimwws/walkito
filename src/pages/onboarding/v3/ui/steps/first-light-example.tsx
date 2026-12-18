@@ -184,7 +184,7 @@ const s = StyleSheet.create({
   detail: { ...fonts.regular(17, -0.35), lineHeight: 23, color: '#C9C5D5' },
   equipment: { textAlign: 'right', maxWidth: '45%' },
   stage: {
-    alignItems: 'center', justifyContent: 'center', backgroundColor: '#F4EFFC',
+    alignItems: 'center', justifyContent: 'center', backgroundColor: '#F8F2ED',
     overflow: 'hidden', borderRadius: 21, borderCurve: 'continuous',
   },
   picture: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },

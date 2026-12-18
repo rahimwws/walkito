@@ -13,6 +13,7 @@ import { REPLAY_MASK } from '@/shared/ui/replay-mask';
 
 export const out = Easing.bezier(0.23, 1, 0.32, 1);
 export const mint = '#85E6DD';
+export const onMint = '#162828';
 export const dim = ({ pressed }: { pressed: boolean }) => pressed && s.pressed;
 
 export function Action({ label, onPress, disabled, arrow = false }: {

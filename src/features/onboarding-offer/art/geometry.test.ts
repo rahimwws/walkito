@@ -52,18 +52,18 @@ test('contact samples and phase direction agree with heel-left rolling', () => {
   for (let phase = 0; phase <= 2; phase++) {
     const q = excursion('roll', phase);
     const contact = ballX + (travel * q) / 2 - (left + travel * q);
-    expect(contact / footWidth).toBeCloseTo([0.456, 0.341, 0.571][phase], 6);
-    expect(radius / footWidth).toBeCloseTo(0.116, 6);
+    expect(contact / footWidth).toBeCloseTo([0.419, 0.304, 0.534][phase], 6);
+    expect(radius / footWidth).toBeCloseTo(0.111, 6);
     expect(contactHeight(q)).toBe(contactHeights[[32, 64, 0][phase]]);
   }
   expect(excursion('roll', 1.5)).toBeCloseTo(0);
 });
 
 test('map registration mirrors around the whole viewport and the grip remains in view', () => {
-  const unmirrored = fitArt('map', 235, 411, false, false);
-  const mirrored = fitArt('map', 235, 411, false, true);
+  const unmirrored = fitArt('map', 266, 409.32, false, false);
+  const mirrored = fitArt('map', 266, 409.32, false, true);
   expect(unmirrored.scale).toBe(mirrored.scale);
-  expect(mirrored.transform[0].translateX).toBeCloseTo(235 - unmirrored.x);
+  expect(mirrored.transform[0].translateX).toBeCloseTo(266 - unmirrored.x);
   expect(mirrored.transform[2].scaleX).toBe(-unmirrored.scale);
   const { canvas: [w], landmarks: { grip, heel } } = registrations.stretch;
   for (const height of [275, 295]) {

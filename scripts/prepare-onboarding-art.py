@@ -43,11 +43,11 @@ def mesh(name, asset, fixed):
     landmarks = asset["landmarks"]
     anchors = list(landmarks.values())
     if name == "arch":
-        anchors += [(.26 * w, .942 * h), (.457 * w, .942 * h), (.69 * w, .942 * h)]
+        anchors += [(.26 * w, .916 * h), (.419 * w, .916 * h), (.69 * w, .916 * h)]
     if name == "roll":
-        anchors += [(.775 * w, .638 * h)]
+        anchors += [(.803 * w, .596 * h)]
     if name == "stretch":
-        anchors += [(.39 * w, .22 * h), (.78 * w, .57 * h), (.78 * w, .73 * h)]
+        anchors += [(.44 * w, .22 * h), (.81 * w, .70 * h), (.81 * w, .84 * h)]
     xs = axis(w, [p[0] for p in anchors])
     ys = axis(h, [p[1] for p in anchors])
     if name == "toe":
@@ -58,12 +58,12 @@ def mesh(name, asset, fixed):
         x, y = xs[i], ys[j]
         u, v = x / w, y / h
         if name == "roll":
-            return (-.14 * w * clamp(1 - v / .638) ** 1.5, .015 * h * clamp((u - .775) / .225) ** 2)
+            return (-.14 * w * clamp(1 - v / .596) ** 1.5, .015 * h * clamp((u - .803) / .197) ** 2)
         if name == "arch":
-            lift = math.exp(-((u - .457) / .125) ** 2 - ((v - .942) / .1) ** 2)
+            lift = math.exp(-((u - .419) / .125) ** 2 - ((v - .916) / .1) ** 2)
             return (0, -.023 * h * lift if .26 < u < .69 else 0)
         if name == "stretch":
-            weight = clamp((u - .39) / .39) * clamp((.73 - v) / .16) * clamp(v / .22)
+            weight = clamp((u - .44) / .37) * clamp((.84 - v) / .14) * clamp(v / .22)
             return (.0135 * w * weight, .0228 * h * weight)
         if name == "toe":
             bx, by = landmarks["hinge"]
@@ -96,10 +96,10 @@ def mesh(name, asset, fixed):
 def contacts(alpha):
     w, h = alpha.size
     sole = [(alpha.crop((x, 0, x + 1, h)).getbbox() or (0, 0, 0, 0))[3] for x in range(w)]
-    radius = .116 * w
+    radius = .111 * w
     heights = []
     for i in range(-32, 33):
-        center = (.456 - .115 * i / 32) * w
+        center = (.419 - .115 * i / 32) * w
         height = max(s + math.sqrt(radius ** 2 - (x + .5 - center) ** 2)
                      for x, s in enumerate(sole) if s and abs(x + .5 - center) < radius)
         heights.append(round(height, 2))

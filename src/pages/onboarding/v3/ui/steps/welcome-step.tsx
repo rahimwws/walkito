@@ -74,7 +74,7 @@ export function WelcomeStep({ next, busy, canContinue }: V3StepProps) {
 const s = StyleSheet.create({
   fill: { flex: 1, backgroundColor: '#0E0B15' },
   scroll: { flexGrow: 1, alignItems: 'flex-start', paddingHorizontal: 20 },
-  wordmark: { ...fonts.bold(23, -0.85), lineHeight: 44, color: '#FFF', alignSelf: 'center' },
+  wordmark: { ...fonts.bold(23, -0.85), lineHeight: 44, color: '#201C32', alignSelf: 'center' },
   spacer: { flex: 1, minHeight: 120 },
   headline: { ...fonts.display(36, -1.3), lineHeight: 40, color: '#FFF' },
   body: { ...fonts.regular(18, -0.3), color: '#F2F2F3', maxWidth: 366, lineHeight: 25, marginTop: 15, marginBottom: 26 },

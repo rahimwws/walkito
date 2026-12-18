@@ -9,7 +9,7 @@ export function CheckoutHero({ discount, paused, active }: { discount: boolean; 
   const { height: screen, width: window } = useWindowDimensions();
   const [bounds, setBounds] = useState({ width: window, height: 0 });
   const { width, height } = bounds;
-  const figure = height * (discount ? 0.92 : 0.8);
+  const figure = height * (discount ? 0.8 : 0.81);
   return (
     <View style={[s.hero, { height: Math.min(discount ? 220 : 236, Math.max(96, screen - 620)) }]}
       onLayout={({ nativeEvent: { layout } }) => setBounds({ width: layout.width, height: layout.height })}
@@ -17,14 +17,14 @@ export function CheckoutHero({ discount, paused, active }: { discount: boolean; 
       {height > 0 && (
         <>
           {!discount && (
-            <View style={[s.scene, { bottom: height * 0.042 }, paused && s.haze]}>
-              <SoftArt name="scene" width={width} height={height * 0.776} fit="cover" active={active} />
+            <View style={[s.scene, { bottom: 0 }, paused && s.haze]}>
+              <SoftArt name="scene" width={width} height={height * 0.918} fit="cover" active={active} />
             </View>
           )}
           {(discount || paused) && (
             <View style={[s.shadow, { width: figure * (discount ? 0.8 : 1.1), bottom: height * (discount ? 0.11 : 0.22) }]} />
           )}
-          <View style={{ marginTop: discount ? 0 : height * 0.038 }}>
+          <View style={{ marginTop: height * (discount ? 0.065 : 0.045) }}>
             <SoftArt name={discount ? 'gift' : paused ? 'morning' : 'walk'} width={width} height={figure} active={active} />
           </View>
         </>
@@ -34,8 +34,8 @@ export function CheckoutHero({ discount, paused, active }: { discount: boolean; 
 }
 
 const s = StyleSheet.create({
-  hero: { alignItems: 'center', overflow: 'hidden', flexShrink: 1, minHeight: 96 },
+  hero: { backgroundColor: checkout.plate, alignItems: 'center', overflow: 'hidden', flexShrink: 1, minHeight: 96 },
   scene: { position: 'absolute' },
-  haze: { opacity: 0.08, filter: 'blur(18px)' },
-  shadow: { position: 'absolute', height: 4, borderRadius: 100, boxShadow: `0 0 15px 5px ${checkout.shadow}` },
+  haze: { opacity: 0.09 },
+  shadow: { position: 'absolute', height: 9, borderRadius: '50%', backgroundColor: checkout.shadow },
 });

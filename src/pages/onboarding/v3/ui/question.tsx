@@ -7,7 +7,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, typ
 import Animated, { Easing, FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { SoftArt } from '@/features/onboarding-offer';
+import { mint, onMint, SoftArt } from '@/features/onboarding-offer';
 import { fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { ReplayMask } from '@/shared/ui/replay-mask';
@@ -15,11 +15,11 @@ import { ReplayMask } from '@/shared/ui/replay-mask';
 import type { V3StepProps } from './step-props';
 
 export const paper = '#211D30';
-export const aqua = '#85E6DD';
+export const aqua = mint;
 export const easeOut = Easing.bezier(0.23, 1, 0.32, 1);
 
-export function ProgressHeader({ at, of, back, disabled, trailing, skipName }: {
-  trailing?: () => void; skipName?: boolean; at: number; of: number; back: () => void; disabled: boolean;
+export function ProgressHeader({ at, of, back, disabled, trailing, skipName, light }: {
+  trailing?: () => void; skipName?: boolean; light?: boolean; at: number; of: number; back: () => void; disabled: boolean;
 }) {
   const t = useT();
   const { top } = useSafeAreaInsets();
@@ -31,11 +31,11 @@ export function ProgressHeader({ at, of, back, disabled, trailing, skipName }: {
   return (
     <View pointerEvents="box-none" style={[s.header, { top: top + 4 }]}>
       <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} disabled={disabled} onPress={back}
-        style={({ pressed }) => [s.back, pressed && s.dim]}>
-        <HugeiconsIcon icon={ArrowLeft01Icon} size={20} color="#FFF" />
+        style={({ pressed }) => [s.back, light && s.backLight, pressed && s.dim]}>
+        <HugeiconsIcon icon={ArrowLeft01Icon} size={20} color={light ? paper : "#FFF"} />
       </Pressable>
-      <View style={s.track} accessible accessibilityRole="progressbar" accessibilityValue={{ min: 1, now: at, max: of }}>
-        <Animated.View style={[s.progress, fill]} />
+      <View style={[s.track, light && s.lightTrack]} accessible accessibilityRole="progressbar" accessibilityValue={{ min: 1, now: at, max: of }}>
+        <Animated.View style={[s.progress, light && s.lightProgress, fill]} />
       </View>
       {trailing && <Pressable accessibilityRole="button" disabled={disabled} style={s.none} onPress={trailing}>
         <Text style={s.noneText}>{t(skipName ? 'v3.name.ctaSkip' : 'firstLight.noPain')}</Text>
@@ -61,7 +61,7 @@ function Button({ label, onPress, disabled, white }: ActionProps & { white?: boo
         onPressOut={() => { down.value = withTiming(1, { duration: 110 }); }}
         style={[white ? s.white : s.action, disabled && s.dim]}>
         <Text maxFontSizeMultiplier={1.4} style={[s.next, white && s.whiteText]}>{label}</Text>
-        {!white && <HugeiconsIcon icon={ArrowRight01Icon} size={19} color="#162828" />}
+        {!white && <HugeiconsIcon icon={ArrowRight01Icon} size={19} color={onMint} />}
       </Pressable>
     </Animated.View>
   );
@@ -102,7 +102,7 @@ export function AnswerRow({ label, caption, onPress, multi, selected, compact, l
       </View>
       <View style={[s.mark, multi && s.box, selected && s.chosen]}>
         {selected && <Animated.View entering={reduce ? undefined : FadeIn.duration(180)}>
-          <HugeiconsIcon icon={Tick02Icon} size={16} strokeWidth={2.6} color="#162828" />
+          <HugeiconsIcon icon={Tick02Icon} size={16} strokeWidth={2.6} color={onMint} />
         </Animated.View>}
       </View>
     </Pressable>
@@ -139,15 +139,16 @@ export function Question({ page, title, subtitle, footer, children, trailing, co
   );
 }
 
-export function Landmark({ name, height, circle }: {
-  name: 'walk' | 'seat' | 'morning' | 'raise'; height: number; circle: number;
+export function Landmark({ name, height, panel }: {
+  name: 'walk' | 'seat' | 'morning' | 'raise'; height: number; panel?: boolean;
 }) {
   const { width } = useWindowDimensions();
+  const size = Math.min(height, width - 32);
+  const figure = size * (panel ? 0.92 : name === 'walk' ? 0.85 : 0.8);
   return (
-    <View pointerEvents="none" style={[s.center, { height }]}>
-      <View style={[s.orbit, { width: circle, height: circle, borderRadius: circle / 2 }]} />
-      <View style={[s.shadow, { width: Math.min(width - 100, height * 0.76) }]} />
-      <SoftArt name={name} width={width - 48} height={height} />
+    <View pointerEvents="none" style={[sheet.plate, s.center, { height: size, width: panel ? '100%' : size, borderRadius: panel ? 22 : size / 2 }]}>
+      <View style={[s.shadow, { width: figure * (name === 'morning' ? 0.9 : 0.64), bottom: (size - figure) * 0.43 }]} />
+      <SoftArt name={name} width={panel ? width - 48 : size} height={figure} />
     </View>
   );
 }
@@ -157,10 +158,10 @@ export function Landscape({ seated = false }: { seated?: boolean }) {
   const h = Math.min(height * (seated ? 0.60 : 0.62), width * 1.45);
   return (
     <View pointerEvents="none" style={[s.landscape, { height: h }]}>
-      <View style={s.scene}><SoftArt name="scene" width={width} height={h * 0.73} fit="cover" /></View>
-      <View style={[s.figure, { bottom: h * 0.123 }]}>
+      <View style={s.scene}><SoftArt name="scene" width={width} height={h * 0.74} fit="cover" /></View>
+      <View style={[s.figure, { bottom: h * 0.12 }]}>
         <View style={[s.shadow, { width: width * 0.65 }]} />
-        <SoftArt name={seated ? 'seat' : 'walk'} width={width} height={h * 0.66} />
+        <SoftArt name={seated ? 'seat' : 'walk'} width={width} height={h * 0.67} />
       </View>
       <View style={s.shade} />
     </View>
@@ -182,6 +183,7 @@ export function Photo({ title, subtitle, footer, trailing }: FrameProps) {
 }
 
 export const sheet = StyleSheet.create({
+  plate: { alignSelf: 'center', backgroundColor: '#F8F2ED', borderRadius: 22, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   screen: { flex: 1, backgroundColor: paper, overflow: 'hidden' },
   fill: { flex: 1 },
   title: { ...fonts.regular(23, -0.55), color: '#F5F5F7', lineHeight: 28 },
@@ -193,6 +195,9 @@ export const sheet = StyleSheet.create({
 const s = StyleSheet.create({
   header: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', alignItems: 'center', minHeight: 48, gap: 16 },
   back: { height: 44, width: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#FFFFFF62', backgroundColor: '#211D3045' },
+  backLight: { backgroundColor: '#FFFFFF99', borderColor: '#211D3050' },
+  lightTrack: { backgroundColor: '#211D301F' },
+  lightProgress: { backgroundColor: paper },
   track: { flex: 1, height: 3, backgroundColor: '#40394E', borderRadius: 2, overflow: 'hidden' },
   progress: { height: 3, borderRadius: 2, transformOrigin: 'left center', backgroundColor: aqua },
   heading: { ...fonts.semibold(18), textAlign: 'center', color: '#FFF' },
@@ -212,7 +217,7 @@ const s = StyleSheet.create({
   wide: { alignSelf: 'stretch' },
   button: { flexShrink: 1 },
   action: { minHeight: 50, minWidth: 111, borderRadius: 30, gap: 13, paddingVertical: 10, paddingHorizontal: 21, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: aqua },
-  next: { ...fonts.medium(18, -0.35), color: '#162828', flexShrink: 1, textAlign: 'center' },
+  next: { ...fonts.medium(18, -0.35), color: onMint, flexShrink: 1, textAlign: 'center' },
   dim: { opacity: 0.36 },
   white: { backgroundColor: '#F5F5F7', minHeight: 52, paddingHorizontal: 27, paddingVertical: 12, borderRadius: 32, justifyContent: 'center' },
   link: { minHeight: 44, justifyContent: 'center', alignItems: 'center', marginTop: 6 },
@@ -221,9 +226,8 @@ const s = StyleSheet.create({
   none: { minHeight: 44, maxWidth: '65%', justifyContent: 'center' },
   noneText: { ...fonts.regular(17, -0.4), color: '#F5F5F7', textAlign: 'right' },
   center: { alignItems: 'center', justifyContent: 'center' },
-  orbit: { position: 'absolute', backgroundColor: '#383149' },
-  shadow: { position: 'absolute', bottom: -3, height: 20, borderRadius: '50%', backgroundColor: '#100A2044', boxShadow: '0px 0px 15px 6px #0D071963' },
-  landscape: { position: 'absolute', top: 0, width: '100%', overflow: 'hidden', experimental_backgroundImage: 'linear-gradient(180deg, #3A3156, #A88ECF 58%, #B99AE8)' },
+  shadow: { position: 'absolute', bottom: -1, height: 9, borderRadius: '50%', backgroundColor: '#30282214' },
+  landscape: { position: 'absolute', top: 0, width: '100%', overflow: 'hidden', backgroundColor: '#F8F2ED' },
   scene: { position: 'absolute', bottom: 0 },
   figure: { position: 'absolute', alignItems: 'center' },
   shade: { ...StyleSheet.absoluteFill, experimental_backgroundImage: 'linear-gradient(180deg, transparent 74%, #0E0B1555 86%, #0E0B15 100%)' },

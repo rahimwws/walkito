@@ -13,7 +13,7 @@ import { listOf } from '../../model/flow';
 import { sideAskKey } from '../../model/pain-block';
 import { V3_QUESTIONS } from '../../model/questions';
 import { FootArt } from '../foot-map';
-import { Action, AnswerRow, Landmark, Question } from '../question';
+import { Action, AnswerRow, Landmark, Question, sheet } from '../question';
 import type { V3StepProps } from '../step-props';
 
 export function ChoiceStep(page: V3StepProps & { onSubmit?: (values: string[]) => void }) {
@@ -46,16 +46,17 @@ export function ChoiceStep(page: V3StepProps & { onSubmit?: (values: string[]) =
     <Question page={page} title={title}
       subtitle={subtitle} contentStyle={[long && s.long, key === 'side' && s.side]}
       footer={!auto && <Action label={t(key === 'goals' ? 'story.goals.cta' : 'v3.chrome.next')} disabled={!selected.length || page.busy} onPress={submit} />}>
-      {key === 'side' && <View style={s.map}>
-        <FootArt height={249 * compact} zones={zones} mirror={selected[0] === 'right'} />
+      {key === 'side' && <View style={[s.map, sheet.plate, { width: Math.min(width - 52, 314), height: 249 * compact }]}>
+        <FootArt height={239 * compact} zones={zones} mirror={selected[0] === 'right'} />
       </View>}
       {figure && <View style={s.map}>
-        <Landmark name={figure} height={(key === 'role' ? 238 : 259) * compact}
-          circle={(key === 'role' ? 202 : 222) * compact} />
+        <Landmark name={figure} height={(key === 'role' ? 235 : 259) * compact} />
       </View>}
       {picture && (
         <View style={s.figure}>
-          <SoftArt name={picture} width={width - 32} height={(key === 'bunion' ? 203 : 256) * compact} />
+          <View style={[sheet.plate, { width: width - (key === 'bunion' ? 32 : 52), height: (key === 'bunion' ? 201 : 256) * compact }]}>
+            <SoftArt name={picture} width={width - 64} height={(key === 'bunion' ? 189 : 244) * compact} />
+          </View>
           {key === 'bunion' && <View style={s.labels}>
             <Text style={s.caption}>{t('firstLight.straight')}</Text>
             <Text style={s.caption}>{t('onboarding.bunion.example')}</Text>

@@ -85,7 +85,7 @@ export function StretchDial({ clock, frame, label }: { clock: Clock; frame: Fram
 }
 
 const s = StyleSheet.create({
-  art: { alignSelf: 'center', borderRadius: 22, overflow: 'hidden', backgroundColor: '#F4EEFC' },
+  art: { alignSelf: 'center', borderRadius: 22, overflow: 'hidden', backgroundColor: '#F8F2ED' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   bar: { flex: 1, flexDirection: 'row', gap: 6 },
   segment: { backgroundColor: track, height: 5, borderRadius: 3, overflow: 'hidden' },

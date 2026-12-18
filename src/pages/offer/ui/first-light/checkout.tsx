@@ -116,6 +116,7 @@ export function Checkout({
 
   return (
     <ReplayMask style={[s.page, { paddingTop: top + 1, paddingLeft: left, paddingRight: right }]}>
+      <View pointerEvents="none" style={[s.sky, { height: top + 62 }]} />
       <Stack.Screen options={{ statusBarStyle: 'dark' }} />
       <StatusBar style="dark" />
       <View style={s.frame}>
@@ -207,9 +208,10 @@ function Primary({ label, onPress, disabled }: { label: string; onPress: () => v
 }
 
 const s = StyleSheet.create({
-  page: { flex: 1, backgroundColor: c.page, experimental_backgroundImage: `linear-gradient(180deg, ${c.wash}, ${c.page} 62%)` },
+  page: { flex: 1, backgroundColor: c.page },
+  sky: { position: 'absolute', left: 0, right: 0, top: 0, backgroundColor: c.plate },
   frame: { flex: 1, width: '100%', maxWidth: 600, alignSelf: 'center' },
-  nav: { flexDirection: 'row', alignItems: 'center' },
+  nav: { backgroundColor: c.plate, flexDirection: 'row', alignItems: 'center' },
   side: { flex: 1 },
   back: { width: 44, height: 44, marginLeft: -10, alignItems: 'center', justifyContent: 'center' },
   dots: { flexDirection: 'row', alignItems: 'center', gap: 5 },
@@ -221,16 +223,16 @@ const s = StyleSheet.create({
   content: { flexGrow: 1 },
   title: { ...fonts.bold(32, -1.3), lineHeight: 38, marginTop: 12, color: c.ink, textAlign: 'center' },
   giftTitle: { ...fonts.bold(30, -1.2) },
-  accent: { color: c.accent },
+  accent: { color: c.onAccent, backgroundColor: c.accent },
   subtitle: { ...fonts.regular(17, -0.38), lineHeight: 23, marginTop: 8, marginBottom: 24, color: c.secondary, textAlign: 'center' },
   other: { minHeight: 50, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   label: { ...fonts.regular(17, -0.38), color: c.ink, flexShrink: 1 },
   options: { gap: 11 },
-  notice: { ...fonts.medium(17, -0.3), color: c.accent, textAlign: 'center', marginVertical: 12 },
+  notice: { ...fonts.medium(17, -0.3), color: c.onAccent, textAlign: 'center', marginVertical: 12 },
   footer: { paddingTop: 10, flexGrow: 0 },
   terms: { ...fonts.regular(16, -0.25), lineHeight: 21, color: c.ink, textAlign: 'center', marginBottom: 14 },
   primary: { minHeight: 56, borderRadius: 28, backgroundColor: c.accent, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 12 },
-  primaryLabel: { ...fonts.semibold(18, -0.45), textAlign: 'center', color: c.white },
+  primaryLabel: { ...fonts.semibold(18, -0.45), textAlign: 'center', color: c.onAccent },
   legal: { marginTop: 6, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-evenly', columnGap: 10 },
   link: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' },
   legalText: { ...fonts.regular(16, -0.25), color: c.secondary, textAlign: 'center' },

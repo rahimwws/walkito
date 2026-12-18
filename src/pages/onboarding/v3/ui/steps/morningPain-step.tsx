@@ -34,7 +34,7 @@ export function MorningPainStep(page: V3StepProps) {
   return (
     <Question page={page} title={t('v3.morning.ask')} contentStyle={s.area}
       footer={<Action label={t(given == null ? 'v3.morning.ctaEmpty' : 'v3.morning.cta')} disabled={given == null} onPress={() => page.next()} />}>
-      <Landmark name="seat" height={art} circle={art * 0.86} />
+      <Landmark name="seat" height={art} />
       <Text style={s.score} maxFontSizeMultiplier={1.25}>{score}<Text style={s.ten}>{' / 10'}</Text></Text>
       <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)} style={s.rail}
         accessible accessibilityRole="adjustable" accessibilityLabel={t('v3.morning.ask')}

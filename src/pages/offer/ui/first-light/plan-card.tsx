@@ -21,7 +21,7 @@ export function PlanCard({ receipt, checked, busy, onPress }: {
       disabled={busy} onPress={onPress}
       style={({ pressed }) => [s.card, selected && s.checked, onPress && pressed && s.pressed]}>
       <View style={[s.ring, selected && s.tick]}>
-        {selected && <HugeiconsIcon icon={Tick02Icon} size={16} color={c.white} strokeWidth={2.5} />}
+        {selected && <HugeiconsIcon icon={Tick02Icon} size={16} color={c.onAccent} strokeWidth={2.5} />}
       </View>
       <View style={s.columns}>
         <View style={s.column}>
@@ -41,11 +41,11 @@ export function ChargeSummary({ receipt }: { receipt: Receipt }) {
   return (
     <View style={s.summary}>
       <View style={s.charge} accessible>
-        <HugeiconsIcon icon={SquareUnlock02Icon} size={18} color={c.accent} />
+        <HugeiconsIcon icon={SquareUnlock02Icon} size={18} color={c.onAccent} />
         <Text style={s.when}>{receipt.today}</Text>
       </View>
       <View style={s.charge} accessible>
-        <HugeiconsIcon icon={Calendar03Icon} size={18} color={c.accent} />
+        <HugeiconsIcon icon={Calendar03Icon} size={18} color={c.onAccent} />
         <Text style={s.when}>{receipt.nextCharge}</Text>
       </View>
     </View>
@@ -68,7 +68,7 @@ const s = StyleSheet.create({
     minHeight: 83, flexDirection: 'row', alignItems: 'center', gap: 11, paddingHorizontal: 15, paddingVertical: 10,
     backgroundColor: c.white, borderRadius: 18, borderCurve: 'continuous', borderWidth: 1, borderColor: c.divider,
   },
-  checked: { backgroundColor: c.wash, borderColor: c.accent, borderWidth: 2 },
+  checked: { backgroundColor: c.white, borderColor: c.accent, borderWidth: 2 },
   pressed: { opacity: 0.65 },
   ring: { width: 22, height: 22, borderRadius: 11, borderWidth: 1, borderColor: c.ring, justifyContent: 'center', alignItems: 'center' },
   tick: { borderColor: c.accent, backgroundColor: c.accent },
@@ -76,7 +76,7 @@ const s = StyleSheet.create({
   column: { maxWidth: '100%', gap: 3 },
   name: { ...fonts.semibold(19, -0.55), color: c.ink },
   detail: { ...fonts.regular(16, -0.3), color: c.secondary },
-  highlight: { ...fonts.semibold(16, -0.3), color: c.accent },
+  highlight: { ...fonts.semibold(16, -0.3), color: c.onAccent },
   cost: { marginLeft: 'auto', gap: 2 },
   right: { textAlign: 'right' },
   price: { ...fonts.bold(26, -0.9), color: c.ink, textAlign: 'right' },
@@ -92,5 +92,5 @@ const s = StyleSheet.create({
   },
   regular: { ...fonts.regular(17, -0.35), textAlign: 'center', color: c.secondary, textDecorationLine: 'line-through' },
   amount: { ...fonts.bold(44, -1.6), textAlign: 'center', color: c.ink },
-  due: { ...fonts.semibold(17, -0.35), textAlign: 'center', color: c.accent },
+  due: { ...fonts.semibold(17, -0.35), textAlign: 'center', color: c.onAccent },
 });

@@ -285,10 +285,11 @@ export function OnboardingV3Page() {
   }, [go, setAnswer]);
 
   const progress = progressOf(V3_STEPS, index, answers);
+  const light = ['welcome', 'hands-on', 'notify'].includes(shownKey);
   return (
     <KeyboardAvoidingView behavior="padding" style={sheet.screen}>
-      <Stack.Screen options={{ statusBarStyle: 'light' }} />
-      <StatusBar style="light" />
+      <Stack.Screen options={{ statusBarStyle: light ? 'dark' : 'light' }} />
+      <StatusBar style={light ? 'dark' : 'light'} />
       <V3StepTransition stepKey={step.key} direction={direction} onShown={onShown}>
         <StepView
           key={step.key}
@@ -305,7 +306,7 @@ export function OnboardingV3Page() {
         />
       </V3StepTransition>
       {!['welcome', 'first-move', 'building'].includes(shownKey) && (shownKey !== 'reward' || direction < 0) && (
-        <ProgressHeader at={Math.max(1, progress.at - 1)} of={progress.of - 1} back={back}
+        <ProgressHeader light={light} at={Math.max(1, progress.at - 1)} of={progress.of - 1} back={back}
           trailing={shownKey === 'pain' ? () => next({ pain: ['none'] }) : shownKey === 'name' ? () => next({ name: '' }) : undefined}
           skipName={shownKey === 'name'}
           disabled={busy || step.noBack === true || shownKey !== step.key} />
