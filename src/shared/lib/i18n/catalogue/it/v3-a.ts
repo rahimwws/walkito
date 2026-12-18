@@ -107,8 +107,8 @@ export const V3_A_IT = {
   'v3.safety.replyNone': 'Bene. Allora partiamo nel modo consueto.',
   'v3.safety.replyNumb': 'Annotato. Il tuo piano avrà un riguardo in più per i tuoi piedi.',
   'v3.safety.sheetTitle': 'Grazie per avermelo detto.',
-  'v3.safety.sheetDoctor': 'Fai vedere la cosa a un medico prima di iniziare. Se è comparsa all’improvviso o è forte, chiama i soccorsi. La tua prima settimana si farà da seduti.',
-  'v3.safety.sheetSeated': 'La tua prima settimana si farà da seduti, così niente deve reggere il tuo peso. Se non migliora, fai vedere la cosa a un medico.',
+  'v3.safety.sheetDoctor': 'Fai vedere la cosa a un medico prima di iniziare. Se è comparsa all’improvviso o è forte, chiama i soccorsi.',
+  'v3.safety.sheetSeated': 'Non caricare il peso sul piede infortunato. Consulta un medico prima di fare esercizio.',
   'v3.safety.sheetCta': 'Ho capito',
   'v3.tried.ask': 'Cosa hai provato finora?',
 };

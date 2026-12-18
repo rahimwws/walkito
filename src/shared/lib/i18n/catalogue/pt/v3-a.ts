@@ -107,8 +107,8 @@ export const V3_A_PT = {
   'v3.safety.replyNone': 'Ótimo. Então começamos do jeito de sempre.',
   'v3.safety.replyNumb': 'Anotado. Seu plano vai cuidar com atenção extra dos seus pés.',
   'v3.safety.sheetTitle': 'Obrigado por me contar.',
-  'v3.safety.sheetDoctor': 'Procure um médico para avaliar isso antes de começar. Se surgiu de repente ou é forte, ligue para o serviço de emergência. Sua primeira semana será toda sentado.',
-  'v3.safety.sheetSeated': 'Sua primeira semana será toda sentado, então nada precisa suportar o seu peso. Se não melhorar, procure um médico.',
+  'v3.safety.sheetDoctor': 'Procure um médico para avaliar isso antes de começar. Se surgiu de repente ou é forte, ligue para o serviço de emergência.',
+  'v3.safety.sheetSeated': 'Evite apoiar o peso no pé machucado. Consulte um médico antes de fazer exercícios.',
   'v3.safety.sheetCta': 'Entendi',
   'v3.tried.ask': 'O que você já tentou até agora?',
 };

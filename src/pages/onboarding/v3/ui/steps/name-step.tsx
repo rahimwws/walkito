@@ -1,11 +1,11 @@
 import { useEffect, useRef, type ComponentRef } from 'react';
 import { Keyboard, StyleSheet, TextInput, View } from 'react-native';
 
-import { colors, fonts } from '@/shared/config';
+import { fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 
 import { keptName, typedName } from '../../model/name';
-import { Action, Question } from '../question';
+import { Photo, WhiteAction } from '../question';
 import type { V3StepProps } from '../step-props';
 
 export function NameStep(page: V3StepProps) {
@@ -22,10 +22,10 @@ export function NameStep(page: V3StepProps) {
     page.next({ name });
   };
   return (
-    <Question
+    <Photo
       page={page}
       title={t('v3.name.ask')}
-      footer={<Action label={t(name ? 'v3.chrome.next' : 'v3.name.ctaSkip')} onPress={done} />}>
+      footer={<WhiteAction label={t(name ? 'v3.chrome.next' : 'v3.name.ctaSkip')} onPress={done} />}>
       <View style={s.field}>
         <TextInput
           ref={input}
@@ -34,8 +34,8 @@ export function NameStep(page: V3StepProps) {
           onSubmitEditing={done}
           accessibilityLabel={t('v3.name.placeholder')}
           placeholder={t('v3.name.placeholder')}
-          placeholderTextColor={colors.text3}
-          selectionColor={colors.accent}
+          placeholderTextColor="#C5C5C8"
+          selectionColor="#87EFEC"
           autoCapitalize="words"
           autoCorrect={false}
           autoComplete="given-name"
@@ -46,19 +46,11 @@ export function NameStep(page: V3StepProps) {
           style={s.input}
         />
       </View>
-    </Question>
+    </Photo>
   );
 }
 
 const s = StyleSheet.create({
-  field: {
-    minHeight: 112,
-    paddingHorizontal: 16,
-    paddingTop: 8,
-    borderWidth: 1,
-    borderColor: colors.separator,
-    borderRadius: 16,
-    borderCurve: 'continuous',
-  },
-  input: { ...fonts.regular(17), color: colors.text, minHeight: 34, paddingVertical: 4 },
+  field: { backgroundColor: '#FFFFFF20', borderRadius: 28, paddingHorizontal: 24 },
+  input: { ...fonts.regular(18), color: '#FFF', minHeight: 52, paddingVertical: 10 },
 });

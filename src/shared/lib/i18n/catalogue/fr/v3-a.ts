@@ -106,8 +106,8 @@ export const V3_A_FR = {
   'v3.safety.replyNone': 'Bien. Alors on commence de la façon habituelle.',
   'v3.safety.replyNumb': 'Noté. Ton plan prendra un soin particulier de tes pieds.',
   'v3.safety.sheetTitle': 'Merci de me l’avoir dit.',
-  'v3.safety.sheetDoctor': 'Fais examiner ça par un médecin avant de commencer. Si c’est apparu soudainement ou si c’est intense, appelle les secours. Ta première semaine se fera assis.',
-  'v3.safety.sheetSeated': 'Ta première semaine se fera assis, donc rien n’a à porter ton poids. Si ça ne s’améliore pas, fais-le examiner par un médecin.',
+  'v3.safety.sheetDoctor': 'Fais examiner ça par un médecin avant de commencer. Si c’est apparu soudainement ou si c’est intense, appelle les secours.',
+  'v3.safety.sheetSeated': 'Évite de prendre appui sur le pied blessé. Consulte un médecin avant de faire des exercices.',
   'v3.safety.sheetCta': 'J’ai compris',
   'v3.tried.ask': 'Qu’as-tu déjà essayé ?',
 };

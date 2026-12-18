@@ -68,6 +68,7 @@ export type ArmDeps = {
 };
 
 export type DecideOptions = {
+  fullIntake?: boolean;
   /** A classic flow is already under way on this phone (its saved place):
    * it stays classic, whatever the flag says. */
   classicInProgress?: boolean;
@@ -100,7 +101,15 @@ export function createArmStore(deps: ArmDeps): ArmStore {
 
   return {
     arm,
-    decide({ classicInProgress = false } = {}) {
+    decide({ classicInProgress = false, fullIntake = false } = {}) {
+      if (fullIntake) {
+        if (arm() !== 'v3') {
+          deps.kv.set(DECIDED_ARM_KEY, 'v3');
+          emit();
+        }
+        announce('v3');
+        return 'v3';
+      }
       const known = arm();
       if (known != null) {
         announce(known);

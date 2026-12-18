@@ -107,8 +107,8 @@ export const V3_A_ES = {
   'v3.safety.replyNone': 'Bien. Entonces empezamos de la forma habitual.',
   'v3.safety.replyNumb': 'Anotado. Tu plan cuidará con especial atención tus pies.',
   'v3.safety.sheetTitle': 'Gracias por contármelo.',
-  'v3.safety.sheetDoctor': 'Por favor, pide a un médico que lo revise antes de empezar. Si apareció de repente o es intenso, llama a emergencias. Tu primera semana será sentado.',
-  'v3.safety.sheetSeated': 'Tu primera semana será sentado, así que nada tiene que cargar con tu peso. Si no mejora, pide a un médico que lo revise.',
+  'v3.safety.sheetDoctor': 'Por favor, pide a un médico que lo revise antes de empezar. Si apareció de repente o es intenso, llama a emergencias.',
+  'v3.safety.sheetSeated': 'No cargues peso sobre el pie lesionado. Consulta a un médico antes de hacer ejercicio.',
   'v3.safety.sheetCta': 'Lo entiendo',
   'v3.tried.ask': '¿Qué has probado hasta ahora?',
 };

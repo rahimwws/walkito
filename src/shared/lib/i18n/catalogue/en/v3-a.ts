@@ -116,8 +116,8 @@ export const V3_A_EN = {
   'v3.safety.replyNone': 'Good. Then we start the usual way.',
   'v3.safety.replyNumb': 'Noted. Your plan will take extra care of your feet.',
   'v3.safety.sheetTitle': 'Thank you for telling me.',
-  'v3.safety.sheetDoctor': 'Please have a doctor look at this before you start. If it came on suddenly or is severe, call emergency services. Your first week will be done sitting down.',
-  'v3.safety.sheetSeated': 'Your first week will be done sitting down, so nothing has to carry your weight. If it isn’t getting better, have a doctor look at it.',
+  'v3.safety.sheetDoctor': 'Please have a doctor look at this before you start. If it came on suddenly or is severe, call emergency services.',
+  'v3.safety.sheetSeated': 'Avoid putting weight on the injured foot. Get medical advice before exercising.',
   'v3.safety.sheetCta': 'I understand',
   'v3.tried.ask': 'What have you tried so far?',
 } as const satisfies Record<string, SourceEntry>;

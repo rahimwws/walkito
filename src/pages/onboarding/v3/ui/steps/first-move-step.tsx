@@ -14,9 +14,9 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, ClipPath, Defs, Image as SvgImage, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, ClipPath, Defs, Image as SvgImage, Path } from 'react-native-svg';
 
-import { DEFAULT_PAPER, EXERCISE_PAPER, colors, fonts, stepsFor, themes } from '@/shared/config';
+import { colors, fonts, stepsFor } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { MotionStage } from '@/shared/ui/motion-stage';
@@ -25,13 +25,13 @@ import { ReplayMask } from '@/shared/ui/replay-mask';
 
 import { HOLDS, TOTAL_MS, announcesAt, moveAt, resumeFrom, ringAt, type MoveState } from '../../model/hold-sequence';
 import { sampleExit, sampleResult, type SampleExit } from '../../model/sample-care';
+import { aqua, paper } from '../question';
 import type { V3StepProps } from '../step-props';
 import { Invitation } from './hands-on-step';
-import { RewardStep } from './reward-step';
+import { RewardStep } from './summaries';
 
 const MOVE_ID = 'fascia_stretch';
 const STEPS = stepsFor(MOVE_ID) ?? [];
-const PAPER = EXERCISE_PAPER[MOVE_ID] ?? DEFAULT_PAPER;
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 const TICK_MS = 100;
@@ -48,7 +48,8 @@ export function FirstMoveStep(props: V3StepProps) {
   return <GuidedMove {...props} />;
 }
 
-function GuidedMove({ answers, next, busy, startSample }: V3StepProps) {
+function GuidedMove(page: V3StepProps) {
+  const { answers, next, busy } = page;
   const t = useT();
   const reduceMotion = useReducedMotion();
   const { width, height } = useWindowDimensions();
@@ -175,10 +176,6 @@ function GuidedMove({ answers, next, busy, startSample }: V3StepProps) {
   }, []);
 
   useEffect(() => {
-    if (startSample) {
-      runRef.current = 'ready';
-      start();
-    }
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       if (runRef.current !== 'running') return false;
       leaveWith('stop');
@@ -200,7 +197,7 @@ function GuidedMove({ answers, next, busy, startSample }: V3StepProps) {
     return { d: `M9 9 L9 0 A9 9 0 ${fraction > 0.5 ? 1 : 0} 1 ${x} ${y} Z` };
   });
 
-  if (run === 'ready' && !startSample) return <Invitation side={side} start={start} skip={() => leaveWith('skip')} />;
+  if (run === 'ready') return <Invitation page={page} side={side} start={start} skip={() => leaveWith('skip')} />;
   const holding = now.phase === 'hold' && !now.done;
   const sideLabel = side == null ? t('v3.intake.either') : t(`player.side.foot.${side}`);
   return (
@@ -241,17 +238,6 @@ function GuidedMove({ answers, next, busy, startSample }: V3StepProps) {
             reducedMotion={reduceMotion}
             active={run === 'running'}
           />
-          {(['top', 'bottom'] as const).map((edge) => (
-            <Svg key={edge} style={[s.fade, { [edge]: 0 }]} pointerEvents="none">
-              <Defs>
-                <LinearGradient id={edge} x1={0} x2={0} y1={edge === 'top' ? 0 : 1} y2={edge === 'top' ? 1 : 0}>
-                  <Stop offset={0} stopColor={PAPER} />
-                  <Stop offset={1} stopColor={PAPER} stopOpacity={0} />
-                </LinearGradient>
-              </Defs>
-              <Rect width="100%" height="100%" fill={`url(#${edge})`} />
-            </Svg>
-          ))}
           {holding && <Grip />}
         </View>
         <View style={s.line}>
@@ -293,9 +279,8 @@ function Grip() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: PAPER },
+  screen: { flex: 1, backgroundColor: paper },
   stage: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  fade: { position: 'absolute', left: 0, right: 0, height: 28 },
   top: { paddingHorizontal: SIDE, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   dots: {
     position: 'absolute',
@@ -306,9 +291,9 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
   },
-  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#DBD7E4' },
-  active: { backgroundColor: themes.light.colors.accent },
-  done: { backgroundColor: '#AB9ADD' },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#58595C' },
+  active: { backgroundColor: aqua },
+  done: { backgroundColor: '#FFF' },
   timer: {
     minWidth: 92,
     height: 40,
@@ -323,8 +308,8 @@ const s = StyleSheet.create({
   },
   seconds: { ...fonts.semibold(18), color: '#FFFFFF', fontVariant: ['tabular-nums'] },
   line: { alignItems: 'center', gap: 6, marginTop: 18, paddingHorizontal: SIDE },
-  side: { ...fonts.semibold(17), color: themes.light.colors.accent, textAlign: 'center', paddingVertical: 3 },
-  cue: { ...fonts.medium(19), lineHeight: 25, color: themes.light.colors.text, textAlign: 'center' },
+  side: { ...fonts.semibold(17), color: aqua, textAlign: 'center', paddingVertical: 3 },
+  cue: { ...fonts.medium(19), lineHeight: 25, color: '#FFF', textAlign: 'center' },
   pain: {
     minHeight: 48,
     paddingHorizontal: 20,

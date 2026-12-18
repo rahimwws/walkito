@@ -1,4 +1,3 @@
-import type { Panel } from '../model/panels';
 import type { V3Answer, V3Answers, V3Step } from '../model/steps';
 
 /**
@@ -10,8 +9,6 @@ import type { V3Answer, V3Answers, V3Step } from '../model/steps';
  * (`onboarding-v3-page`) does, for every step alike.
  */
 export type V3StepProps = {
-  panel: Panel;
-  startSample: boolean;
   /** This step's row in the table. */
   step: V3Step;
   /** Everything answered so far, the seeds included. Read-only. */

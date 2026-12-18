@@ -108,8 +108,8 @@ export const V3_A_DE = {
   'v3.safety.replyNone': 'Gut. Dann starten wir ganz normal.',
   'v3.safety.replyNumb': 'Notiert. Dein Plan kümmert sich besonders gut um deine Füße.',
   'v3.safety.sheetTitle': 'Danke, dass du es mir sagst.',
-  'v3.safety.sheetDoctor': 'Bitte lass das ärztlich ansehen, bevor du anfängst. Kam es plötzlich oder ist es stark, ruf den Notruf. Deine erste Woche machst du im Sitzen.',
-  'v3.safety.sheetSeated': 'Deine erste Woche machst du im Sitzen, damit nichts dein Gewicht tragen muss. Wird es nicht besser, lass es ärztlich ansehen.',
+  'v3.safety.sheetDoctor': 'Bitte lass das ärztlich ansehen, bevor du anfängst. Kam es plötzlich oder ist es stark, ruf den Notruf.',
+  'v3.safety.sheetSeated': 'Belaste den verletzten Fuß nicht. Hol vor dem Training ärztlichen Rat ein.',
   'v3.safety.sheetCta': 'Verstanden',
   'v3.tried.ask': 'Was hast du bisher ausprobiert?',
 } as const satisfies Record<string, SourceEntry>;

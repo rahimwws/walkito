@@ -10,9 +10,10 @@ import { track } from '@/shared/lib/analytics';
 import { logAppsFlyerEvent } from '@/shared/lib/appsflyer';
 import { kv } from '@/shared/lib/storage';
 
+import { clearProgress } from '../../model/progress';
 import { webLeadSeated } from '../../model/web-lead';
 
-import { listOf } from './flow';
+import { homeZones } from './full-intake';
 import { outcomeOf } from './outcome';
 import { clearV3Progress } from './progress';
 import { safetyFlagged, type V3Answers } from './steps';
@@ -40,7 +41,7 @@ export function finishOnboardingV3(answers: V3Answers): void {
   // What she told us, and the plan built from it.
   saveIntake(outcome.intake);
   kv.remove('relief/last-how');
-  kv.set('relief/last-zones', JSON.stringify(listOf(answers.pain).filter((zone) => zone !== 'none')));
+  kv.set('relief/last-zones', JSON.stringify(homeZones(answers)));
   startProgram(outcome.plan);
   if (outcome.wake != null) setWakeMinutes(outcome.wake);
   const settings = seedPlanSettings(outcome.settings);
@@ -74,5 +75,6 @@ export function finishOnboardingV3(answers: V3Answers): void {
     void setReminderEnabled('morning', answers.notify === 'yes', outcome.wake ?? wakeMinutes());
   }
   clearV3Progress();
+  clearProgress();
   completeOnboarding();
 }

@@ -11,15 +11,15 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { v3MaxScale, v3Motion, v3Palette, v3Shadow, v3Space, v3Type } from '@/shared/config';
+import { v3MaxScale, v3Motion, v3Shadow, v3Space, v3Type } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { REPLAY_MASK } from '@/shared/ui/replay-mask';
-import { V3Button } from '@/shared/ui/v3/button';
+import { paper, WhiteAction } from '../question';
 
 import { listOf } from '../../model/flow';
 import { safetyFeedback } from '../../model/plan-answers';
 import type { V3StepProps } from '../step-props';
-import { Multiple } from './multiple';
+import { ChoiceStep } from './choice-step';
 
 /** What the scrim is: the ink at 42%. */
 const SCRIM = 'rgba(31, 27, 46, 0.42)';
@@ -43,8 +43,8 @@ export function SafetyStep(page: V3StepProps) {
   };
   return (
     <>
-      <Multiple
-        page={page}
+      <ChoiceStep
+        {...page}
         onSubmit={submit}
         notice={
           feedback.high
@@ -126,7 +126,7 @@ function SafetySheet({ kind, protectFeet, onDone }: { kind: 'doctor' | 'seated';
                 {t('planAnswers.protected')}
               </Text>
             )}
-            <V3Button label={t('v3.safety.sheetCta')} onPress={close} loading={leaving} style={styles.cta} />
+            <View style={styles.cta}><WhiteAction label={t('v3.safety.sheetCta')} onPress={close} disabled={leaving} /></View>
           </ScrollView>
         </Animated.View>
       </View>
@@ -146,10 +146,10 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: SHEET_RADIUS,
     borderTopRightRadius: SHEET_RADIUS,
     borderCurve: 'continuous',
-    backgroundColor: v3Palette.surface,
+    backgroundColor: paper,
     boxShadow: v3Shadow.card,
   },
-  title: { ...v3Type.title, color: v3Palette.ink },
-  text: { ...v3Type.body, color: v3Palette.inkMuted },
+  title: { ...v3Type.title, color: '#FFF' },
+  text: { ...v3Type.body, color: '#EEE' },
   cta: { alignSelf: 'stretch', marginTop: v3Space.md },
 });

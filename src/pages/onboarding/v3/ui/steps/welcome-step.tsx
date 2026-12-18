@@ -28,8 +28,8 @@ export function WelcomeStep({ next, busy, canContinue }: V3StepProps) {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[s.scroll, { paddingTop: top + 8, paddingBottom: Math.max(bottom, 14) }]}>
         <Text style={s.wordmark}>{t('splash.wordmark')}</Text>
         <View style={s.spacer} />
-        <Text accessibilityRole="header" style={s.headline}>{t('v3.intake.welcome')}</Text>
-        <Text style={s.body}>{t('relief.intro')}</Text>
+        <Text accessibilityRole="header" style={s.headline}>{t('v3.welcome.title').replace(/[\[\]]/g, '')}</Text>
+        <Text style={s.body}>{t('v3.welcome.sub')}</Text>
         <Pressable accessibilityRole="button" disabled={!canContinue || signIn || busy} onPress={advance}
           style={({ pressed }) => [s.start, (pressed || busy || !canContinue) && s.dim]}>
           <Text style={s.cta}>{t(busy ? 'onboarding.cta.checking' : 'v3.welcome.cta')}</Text>
@@ -69,16 +69,16 @@ export function WelcomeStep({ next, busy, canContinue }: V3StepProps) {
 
 const s = StyleSheet.create({
   fill: { flex: 1, backgroundColor: '#000' },
-  picture: { width: '100%', height: '77%' },
-  shade: { ...StyleSheet.absoluteFill, experimental_backgroundImage: 'linear-gradient(180deg, #0007, transparent 26%, #0004 45%, #000 76%)' },
-  scroll: { flexGrow: 1, alignItems: 'flex-start', paddingHorizontal: 20 },
-  wordmark: { ...fonts.bold(23, -0.85), color: '#FFF', alignSelf: 'center' },
+  picture: { width: '100%', height: '95%' },
+  shade: { ...StyleSheet.absoluteFill, experimental_backgroundImage: 'linear-gradient(180deg, #0007, transparent 26%, #0004 45%, #000 85%)' },
+  scroll: { flexGrow: 1, alignItems: 'flex-start', paddingHorizontal: 24 },
+  wordmark: { ...fonts.bold(36, -1.8), color: '#FFF', alignSelf: 'center' },
   spacer: { flex: 1, minHeight: 120 },
-  headline: { ...fonts.display(36, -1.3), color: '#FFF', maxWidth: 300 },
+  headline: { ...fonts.display(32, -0.9), color: '#FFF', maxWidth: 325 },
   body: { ...fonts.regular(18, -0.3), color: '#F2F2F3', lineHeight: 25, marginTop: 14, marginBottom: 28 },
   start: { minHeight: 50, justifyContent: 'center', paddingHorizontal: 28, borderRadius: 28, backgroundColor: '#FFF' },
   cta: { ...fonts.medium(18, -0.4), color: '#161616' },
   dim: { opacity: 0.65 },
-  link: { minHeight: 52, justifyContent: 'center', marginTop: 8 },
+  link: { minHeight: 44, justifyContent: 'center', marginTop: 2 },
   linkText: { ...fonts.medium(17, -0.4), color: '#F2F2F3' },
 });
