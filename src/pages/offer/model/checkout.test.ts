@@ -77,6 +77,46 @@ describe('First Light checkout', () => {
       .toMatchObject({ name: 'Monthly', due: '$4.99', note: 'No trial · Then $9.99/month', action: 'Subscribe for $4.99' });
   });
 
+  test('the plan card and both charges use the selected package and its actual term', () => {
+    expect(receipt(trial)).toMatchObject({
+      price: '$59.99', caption: 'per year', detail: '7 days free', highlight: '7 days',
+      today: 'Today · $0', nextCharge: 'Dec 25 · $59.99',
+    });
+    expect(receipt({ ...trial, intro: null })).toMatchObject({
+      detail: 'No trial', highlight: '', today: 'Today · $59.99', nextCharge: 'Dec 18, 2027 · $59.99',
+    });
+    expect(receipt({
+      ...monthly, intro: { kind: 'pay-up-front', price: 4.99, priceString: '$4.99', period: { unit: 'month', count: 1 } },
+    })).toMatchObject({
+      price: '$14.99', caption: 'per month', detail: '$4.99 first month', highlight: '',
+      today: 'Today · $4.99', nextCharge: 'Jan 18 · $14.99',
+    });
+    expect(receipt(lifetime)).toMatchObject({
+      price: '$99.99', caption: 'one time', detail: 'Pay once', today: 'Today · $99.99', nextCharge: 'No renewal',
+    });
+    expect(receipt(exit)).toMatchObject({
+      price: '$49.99', due: '$29.99', title: 'Save on your first year', today: 'Today · $29.99', nextCharge: 'Dec 18, 2027 · $49.99',
+    });
+  });
+
+  test('the local calendar, trial length, storefront formatting and Play terms survive translation', () => {
+    const start = new Date(2027, 0, 31, 23, 50).getTime();
+    const plan: Plan = {
+      ...monthly, priceString: '12\u202f990,00 ₽', product: { ...monthly.product, currencyCode: 'RUB', price: 12990, display: '12\u202f990,00 ₽' },
+      intro: { kind: 'free-trial', period: { unit: 'month', count: 1 } },
+    };
+    for (const language of LANGUAGES) {
+      const t = translatorFor(language);
+      const item = checkoutReceipt('monthly', plan, start, language, t, true);
+      const date = new Intl.DateTimeFormat(language, { month: 'short', day: 'numeric' }).format(new Date(2027, 1, 28));
+      expect(item.nextCharge).toBe(t('paymentCare.chargeOn', { date, price: plan.priceString }));
+      expect(item.today).toBe(t('paymentCare.chargeNow', { price: '0 ₽' }));
+      expect(item.detail).toContain(t('offer.plans.months', { count: 1 }));
+      expect(item.terms).toContain(t('offer.plans.cancelAndroid'));
+      expect(item.action).toBe(t('offer.plans.ctaTrial'));
+    }
+  });
+
   test('changing plan updates the terms, due amount, and button together', () => {
     expect(receipt(monthly)).toMatchObject({
       due: '$14.99', action: 'Subscribe for $14.99', total: '$14.99/month', option: '$14.99/month, starting today',

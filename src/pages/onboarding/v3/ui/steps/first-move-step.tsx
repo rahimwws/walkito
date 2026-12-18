@@ -14,7 +14,6 @@ import Animated, {
   useAnimatedStyle, useDerivedValue, useReducedMotion, useSharedValue, withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { fonts } from '@/shared/config';
@@ -76,11 +75,13 @@ function GuidedMove({ answers, next, back, position, busy }: V3StepProps) {
     : side === 'right' ? 'sampleCare.archRight' : 'sampleCare.arch');
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const top = insets.top >= 44 ? Math.max(58, insets.top) : insets.top + 8;
-  const bottom = Math.max(16, insets.bottom + 8);
+  const top = insets.top + 6;
+  const bottom = Math.max(16, insets.bottom);
   const space = height - top - bottom;
-  const compact = space < 710;
-  const artWidth = Math.min(width - 36, 460, Math.max(216, (space - (compact ? 388 : 465)) * 354 / 279));
+  const compact = space < 720;
+  const ratio = (ready ? 275 : 295) / 370;
+  const artWidth = Math.min(width - 32, 460, Math.max(200, (space - (compact ? 380 : 450)) / ratio));
+  const artHeight = Math.round(artWidth * ratio);
 
   useEffect(() => {
     let current = true;
@@ -171,39 +172,31 @@ function GuidedMove({ answers, next, back, position, busy }: V3StepProps) {
         <View style={s.nav}>
           <CircleButton back onPress={back} />
           <View accessible accessibilityRole="progressbar" accessibilityValue={{ min: 1, now: position.at, max: position.of }} style={s.track}>
-            <Svg width={`${100 * (position.at - 1) / Math.max(position.of - 1, 1)}%`} height={3}>
-              <Defs>
-                <LinearGradient id="stretch" x1="0%" x2="100%" y1="0%" y2="0%">
-                  <Stop offset="0%" stopColor="#40D9BB" />
-                  <Stop offset="100%" stopColor="#88EEEC" />
-                </LinearGradient>
-              </Defs>
-              <Rect width="100%" height={3} rx={1.5} fill="url(#stretch)" />
-            </Svg>
+            <View style={[s.progress, { width: `${100 * (position.at - 1) / Math.max(position.of - 1, 1)}%` }]} />
           </View>
         </View>
       ) : (
-        <View style={s.row}>
+        <View style={[s.row, s.timerNav]}>
           <CircleButton onPress={openExit} />
-          <Text style={s.header} accessibilityRole="header">{t('sampleCare.stretch')}</Text>
+          <Text style={s.header} accessibilityRole="header" maxFontSizeMultiplier={1.5}>{t('sampleCare.stretch')}</Text>
           <View style={s.spacer} />
         </View>
       )}
       <Animated.View key={ready ? 'setup' : 'timer'} entering={ready ? undefined : reduced ? fade : enter} style={s.fill}>
-        <ScrollView style={s.viewport} showsVerticalScrollIndicator={false} contentContainerStyle={s.scroll}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scroll}>
           {ready && (
-            <View style={s.row}>
-              <Text style={s.title} accessibilityRole="header" adjustsFontSizeToFit minimumFontScale={0.8} numberOfLines={2}>
+            <View style={[s.row, { marginTop: compact ? 16 : 29 }]}>
+              <Text style={s.headline} accessibilityRole="header">
                 {t('sampleCare.stretch')}
               </Text>
               <Text style={s.duration}>{t('sampleCare.duration')}</Text>
             </View>
           )}
-          <View style={{ marginTop: ready || compact ? 18 : 32, marginBottom: ready || compact ? 18 : 37 }}>
-            <StretchArt width={artWidth} clock={display} frame={frame} animate={!ready && !reduced && focused} />
+          <View style={{ marginTop: compact ? 16 : ready ? 26 : 32, marginBottom: compact ? 16 : ready ? 23 : 27 }}>
+            <StretchArt width={artWidth} height={artHeight} clock={display} holding={holding} animate={!ready && !reduced && focused} />
           </View>
           {ready ? (
-            <>
+            <View style={{ gap: compact ? 12 : 17 }}>
               {instructions.map((text, i) => (
                 <View key={text} style={s.instruction}>
                   <View style={s.number}><Text style={s.digit} maxFontSizeMultiplier={1.4}>{i + 1}</Text></View>
@@ -211,19 +204,18 @@ function GuidedMove({ answers, next, back, position, busy }: V3StepProps) {
                 </View>
               ))}
               <Text style={[s.body, s.caution]}>{t('sampleCare.cautionNow')}</Text>
-            </>
+            </View>
           ) : (
             <>
               <StretchProgress clock={display} left={frame.left} />
-              <View style={[s.row, { marginTop: compact ? 18 : 34 }]}>
+              <View style={[s.row, { marginTop: compact ? 18 : 37 }]}>
                 <View style={s.phase}>
                   <Text style={s.label}>{label}</Text>
-                  <Animated.Text key={title} entering={reduced ? fade : rise} style={s.headline}
-                    adjustsFontSizeToFit minimumFontScale={0.75} numberOfLines={2}>{title}</Animated.Text>
+                  <Animated.Text key={title} entering={reduced ? fade : rise} style={s.headline}>{title}</Animated.Text>
                 </View>
                 <StretchDial clock={display} frame={frame} label={label} />
               </View>
-              <Text style={[s.body, { marginTop: compact ? 12 : 22 }]}>{cue}</Text>
+              <Text style={[s.body, { marginTop: compact ? 12 : 18 }]}>{cue}</Text>
             </>
           )}
         </ScrollView>
@@ -246,18 +238,22 @@ function GuidedMove({ answers, next, back, position, busy }: V3StepProps) {
             <Animated.View entering={FadeIn.duration(200)} style={s.veil}>
               <Pressable accessible={false} style={s.fill} onPress={pause} />
             </Animated.View>
-            <Animated.View entering={reduced ? fade : slide} style={[s.sheet, { maxHeight: height - top }]}>
-              <ScrollView contentContainerStyle={[s.sheetBody, { paddingBottom: bottom }]}>
-                <View style={s.grabber} />
+            <Animated.View entering={reduced ? fade : slide} style={[s.sheet, { maxHeight: height - top, paddingBottom: bottom + 12 }]}>
+              <View style={s.grabber} />
+              <ScrollView>
                 <View style={s.row}>
                   <Text style={s.question} accessibilityRole="header">{t('sampleCare.endQuestion')}</Text>
-                  <CircleButton close onPress={pause} />
+                  <Pressable accessibilityRole="button" onPress={pause} style={({ pressed }) => [s.close, pressed && s.pressed]}>
+                    <Text style={s.closeLabel}>{t('common.close')}</Text>
+                  </Pressable>
                 </View>
-                <Text style={s.body}>{t('sampleCare.lower')}</Text>
-                <Action label={t('sampleCare.end')} onPress={finish} reduced={reduced} />
-                <Action kind="text" label={t('sampleCare.painStop')} onPress={pain} />
-                <Action kind="text" label={t('player.close.keepGoing')} onPress={resume} />
+                <Text style={s.explanation}>{t('sampleCare.lower')}</Text>
               </ScrollView>
+              <View style={s.sheetActions}>
+                <Action kind="end" label={t('sampleCare.end')} onPress={finish} reduced={reduced} />
+                <Action kind="pain" label={t('sampleCare.painStop')} onPress={pain} />
+                <Action kind="keep" label={t('player.close.keepGoing')} onPress={resume} />
+              </View>
             </Animated.View>
           </ReplayMask>
         </Modal>
@@ -266,18 +262,18 @@ function GuidedMove({ answers, next, back, position, busy }: V3StepProps) {
   );
 }
 
-function CircleButton({ back, close, onPress }: { back?: boolean; close?: boolean; onPress: () => void }) {
+function CircleButton({ back, onPress }: { back?: boolean; onPress: () => void }) {
   const t = useT();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={t(back ? 'common.back' : close ? 'common.close' : 'sampleCare.end')}
-      style={({ pressed }) => [s.circle, pressed && s.pressed]} onPress={onPress}>
-      <HugeiconsIcon icon={back ? ArrowLeft01Icon : Cancel01Icon} size={23} color="#FFF" />
+    <Pressable accessibilityRole="button" accessibilityLabel={t(back ? 'common.back' : 'sampleCare.end')}
+      style={({ pressed }) => [s.circle, back && s.outline, pressed && s.pressed]} onPress={onPress}>
+      <HugeiconsIcon icon={back ? ArrowLeft01Icon : Cancel01Icon} size={back ? 21 : 25} color="#F5F5F7" />
     </Pressable>
   );
 }
 
 function Action({ kind = 'white', onPress, label, icon, reduced = true }: {
-  kind?: 'start' | 'text' | 'white';
+  kind?: 'start' | 'text' | 'white' | 'end' | 'pain' | 'keep';
   label: string;
   onPress: () => void;
   icon?: typeof PlayIcon;
@@ -287,56 +283,70 @@ function Action({ kind = 'white', onPress, label, icon, reduced = true }: {
   const feedback = useAnimatedStyle(() => reduced
     ? { opacity: 1 - 0.28 * pressed.value }
     : { transform: [{ scale: 1 - 0.03 * pressed.value }] });
-  const press = (value: number) => pressed.set(withTiming(value, { duration: 130, easing: ease }));
+  const press = (value: number) => pressed.set(withTiming(value, { duration: 110, easing: ease }));
   return (
     <AnimatedPressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
       onPressIn={() => press(1)} onPressOut={() => press(0)} style={[s.button, s[kind], feedback]}>
-      {icon && <HugeiconsIcon icon={icon} size={21} color="#131517" />}
-      <Text maxFontSizeMultiplier={1.5} style={kind === 'text' ? s.link : [s.cta, kind === 'start' && s.startLabel]}>{label}</Text>
-      {kind === 'start' && <HugeiconsIcon icon={PlayIcon} size={18} color="#102422" />}
+      {icon && <HugeiconsIcon icon={icon} size={19} color="#171619" />}
+      <Text maxFontSizeMultiplier={1.5} style={[s.cta, kind === 'text' && s.link, kind === 'start' && s.startLabel,
+        kind === 'end' && s.endLabel, kind === 'pain' && s.painLabel]}>{label}</Text>
+      {kind === 'start' && <HugeiconsIcon icon={PlayIcon} size={18} strokeWidth={2} color="#162828" />}
     </AnimatedPressable>
   );
 }
 
+const text = '#F5F5F7';
+const secondary = '#BFBCC9';
+const ink = '#201C32';
+
 const s = StyleSheet.create({
-  screen: { flex: 1, paddingHorizontal: 24, backgroundColor: '#1B1C1E' },
+  screen: { flex: 1, paddingHorizontal: 16, backgroundColor: '#211D30' },
   fill: { flex: 1 },
-  viewport: { marginHorizontal: -6 },
   blocked: { flexGrow: 1, justifyContent: 'center', gap: 16 },
-  scroll: { paddingBottom: 12, paddingHorizontal: 6 },
+  scroll: { paddingBottom: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, justifyContent: 'space-between' },
-  nav: { flexDirection: 'row', height: 48, alignItems: 'center', gap: 14, marginHorizontal: -8, marginBottom: 18 },
-  track: { flex: 1, height: 3, borderRadius: 2, marginRight: 56, backgroundColor: '#393B3D', overflow: 'hidden' },
-  circle: {
-    width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center',
-    borderColor: '#FFFFFF29', borderWidth: 1, backgroundColor: '#1B1C1E52',
-  },
+  nav: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  timerNav: { marginHorizontal: -11 },
+  track: { flex: 1, height: 3, borderRadius: 2, backgroundColor: '#40394E', overflow: 'hidden' },
+  progress: { height: 3, borderRadius: 2, backgroundColor: mint },
+  circle: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  outline: { borderColor: '#98989F', borderWidth: 1 },
   spacer: { width: 44 },
-  header: { ...fonts.medium(19, -0.63), lineHeight: 24, textAlign: 'center', color: '#FFF', flex: 1 },
-  title: { ...fonts.display(33, -1.9), lineHeight: 35, color: '#FFF', flex: 1 },
-  duration: { ...fonts.regular(15, -0.25), color: mint },
-  instruction: { flexDirection: 'row', gap: 14, alignItems: 'center', paddingVertical: 11 },
-  number: { width: 29, height: 29, borderRadius: 15, borderWidth: 1, borderColor: '#FFFFFF44', alignItems: 'center', justifyContent: 'center' },
-  digit: { ...fonts.medium(14), color: '#E1E2E3' },
-  step: { ...fonts.regular(17, -0.42), color: '#E1E2E3', lineHeight: 23, flex: 1 },
-  caution: { marginTop: 17 },
-  body: { ...fonts.regular(17, -0.42), lineHeight: 24, color: '#B9BBBD' },
+  header: { ...fonts.semibold(18, -0.55), lineHeight: 24, textAlign: 'center', color: text, flex: 1 },
+  headline: { ...fonts.display(31, -1.1), lineHeight: 37, color: text, flexShrink: 1 },
+  duration: { ...fonts.regular(18, -0.45), lineHeight: 24, color: mint, marginTop: 5 },
+  instruction: { flexDirection: 'row', gap: 11, alignItems: 'center' },
+  number: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, borderColor: '#98989F', alignItems: 'center', justifyContent: 'center' },
+  digit: { ...fonts.regular(15), color: text },
+  step: { ...fonts.regular(18, -0.5), color: text, lineHeight: 24, flex: 1 },
+  caution: { ...fonts.regular(17, -0.42), marginTop: 2, lineHeight: 23 },
+  body: { ...fonts.regular(18, -0.5), lineHeight: 25, color: secondary },
   label: { ...fonts.regular(17, -0.42), color: mint, lineHeight: 23 },
-  phase: { flex: 1, gap: 6 },
-  headline: { ...fonts.display(39, -1.9), lineHeight: 42, color: '#FFF' },
-  actions: { gap: 7 },
-  button: { alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, borderRadius: 40 },
-  white: { backgroundColor: '#FCFCFA', minHeight: 55, paddingHorizontal: 24 },
-  start: { minWidth: 131, paddingLeft: 24, paddingRight: 20, minHeight: 52, gap: 27, backgroundColor: mint, justifyContent: 'space-between' },
+  phase: { flex: 1, gap: 5 },
+  actions: { gap: 6 },
+  button: { alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, borderRadius: 40, minHeight: 52 },
+  white: { backgroundColor: '#FFF', paddingHorizontal: 24 },
+  start: { minWidth: 112, paddingHorizontal: 21, minHeight: 50, gap: 12, backgroundColor: mint, justifyContent: 'space-between' },
   text: { minHeight: 44, flexShrink: 1 },
-  link: { ...fonts.regular(17, -0.42), textAlign: 'center', color: '#FFF', flexShrink: 1 },
-  cta: { ...fonts.medium(17, -0.42), color: '#131517', textAlign: 'center', flexShrink: 1 },
-  startLabel: { color: '#102422' },
+  end: { backgroundColor: ink, paddingHorizontal: 16 },
+  keep: { backgroundColor: '#F5F2F7', paddingHorizontal: 16 },
+  pain: { paddingHorizontal: 16 },
+  cta: { ...fonts.medium(18, -0.5), color: '#171619', textAlign: 'center', flexShrink: 1 },
+  link: { ...fonts.regular(17, -0.42), color: text },
+  startLabel: { color: '#162828' },
+  endLabel: { color: '#FFF' },
+  painLabel: { color: ink },
   pressed: { opacity: 0.74 },
   modal: { flex: 1, justifyContent: 'flex-end' },
-  veil: { ...StyleSheet.absoluteFill, backgroundColor: '#00000088' },
-  sheet: { borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: '#262729', overflow: 'hidden' },
-  sheetBody: { paddingHorizontal: 21, paddingTop: 12, gap: 12 },
-  grabber: { alignSelf: 'center', width: 38, height: 5, borderRadius: 3, backgroundColor: '#FFFFFF4A', marginBottom: 12 },
-  question: { ...fonts.regular(24, -0.84), color: '#FFF', flex: 1 },
+  veil: { ...StyleSheet.absoluteFill, backgroundColor: '#05031280' },
+  sheet: {
+    borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: '#FFFEFC', overflow: 'hidden',
+    paddingHorizontal: 21, paddingTop: 13,
+  },
+  grabber: { alignSelf: 'center', width: 43, height: 5, borderRadius: 3, backgroundColor: '#D4D1DA', marginBottom: 19 },
+  question: { ...fonts.bold(23, -0.85), lineHeight: 29, color: ink, flex: 1 },
+  close: { minHeight: 44, minWidth: 44, maxWidth: '40%', justifyContent: 'center', alignItems: 'flex-end' },
+  closeLabel: { ...fonts.regular(17, -0.42), color: ink },
+  explanation: { ...fonts.regular(17, -0.42), color: '#605C6C', lineHeight: 24, marginTop: 8 },
+  sheetActions: { marginTop: 25, gap: 12 },
 });

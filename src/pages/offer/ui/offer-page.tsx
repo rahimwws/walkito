@@ -36,6 +36,7 @@ import {
 import { firstSession, firstSessionAgain, firstSessionOfferedAgain, useFirstSessionAgain } from '@/entities/session';
 import { dayOneDone } from '@/features/first-session';
 import { useGentleDay } from '@/features/gentle-day';
+import { useResultReview } from '@/features/onboarding-offer';
 import { freeTrialOf, remindBeforeTrialEnds, renewalOf, TRIAL_REMINDER_DAYS } from '@/features/home-offer';
 import { useRenewalAlert } from '@/features/renewal-alert';
 import { register, track, type PaywallPlacement, type PlanShown } from '@/shared/lib/analytics';
@@ -142,6 +143,8 @@ function Paywall({ wall = false, onClose, afterDayOne = false, onboarding = fals
   const t = useT();
   const reminder = useRenewalAlert();
   const [firstLight] = useState(onboarding);
+  const review = useResultReview(firstLight);
+  const [reviewing, setReviewing] = useState(false);
   const [details, setDetails] = useState(firstLight);
   const [alternative, setAlternative] = useState<FirstYearOffer | null>(null);
   const pendingPurchase = useRef(false);
@@ -752,6 +755,7 @@ function Paywall({ wall = false, onClose, afterDayOne = false, onboarding = fals
     : undefined;
 
   if (firstLight) {
+    if (reviewing && review) return review(() => setReviewing(false));
     return (
       <>
         <Checkout
@@ -768,6 +772,7 @@ function Paywall({ wall = false, onClose, afterDayOne = false, onboarding = fals
           onRetry={() => void submit(retry)}
           onRestore={() => void submit(restore)}
           onRedeemCode={onRedeemCode}
+          onBack={review && !alternative ? () => setReviewing(true) : undefined}
           onSkip={skip}
         />
         <CancelQuestion visible={asking != null} onAnswer={answered} />

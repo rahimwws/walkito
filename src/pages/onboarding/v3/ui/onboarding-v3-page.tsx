@@ -304,8 +304,10 @@ export function OnboardingV3Page() {
           position={{ at: progress.at, of: progress.of }}
         />
       </V3StepTransition>
-      {!['welcome', 'first-move'].includes(shownKey) && (
+      {!['welcome', 'first-move', 'building'].includes(shownKey) && (shownKey !== 'reward' || direction < 0) && (
         <ProgressHeader at={Math.max(1, progress.at - 1)} of={progress.of - 1} back={back}
+          trailing={shownKey === 'pain' ? () => next({ pain: ['none'] }) : shownKey === 'name' ? () => next({ name: '' }) : undefined}
+          skipName={shownKey === 'name'}
           disabled={busy || step.noBack === true || shownKey !== step.key} />
       )}
     </KeyboardAvoidingView>

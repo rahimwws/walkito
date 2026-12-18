@@ -24,6 +24,15 @@ export function stretchEntry(ms: number) {
   return Math.min(1, into / 900);
 }
 
+export const RELEASE_MS = 300;
+
+export function stretchProgress(ms: number) {
+  'worklet';
+  const into = ms % (HOLD_MS + REST_MS);
+  const amount = into < HOLD_MS ? stretchEntry(ms) : Math.max(0, 1 - (into - HOLD_MS) / RELEASE_MS);
+  return 0.5 - 0.5 * Math.cos(Math.PI * amount);
+}
+
 export function finishStretch(reason: SampleExit, ms: number): ReturnType<typeof sampleExit> {
   const { patch, event } = sampleExit(reason, ms);
   return { event, patch: { ...patch, sampleHolds: String(event.holds) } };

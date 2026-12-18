@@ -1,5 +1,4 @@
-import ArrowRight02Icon from '@hugeicons/core-free-icons/ArrowRight02Icon';
-import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
+import ArrowUpRight01Icon from '@hugeicons/core-free-icons/ArrowUpRight01Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import type { ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -13,7 +12,7 @@ import { useT } from '@/shared/lib/i18n';
 import { REPLAY_MASK } from '@/shared/ui/replay-mask';
 
 export const out = Easing.bezier(0.23, 1, 0.32, 1);
-export const mint = '#8DF2DD';
+export const mint = '#85E6DD';
 export const dim = ({ pressed }: { pressed: boolean }) => pressed && s.pressed;
 
 export function Action({ label, onPress, disabled, arrow = false }: {
@@ -23,7 +22,7 @@ export function Action({ label, onPress, disabled, arrow = false }: {
   const scale = useSharedValue(1);
   const motion = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
   const press = (to: number) => {
-    if (!reduce) scale.set(withTiming(to, { duration: 130, easing: out }));
+    if (!reduce) scale.set(withTiming(to, { duration: 110, easing: out }));
   };
   return (
     <Animated.View style={motion}>
@@ -31,7 +30,7 @@ export function Action({ label, onPress, disabled, arrow = false }: {
         onPressIn={() => press(0.97)} onPressOut={() => press(1)} onPress={onPress}
         style={({ pressed }) => [s.button, (disabled || (reduce && pressed)) && s.pressed]}>
         <Text style={s.buttonLabel}>{label}</Text>
-        {arrow && <HugeiconsIcon icon={ArrowRight02Icon} size={22} strokeWidth={2} color="#131517" />}
+        {arrow && <HugeiconsIcon icon={ArrowUpRight01Icon} size={19} color="#FFFFFF" />}
       </Pressable>
     </Animated.View>
   );
@@ -56,7 +55,7 @@ export function Sheet({ title, onClose, visible = true, onDismiss, children }: {
             <Text style={s.title} accessibilityRole="header">{title}</Text>
             <Pressable accessibilityLabel={t('common.close')} accessibilityRole="button" onPress={onClose}
               style={({ pressed }) => [s.close, pressed && s.pressed]}>
-              <HugeiconsIcon icon={Cancel01Icon} size={24} color="#FFF" />
+              <Text style={s.closeLabel}>{t('common.close')}</Text>
             </Pressable>
           </View>
           <ScrollView contentContainerStyle={{ paddingBottom: Math.max(bottom + 6, 24) }} {...REPLAY_MASK}>
@@ -70,13 +69,14 @@ export function Sheet({ title, onClose, visible = true, onDismiss, children }: {
 
 const s = StyleSheet.create({
   pressed: { opacity: 0.6 },
-  button: { flexDirection: 'row', gap: 10, borderRadius: 50, paddingHorizontal: 24, paddingVertical: 10, minHeight: 57, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FCFCFA' },
-  buttonLabel: { ...fonts.semibold(17, -0.4), flexShrink: 1, textAlign: 'center', color: '#131517' },
+  button: { flexDirection: 'row', gap: 10, borderRadius: 50, paddingHorizontal: 24, paddingVertical: 10, minHeight: 52, alignItems: 'center', justifyContent: 'center', backgroundColor: '#211D30' },
+  buttonLabel: { ...fonts.medium(18, -0.4), flexShrink: 1, textAlign: 'center', color: '#FFFFFF' },
   frame: { flex: 1, justifyContent: 'flex-end' },
   scrim: { ...StyleSheet.absoluteFill, backgroundColor: '#0008' },
-  sheet: { flexShrink: 1, maxHeight: '100%', backgroundColor: '#262729', paddingHorizontal: 21, borderTopLeftRadius: 32, borderTopRightRadius: 32, borderCurve: 'continuous', overflow: 'hidden' },
-  handle: { width: 38, height: 5, borderRadius: 5, backgroundColor: '#FFFFFF4A', marginVertical: 12, alignSelf: 'center' },
+  sheet: { flexShrink: 1, maxHeight: '100%', backgroundColor: '#FFFEFC', paddingHorizontal: 21, borderTopLeftRadius: 32, borderTopRightRadius: 32, borderCurve: 'continuous', overflow: 'hidden' },
+  handle: { width: 38, height: 5, borderRadius: 5, backgroundColor: '#D1CFD9', marginVertical: 12, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 12 },
-  title: { ...fonts.medium(24, -0.8), flex: 1, color: '#FFF' },
-  close: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: '#FFFFFF26', alignItems: 'center', justifyContent: 'center' },
+  title: { ...fonts.bold(23, -0.7), flex: 1, color: '#201C32' },
+  close: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  closeLabel: { ...fonts.regular(17, -0.4), color: '#201C32' },
 });

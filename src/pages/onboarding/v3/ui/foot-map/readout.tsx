@@ -7,7 +7,7 @@ import { ZONE_LABEL_KEYS, type LegZone } from '@/entities/leg-zone';
 import { GOAL_LABEL, type Intake } from '@/entities/profile';
 import { fonts } from '@/shared/config';
 import { useT, type Key, type Translate } from '@/shared/lib/i18n';
-import { Action, dim, mint, movementPause, out, Sheet } from '@/features/onboarding-offer';
+import { Action, dim, movementPause, out, Sheet } from '@/features/onboarding-offer';
 
 import { FootArt, pinFor } from './anatomy';
 
@@ -45,20 +45,24 @@ export function pauseReason(t: Translate, intake: MapIntake) {
   }
 }
 
+function compactLabel(t: Translate, report: Report) {
+  const { intake, zones } = report;
+  if (zones.length === 1 && zones[0] === 'heel' && intake.side) return t(`firstLight.${intake.side}Heel`);
+  return mapLabel(t, report);
+}
+
 export function MapCard({ intake, zones, onPress, multiple }: Card) {
   const t = useT();
   const reduce = useReducedMotion();
-  const area = zones.map((zone) => t(ZONE_LABEL_KEYS[zone])).join(' · ');
-  const title = area ? mapLabel(t, { intake, zones }) : t('firstLight.report');
-  const upper = zones[0] && ['calf', 'tibia'].includes(pinFor(zones[0]));
+  const title = zones.length ? compactLabel(t, { intake, zones }) : t('firstLight.report');
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.map, multiple && s.multiple, dim({ pressed })]}>
-      <View style={[s.image, multiple && s.smaller, upper && s.upper]}>
-        <FootArt zones={zones} height={multiple ? 112 : 136} small />
+      <View style={s.image}>
+        <FootArt zones={zones} height={multiple ? 73 : 78} small mirror={intake.side === 'right'} />
       </View>
       <View style={s.flex}>
         <Animated.Text key={title} entering={reduce ? undefined : FadeInDown.duration(280).easing(out)} style={s.label}>{title}</Animated.Text>
-        <Text style={s.caption}>{area && intake.morningPain != null ? t('firstLight.score', { score: intake.morningPain }) : t('firstLight.start')}</Text>
+        <Text style={s.caption}>{zones.length && intake.morningPain != null ? t('firstLight.score', { score: intake.morningPain }) : t('firstLight.start')}</Text>
       </View>
       <HugeiconsIcon icon={ArrowRight01Icon} size={21} color="#FFF" />
     </Pressable>
@@ -70,18 +74,20 @@ export function MapSheet({ intake, zones, goals, onClose }: Report & { goals: re
   const reason = pauseReason(t, intake);
   const toe = intake.toe && toes[intake.toe];
   const bunion = intake.bunion && bunions[intake.bunion];
-  const labels = goals.filter((goal) => Object.prototype.hasOwnProperty.call(GOAL_LABEL, goal)).map((goal) => t(GOAL_LABEL[goal]));
+  const labels = goals.filter((goal) => Object.prototype.hasOwnProperty.call(GOAL_LABEL, goal));
+  const area = compactLabel(t, { intake, zones });
   return (
     <Sheet title={t('firstLight.map')} onClose={onClose}>
       <View style={s.summary}>
-        <FootArt zones={zones} height={233} />
-        <Text style={s.label}>{mapLabel(t, { intake, zones })}</Text>
-        {!!zones.length && intake.morningPain != null && <Text style={s.text}>{t('firstLight.score', { score: intake.morningPain })}</Text>}
+        <FootArt zones={zones} height={183} mirror={intake.side === 'right'} />
+        <Text style={s.area}>{zones.length && intake.morningPain != null ? t('firstLight.morningValue', { area, score: intake.morningPain }) : area}</Text>
         {reason && <Text style={s.text}>{reason}</Text>}
-        <Text style={[s.text, s.dim]}>{reason ? t('firstLight.advice') : description(t, zones[0])}</Text>
-        {!reason && toe && <Text style={s.small}>{t('firstLight.toeResult', { answer: t(toe) })}</Text>}
-        {!reason && bunion && <Text style={s.small}>{t('firstLight.bunionResult', { answer: t(bunion) })}</Text>}
-        {!!labels.length && <Text style={[s.small, s.mint]}>{labels.join(' · ')}</Text>}
+        {reason && <Text style={s.text}>{t('firstLight.advice')}</Text>}
+        {!!(toe || bunion) && <View>
+          {!!toe && <Text style={s.text}>{t('firstLight.toeResult', { answer: t(toe) })}</Text>}
+          {!!bunion && <Text style={s.text}>{t('firstLight.bunionResult', { answer: t(bunion) })}</Text>}
+        </View>}
+        {!!labels.length && <View>{labels.map((goal) => <Text key={goal} style={s.text}>{t(GOAL_LABEL[goal])}</Text>)}</View>}
       </View>
       <Action label={t('common.done')} onPress={onClose} />
     </Sheet>
@@ -89,18 +95,14 @@ export function MapSheet({ intake, zones, goals, onClose }: Report & { goals: re
 }
 
 const s = StyleSheet.create({
-  map: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#242C2C', borderColor: '#3F5250', borderWidth: 1, borderRadius: 18,
-    minHeight: 123, overflow: 'hidden', paddingRight: 15, experimental_backgroundImage: 'linear-gradient(110deg, #203632, #242C2C)' },
-  multiple: { minHeight: 99 },
-  image: { width: 118, height: 121, overflow: 'hidden', justifyContent: 'center' },
-  smaller: { height: 97 },
-  upper: { transform: [{ translateY: 12 }] },
-  label: { ...fonts.medium(21, -0.63), color: '#FCFCFA' },
-  caption: { ...fonts.regular(16, -0.3), marginTop: 4, color: '#C7D5D3' },
-  text: { ...fonts.regular(17, -0.3), lineHeight: 24, color: '#FCFCFA' },
-  small: { ...fonts.regular(15, -0.25), lineHeight: 21, color: '#FCFCFA' },
-  dim: { color: '#C3C5C6' },
-  mint: { color: mint },
-  summary: { gap: 12, paddingBottom: 14 },
+  map: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#302B40', borderRadius: 20,
+    minHeight: 104, paddingVertical: 10, paddingRight: 18, gap: 10 },
+  multiple: { minHeight: 93 },
+  image: { width: 95, justifyContent: 'center' },
+  label: { ...fonts.medium(18, -0.45), color: '#F5F5F7' },
+  caption: { ...fonts.regular(17, -0.35), marginTop: 5, color: '#C9C5D5' },
+  area: { ...fonts.medium(18, -0.4), color: '#201C32', marginTop: 9 },
+  text: { ...fonts.regular(17, -0.33), lineHeight: 23, color: '#605C6C' },
+  summary: { gap: 17, paddingBottom: 23 },
   flex: { flex: 1 },
 });

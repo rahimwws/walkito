@@ -23,9 +23,9 @@ export function SafetyStep(page: V3StepProps) {
       {open && (
         <Sheet title={t('firstLight.pause')} onClose={() => show(false)}>
           <View style={{ marginBottom: 24, gap: 12 }}>
-            <Text style={sheet.copy}>{t('firstLight.advice')}</Text>
-            {selected.includes('fall') && <Text style={sheet.copy}>{t('v3.safety.sheetSeated')}</Text>}
-            {feedback.protectFeet && <Text style={sheet.copy}>{t('planAnswers.protected')}</Text>}
+            <Text style={[sheet.copy, { color: '#554F60' }]}>{t('firstLight.advice')}</Text>
+            {selected.includes('fall') && <Text style={[sheet.copy, { color: '#554F60' }]}>{t('v3.safety.sheetSeated')}</Text>}
+            {feedback.protectFeet && <Text style={[sheet.copy, { color: '#554F60' }]}>{t('planAnswers.protected')}</Text>}
           </View>
           <Action label={t('v3.safety.sheetCta')} onPress={done} />
         </Sheet>

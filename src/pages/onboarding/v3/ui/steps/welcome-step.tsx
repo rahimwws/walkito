@@ -6,10 +6,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { setProfileEmail } from '@/entities/profile';
 import { SignInSheet } from '@/features/sign-in';
-import { fonts, ROUTINE_STILLS, v3Motion } from '@/shared/config';
+import { fonts, v3Motion } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
-import { easeOut, Photograph, WhiteAction } from '../question';
+import { easeOut, Landscape, WhiteAction } from '../question';
 import type { V3StepProps } from '../step-props';
 
 export function WelcomeStep({ next, busy, canContinue }: V3StepProps) {
@@ -26,10 +26,9 @@ export function WelcomeStep({ next, busy, canContinue }: V3StepProps) {
   };
   return (
     <View style={s.fill}>
-      <Photograph source={ROUTINE_STILLS.post_run} style={s.picture} />
-      <View style={s.shade} />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[s.scroll, { paddingTop: top, paddingBottom: Math.max(bottom + 8, 22) }]}>
-        <Text style={s.wordmark}>{t('splash.wordmark').toLowerCase()}</Text>
+      <Landscape />
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[s.scroll, { paddingTop: top, paddingBottom: Math.max(bottom + 5, 22) }]}>
+        <Text style={s.wordmark}>{t('splash.wordmark')}</Text>
         <View style={s.spacer} />
         <Animated.View entering={reduce ? undefined : FadeInDown.delay(130).duration(540).easing(easeOut)}>
           <Text accessibilityRole="header" style={s.headline}>{t('firstLight.title')}</Text>
@@ -73,16 +72,14 @@ export function WelcomeStep({ next, busy, canContinue }: V3StepProps) {
 }
 
 const s = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: '#080908' },
-  picture: { height: '78%' },
-  shade: { ...StyleSheet.absoluteFill, experimental_backgroundImage: 'linear-gradient(180deg, #0B0D0D60, transparent 28%, transparent 45%, #06090797 60%, #060806 77%)' },
-  scroll: { flexGrow: 1, alignItems: 'flex-start', paddingHorizontal: 24 },
-  wordmark: { ...fonts.semibold(32, -1.95), lineHeight: 44, color: '#FFF', alignSelf: 'center' },
+  fill: { flex: 1, backgroundColor: '#0E0B15' },
+  scroll: { flexGrow: 1, alignItems: 'flex-start', paddingHorizontal: 20 },
+  wordmark: { ...fonts.bold(23, -0.85), lineHeight: 44, color: '#FFF', alignSelf: 'center' },
   spacer: { flex: 1, minHeight: 120 },
-  headline: { ...fonts.display(43, -2), lineHeight: 45, color: '#FFF' },
-  body: { ...fonts.regular(18, -0.3), color: '#F2F2F3', maxWidth: 310, lineHeight: 25, marginTop: 15, marginBottom: 26 },
+  headline: { ...fonts.display(36, -1.3), lineHeight: 40, color: '#FFF' },
+  body: { ...fonts.regular(18, -0.3), color: '#F2F2F3', maxWidth: 366, lineHeight: 25, marginTop: 15, marginBottom: 26 },
   row: { flexDirection: 'row', gap: 23, alignItems: 'center', flexWrap: 'wrap' },
-  time: { ...fonts.regular(15, -0.25), color: '#C3C5C6' },
-  link: { minHeight: 44, justifyContent: 'center', marginTop: 9 },
-  linkText: { ...fonts.regular(15, -0.25), color: '#F2F2F3' },
+  time: { ...fonts.regular(17, -0.35), color: '#C9C5D5' },
+  link: { minHeight: 44, justifyContent: 'center', marginTop: 14 },
+  linkText: { ...fonts.regular(17, -0.35), color: '#F2F2F3' },
 });

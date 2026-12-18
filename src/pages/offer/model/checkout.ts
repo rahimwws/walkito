@@ -40,9 +40,27 @@ export function checkoutReceipt(kind: PaywallPeriod, plan: Plan, now: number, la
   const price = plan.priceString;
   const name = t(kind === 'annual' ? 'offer.plans.yearly' : kind === 'monthly' ? 'offer.plans.monthly'
     : kind === 'weekly' ? 'homeOffer.plan.weekly' : 'offer.plans.lifetime');
+  const intro = offerOn(kind, plan);
+  const due = intro?.kind === 'free-trial' ? formatLike(price, plan.product.price, 0)
+    : intro?.kind === 'pay-up-front' ? intro.priceString : price;
+  const period = intro?.period ?? plan.billingPeriod;
+  const next = period ? afterPeriod(now, period) : undefined;
+  const summary = {
+    price, due,
+    caption: t(kind === 'annual' ? 'offer.plans.perYear' : kind === 'monthly' ? 'offer.plans.perMonth'
+      : kind === 'weekly' ? 'offer.plans.perWeek' : 'offer.plans.once'),
+    today: t('paymentCare.chargeNow', { price: intro?.kind === 'free-trial' ? due.replace(/[.,]0+(?!\d)/, '') : due }),
+    nextCharge: next == null ? t('paymentCare.noRenewal') : t('paymentCare.chargeOn', {
+      date: new Intl.DateTimeFormat(language, {
+        month: 'short', day: 'numeric', year: period?.unit === 'year' ? 'numeric' : undefined,
+      }).format(next),
+      price,
+    }),
+    highlight: '',
+  };
   if (kind === 'lifetime') {
     return {
-      name, title: t('paymentCare.lifetime'), total: price, amount: price, due: price,
+      ...summary, name, title: t('paymentCare.lifetime'), total: price, amount: price, detail: t('paymentCare.payOnce'),
       note: t('paymentCare.onePayment'), option: t('homeOffer.terms.lifetime', { price }),
       terms: t('paymentCare.onceTerms'), action: t('paymentCare.buy', { price }),
     };
@@ -51,15 +69,16 @@ export function checkoutReceipt(kind: PaywallPeriod, plan: Plan, now: number, la
   const rate = t(kind === 'annual' ? 'paymentCare.yearRate' : kind === 'monthly' ? 'paymentCare.monthRate'
     : 'homeOffer.price.perWeek', { price });
   const playTerms = android ? describeCta(kind, plan, t, true).terms : null;
-  const intro = offerOn(kind, plan);
   if (intro?.kind === 'free-trial') {
     const days = freeDaysOf(kind, plan);
     const period = days == null ? periodText(intro.period, t) : t('offer.plans.days', { count: days });
     const date = new Intl.DateTimeFormat(language, { month: 'short', day: 'numeric', year: 'numeric' })
-      .format(afterPeriod(now, intro.period));
-    const title = days == null ? t('offer3.rail.title') : t('offer3.title.trial', { count: days }).replace(/[\[\]]/g, '');
+      .format(next);
+    const title = days == null ? t('offer3.rail.title') : t('offer3.title.trial', { count: days });
     return {
-      name, title, total: rate, amount: price, due: formatLike(price, plan.product.price, 0),
+      ...summary, name, title: title.replace(/[\[\]]/g, ''), highlight: title.match(/\[([^\]]+)\]/)?.[1] ?? '',
+      total: rate, amount: price,
+      detail: days == null ? t('offer3.card.trialBadge', { period }) : t('offer.plans.freeDays', { count: days }),
       note: t('paymentCare.firstCharge', { date, period }), option: t('paymentCare.freeThen', { period, rate }),
       terms: playTerms ?? t('paymentCare.trialTerms', { rate }),
       action: t(days === 7 ? 'offer.plans.ctaTrialWeek' : 'offer.plans.ctaTrial'),
@@ -69,17 +88,20 @@ export function checkoutReceipt(kind: PaywallPeriod, plan: Plan, now: number, la
     const amount = intro.priceString;
     const year = kind === 'annual';
     return {
+      ...summary,
       name: year ? t('paymentCare.first') : name,
-      title: t(year ? 'paymentCare.discount' : 'paymentCare.monthly'),
-      total: amount, amount, due: amount, note: t('paymentCare.then', { rate }),
+      title: t(year ? 'paymentCare.firstYear' : 'paymentCare.monthly'),
+      detail: t(year ? 'offer3.card.priceFirstYear' : 'offer3.card.priceFirstMonth', { intro: amount }).replace(/[\[\]]/g, ''),
+      total: amount, amount, note: t('paymentCare.then', { rate }),
       option: t(year ? 'offer.plans.renewsUpfront' : 'offer.plans.renewsIntroMonth', { intro: amount, price }),
       terms: playTerms ?? t('paymentCare.discountTerms', { intro: amount, rate }),
       action: t(year ? 'paymentCare.startYear' : 'paymentCare.subscribe', { price: amount }),
     };
   }
   return {
+    ...summary,
     name, title: t(kind === 'annual' ? 'paymentCare.annual' : kind === 'monthly' ? 'paymentCare.monthly' : 'paymentCare.access'),
-    total: rate, amount: price, due: price,
+    total: rate, amount: price, detail: t('paymentCare.noTrial'),
     note: t(kind === 'annual' ? 'paymentCare.plainYear' : kind === 'monthly' ? 'paymentCare.plainMonth' : 'offer3.card.noteWeek'),
     option: t('paymentCare.startingToday', { rate }),
     terms: playTerms ?? t('paymentCare.renews', { rate }), action: t('paymentCare.subscribe', { price }),

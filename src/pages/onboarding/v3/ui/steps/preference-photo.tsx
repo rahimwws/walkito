@@ -1,55 +1,50 @@
-import { useEffect, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue } from 'react-native-reanimated';
+import { BlurView } from 'expo-blur';
+import { useState } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ROUTINE_STILLS } from '@/shared/config';
-import { settle } from '@/shared/lib/motion';
-import { ReplayMask } from '@/shared/ui/replay-mask';
+import { SoftArt } from '@/features/onboarding-offer';
 
-import { Header, sheet } from '../question';
-import type { V3StepProps } from '../step-props';
-
-export function PreferencePhoto({ page, children }: { page: V3StepProps; children: ReactNode }) {
-  const { top, bottom } = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
-  const input = page.step.key === 'name';
-  const blurred = page.step.key !== 'notify';
-  const reduced = useReducedMotion();
-  const zoom = useSharedValue(reduced ? 1 : 1.075);
-  useEffect(() => {
-    zoom.set(reduced ? 1 : settle(1, 3800));
-  }, [reduced, zoom]);
-  const motion = useAnimatedStyle(() => ({ transform: [{ scale: zoom.get() * (blurred ? 1.18 : 1) }] }));
+export function PreferencePhoto() {
+  const { top } = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const [height, setHeight] = useState(0);
+  const headroom = top + 60;
+  const figure = Math.min(width * 0.805, Math.max(0, height - headroom) * 0.79);
   return (
-    <ReplayMask style={[sheet.fill, { paddingTop: top }]}>
-      <View pointerEvents="none" style={[s.background, { height }]}>
-        <Animated.Image
-          accessible={false}
-          source={input ? ROUTINE_STILLS.first_steps : ROUTINE_STILLS.morning}
-          blurRadius={blurred ? 29 : 0}
-          style={[s.photo, motion]}
-        />
-        <View style={[StyleSheet.absoluteFill, blurred ? s.blurShade : s.shade]} />
-      </View>
-      <View style={s.nav}>
-        <Header page={page} />
-      </View>
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={[s.body, { paddingBottom: input ? 16 : Math.max(16, bottom + 8) }]}>
-        {children}
-      </ScrollView>
-    </ReplayMask>
+    <View
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      onLayout={({ nativeEvent }) => setHeight(nativeEvent.layout.height)}
+      style={[s.hero, { minHeight: headroom + 140 }]}>
+      {height > 0 && (
+        <>
+          <View style={s.landscape}>
+            <SoftArt name="scene" width={width} height={height} fit="cover" />
+            {process.env.EXPO_OS === 'ios' && <BlurView intensity={100} style={StyleSheet.absoluteFill} />}
+          </View>
+          <View style={s.fade} />
+          <View style={[s.figure, { bottom: (height - headroom - figure) * 0.95 }]}>
+            <View style={s.shadow} />
+            <SoftArt name="morning" width={width * 0.76} height={figure} />
+          </View>
+        </>
+      )}
+    </View>
   );
 }
 
 const s = StyleSheet.create({
-  background: { position: 'absolute', top: 0, width: '100%', overflow: 'hidden', backgroundColor: '#080908' },
-  photo: { width: '100%', height: '100%' },
-  blurShade: { experimental_backgroundImage: 'linear-gradient(180deg, #15151590, #131418BB)' },
-  shade: { experimental_backgroundImage: 'linear-gradient(180deg, #0909075C, #09090700 24%, #05070600 44%, #050706A8 63%, #060806 90%)' },
-  nav: { height: 66 },
-  body: { flexGrow: 1, paddingHorizontal: 24 },
+  hero: {
+    flex: 1, alignItems: 'center', overflow: 'hidden', backgroundColor: '#393051',
+    experimental_backgroundImage: 'radial-gradient(ellipse 94% 74% at 29% 65%, #FFE1AC, #AC8FBA 55%, #393051)',
+  },
+  landscape: { ...StyleSheet.absoluteFill, opacity: 0.32, filter: process.env.EXPO_OS === 'android' ? [{ blur: 18 }] : undefined },
+  fade: { ...StyleSheet.absoluteFill, experimental_backgroundImage: 'linear-gradient(180deg, #0E0B1500 68%, #0E0B15 94%)' },
+  figure: { position: 'absolute' },
+  shadow: {
+    position: 'absolute', width: '110%', left: '-5%', bottom: '-4%', height: '20%',
+    experimental_backgroundImage: 'radial-gradient(ellipse at center, #2A102B88, #2A102B00 70%)',
+  },
 });
