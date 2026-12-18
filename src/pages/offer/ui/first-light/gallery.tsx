@@ -4,12 +4,10 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeInRight, ZoomIn, useReducedMotion } from 'react-native-reanimated';
 
-import { SessionPreview } from '@/features/relief-session/preview';
 import { PROTOCOLS_BY_ID, type Protocol } from '@/entities/protocols';
+import { dim, out, SessionPreview } from '@/features/onboarding-offer';
 import { fonts, ROUTINE_STILLS } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
-
-import { dim, out } from '@/shared/ui/first-light';
 
 const situations = ['first_steps', 'at_work', 'pre_run', 'post_run'] as const;
 type Situation = typeof situations[number];

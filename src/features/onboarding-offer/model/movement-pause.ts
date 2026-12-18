@@ -1,7 +1,7 @@
-import { IN_SESSION_STOP_PAIN } from '@/shared/config/movement';
-import type { Intake } from './intake';
+import type { Intake } from '@/entities/profile';
+import { IN_SESSION_STOP_PAIN } from '@/entities/program';
 
-type Report = Pick<Intake, 'completedAt' | 'safety' | 'motionStopped' | 'morningPain'>;
+type Report = Pick<Intake, 'completedAt' | 'safety' | 'morningPain'> & { motionStopped?: boolean };
 
 export function movementPause(intake: Report | null, now = Date.now()) {
   if (!intake || new Date(intake.completedAt).toDateString() !== new Date(now).toDateString()) return null;

@@ -2,13 +2,16 @@ import ArrowDown01Icon from '@hugeicons/core-free-icons/ArrowDown01Icon';
 import ArrowRight02Icon from '@hugeicons/core-free-icons/ArrowRight02Icon';
 import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
+import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { AccessibilityInfo, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeInDown, FadeInRight, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { movementPause, useIntake, useStory } from '@/entities/profile';
+import { useIntake, useStory } from '@/entities/profile';
+import { useGentleDay } from '@/features/gentle-day';
+import { Action, dim, mint, movementPause, out, Sheet } from '@/features/onboarding-offer';
 import { fonts, LEGAL } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
 import { useHoldDark } from '@/shared/lib/theme';
@@ -19,7 +22,6 @@ import type { FirstYearOffer } from '../../model/gift';
 import { STORE_PATIENCE_MS, type StoreStateV3 } from '../../model/store-state';
 import type { PlansStepProps } from '../plans-step';
 import { Gallery } from './gallery';
-import { Action, dim, mint, out, Sheet } from '@/shared/ui/first-light';
 
 const rise = FadeInDown.withInitialValues({ transform: [{ translateY: 14 }] }).duration(410).delay(120).easing(out);
 const enter = FadeInRight.withInitialValues({ transform: [{ translateX: 16 }] }).duration(290).easing(out);
@@ -47,7 +49,7 @@ export function Checkout({
   const redeem = useRef(false);
   const [late, setLate] = useState(false);
   const intake = useIntake();
-  const paused = movementPause(intake) != null;
+  const paused = useGentleDay() || movementPause(intake) != null;
   const first = featuredSession(useStory()?.goals[0], intake?.role);
   const android = Platform.OS === 'android';
   const discount = alternative != null;
@@ -97,6 +99,7 @@ export function Checkout({
 
   return (
     <ReplayMask style={[s.page, { paddingTop: Math.max(top, height < 740 ? 8 : 55) }]}>
+      <Stack.Screen options={{ statusBarStyle: 'light' }} />
       <StatusBar style="light" />
       <Animated.View style={s.full} entering={reduce ? undefined : enter}>
         <View style={s.nav}>

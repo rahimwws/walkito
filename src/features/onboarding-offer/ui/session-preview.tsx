@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { ZoomIn, useReducedMotion } from 'react-native-reanimated';
 import { exerciseById } from '@/entities/program';
+import type { ProtocolPosition, ProtocolStep } from '@/entities/protocols';
 import { exerciseCovers, fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
-import { Action, dim, mint, out, Sheet } from '@/shared/ui/first-light';
-import type { ReliefSession } from './session';
+import { Action, dim, mint, out, Sheet } from './pieces';
 
 const focus = ZoomIn.withInitialValues({ transform: [{ scale: 0.965 }] }).duration(320).easing(out);
 const previewCovers: typeof exerciseCovers = {
@@ -17,7 +17,8 @@ const previewCovers: typeof exerciseCovers = {
   heel_raise_plain: require('@assets/exercise-photos/heel_raise_plain-3.webp'),
 };
 
-export function SessionPreview({ title, steps, position, minutes, onClose }: Pick<ReliefSession, 'steps' | 'position'> & {
+export function SessionPreview({ title, steps, position, minutes, onClose }: {
+  steps: readonly ProtocolStep[]; position: ProtocolPosition | null;
   minutes: number; title: string; onClose: () => void;
 }) {
   const t = useT();

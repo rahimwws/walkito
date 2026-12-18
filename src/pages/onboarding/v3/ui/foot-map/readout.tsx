@@ -1,29 +1,24 @@
 import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
-import Location01Icon from '@hugeicons/core-free-icons/Location01Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 
-import { PAIN_AREA_OF, ZONE_LABEL_KEYS, type LegZone } from '@/entities/leg-zone';
-import { GOAL_LABEL, movementPause, type Intake } from '@/entities/profile';
+import { ZONE_LABEL_KEYS, type LegZone } from '@/entities/leg-zone';
+import { GOAL_LABEL, type Intake } from '@/entities/profile';
 import { fonts } from '@/shared/config';
 import { useT, type Key, type Translate } from '@/shared/lib/i18n';
-import { Action, mint, out, Sheet } from '@/shared/ui/first-light';
-import { sheet, tones } from '@/shared/ui/workout';
+import { Action, dim, mint, movementPause, out, Sheet } from '@/features/onboarding-offer';
 
 import { FootArt, pinFor } from './anatomy';
 
-type Report = { intake: Intake; zones: readonly LegZone[] };
-type Card = Report & { onPress: () => void; home?: boolean; multiple?: boolean };
+type MapIntake = Intake & { toe?: string; bunion?: string; motionStopped?: boolean };
+type Report = { intake: MapIntake; zones: readonly LegZone[] };
+type Card = Report & { onPress: () => void; multiple?: boolean };
 
 const toes: Record<string, Key> = { yes: 'onboarding.toe.yes', little: 'onboarding.toe.little', no: 'onboarding.toe.no' };
 const bunions: Record<string, Key> = {
   no: 'onboarding.bunion.no', yes: 'onboarding.bunion.yes', little: 'onboarding.bunion.little', unsure: 'onboarding.bunion.unsure',
 };
-
-export function intakeZones(intake: Intake, fallback: readonly LegZone[]) {
-  return intake.painZones?.filter((zone): zone is LegZone => Object.prototype.hasOwnProperty.call(PAIN_AREA_OF, zone)) ?? fallback;
-}
 
 function leg(zone: LegZone) {
   return ['achilles', 'calf', 'tibia'].includes(pinFor(zone));
@@ -41,7 +36,7 @@ export function description(t: Translate, zone: LegZone | undefined) {
     : leg(zone) ? 'firstLight.leg' : 'firstLight.foot');
 }
 
-export function pauseReason(t: Translate, intake: Intake) {
+export function pauseReason(t: Translate, intake: MapIntake) {
   switch (movementPause(intake)) {
     case 'stop': return t('firstLight.stopped');
     case 'safety': return t('firstLight.symptom');
@@ -50,26 +45,14 @@ export function pauseReason(t: Translate, intake: Intake) {
   }
 }
 
-export function MapCard({ intake, zones, onPress, home, multiple }: Card) {
+export function MapCard({ intake, zones, onPress, multiple }: Card) {
   const t = useT();
   const reduce = useReducedMotion();
   const area = zones.map((zone) => t(ZONE_LABEL_KEYS[zone])).join(' · ');
   const title = area ? mapLabel(t, { intake, zones }) : t('firstLight.report');
-  if (home) {
-    return (
-      <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.home, pressed && sheet.press]}>
-        <HugeiconsIcon icon={Location01Icon} size={25} color={tones.ink} />
-        <View style={s.flex}>
-          <Text style={sheet.section}>{t('firstLight.map')}</Text>
-          <Text style={sheet.body}>{area || t('firstLight.report')}</Text>
-        </View>
-        <HugeiconsIcon icon={ArrowRight01Icon} size={22} color={tones.ink} />
-      </Pressable>
-    );
-  }
   const upper = zones[0] && ['calf', 'tibia'].includes(pinFor(zones[0]));
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.map, multiple && s.multiple, pressed && sheet.press]}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.map, multiple && s.multiple, dim({ pressed })]}>
       <View style={[s.image, multiple && s.smaller, upper && s.upper]}>
         <FootArt zones={zones} height={multiple ? 112 : 136} small />
       </View>
@@ -108,7 +91,6 @@ export function MapSheet({ intake, zones, goals, onClose }: Report & { goals: re
 const s = StyleSheet.create({
   map: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#242C2C', borderColor: '#3F5250', borderWidth: 1, borderRadius: 18,
     minHeight: 123, overflow: 'hidden', paddingRight: 15, experimental_backgroundImage: 'linear-gradient(110deg, #203632, #242C2C)' },
-  home: { flexDirection: 'row', gap: 14, alignItems: 'center', padding: 18, marginTop: 12, borderRadius: 20, backgroundColor: tones.glass },
   multiple: { minHeight: 99 },
   image: { width: 118, height: 121, overflow: 'hidden', justifyContent: 'center' },
   smaller: { height: 97 },

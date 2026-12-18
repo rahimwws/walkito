@@ -18,10 +18,6 @@ import { kv } from '@/shared/lib/storage';
 export type Intake = {
   /** Where it hurts, as picked. `none` when nothing does. */
   pain: readonly string[];
-  painZones?: readonly string[];
-  toe?: string | null;
-  bunion?: string | null;
-  motionStopped?: boolean;
   /** Which leg is being worked on. */
   side: 'left' | 'right' | 'both' | null;
   sport: string | null;

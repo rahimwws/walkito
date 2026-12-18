@@ -2,7 +2,6 @@ import * as Haptics from 'expo-haptics';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 
 import { ZONE_LABEL_KEYS } from '@/entities/leg-zone';
-import { FootArt } from '@/features/foot-map';
 import { fonts } from '@/shared/config';
 import Animated, { ZoomIn, useReducedMotion } from 'react-native-reanimated';
 import { useT } from '@/shared/lib/i18n';
@@ -14,6 +13,7 @@ import { openingCareOf } from '../../model/opening-care';
 import { listOf } from '../../model/flow';
 import { sideAskKey } from '../../model/pain-block';
 import { V3_QUESTIONS } from '../../model/questions';
+import { FootArt } from '../foot-map';
 import { Action, AnswerRow, Question, easeOut } from '../question';
 import type { V3StepProps } from '../step-props';
 

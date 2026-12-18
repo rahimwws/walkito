@@ -17,7 +17,7 @@ import { CHROME_MAX_FONT_SCALE, fonts, stepsFor } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { REPLAY_MASK } from '@/shared/ui/replay-mask';
 
-import { PilotArt } from './pilot-art';
+import { PilotArt } from '@/features/technique';
 
 type Props = {
   zone: LegZone | null;

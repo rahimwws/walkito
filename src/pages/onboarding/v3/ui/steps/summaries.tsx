@@ -7,25 +7,22 @@ import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, Text, View, S
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ZONE_LABEL_KEYS } from '@/entities/leg-zone';
-import { movementPause } from '@/entities/profile';
 import { IN_SESSION_STOP_PAIN } from '@/entities/program';
-import { PROTOCOLS_BY_ID } from '@/entities/protocols';
-import { description, FootArt, MapCard, mapLabel, MapSheet, pauseReason } from '@/features/foot-map';
-import { reliefFor, sessionOf } from '@/features/relief-session';
-import { SessionPreview } from '@/features/relief-session/preview';
-import { Example } from '@/features/technique';
+import { movementPause, SessionPreview, Sheet } from '@/features/onboarding-offer';
 import { fonts, ROUTINE_STILLS } from '@/shared/config';
 import { useT, type Key } from '@/shared/lib/i18n';
-import { Sheet } from '@/shared/ui/first-light';
 import { ReplayMask } from '@/shared/ui/replay-mask';
 
 import { zonesIn } from '../../../model/pain-areas';
 import { listOf } from '../../model/flow';
+import { freePreview } from '../../model/free-preview';
 import { homeZones } from '../../model/full-intake';
 import { pauseMovement } from '../../model/intake-screens';
 import { outcomeOf } from '../../model/outcome';
+import { description, FootArt, MapCard, mapLabel, MapSheet, pauseReason } from '../foot-map';
 import { Action, aqua, Header, Photograph, Question, sheet, WhiteAction } from '../question';
 import type { V3StepProps } from '../step-props';
+import { Example } from './first-light-example';
 
 export function StartingPointStep(page: V3StepProps) {
   const t = useT();
@@ -107,7 +104,13 @@ export function BuildingStep({ next, answers }: V3StepProps) {
 export function PlanRevealStep(page: V3StepProps) {
   const t = useT();
   const { top, bottom } = useSafeAreaInsets();
-  const { intake, name, story, settings } = outcomeOf(page.answers);
+  const { intake: saved, name, story, settings } = outcomeOf(page.answers);
+  const intake = {
+    ...saved,
+    toe: listOf(page.answers.toe)[0],
+    bunion: listOf(page.answers.bunion)[0],
+    motionStopped: page.answers.motionStopped === 'yes',
+  };
   const [area, select] = useState(0);
   const [open, show] = useState<'map' | 'preview' | null>(null);
   const close = () => show(null);
@@ -117,8 +120,7 @@ export function PlanRevealStep(page: V3StepProps) {
   const multiple = zones.length > 1;
   const first = name.split(/\s+/)[0];
   const title = first && first.length < 9 && !first.includes('@') ? t('firstLight.personal', { name: first }) : t('firstLight.map');
-  const pick = reliefFor({ how: zones.length ? 'aching' : 'first_steps', zones: homeZones(page.answers), seatedOnly: false, gentle: false });
-  const session = !paused && open === 'preview' ? sessionOf(pick, { equipmentMissing: settings.equipmentMissing ?? [], settling: true }) : null;
+  const session = !paused && freePreview(homeZones(page.answers), settings.equipmentMissing);
   return (
     <ReplayMask style={[sheet.fill, { paddingTop: top }]}>
       <Header page={page} />
@@ -149,15 +151,15 @@ export function PlanRevealStep(page: V3StepProps) {
           </View>
         )}
         <View style={sheet.fill} />
-        {!paused && <Pressable style={s.link} accessibilityRole="button" onPress={() => show('preview')}>
+        {session && <Pressable style={s.link} accessibilityRole="button" onPress={() => show('preview')}>
           <Text style={s.preview}>{t('firstLight.preview')}</Text>
           <HugeiconsIcon icon={ArrowRight01Icon} size={18} color={aqua} />
         </Pressable>}
         <WhiteAction label={t('firstLight.explore')} onPress={() => page.next()} disabled={page.busy} />
       </ScrollView>
       {open === 'map' && <MapSheet intake={intake} zones={zones} goals={story.goals} onClose={close} />}
-      {session && <SessionPreview steps={session.steps} position={session.position} minutes={Math.max(1, Math.round(session.seconds / 60))}
-        title={pick.kind === 'protocol' ? t(PROTOCOLS_BY_ID[pick.id].titleKey) : t('relief.card.zonesTitle')} onClose={close} />}
+      {session && open === 'preview' && <SessionPreview steps={session.steps} position={session.position} minutes={session.minutes}
+        title={t(session.titleKey)} onClose={close} />}
     </ReplayMask>
   );
 }

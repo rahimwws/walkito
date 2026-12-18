@@ -313,7 +313,7 @@ function RootLayoutInner() {
                 <Stack.Protected redirectTo={door} guard={!onboarded}>
                   <Stack.Screen
                     name="onboarding"
-                    options={{ headerShown: false, animation: 'fade', gestureEnabled: false, statusBarStyle: 'light' }}
+                    options={{ headerShown: false, animation: 'fade', gestureEnabled: false }}
                   />
                 </Stack.Protected>
 
@@ -342,7 +342,6 @@ function RootLayoutInner() {
                     name="offer"
                     options={{
                       headerShown: false,
-                      statusBarStyle: 'light',
                       // A screen, not a sheet, when it is the gate: a sheet
                       // implies something to go back to.
                       presentation: 'card',

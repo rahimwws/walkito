@@ -1,5 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import * as Notifications from 'expo-notifications';
+import { Stack } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, Keyboard, Linking } from 'react-native';
 
@@ -286,6 +287,7 @@ export function OnboardingV3Page() {
   const progress = progressOf(V3_STEPS, index, answers);
   return (
     <KeyboardAvoidingView behavior="padding" style={sheet.screen}>
+      <Stack.Screen options={{ statusBarStyle: 'light' }} />
       <StatusBar style="light" />
       <V3StepTransition stepKey={step.key} direction={direction} onShown={onShown}>
         <StepView

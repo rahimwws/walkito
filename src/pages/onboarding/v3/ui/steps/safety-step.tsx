@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useT } from '@/shared/lib/i18n';
-import { Action, Sheet } from '@/shared/ui/first-light';
+import { Action, Sheet } from '@/features/onboarding-offer';
 import { listOf } from '../../model/flow';
 import { safetyFeedback } from '../../model/plan-answers';
 import { sheet } from '../question';

@@ -7,11 +7,11 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type ImageSourcePropType
 import Animated, { Easing, FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Contours } from '@/features/foot-map';
 import { fonts, ROUTINE_STILLS } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { ReplayMask } from '@/shared/ui/replay-mask';
 
+import { Contours } from './foot-map';
 import type { V3StepProps } from './step-props';
 
 export const paper = '#1B1C1E';

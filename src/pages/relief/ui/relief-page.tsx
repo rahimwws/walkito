@@ -4,15 +4,14 @@ import LockKeyIcon from '@hugeicons/core-free-icons/LockKeyIcon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ZONE_LABEL_KEYS } from '@/entities/leg-zone';
-import { useIntake, useProfileName, useStory } from '@/entities/profile';
+import { useProfileName } from '@/entities/profile';
 import { exerciseById } from '@/entities/program';
 import { takeDayOneStart, useDayOneStartRequested } from '@/entities/session';
-import { intakeZones, MapCard, MapSheet, pauseReason } from '@/features/foot-map';
 import { fonts, ROUTINE_STILLS } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
@@ -31,11 +30,7 @@ export function ReliefPage() {
   const insets = useSafeAreaInsets();
   const { morningScore } = useLocalSearchParams<{ morningScore?: string }>();
   const requested = useDayOneStartRequested();
-  const { session, zones, how, meta, locked, urgent, advice, start, direction, player } = useReliefSession('home');
-  const intake = useIntake();
-  const story = useStory();
-  const [review, setReview] = useState(false);
-  const reportZones = intake && intakeZones(intake, zones);
+  const { session, zones, how, meta, locked, urgent, start, direction, player } = useReliefSession('home');
   const first = useProfileName().trim().split(/\s+/)[0];
   const hour = new Date().getHours();
   const greeting = first && !first.includes('@') && first.length <= 24
@@ -64,50 +59,46 @@ export function ReliefPage() {
         <Text style={s.title}>{t('tabs.today')}</Text>
         {urgent ? (
           <View style={s.safety}>
-            <Text style={sheet.section}>{t('firstLight.pause')}</Text>
-            {intake && <Text style={sheet.body}>{pauseReason(t, intake)}</Text>}
-            <Text style={sheet.body}>{advice}</Text>
+            <Text style={sheet.section}>{t('restCare.stop')}</Text>
+            <Text style={sheet.body}>{t('safety.resultA')}</Text>
           </View>
         ) : (
-          <View style={s.hero}>
-            <Pressable accessibilityRole="button" onPress={() => open(how)}
-              style={({ pressed }) => [s.heroBody, pressed && sheet.press]}>
-              <MovementCover id={session.steps[0].exerciseId} />
-              <View style={s.copy}>
-                <Text style={s.move}>{exercise}</Text>
-                <Text style={s.meta}>{meta}</Text>
-                {direction && <Text style={s.meta}>{direction}</Text>}
-              </View>
-            </Pressable>
-            <Pressable accessibilityRole="button" onPress={locked ? () => open(how) : start}
-              style={({ pressed }) => [s.start, pressed && sheet.press]}>
-              {locked ? <HugeiconsIcon icon={LockKeyIcon} size={21} color="#FFF" /> :
-                <Text style={s.startText} numberOfLines={1} adjustsFontSizeToFit>{t('quick.start')}</Text>}
-            </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel={t('home.whereItHurts')} accessibilityValue={{ text: spot }}
-              onPress={edit} style={({ pressed }) => [s.location, pressed && sheet.press]}>
-              <View style={s.pin}><HugeiconsIcon icon={Location01Icon} size={19} color="#171719" strokeWidth={2} /></View>
-              <Text style={s.locationText} numberOfLines={1}>{spot}</Text>
-            </Pressable>
-          </View>
-        )}
-        {intake && reportZones && (reportZones.length > 0 || intake.pain.includes('none')) && (
-          <MapCard home intake={intake} zones={reportZones} onPress={() => setReview(true)} />
-        )}
-        {!urgent && (
-          <View style={[s.more, scheme === 'dark' && s.moreDark]}>
-            <Pressable accessibilityRole="button" onPress={more} hitSlop={8} style={({ pressed }) => pressed && sheet.press}>
-              <Text style={s.moreTitle}>{t('relief.home.more')}</Text>
-            </Pressable>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.icons}>
-              {RELIEF_HOWS.map((key) => (
-                <Pressable key={key} accessibilityRole="button" accessibilityLabel={t(`relief.how.${key}`)}
-                  onPress={() => open(key)} style={({ pressed }) => [s.round, pressed && sheet.press]}>
-                  <HugeiconsIcon icon={situationIcon[key]} size={26} strokeWidth={2.2} color={tones.ink} />
-                </Pressable>
-              ))}
-            </ScrollView>
-          </View>
+          <>
+            <View style={s.hero}>
+              <Pressable accessibilityRole="button" onPress={() => open(how)}
+                style={({ pressed }) => [s.heroBody, pressed && sheet.press]}>
+                <MovementCover id={session.steps[0].exerciseId} />
+                <View style={s.copy}>
+                  <Text style={s.move}>{exercise}</Text>
+                  <Text style={s.meta}>{meta}</Text>
+                  {direction && <Text style={s.meta}>{direction}</Text>}
+                </View>
+              </Pressable>
+              <Pressable accessibilityRole="button" onPress={locked ? () => open(how) : start}
+                style={({ pressed }) => [s.start, pressed && sheet.press]}>
+                {locked ? <HugeiconsIcon icon={LockKeyIcon} size={21} color="#FFF" /> :
+                  <Text style={s.startText} numberOfLines={1} adjustsFontSizeToFit>{t('quick.start')}</Text>}
+              </Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel={t('home.whereItHurts')} accessibilityValue={{ text: spot }}
+                onPress={edit} style={({ pressed }) => [s.location, pressed && sheet.press]}>
+                <View style={s.pin}><HugeiconsIcon icon={Location01Icon} size={19} color="#171719" strokeWidth={2} /></View>
+                <Text style={s.locationText} numberOfLines={1}>{spot}</Text>
+              </Pressable>
+            </View>
+            <View style={[s.more, scheme === 'dark' && s.moreDark]}>
+              <Pressable accessibilityRole="button" onPress={more} hitSlop={8} style={({ pressed }) => pressed && sheet.press}>
+                <Text style={s.moreTitle}>{t('relief.home.more')}</Text>
+              </Pressable>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.icons}>
+                {RELIEF_HOWS.map((key) => (
+                  <Pressable key={key} accessibilityRole="button" accessibilityLabel={t(`relief.how.${key}`)}
+                    onPress={() => open(key)} style={({ pressed }) => [s.round, pressed && sheet.press]}>
+                    <HugeiconsIcon icon={situationIcon[key]} size={26} strokeWidth={2.2} color={tones.ink} />
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </View>
+          </>
         )}
         <Text style={s.title}>{t('relief.home.find')}</Text>
         <Pressable accessibilityRole="button" onPress={() => urgent ? edit() : router.push('/relief/where')}
@@ -125,9 +116,6 @@ export function ReliefPage() {
           </Pressable>
         )}
       </ScrollView>
-      {review && focused && intake && reportZones && (
-        <MapSheet intake={intake} zones={reportZones} goals={story?.goals ?? []} onClose={() => setReview(false)} />
-      )}
       {player}
     </ReplayMask>
   );

@@ -33,7 +33,7 @@ export function StretchArt({ width, clock, frame, animate }: {
     <View pointerEvents="none" style={[s.art, { width, height }]}>
       {animate && frame.holding ? (
         <PilotArt id="fascia_stretch" target={null} width={canvasWidth} steps={steps} phase="enter"
-          progress={progress} stretchCueColor="#135D53">{still}</PilotArt>
+          progress={progress}>{still}</PilotArt>
       ) : still}
     </View>
   );

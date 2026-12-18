@@ -4,8 +4,9 @@ import { useEffect, useState } from 'react';
 
 import { askForPlans, browsingLapsed, clearBrowsingLapsed, useEntitled, useLookingAround } from '@/entities/purchase';
 import { routineLocked, type Protocol } from '@/entities/protocols';
-import { getIntake, movementPause } from '@/entities/profile';
-import { gentleDayToday, planSettings, todayDayNumber, useLogsVersion, usePlanVersion } from '@/entities/program';
+import { getIntake } from '@/entities/profile';
+import { gentleDayToday, planSettings, todayDayNumber, todayKey, useLogsVersion, usePlanVersion } from '@/entities/program';
+import { urgentToday } from '@/entities/relief/safety';
 
 /**
  * Whether today's score (6/10 or more) pauses this routine. The flare routine
@@ -14,7 +15,7 @@ import { gentleDayToday, planSettings, todayDayNumber, useLogsVersion, usePlanVe
  */
 function pausedToday(protocol: Protocol | null): boolean {
   const intake = getIntake();
-  if (movementPause(intake)) return true;
+  if (urgentToday(intake?.safety, intake == null ? null : todayKey(intake.completedAt), todayKey())) return true;
   if (protocol?.position === 'standing' && planSettings().seatedStart && todayDayNumber() <= 7) return true;
   return protocol != null && protocol.id !== 'flare' && gentleDayToday(Date.now(), intake);
 }

@@ -3,10 +3,10 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { toggleZone, type LegZone } from '@/entities/leg-zone';
-import { AreaPicker } from '@/features/foot-map';
 import { useT } from '@/shared/lib/i18n';
 
 import { openingCareOf } from '../../model/opening-care';
+import { AreaPicker } from '../foot-map';
 import { Action, Question, sheet } from '../question';
 import type { V3StepProps } from '../step-props';
 

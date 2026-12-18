@@ -15,7 +15,7 @@ export function ReliefHowPage() {
   const t = useT();
   const router = useRouter();
   const { bottom } = useSafeAreaInsets();
-  const { choices, urgent, advice } = useReliefSession('home');
+  const { choices, urgent } = useReliefSession('home');
   return (
     <ReplayMask style={s.screen}>
       <View style={sheet.nav}>
@@ -29,7 +29,7 @@ export function ReliefHowPage() {
       </View>
       <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.content, { paddingBottom: bottom + 36 }]}>
         <Text style={sheet.section}>{t(urgent ? 'restCare.stop' : 'relief.how.title')}</Text>
-        <Text style={s.intro}>{urgent ? advice : t('relief.how.subtitle')}</Text>
+        <Text style={s.intro}>{t(urgent ? 'safety.resultA' : 'relief.how.subtitle')}</Text>
         {!urgent && (
           <View style={sheet.grid}>
             {choices.map(({ key, session }) => (

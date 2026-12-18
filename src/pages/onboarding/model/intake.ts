@@ -19,7 +19,7 @@ import {
   safetyPlan,
   sportFor,
 } from './journey';
-import { painAreasFor, zonesIn } from './pain-areas';
+import { painAreasFor } from './pain-areas';
 import { PLANS, recommendedIndex } from './plans';
 
 type Answers = Readonly<Record<string, unknown>>;
@@ -55,10 +55,6 @@ export function intakeFrom(
     // here so `focusFor` and everything reading the saved intake see "heel",
     // "calf", never "soleus" or "tib_ant".
     pain: painAreasFor(answers.pain),
-    painZones: zonesIn(answers.pain),
-    toe: first(answers, 'toe'),
-    bunion: first(answers, 'bunion'),
-    motionStopped: answers.motionStopped === 'yes',
     side: side === 'left' || side === 'right' || side === 'both' ? side : null,
     sport: sportFor(answers),
     runner: first(answers, 'runner'),

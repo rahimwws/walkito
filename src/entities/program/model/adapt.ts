@@ -13,7 +13,6 @@
  * quit.
  */
 
-import { IN_SESSION_STOP_PAIN } from '@/shared/config/movement';
 import { BASELINE_DAY, type Block } from './blocks';
 import { planFor, withFocus, type Focus } from './catalogue';
 import { MINUTES_BY_KIND, firstDayOfKind, type DayKind } from './day-templates';
@@ -304,7 +303,7 @@ export function nextOffset(
  * — and it ends *complete*. The work stops, but the day is not taken away from
  * them, and tomorrow starts one step back rather than one step down.
  */
-export { IN_SESSION_STOP_PAIN };
+export const IN_SESSION_STOP_PAIN = 6;
 
 export type InSessionOutcome = {
   stop: boolean;
