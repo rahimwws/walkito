@@ -29,6 +29,7 @@ type Request = {
   registered: boolean;
   phase: Phase;
   phaseProgress: number;
+  stretchCueColor?: string;
   master: SkImage;
   stance: SkImage | null;
   net: ReturnType<typeof topology>;
@@ -41,7 +42,7 @@ export function draw(canvas: SkCanvas, r: Request) {
   if (!side || !state || !r.registered || r.net.id !== r.id) return false;
   if (r.master.width() !== 1080 || r.master.height() !== (r.id === 'fascia_stretch' ? 810 : 1140)) return false;
   if (r.id === 'heel_raise_plain' && (r.stance?.width() !== 2688 || r.stance.height() !== 2016)) return false;
-  const scene = pose(r.id, r.net, state.amount, state.direction);
+  const scene = pose(r.id, r.net, state.amount, state.direction, r.stretchCueColor);
   canvas.save();
   if (side.mirror) {
     canvas.translate(1080, 0);

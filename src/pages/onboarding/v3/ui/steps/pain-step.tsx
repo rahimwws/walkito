@@ -1,66 +1,47 @@
 import * as Haptics from 'expo-haptics';
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { MAX_ZONES, ZONE_LABEL_KEYS, toggleZone, type LegZone } from '@/entities/leg-zone';
-import { fonts } from '@/shared/config';
+import { toggleZone, type LegZone } from '@/entities/leg-zone';
+import { AreaPicker } from '@/features/foot-map';
 import { useT } from '@/shared/lib/i18n';
-import { LEG_BOX, landmarkAt, V3Leg, type LegLandmarkKey } from '@/shared/ui/v3/drawings';
 
 import { openingCareOf } from '../../model/opening-care';
-import { PAIN_SPOTS } from '../../model/pain-block';
-import { Action, aqua, Link, paper, Question } from '../question';
+import { Action, Question, sheet } from '../question';
 import type { V3StepProps } from '../step-props';
 
 export function PainStep(page: V3StepProps) {
   const t = useT();
   const [full, setFull] = useState(false);
   const { zones } = openingCareOf(page.answers);
-  const { width } = useWindowDimensions();
-  const figure = Math.min(width - 52, LEG_BOX.width);
+  useEffect(() => {
+    if (!full) return;
+    const timer = setTimeout(() => setFull(false), 2500);
+    return () => clearTimeout(timer);
+  }, [full]);
   const toggle = (zone: LegZone) => {
     const updated = toggleZone(zones, zone);
     setFull(updated == null);
-    if (updated == null) return;
+    if (!updated) return;
     void Haptics.selectionAsync();
     page.setAnswer([...updated], 'pain');
   };
   return (
-    <Question
-      page={page}
-      title={t('v3.pain.ask')}
-      subtitle={t(full ? 'v3.pain.full' : 'v3.pain.hint', { count: MAX_ZONES })}
-      trailing={<Link label={t('v3.pain.none')} onPress={() => page.next({ pain: ['none'] })} />}
-      footer={<Action label={t('v3.chrome.next')} disabled={!zones.length} onPress={() => page.next()} />}>
-      <View style={[s.leg, { width: figure }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <V3Leg width={figure} />
-        {PAIN_SPOTS.map((zone) => {
-          const at = landmarkAt(zone as LegLandmarkKey, figure);
-          return <Pressable key={zone} onPress={() => toggle(zone)} hitSlop={8}
-            style={[s.spot, { left: at.x - 11, top: at.y - 11 }, zones.includes(zone) && s.selected]} />;
-        })}
-      </View>
-      <View style={s.choices}>
-        {PAIN_SPOTS.map((zone) => {
-          const picked = zones.includes(zone);
-          return (
-            <Pressable key={zone} accessibilityRole="checkbox" accessibilityState={{ checked: picked }} onPress={() => toggle(zone)}
-              style={[s.chip, picked && s.selected]}>
-              <Text style={[s.text, picked && s.ink]}>{t(ZONE_LABEL_KEYS[zone])}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
+    <Question page={page} title={t('v3.pain.ask')} subtitle={t('firstLight.spots')} contentStyle={s.map}
+      footer={<>
+        <Pressable accessibilityRole="button" style={s.none} onPress={() => page.next({ pain: ['none'] })}>
+          <Text style={sheet.copy}>{t('v3.pain.none')}</Text>
+        </Pressable>
+        <Action label={t('v3.chrome.next')} disabled={!zones.length} onPress={() => page.next()} />
+      </>}>
+      <AreaPicker selected={zones} onPick={toggle} />
+      {full && <Text accessibilityRole="alert" accessibilityLiveRegion="assertive" style={[sheet.copy, s.toast]}>{t('firstLight.full')}</Text>}
     </Question>
   );
 }
 
 const s = StyleSheet.create({
-  leg: { alignSelf: 'center' },
-  spot: { position: 'absolute', borderWidth: 2, borderColor: '#FFF', width: 22, height: 22, borderRadius: 12, backgroundColor: paper },
-  choices: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginVertical: 16 },
-  chip: { minHeight: 44, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 16, borderRadius: 26, backgroundColor: '#FFFFFF13' },
-  selected: { backgroundColor: aqua, borderColor: paper },
-  text: { ...fonts.medium(17), color: '#FFF' },
-  ink: { color: paper },
+  map: { marginHorizontal: -16, marginTop: 6 },
+  none: { flex: 1, minHeight: 44, justifyContent: 'center' },
+  toast: { position: 'absolute', top: 0, left: 8, right: 8, padding: 16, backgroundColor: '#FCFCFA', color: '#1B1C1E', borderRadius: 16, overflow: 'hidden' },
 });

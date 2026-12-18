@@ -20,6 +20,7 @@ import { planSettings, usualStartMinute } from '@/entities/program';
 import {
   OFFERINGS,
   PACKAGES,
+  PRODUCTS,
   firstCharge,
   firstChargeSavingPercent,
   markFreeStart,
@@ -45,6 +46,7 @@ import { useOnboardingArm } from '@/shared/lib/onboarding-arm';
 import { useHoldDark } from '@/shared/lib/theme';
 import { recordAppEvent } from '@/shared/lib/supabase';
 
+import { checkoutPlans } from '../model/checkout';
 import { firstYearOffer, type FirstYearOffer } from '../model/gift';
 import { giftSeen, markGiftSeen } from '../model/gift-store';
 import { headV3 } from '../model/head-v3';
@@ -55,6 +57,7 @@ import { storeStateOf } from '../model/store-state';
 import { paywallVariant } from '../model/variant';
 import { CancelQuestion, takeCancelQuestion, type CancelReason } from './cancel-question';
 import { FirstYearDawn } from './dawn/first-year-dawn';
+import { Checkout } from './first-light/checkout';
 import { FirstSession } from './first-session';
 import { PersonalPlan } from './dawn/personal-plan';
 import { PlansStepDawn } from './dawn/plans-step-dawn';
@@ -107,7 +110,7 @@ export function OfferPage() {
         </Animated.View>
       ) : (
         <Animated.View key="plans" exiting={STEP_OUT} style={StyleSheet.absoluteFill}>
-          <Paywall />
+          <Paywall onboarding={v3 && !comeback} />
         </Animated.View>
       )}
     </View>
@@ -132,11 +135,14 @@ export function PaywallWall({ onClose, afterDayOne = false }: { onClose: () => v
 }
 
 
-function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolean; onClose?: () => void; afterDayOne?: boolean }) {
+function Paywall({ wall = false, onClose, afterDayOne = false, onboarding = false }: {
+  wall?: boolean; onClose?: () => void; afterDayOne?: boolean; onboarding?: boolean;
+}) {
   const router = useRouter();
   const t = useT();
   const reminder = useRenewalAlert();
-  const [details, setDetails] = useState(false);
+  const [firstLight] = useState(onboarding);
+  const [details, setDetails] = useState(firstLight);
   const [alternative, setAlternative] = useState<FirstYearOffer | null>(null);
   const pendingPurchase = useRef(false);
   const [, refreshDate] = useState(0);
@@ -176,6 +182,9 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
     ? appleLineup(boosted)
     : lineupFor(paywallVariant(), { comeback: boosted, trialAudience }));
   const offeringId = OFFERINGS[lineup.offering];
+  const plansFor = (stock: Shelves) => firstLight
+    ? checkoutPlans(stock, lineup, Platform.OS === 'ios' ? PRODUCTS : undefined)
+    : plansOf(stock, lineup);
   /** Where this view opened, for analytics: settled as it opens. */
   const [placement] = useState<PaywallPlacement>(() =>
     !wall ? 'onboarding' : plansAskedFrom() === 'week' ? 'week' : afterDayOne ? 'after_day1' : 'locked',
@@ -280,7 +289,7 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
       const [standard, trial, offer] = await Promise.all([purchases.offering(OFFERINGS.standard), read('trial'), offerShelf]);
       if (request.current !== id) return;
       const next = { standard, trial, offer };
-      const stocked = plansOf(next, lineup);
+      const stocked = plansFor(next);
       const shown = shownKinds(lineup, stocked, true);
       active.current = null;
       setTier((previous) => shown.includes(previous) ? previous : firstChoice(lineup, shown));
@@ -317,7 +326,7 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
     return () => subscription.remove();
   }, [loaded]);
 
-  const plans = plansOf(shelves, lineup);
+  const plans = plansFor(shelves);
   const kinds = shownKinds(lineup, plans, loaded);
   const week = freeDaysOf(tier, plans[tier]) === 7;
   const step = useRef<1 | 2 | null>(null);
@@ -342,13 +351,13 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
   };
 
   useEffect(() => {
-    if (wall || !details || alternative) return;
+    if (wall || firstLight || !details || alternative) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       back();
       return true;
     });
     return () => sub.remove();
-  }, [wall, details, back, alternative]);
+  }, [wall, firstLight, details, back, alternative]);
 
   /**
    * The win-back's promise: the comeback annual's first year against the
@@ -650,7 +659,7 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
     skipPaywall();
   };
 
-  if (alternative) {
+  if (alternative && !firstLight) {
     return (
       <FirstYearDawn
         offer={alternative}
@@ -734,6 +743,38 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
     missing: loaded && plans[kind] == null,
   }));
 
+  const onRedeemCode = purchases.canRedeemCode
+    ? () => void submit(async () => {
+        Haptics.selectionAsync();
+        track('paywall_code_opened');
+        await purchases.redeemCode().catch(() => setNotice(t('offer.storeUnreachable')));
+      })
+    : undefined;
+
+  if (firstLight) {
+    return (
+      <>
+        <Checkout
+          key={alternative ? 'discount' : 'checkout'}
+          now={now}
+          rows={rows}
+          selected={tier}
+          alternative={alternative}
+          busy={busy || reminder.busy}
+          notice={notice}
+          storeState={storeState}
+          onSelect={select}
+          onBuy={() => void submit(start)}
+          onRetry={() => void submit(retry)}
+          onRestore={() => void submit(restore)}
+          onRedeemCode={onRedeemCode}
+          onSkip={skip}
+        />
+        <CancelQuestion visible={asking != null} onAnswer={answered} />
+      </>
+    );
+  }
+
   return (
     <PlansStepDawn
       onBack={back}
@@ -754,15 +795,7 @@ function Paywall({ wall = false, onClose, afterDayOne = false }: { wall?: boolea
       storeState={storeState}
       onRestore={() => void submit(restore)}
       // Apple's own offer-code sheet, never a field of ours (Guideline 3.1.1).
-      onRedeemCode={
-        purchases.canRedeemCode
-          ? () => void submit(async () => {
-              Haptics.selectionAsync();
-              track('paywall_code_opened');
-              await purchases.redeemCode().catch(() => setNotice(t('offer.storeUnreachable')));
-            })
-          : undefined
-      }
+      onRedeemCode={onRedeemCode}
       onSkip={skip}>
       <CancelQuestion visible={asking != null} onAnswer={answered} inModal={wall} />
     </PlansStepDawn>

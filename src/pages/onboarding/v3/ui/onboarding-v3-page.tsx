@@ -28,7 +28,7 @@ import {
   type V3Step,
   type V3TrackedAnswer,
 } from '../model/steps';
-import { sheet } from './question';
+import { ProgressHeader, sheet } from './question';
 import type { V3StepProps } from './step-props';
 import { V3_STEP_VIEWS } from './registry';
 
@@ -302,6 +302,10 @@ export function OnboardingV3Page() {
           position={{ at: progress.at, of: progress.of }}
         />
       </V3StepTransition>
+      {!['welcome', 'first-move'].includes(shownKey) && (
+        <ProgressHeader at={Math.max(1, progress.at - 1)} of={progress.of - 1} back={back}
+          disabled={busy || step.noBack === true || shownKey !== step.key} />
+      )}
     </KeyboardAvoidingView>
   );
 }
@@ -309,5 +313,5 @@ export function OnboardingV3Page() {
 function StepView(props: V3StepProps) {
   const View = V3_STEP_VIEWS[props.step.key];
   const motion = useV3StepMotion();
-  return <Animated.View style={[sheet.fill, motion]}><View {...props} /></Animated.View>;
+  return <Animated.View style={[sheet.fill, props.step.key !== 'building' && motion]}><View {...props} /></Animated.View>;
 }

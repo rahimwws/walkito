@@ -28,7 +28,7 @@ export function ReliefSessionPage() {
   const router = useRouter();
   const { top, bottom } = useSafeAreaInsets();
   const params = useLocalSearchParams<{ how?: string }>();
-  const { session, zones, direction, start, locked, urgent, meta, player } = useReliefSession('card', params.how);
+  const { session, zones, direction, start, locked, urgent, advice, meta, player } = useReliefSession('card', params.how);
   const [overview, setOverview] = useState(false);
   const spot = zones.map((zone) => t(ZONE_LABEL_KEYS[zone])).join(', ') || t('relief.home.pick');
   const firstId = session.steps[0].exerciseId;
@@ -51,7 +51,7 @@ export function ReliefSessionPage() {
         </View>
         <View style={s.space} />
         {urgent ? (
-          <View style={s.summary}><Text style={s.white}>{t('safety.resultA')}</Text></View>
+          <View style={s.summary}><Text style={s.white}>{advice}</Text></View>
         ) : (
           <>
             {isPilot(firstId) && (

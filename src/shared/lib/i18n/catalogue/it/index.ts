@@ -52,6 +52,8 @@ import { morningCare } from './morningCare';
 import { careWeek } from './careWeek';
 import { gentleCare } from './gentleCare';
 import { restCare } from './restCare';
+import { firstLight } from './firstLight';
+import { exampleLight } from './exampleLight';
 import { tomorrowCare } from './tomorrowCare';
 
 /**
@@ -115,5 +117,7 @@ export const it: CatalogueFor<'it'> = {
   ...careWeek,
   ...gentleCare,
   ...restCare,
+  ...firstLight,
+  ...exampleLight,
   ...tomorrowCare,
 };

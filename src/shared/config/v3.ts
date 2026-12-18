@@ -274,8 +274,8 @@ export const v3Motion = {
     select: 160,
     /** One question leaving, the next arriving, and how far they slide. */
     stepExit: 130,
-    stepEnter: 240,
-    stepSlide: 28,
+    stepEnter: 290,
+    stepSlide: 16,
     /** The same change under Reduce Motion: a plain fade, out and then in. */
     stepFade: 120,
     progress: 420,

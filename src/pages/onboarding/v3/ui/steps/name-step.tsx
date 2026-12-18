@@ -1,12 +1,13 @@
 import { useEffect, useRef, type ComponentRef } from 'react';
-import { Keyboard, StyleSheet, TextInput, View } from 'react-native';
+import { Keyboard, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 
 import { keptName, typedName } from '../../model/name';
-import { Photo, WhiteAction } from '../question';
+import { aqua, WhiteAction } from '../question';
 import type { V3StepProps } from '../step-props';
+import { PreferencePhoto } from './preference-photo';
 
 export function NameStep(page: V3StepProps) {
   const t = useT();
@@ -22,10 +23,8 @@ export function NameStep(page: V3StepProps) {
     page.next({ name });
   };
   return (
-    <Photo
-      page={page}
-      title={t('v3.name.ask')}
-      footer={<WhiteAction label={t(name ? 'v3.chrome.next' : 'v3.name.ctaSkip')} onPress={done} />}>
+    <PreferencePhoto page={page}>
+      <Text accessibilityRole="header" style={s.title}>{t('v3.name.ask')}</Text>
       <View style={s.field}>
         <TextInput
           ref={input}
@@ -34,8 +33,8 @@ export function NameStep(page: V3StepProps) {
           onSubmitEditing={done}
           accessibilityLabel={t('v3.name.placeholder')}
           placeholder={t('v3.name.placeholder')}
-          placeholderTextColor="#C5C5C8"
-          selectionColor="#87EFEC"
+          placeholderTextColor="#ECECECA3"
+          selectionColor={aqua}
           autoCapitalize="words"
           autoCorrect={false}
           autoComplete="given-name"
@@ -46,11 +45,17 @@ export function NameStep(page: V3StepProps) {
           style={s.input}
         />
       </View>
-    </Photo>
+      <Text style={s.hint}>{t('planHabit.mapName')}</Text>
+      <View style={s.spacer} />
+      <WhiteAction label={t(name ? 'v3.name.cta' : 'v3.name.ctaSkip')} onPress={done} disabled={page.busy} />
+    </PreferencePhoto>
   );
 }
 
 const s = StyleSheet.create({
-  field: { backgroundColor: '#FFFFFF20', borderRadius: 28, paddingHorizontal: 24 },
-  input: { ...fonts.regular(18), color: '#FFF', minHeight: 52, paddingVertical: 10 },
+  title: { ...fonts.display(33, -1.9), lineHeight: 36, color: '#FFF', textAlign: 'center' },
+  field: { backgroundColor: '#FFFFFF19', borderRadius: 50, paddingHorizontal: 22, marginTop: 36, marginBottom: 24 },
+  input: { ...fonts.regular(17, -0.42), color: '#FFF', minHeight: 58, paddingVertical: 10 },
+  hint: { ...fonts.regular(17, -0.42), lineHeight: 24, color: '#B9BBBD', textAlign: 'center' },
+  spacer: { height: 78, minHeight: 24, flexShrink: 1 },
 });

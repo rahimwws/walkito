@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
-import { useIntake } from '@/entities/profile';
+import { movementPause, useIntake } from '@/entities/profile';
 import { gentleDayToday, planSettings, todayDayNumber, todayKey, useLogsVersion, usePlanVersion } from '@/entities/program';
 import { PROTOCOLS_BY_ID } from '@/entities/protocols';
 import { askForPlans, browsingLapsed, clearBrowsingLapsed, finishFreeStart, useEntitled, useLookingAround } from '@/entities/purchase';
@@ -29,7 +29,9 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
   const intake = useIntake();
   usePlanVersion();
   useLogsVersion();
-  const urgent = urgentToday(intake?.safety, intake == null ? null : todayKey(intake.completedAt), todayKey());
+  const urgent = movementPause(intake) != null;
+  const emergency = urgentToday(intake?.safety, intake ? todayKey(intake.completedAt) : null, todayKey());
+  const advice = t(emergency ? 'safety.resultA' : 'firstLight.advice');
   const settling = todayDayNumber() <= 7;
   const seatedOnly = seatedOnlyFor(intake?.safety) || (planSettings().seatedStart === true && settling);
   const gentle = gentleDayToday(Date.now(), intake);
@@ -120,5 +122,5 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
       {routine != null && <RoutinePlayer routine={routine} onClose={() => setRoutine(null)} onFinished={finished} />}
     </>
   );
-  return { session, zones, how, meta, direction, choices, choice, choose, start, urgent, locked, firstDone, finished, player };
+  return { session, zones, how, meta, direction, choices, choice, choose, start, urgent, advice, locked, firstDone, finished, player };
 }

@@ -9,7 +9,8 @@ import { NameStep } from './steps/name-step';
 import { PainStep } from './steps/pain-step';
 import { NotifyStep, PlanDaysStep, WakeStep } from './steps/preferences';
 import { SafetyStep } from './steps/safety-step';
-import { BuildingStep, PlanRevealStep, ProofResearchStep, RewardStep, StartingPointStep } from './steps/summaries';
+import { BuildingStep, PlanRevealStep, ProofResearchStep, StartingPointStep } from './steps/summaries';
+import { RewardStep } from './steps/reward-step';
 import { WelcomeStep } from './steps/welcome-step';
 
 export const V3_STEP_VIEWS: Readonly<Record<V3StepKey, ComponentType<V3StepProps>>> = {

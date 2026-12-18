@@ -75,7 +75,7 @@ export function V3StepTransition({ stepKey, direction, onShown, children }: V3St
       side.value = from;
       settled.value = withTiming(1, {
         duration: reduceMotion ? v3Motion.timing.stepFade : v3Motion.timing.stepEnter,
-        easing: Easing.bezier(...v3Motion.easing.settle),
+        easing: Easing.bezier(0.23, 1, 0.32, 1),
         reduceMotion: ReduceMotion.Never,
       });
     },

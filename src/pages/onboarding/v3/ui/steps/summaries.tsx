@@ -1,136 +1,188 @@
-import { useEffect, useRef, type ReactNode } from 'react';
-import { ActivityIndicator, Alert, Image, Linking, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
+import ArrowUpRight01Icon from '@hugeicons/core-free-icons/ArrowUpRight01Icon';
+import Shield01Icon from '@hugeicons/core-free-icons/Shield01Icon';
+import { HugeiconsIcon } from '@hugeicons/react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, Text, View, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { todayKey } from '@/entities/program';
+import { ZONE_LABEL_KEYS } from '@/entities/leg-zone';
+import { movementPause } from '@/entities/profile';
+import { IN_SESSION_STOP_PAIN } from '@/entities/program';
+import { PROTOCOLS_BY_ID } from '@/entities/protocols';
+import { description, FootArt, MapCard, mapLabel, MapSheet, pauseReason } from '@/features/foot-map';
+import { reliefFor, sessionOf } from '@/features/relief-session';
+import { SessionPreview } from '@/features/relief-session/preview';
+import { Example } from '@/features/technique';
 import { fonts, ROUTINE_STILLS } from '@/shared/config';
-import { useT } from '@/shared/lib/i18n';
+import { useT, type Key } from '@/shared/lib/i18n';
+import { Sheet } from '@/shared/ui/first-light';
 import { ReplayMask } from '@/shared/ui/replay-mask';
-import { MovementCover } from '@/shared/ui/workout';
 
-import { BUILD_MS } from '../../model/building';
-import { openingCareOf } from '../../model/opening-care';
-import { placeKey } from '../../model/pain-block';
-import { PLAN_NAME_KEYS, revealOf } from '../../model/reveal';
-import { sampleResult } from '../../model/sample-care';
-import { aqua, Header, Link, paper, Photo, sheet, WhiteAction } from '../question';
+import { zonesIn } from '../../../model/pain-areas';
+import { listOf } from '../../model/flow';
+import { homeZones } from '../../model/full-intake';
+import { pauseMovement } from '../../model/intake-screens';
+import { outcomeOf } from '../../model/outcome';
+import { Action, aqua, Header, Photograph, Question, sheet, WhiteAction } from '../question';
 import type { V3StepProps } from '../step-props';
-import { yourPlan } from './your-plan';
-
-type ResultProps = {
-  page: V3StepProps;
-  heading: string;
-  image: ReactNode;
-  eyebrow: string;
-  title: string;
-  children: ReactNode;
-  action: string;
-  onPress?: () => void;
-  secondary?: ReactNode;
-};
-
-export function Result({ page, heading, image, eyebrow, title, children, action, onPress, secondary }: ResultProps) {
-  const { top, bottom } = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
-  return (
-    <ReplayMask style={[sheet.fill, { paddingTop: top }]}>
-      <Header page={page} title={heading} />
-      <ScrollView contentContainerStyle={s.content}>
-        <View style={[s.image, { height: Math.max(260, height * 0.47) }]}>{image}</View>
-        <View style={[s.card, { marginTop: -height * 0.14 }]}>
-          <Text style={s.eyebrow}>{eyebrow}</Text>
-          <Text accessibilityRole="header" style={s.title}>{title}</Text>
-          {children}
-        </View>
-      </ScrollView>
-      <View style={[s.actions, { paddingBottom: bottom + 10 }]}>
-        <WhiteAction label={action} onPress={onPress ?? (() => page.next())} disabled={page.busy} />
-        {secondary}
-      </View>
-    </ReplayMask>
-  );
-}
 
 export function StartingPointStep(page: V3StepProps) {
   const t = useT();
-  const place = placeKey(page.answers);
-  const { score } = openingCareOf(page.answers);
+  const { intake } = outcomeOf(page.answers);
+  const zones = zonesIn(page.answers.pain);
+  const score = intake.morningPain;
   return (
-    <Result page={page} heading={t('v3.start.title').replace(/[\[\]]/g, '')}
-      image={<Image source={ROUTINE_STILLS.first_steps} style={s.cover} accessible={false} />}
-      eyebrow={t('v3.card.where')} title={place ? t(place) : t('v3.card.noPain')} action={t('v3.chrome.next')}>
-      {score != null && <Text style={sheet.copy}>{t('v3.morning.a11y', { score })}</Text>}
-      {score != null && <Text style={s.detail}>{t('yourPlanCare.review')}</Text>}
-    </Result>
+    <Question page={page} display title={t('firstLight.map')} subtitle={mapLabel(t, { intake, zones })}
+      contentStyle={s.inside} footer={<Action label={t('v3.chrome.next')} onPress={() => page.next()} />}>
+      <FootArt height={343} zones={zones} />
+      <View style={s.spread}>
+        <Text style={s.header}>{t(zones.length ? 'firstLight.morning' : 'firstLight.start')}</Text>
+        {!!zones.length && score != null && <Text style={s.score}>{score}/10</Text>}
+      </View>
+      <Text style={sheet.hint}>{score != null && score >= IN_SESSION_STOP_PAIN ? t('firstLight.check') : description(t, zones[0])}</Text>
+    </Question>
   );
 }
+
+const proof: Record<string, Key> = {
+  insoles: 'firstLight.insoles', stretching: 'firstLight.stretching', shoes: 'firstLight.shoes',
+  rest: 'firstLight.rest', physio: 'firstLight.physio',
+};
 
 export function ProofResearchStep(page: V3StepProps) {
   const t = useT();
+  const [study, setStudy] = useState(false);
+  const paused = pauseMovement(page.answers) || page.answers.motionStopped === 'yes';
+  const first = listOf(page.answers.tried)[0];
   const open = () => void Linking.openURL('https://pubmed.ncbi.nlm.nih.gov/25145882/').catch(() => Alert.alert(t('planAnswers.unavailable')));
   return (
-    <Result page={page} heading={t('planAnswers.why').replace(/[\[\]]/g, '')}
-      image={<MovementCover id="heel_raise_towel" full />}
-      eyebrow={t('v3.proof.source')} title={t('v3.intake.proofOther')} action={t('v3.proof.cta')}
-      secondary={<Link label={t('planAnswers.source')} onPress={open} />}>
-      <Text style={s.detail}>{t('planAnswers.study')}</Text>
-    </Result>
+    <Question page={page} display title={t(paused ? 'firstLight.first' : 'firstLight.strength')} contentStyle={s.research}
+      leading={<>
+        <View style={s.hero}>
+          <Photograph source={paused ? ROUTINE_STILLS.flare : require('@assets/exercise-photos/heel_raise_plain-3.webp')} zoomMs={2800} />
+          <View style={s.fade} />
+        </View>
+        <Text style={s.eyebrow}>{t('firstLight.research')}</Text>
+      </>}
+      footer={<>
+        <Pressable style={[s.link, { marginRight: 'auto' }]} accessibilityRole="button" onPress={() => setStudy(true)}>
+          <Text style={s.anchor}>{t('firstLight.study')}</Text>
+          <HugeiconsIcon icon={ArrowUpRight01Icon} size={18} color="#FFF" />
+        </Pressable>
+        <Action label={t('firstLight.continue')} onPress={() => page.next()} />
+      </>}>
+      <Text style={sheet.copy}>{t(paused ? 'firstLight.noExercise' : proof[first] ?? 'firstLight.small')}</Text>
+      <Text style={s.researchNote}>{t('firstLight.evidence')}</Text>
+      {study && (
+        <Sheet title={t('firstLight.why')} onClose={() => setStudy(false)}>
+          <Text style={sheet.hint}>{t('firstLight.citation')}</Text>
+          <Pressable style={[s.link, { marginVertical: 10 }]} accessibilityRole="link" onPress={open}>
+            <Text style={s.anchor}>{t('firstLight.website')}</Text>
+            <HugeiconsIcon icon={ArrowUpRight01Icon} size={18} color="#FFF" />
+          </Pressable>
+          <WhiteAction label={t('common.done')} onPress={() => setStudy(false)} />
+        </Sheet>
+      )}
+    </Question>
   );
 }
 
-export function RewardStep(page: V3StepProps) {
+export function BuildingStep({ next, answers }: V3StepProps) {
   const t = useT();
-  const result = sampleResult(page.answers);
-  const title = result === 'done' ? t('v3.reward.title') : result === 'skipped' ? t('v3.reward.titleChecks') : t(`sampleCare.${result}.title`);
-  return (
-    <Photo page={page} title={title.replace(/[\[\]]/g, '')}
-      subtitle={result === 'done' ? undefined : t(`sampleCare.${result}.body`)}
-      footer={<WhiteAction label={t('v3.reward.cta')} onPress={() => page.next()} />} />
-  );
-}
-
-export function BuildingStep({ next }: V3StepProps) {
-  const t = useT();
-  const advance = useRef(next);
-  advance.current = next;
+  const zone = zonesIn(answers.pain)[0];
   useEffect(() => {
-    const timer = setTimeout(() => advance.current(), BUILD_MS);
-    return () => clearTimeout(timer);
-  }, []);
+    const frame = requestAnimationFrame(() => next());
+    return () => cancelAnimationFrame(frame);
+  }, [next]);
   return (
-    <View style={s.loading}>
+    <ReplayMask style={s.loading}>
       <ActivityIndicator size="large" color={aqua} />
-      <Text style={s.title}>{t('v3.building.title')}</Text>
-    </View>
+      <Text style={s.header}>{t('firstLight.finishing')}</Text>
+      <Text style={sheet.hint}>{zone ? t(ZONE_LABEL_KEYS[zone]) : t('firstLight.none')}</Text>
+    </ReplayMask>
   );
 }
 
 export function PlanRevealStep(page: V3StepProps) {
   const t = useT();
-  const plan = yourPlan(page.answers, todayKey());
-  const reveal = revealOf(page.answers);
-  const rhythm = t('v3.card.rhythmValue', {
-    days: t('v3.reveal.statDays', { count: reveal.days }).replace(/[\[\]]/g, ''),
-    minutes: t('v3.reveal.statMinutes', { count: reveal.minutes }).replace(/[\[\]]/g, ''),
-  });
+  const { top, bottom } = useSafeAreaInsets();
+  const { intake, name, story, settings } = outcomeOf(page.answers);
+  const [area, select] = useState(0);
+  const [open, show] = useState<'map' | 'preview' | null>(null);
+  const close = () => show(null);
+  const zones = zonesIn(page.answers.pain);
+  const zone = zones[area];
+  const paused = movementPause(intake);
+  const multiple = zones.length > 1;
+  const first = name.split(/\s+/)[0];
+  const title = first && first.length < 9 && !first.includes('@') ? t('firstLight.personal', { name: first }) : t('firstLight.map');
+  const pick = reliefFor({ how: zones.length ? 'aching' : 'first_steps', zones: homeZones(page.answers), seatedOnly: false, gentle: false });
+  const session = !paused && open === 'preview' ? sessionOf(pick, { equipmentMissing: settings.equipmentMissing ?? [], settling: true }) : null;
   return (
-    <Result page={page} heading={t('v3.reveal.eyebrow')} image={<Image source={ROUTINE_STILLS.at_work} style={s.cover} accessible={false} />}
-      eyebrow={t('v3.reveal.cardTitle')} title={t(PLAN_NAME_KEYS[reveal.kind])} action={t('yourPlanCare.options')}>
-      {plan.goal && <Text style={sheet.copy}>{plan.goal.label(t)}</Text>}
-      <Text style={s.detail}>{plan.rest ? t(plan.today) : t('yourPlanCare.week', { rhythm })}</Text>
-      <Text style={s.detail}>{t(plan.rest ? 'gentleCare.safety' : 'v3.intake.choose')}</Text>
-    </Result>
+    <ReplayMask style={[sheet.fill, { paddingTop: top }]}>
+      <Header page={page} />
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[s.reveal, { paddingBottom: Math.max(22, bottom + 8) }]}>
+        <Text style={s.mapTitle} accessibilityRole="header">{title}</Text>
+        <MapCard intake={intake} zones={zone ? [zone] : []} onPress={() => show('map')} multiple={multiple} />
+        {multiple && (
+          <View style={s.zones}>
+            {zones.map((id, index) => (
+              <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: area === index }}
+                style={[s.tab, index === area && s.current]} onPress={() => select(index)}>
+                <Text style={[s.area, area === index && s.active]}>{t(ZONE_LABEL_KEYS[id])}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+        {paused ? (
+          <View style={s.hold}>
+            <HugeiconsIcon icon={Shield01Icon} size={42} color={aqua} />
+            <Text style={s.mapTitle}>{t('firstLight.pause')}</Text>
+            <Text style={sheet.copy}>{pauseReason(t, intake)}</Text>
+            <Text style={sheet.hint}>{t('firstLight.advice')}</Text>
+          </View>
+        ) : (
+          <View style={s.example}>
+            <Example key={zone} zone={zone ?? null} multiple={multiple} moved={story.moved} active={open == null}
+              toe={intake.toe ?? null} ball={listOf(page.answers.equipment).includes('ball')} />
+          </View>
+        )}
+        <View style={sheet.fill} />
+        {!paused && <Pressable style={s.link} accessibilityRole="button" onPress={() => show('preview')}>
+          <Text style={s.preview}>{t('firstLight.preview')}</Text>
+          <HugeiconsIcon icon={ArrowRight01Icon} size={18} color={aqua} />
+        </Pressable>}
+        <WhiteAction label={t('firstLight.explore')} onPress={() => page.next()} disabled={page.busy} />
+      </ScrollView>
+      {open === 'map' && <MapSheet intake={intake} zones={zones} goals={story.goals} onClose={close} />}
+      {session && <SessionPreview steps={session.steps} position={session.position} minutes={Math.max(1, Math.round(session.seconds / 60))}
+        title={pick.kind === 'protocol' ? t(PROTOCOLS_BY_ID[pick.id].titleKey) : t('relief.card.zonesTitle')} onClose={close} />}
+    </ReplayMask>
   );
 }
 
 const s = StyleSheet.create({
-  content: { flexGrow: 1, paddingTop: 10, paddingBottom: 20 },
-  image: { overflow: 'hidden', backgroundColor: '#E6E3E1' },
-  cover: { width: '100%', height: '100%' },
-  card: { marginHorizontal: 32, paddingBottom: 26, backgroundColor: paper, borderColor: '#FFF2', borderWidth: 1, gap: 14 },
-  eyebrow: { ...fonts.semibold(17, 0.4), textAlign: 'center', textTransform: 'uppercase', color: aqua, backgroundColor: '#070708', padding: 8 },
-  title: { ...fonts.bold(23, -0.4), textAlign: 'center', color: '#FFF', paddingHorizontal: 14, marginTop: 8 },
-  detail: { ...fonts.regular(17), lineHeight: 23, color: '#E2E2E3', textAlign: 'center', paddingHorizontal: 18 },
-  actions: { paddingTop: 10, gap: 4, marginHorizontal: 38 },
-  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 24 },
+  inside: { marginTop: 0, marginHorizontal: 0, gap: 0 },
+  spread: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  header: { ...fonts.medium(19, -0.63), color: '#FCFCFA', flexShrink: 1 },
+  score: { ...fonts.regular(24, -0.84), color: aqua },
+  research: { marginHorizontal: 0, gap: 12, marginTop: 13 },
+  hero: { marginTop: -18, marginHorizontal: -24, height: 337 },
+  fade: { ...StyleSheet.absoluteFill, experimental_backgroundImage: 'linear-gradient(180deg, transparent 70%, #1B1C1E)' },
+  eyebrow: { ...fonts.semibold(12, 1.55), color: aqua, textTransform: 'uppercase', marginVertical: 14 },
+  researchNote: { ...fonts.regular(15, -0.25), color: '#C3C5C6', lineHeight: 21.3 },
+  anchor: { ...fonts.regular(17, -0.3), color: '#FCFCFA', textDecorationLine: 'underline' },
+  loading: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 },
+  reveal: { paddingTop: 18, paddingHorizontal: 24, flexGrow: 1 },
+  mapTitle: { ...fonts.display(34, -1.7), lineHeight: 37, color: '#FCFCFA', marginBottom: 9 },
+  zones: { flexDirection: 'row', gap: 6 },
+  tab: { flexGrow: 1, flexShrink: 1, minHeight: 44, paddingHorizontal: 6, justifyContent: 'center', borderBottomWidth: 1, borderColor: '#FFFFFF22' },
+  area: { ...fonts.regular(15, -0.25), color: '#BFC5C4', textAlign: 'center' },
+  current: { borderBottomWidth: 2, borderColor: aqua },
+  active: { color: aqua },
+  hold: { gap: 15, marginTop: 45, marginBottom: 28 },
+  example: { marginTop: 14 },
+  link: { flexDirection: 'row', minHeight: 44, alignItems: 'center', justifyContent: 'center', gap: 6, marginBottom: 5 },
+  preview: { ...fonts.regular(16, -0.3), color: aqua },
 });

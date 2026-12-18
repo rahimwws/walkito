@@ -23,6 +23,7 @@ type Props = {
   target: Target;
   phase?: Phase;
   progress: Pick<SharedValue<number>, 'value'>;
+  stretchCueColor?: string;
   children: ReactNode;
 };
 
@@ -51,7 +52,7 @@ function Images(props: Props) {
   );
 }
 
-function Mesh({ id, width, phase, progress, master, stance, target }: Props & { master: SkImage; stance: SkImage | null }) {
+function Mesh({ id, width, phase, progress, master, stance, target, stretchCueColor }: Props & { master: SkImage; stance: SkImage | null }) {
   const net = useMemo(() => topology(id), [id]);
   const initial = id === 'heel_raise_plain' ? 'up' : id === 'foot_roll' ? 'outbound' : 'enter';
   const picture = useDerivedValue(() => {
@@ -60,7 +61,7 @@ function Mesh({ id, width, phase, progress, master, stance, target }: Props & { 
     canvas.drawColor(Skia.Color('#F8F4ED'));
     draw(canvas, {
       id, phase: phase ?? initial, phaseProgress: phase ? progress.value : 0,
-      target, sideVerified: false, registered: true, master, stance, net,
+      target, sideVerified: false, registered: true, master, stance, net, stretchCueColor,
     });
     const result = recorder.finishRecordingAsPicture();
     recorder.dispose();

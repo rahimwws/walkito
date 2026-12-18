@@ -83,7 +83,7 @@ function ring(x: number, y: number, r: number) {
   'worklet';
   return `M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
 }
-function arrow(out: Stroke[], x: number, y: number, dx: number, dy: number, bend = 0) {
+function arrow(out: Stroke[], x: number, y: number, dx: number, dy: number, bend = 0, color?: string) {
   'worklet';
   const u = x + dx, v = y + dy;
   const len = Math.hypot(dx, dy);
@@ -92,14 +92,14 @@ function arrow(out: Stroke[], x: number, y: number, dx: number, dy: number, bend
   const a = (u-cx) / last, b = (v-cy) / last;
   const d = `M${x} ${y}Q${cx} ${cy} ${u} ${v}M${u-35*a+33*b} ${v-35*b-33*a}L${u} ${v}L${u-35*a-33*b} ${v-35*b+33*a}`;
   line(out,d,paper,35);
-  line(out,d,purple,20);
+  line(out,d,color ?? purple,20);
 }
 function pin(out: Stroke[], x: number, y: number) {
   'worklet';
   line(out,ring(x,y,19),paper);
   line(out,ring(x,y,12),purple);
 }
-export function pose(id: Id, net: ReturnType<typeof topology>, amount: number, direction: -1|0|1): Pose {
+export function pose(id: Id, net: ReturnType<typeof topology>, amount: number, direction: -1|0|1, stretchCueColor?: string): Pose {
   'worklet';
   const p = Number.isFinite(amount) ? Math.min(1,Math.max(0,amount)) : 0;
   const { uv, indices, to } = net;
@@ -149,10 +149,10 @@ export function pose(id: Id, net: ReturnType<typeof topology>, amount: number, d
       x: x+(to[2*i]-x)*(1-p),
       y: y+(to[2*i+1]-y)*(1-p),
     }));
-    if (direction === 1 && p < 1) arrow(after,1023-23*p,285-75*p,-150,-140,50);
+    if (direction === 1 && p < 1) arrow(after,1023-23*p,285-75*p,-150,-140,50,stretchCueColor);
     if (p === 1) {
       line(after,'M323 386Q464 305 625 374','#FFFFFF',24);
-      line(after,'M323 386Q464 305 625 374',purple,12);
+      line(after,'M323 386Q464 305 625 374',stretchCueColor ?? purple,12);
     }
   }
   return { positions, uv, indices, before, after, context };

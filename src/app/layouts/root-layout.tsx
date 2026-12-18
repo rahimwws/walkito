@@ -342,6 +342,7 @@ function RootLayoutInner() {
                     name="offer"
                     options={{
                       headerShown: false,
+                      statusBarStyle: 'light',
                       // A screen, not a sheet, when it is the gate: a sheet
                       // implies something to go back to.
                       presentation: 'card',
