@@ -11,7 +11,7 @@ import {
   PaywallRoot,
   useOfferNotifications,
   useDayOneReminder,
-  useFirstStep,
+  useReminderTaps,
   usePendingOfferPresenter,
   useHealthPipeline,
   useNotificationScheduler,
@@ -236,10 +236,8 @@ function RootLayoutInner() {
           : '/offer';
   useOneLinks(tabsReachable);
   usePendingLink(tabsReachable);
-  // The first-step routine's morning: the notification's tap, or the first
-  // open that morning.
   const routinesReachable = tabsReachable || (onboarded && !entitled);
-  useFirstStep(onboarded, tabsReachable);
+  useReminderTaps(onboarded, tabsReachable);
   // The onboarding's Lock Screen reminder has done its job once they have
   // bought or are inside the app.
   const pastOnboarding = onboarded && (entitled || tabsReachable);

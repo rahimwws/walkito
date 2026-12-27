@@ -4,23 +4,24 @@ import { AppState } from 'react-native';
 
 import {
   Notifications,
-  PLAN_KIND,
   firstStepDueAt,
   firstStepDueNow,
-  isFirstStepTap,
   markFirstStepHandled,
   notificationTimeMs,
+  reminderTarget,
 } from '@/entities/notifications';
 import { accessLapsed, closePlans, openFreeMorning, purchases, startBrowsingLapsed } from '@/entities/purchase';
+import { playerOpen } from '@/entities/session';
 import { kv } from '@/shared/lib/storage';
 import { useSplashRevealed } from '@/shared/ui/splash';
 
 import { answersMorning, morningRoute } from './morning-route';
+import { onWidgetIntent } from './widget-intent';
 
 const LAST_TAP = 'first-step/last-response';
 
-export function useFirstStep(onboarded: boolean, tabsReachable: boolean): void {
-  const [route] = useState(() => morningRoute(kv.getString(LAST_TAP)));
+export function useReminderTaps(onboarded: boolean, tabsReachable: boolean): void {
+  const [route] = useState(() => morningRoute(kv.getString(LAST_TAP), 'home'));
   const revealed = useSplashRevealed();
   const reachable = onboarded && tabsReachable && revealed;
 
@@ -29,7 +30,8 @@ export function useFirstStep(onboarded: boolean, tabsReachable: boolean): void {
     const flush = (allowAppOpen: boolean) => {
       const now = Date.now();
       const active = AppState.currentState === 'active';
-      if (active && onboarded && revealed && route.wantsMorning() && !purchases.entitled()) {
+      const running = playerOpen();
+      if (!running && active && onboarded && revealed && route.wantsMorning() && !purchases.entitled()) {
         closePlans();
         if (!tabsReachable) {
           if (accessLapsed()) startBrowsingLapsed();
@@ -37,25 +39,38 @@ export function useFirstStep(onboarded: boolean, tabsReachable: boolean): void {
         }
       }
       const due = active && reachable && firstStepDueNow(now);
-      const next = route.take(active, reachable, allowAppOpen && due);
+      const next = route.take(active, reachable, allowAppOpen && due, running);
       if (next == null) return;
-      if (next.tap != null) kv.set(LAST_TAP, next.tap.key);
+      if (next.tap?.key != null) kv.set(LAST_TAP, next.tap.key);
       if (!next.open) return;
-      router.navigate({ pathname: '/', params: { morningScore: '1' } });
-      if (due || answersMorning(firstStepDueAt(), next.tap?.deliveredAt, now)) markFirstStepHandled();
+      const target = next.tap?.target;
+      if (target == null || target === 'first_steps_reminder') {
+        if (due || answersMorning(firstStepDueAt(), next.tap?.deliveredAt, now)) markFirstStepHandled();
+      }
+      if (target == null) router.navigate('/');
+      else if (typeof target === 'object') router.navigate({ pathname: '/move/[id]', params: { id: target.exerciseId } });
+      else if (target === 'progress') router.navigate('/progress');
+      else if (target === 'fine' || target === 'open' || target === 'hurts') {
+        router.navigate({ pathname: '/', params: { checkin: target } });
+      } else {
+        router.navigate({ pathname: '/relief/session', params: { how: target } });
+      }
     };
 
+    const widget = onWidgetIntent((target) => {
+      route.receive({ key: null, target, morning: false, deliveredAt: Date.now() }, playerOpen());
+      flush(false);
+    });
     const receive = (response: Notifications.NotificationResponse) => {
       const { request, date } = response.notification;
-      const data = request.content.data;
+      const target = reminderTarget(request.content.data);
       const deliveredAt = Math.round(notificationTimeMs(date));
       route.receive({
         key: `${request.identifier}:${deliveredAt}`,
-        morning: isFirstStepTap(response) || (data?.kind === PLAN_KIND && (
-          data.open === 'morning-score' || (data.notification === 'trial' && data.reason === 'score')
-        )),
+        morning: target === 'first_steps_reminder',
+        target,
         deliveredAt,
-      });
+      }, playerOpen());
       flush(false);
     };
 
@@ -82,6 +97,7 @@ export function useFirstStep(onboarded: boolean, tabsReachable: boolean): void {
     if (AppState.currentState === 'active') foreground();
     return () => {
       clearTimeout(timer);
+      widget();
       tapped.remove();
       app.remove();
     };

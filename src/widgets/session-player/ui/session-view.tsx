@@ -1,11 +1,12 @@
 import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
 import { useIsFocused } from 'expo-router';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
 import { AccessibilityInfo, AppState, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { planMeta } from '@/entities/program';
 import { askForPlans, clearBrowsingLapsed, useLookingAround, useSessionsLocked } from '@/entities/purchase';
+import { markPlayerOpen } from '@/entities/session';
 import { colors, fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { setSoundPrefs } from '@/shared/lib/sound';
@@ -68,6 +69,7 @@ function SessionLocked({ onBack, looking }: { onBack: () => void; looking: boole
 }
 
 function SessionRun(props: SessionViewProps) {
+  useLayoutEffect(markPlayerOpen, []);
   const { day, onBack, moves: override, title, onFinish, feedback = true } = props;
   const run = useSessionRun(props);
   const insets = useSafeAreaInsets();

@@ -2,16 +2,17 @@ import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
 import Location01Icon from '@hugeicons/core-free-icons/Location01Icon';
 import LockKeyIcon from '@hugeicons/core-free-icons/LockKeyIcon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
+import * as Haptics from 'expo-haptics';
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ZONE_LABEL_KEYS } from '@/entities/leg-zone';
-import { useProfileName } from '@/entities/profile';
+import { useIntake, useProfileName } from '@/entities/profile';
 import { exerciseById } from '@/entities/program';
-import { takeDayOneStart, useDayOneStartRequested } from '@/entities/session';
+import { playerOpen, takeDayOneStart, useDayOneStartRequested } from '@/entities/session';
 import { fonts, ROUTINE_STILLS } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
@@ -19,6 +20,7 @@ import { ReplayMask } from '@/shared/ui/replay-mask';
 import { Cover, MovementCover, sheet, tones, Wash } from '@/shared/ui/workout';
 
 import { RELIEF_HOWS, type ReliefHow } from '../model/pick';
+import { recordWidgetFine } from '../model/widget-checkin';
 import { situationIcon } from './situations';
 import { useReliefSession } from './use-relief-session';
 
@@ -28,7 +30,9 @@ export function ReliefPage() {
   const focused = useIsFocused();
   const scheme = useColorScheme();
   const insets = useSafeAreaInsets();
-  const { morningScore } = useLocalSearchParams<{ morningScore?: string }>();
+  const { checkin, morningScore } = useLocalSearchParams<{ checkin?: string; morningScore?: string }>();
+  const intake = useIntake();
+  const consumed = useRef(false);
   const requested = useDayOneStartRequested();
   const { session, zones, how, meta, locked, urgent, start, direction, player } = useReliefSession('home');
   const first = useProfileName().trim().split(/\s+/)[0];
@@ -43,8 +47,19 @@ export function ReliefPage() {
   const more = () => router.push('/relief/how');
 
   useEffect(() => {
-    if (morningScore != null) router.setParams({ morningScore: undefined });
-  }, [morningScore, router]);
+    if (checkin == null && morningScore == null) {
+      consumed.current = false;
+      return;
+    }
+    if (!focused || consumed.current) return;
+    consumed.current = true;
+    router.setParams({ checkin: undefined, morningScore: undefined });
+    if (playerOpen()) return;
+    if (checkin === 'fine' && recordWidgetFine(intake)) void Haptics.selectionAsync();
+    const target = morningScore === '1' ? 'first_steps_reminder' : checkin === 'hurts' ? 'aching'
+      : checkin === 'fine' || checkin === 'open' ? how : null;
+    if (target != null) router.push({ pathname: '/relief/session', params: { how: target } });
+  }, [checkin, focused, how, intake, morningScore, router]);
   useEffect(() => {
     if (requested && focused) takeDayOneStart();
   }, [requested, focused]);

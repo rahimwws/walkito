@@ -5,6 +5,7 @@ export {
   useOnboarded,
 } from './model/onboarding';
 export { signInWithApple, type AppleSignIn } from './model/apple-auth';
+export { markPlayerOpen, playerOpen } from './model/player';
 export { signInWithGoogle, signInWithPlatform } from './model/google-auth';
 export {
   EMAIL_CODE_LENGTH,

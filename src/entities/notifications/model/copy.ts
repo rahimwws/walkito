@@ -174,7 +174,6 @@ const PLAN_LINES: Readonly<Record<string, Line>> = {
 const CHECKIN_LINES: readonly Line[] = [
   (t) => t('notifications.checkinHow'),
   (t) => t('notifications.checkinOneTap'),
-  (t) => t('notifications.checkinLog'),
 ];
 
 /** The only place a streak number may appear. Both lines are a statement of
@@ -346,7 +345,7 @@ export function trialMessage(
       };
     case 'plain':
       return {
-        title: t('notifications.trialReadyTitle', { day: dayNumber }),
+        title: t('notifications.dayOneStill'),
         body: t('notifications.trialPlainBody'),
       };
   }
