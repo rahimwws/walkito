@@ -163,8 +163,8 @@ export function ExerciseSheetPage() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   bar: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: SIDE - 10, paddingTop: 14 },
-  top: { paddingHorizontal: SIDE },
-  strip: { flexGrow: 0, marginTop: 16 },
+  top: { paddingHorizontal: SIDE, marginBottom: 16 },
+  strip: { flexGrow: 0 },
   title: { ...fonts.display(32, -1.2), color: colors.text },
   facts: { ...fonts.regular(17), color: colors.text2, marginTop: 8 },
   body: { paddingHorizontal: SIDE, paddingTop: 28, gap: 12 },
