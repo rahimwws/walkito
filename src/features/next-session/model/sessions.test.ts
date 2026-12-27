@@ -99,7 +99,7 @@ test('sport and strength reminders use their exact session duration, lead, acces
     ['pre_gym', 400, 2, 53],
     ['pre_football', 390, 2, 56],
     ['pre_tennis', 390, 2, 45],
-    ['strength', 420, 14, 25],
+    ['strength', 420, 15, 25],
   ] as const) {
     saveTimetable({ ...run, moment, days: [1] });
     until = Infinity;

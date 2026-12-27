@@ -31,7 +31,8 @@ import type { SourceEntry } from '../entry';
 export const EXERCISES_EN = {
   'exercises.strength.question': '{move}: how did it feel?',
   'exercises.strength.amount': '{sets} × {reps}',
-  'exercises.strength.previous': '{sets} × {reps}, last time {last}',
+  'exercises.strength.perLeg': '{sets} × {reps} per leg',
+  'exercises.strength.previous': '{amount}, was {last}',
   'exercises.strength.wear': '{dose} · with a backpack',
   'exercises.strength.more': '{dose} · add weight to your backpack',
   'exercises.strength.next': '{move}: {from} → {to} next time',

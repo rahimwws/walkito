@@ -3,7 +3,7 @@ import { afterEach, expect, spyOn, test } from 'bun:test';
 import { exerciseById, libraryDose, logFor, playlistOf, todayDayNumber, writeLog } from '@/entities/program';
 import { adaptProtocol, PROTOCOLS_BY_ID } from '@/entities/protocols/routines';
 import * as analytics from '@/shared/lib/analytics';
-import { doseSeconds, selectedDose } from '@/shared/lib/exercise-dose';
+import { doseSeconds, doseTimeline, selectedDose, timelineAt, timelineSeconds } from '@/shared/lib/exercise-dose';
 import { translatorFor } from '@/shared/lib/i18n';
 import { kv } from '@/shared/lib/storage';
 import { nextLoad, saveLoad, strengthLabel, strengthWork, type Work } from '@/shared/lib/strength';
@@ -78,8 +78,8 @@ test('the same saved amount drives the library, overview, player and Achilles su
   run.answer(toes, 'right');
   expect(run.changes.map(load => load.reps)).toEqual([10, 11]);
   expect(strength()[0].dose).toEqual(alone(step.id));
-  expect(strength()[0].seconds).toBe(525);
-  expect(strengthLabel(translatorFor('ru'), step.id, alone(step.id))).toContain('3 × 10, в прошлый раз 8');
+  expect(strength()[0].seconds).toBe(545);
+  expect(strengthLabel(translatorFor('ru'), step.id, alone(step.id))).toBe('3 × 10 на ногу, было 8');
   expect(strength(true)[0].dose?.reps).toBe(8);
   saveLoad(nextLoad({ ...step, id: 'heel_raise_plain' }, 'hurt', 6));
   expect(strength(true)[0].dose).toEqual(alone('heel_raise_plain'));
@@ -89,7 +89,37 @@ test('the same saved amount drives the library, overview, player and Achilles su
   kv.remove(`strength/${step.id}`);
   expect(alone(step.id)).toEqual(selectedDose(step.id)!);
   kv.set(`strength/${step.id}`, 'bad');
-  expect(strength()[0].seconds).toBe(429);
+  expect(strength()[0].seconds).toBe(449);
+});
+
+test('strength adds 20 seconds only between moves, with feedback only for strength work', () => {
+  for (const achilles of [false, true]) {
+    const steps = strength(achilles);
+    expect(steps.map(s => s.restAfter)).toEqual([20, 20, 20, undefined]);
+    const run = strengthRun(() => null);
+    for (const [i, move] of steps.entries()) {
+      const dose = move.dose!;
+      const timeline = doseTimeline(dose, move.restAfter);
+      const end = doseSeconds(dose);
+      expect(timelineSeconds(timeline)).toBeCloseTo(move.seconds);
+      expect(doseTimeline(dose).at(-1)?.kind).toBe('work');
+      if (i === steps.length - 1) {
+        expect(timeline.at(-1)?.kind).toBe('work');
+        break;
+      }
+      expect(timelineAt(timeline, end - 0.1)?.segment.kind).toBe('work');
+      expect(timelineAt(timeline, end)).toMatchObject({ segment: { kind: 'rest', betweenMoves: true }, secondsLeft: 20 });
+      const question = run.advance(strengthWork(move.exerciseId, dose), false, false);
+      if (move.exerciseId === 'big_toe_press') expect(question).toBeNull();
+      else expect(question).toMatchObject({ id: move.exerciseId });
+      if (question) run.answer(question, 'easy');
+      expect(timelineAt(timeline, end + 19)?.secondsLeft).toBe(1);
+      expect(run.changes).toEqual([]);
+      run.advance(null, false, false);
+    }
+  }
+  saveLoad(nextLoad(step, 'hard', null));
+  expect(strengthLabel(translatorFor('ru'), step.id, alone(step.id))).toBe('3 × 8 на ногу');
 });
 
 test('a 12-rep strength circuit keeps warm-ups short and never puts the backpack on them', () => {
@@ -97,7 +127,7 @@ test('a 12-rep strength circuit keeps warm-ups short and never puts the backpack
     saveLoad({ id, reps: 12, lastReps: 10, pack: id === 'tibialis_raise' ? 'none' : 'wear' });
   }
   expect(strength().map(s => s.dose?.reps)).toEqual([12, 10, 12, 12]);
-  expect(strength().reduce((n, s) => n + s.seconds, 0)).toBeCloseTo(1137);
+  expect(strength().reduce((n, s) => n + s.seconds, 0)).toBeCloseTo(1197);
   expect(doseSeconds(alone(step.id))).toBe(621);
   for (const id of ['pre_gym', 'pre_run', 'pre_football'] as const) {
     const squat = adaptProtocol(PROTOCOLS_BY_ID[id], {}).steps[2];

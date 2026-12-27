@@ -21,7 +21,7 @@ const sets = {
 const firstWeek = { settling: true, equipmentMissing: EQUIPMENT, side: 'left' as const };
 
 test('explicit sets keep their order and full doses in week one, including rests and changes of leg', () => {
-  const seconds = { pre_gym: 172.6, pre_run: 144, pre_football: 176, pre_tennis: 165.2, at_work: 130, strength: 865.2 };
+  const seconds = { pre_gym: 172.6, pre_run: 144, pre_football: 176, pre_tennis: 165.2, at_work: 130, strength: 925.2 };
   for (const how of Object.keys(sets) as (keyof typeof sets)[]) {
     expect(RELIEF_HOWS).toContain(how);
     const facts = { how, zones: [], seatedOnly: false, gentle: false };

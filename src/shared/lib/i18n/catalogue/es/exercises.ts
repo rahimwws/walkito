@@ -23,7 +23,8 @@
 export const EXERCISES_ES = {
   'exercises.strength.question': '{move}: ¿qué tal?',
   'exercises.strength.amount': '{sets} × {reps}',
-  'exercises.strength.previous': '{sets} × {reps}, la última vez {last}',
+  'exercises.strength.perLeg': '{sets} × {reps} por pierna',
+  'exercises.strength.previous': '{amount}, antes {last}',
   'exercises.strength.wear': '{dose} · con mochila',
   'exercises.strength.more': '{dose} · añade peso a la mochila',
   'exercises.strength.next': '{move}: {from} → {to} la próxima vez',

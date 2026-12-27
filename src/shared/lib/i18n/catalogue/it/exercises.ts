@@ -13,7 +13,8 @@
 export const EXERCISES_IT = {
   'exercises.strength.question': '{move}: com’è andata?',
   'exercises.strength.amount': '{sets} × {reps}',
-  'exercises.strength.previous': '{sets} × {reps}, l’ultima volta {last}',
+  'exercises.strength.perLeg': '{sets} × {reps} per gamba',
+  'exercises.strength.previous': '{amount}, prima {last}',
   'exercises.strength.wear': '{dose} · con lo zaino',
   'exercises.strength.more': '{dose} · aggiungi peso allo zaino',
   'exercises.strength.next': '{move}: {from} → {to} la prossima volta',

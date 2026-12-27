@@ -56,7 +56,7 @@ export type Segment =
       /** One rep without a tempo or a hold, in seconds. */
       repSec: number;
     }
-  | { kind: 'rest'; start: number; seconds: number; /** The set that follows. */ set: number; sets: number }
+  | { kind: 'rest'; start: number; seconds: number; set: number; sets: number; betweenMoves?: true }
   | { kind: 'switch'; start: number; seconds: number; to: TimelineSide; set: number; sets: number };
 
 /** Between sets of counted work. */
@@ -93,7 +93,7 @@ function workSeconds(dose: PlanDose): number {
  * held stretch or balance done one foot at a time needs no rest of its own,
  * since the other foot's hold is the rest, and goes straight back to the right.
  */
-export function doseTimeline(dose: PlanDose): Segment[] {
+export function doseTimeline(dose: PlanDose, restAfter = 0): Segment[] {
   const sets = Math.max(1, Math.floor(positive(dose.sets)) || 1);
   const reps = Math.floor(positive(dose.reps)) || null;
   const holdSec = positive(dose.holdSec) || null;
@@ -126,6 +126,7 @@ export function doseTimeline(dose: PlanDose): Segment[] {
     if (alternatingHold) push({ kind: 'switch', start: at, seconds: SWITCH_SEC, to: 'right', set: set + 1, sets });
     else push({ kind: 'rest', start: at, seconds: REST_SEC, set: set + 1, sets });
   }
+  if (restAfter > 0) push({ kind: 'rest', start: at, seconds: restAfter, set: sets, sets, betweenMoves: true });
   return out;
 }
 

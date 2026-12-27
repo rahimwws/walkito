@@ -76,7 +76,7 @@ export function dayOneIds(hasBall: boolean): string[] {
  * (`PlaylistStep`), spelt out here because a feature cannot reach a widget's
  * types.
  */
-export type DayOneStep = { exerciseId: string; seconds: number; perSide: boolean; fixedSide?: 'left' | 'right'; dose?: PlanDose };
+export type DayOneStep = { exerciseId: string; seconds: number; perSide: boolean; fixedSide?: 'left' | 'right'; dose?: PlanDose; restAfter?: number };
 
 export type DayOneRun = {
   routineId?: string;

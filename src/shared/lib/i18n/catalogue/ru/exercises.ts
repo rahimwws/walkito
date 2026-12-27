@@ -25,7 +25,8 @@
 export const EXERCISES_RU = {
   'exercises.strength.question': '{move}: как ощущения?',
   'exercises.strength.amount': '{sets} × {reps}',
-  'exercises.strength.previous': '{sets} × {reps}, в прошлый раз {last}',
+  'exercises.strength.perLeg': '{sets} × {reps} на ногу',
+  'exercises.strength.previous': '{amount}, было {last}',
   'exercises.strength.wear': '{dose} · с рюкзаком',
   'exercises.strength.more': '{dose} · добавьте вес в рюкзак',
   'exercises.strength.next': '{move}: {from} → {to} в следующий раз',

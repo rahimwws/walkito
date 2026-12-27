@@ -15,6 +15,7 @@ import { useSessionRun, type SessionViewProps } from '../model/use-session-run';
 import { Coach } from './player/coach';
 import { DayOneIntro } from './player/day-one-intro';
 import { Done } from './player/done';
+import { Rest } from './player/rest';
 import { Capsule, RoundButton, SIDE, TITLE_SCALE, ink } from './player/kit';
 import { CantDoSheet, InfoSheet, MenuSheet, PainRuleSheet, RestCareSheet } from './player/sheets';
 
@@ -124,7 +125,28 @@ function SessionRun(props: SessionViewProps) {
         pointerEvents={run.resting || run.celebrating ? 'none' : 'auto'}
         accessibilityElementsHidden={run.resting || run.celebrating}
         importantForAccessibility={run.resting || run.celebrating ? 'no-hide-descendants' : 'auto'}>
-        <Coach
+        {run.breakSegment?.kind === 'rest' && run.breakSegment.betweenMoves && !run.counting ? (
+          <Rest
+            segment={run.breakSegment}
+            id={`move:${run.step}`}
+            secondsLeft={run.remaining}
+            progress={run.progress}
+            moveMs={run.moveMs}
+            running={run.running}
+            playing={run.playing}
+            move={run.nextMove}
+            exerciseId={run.plan[run.step + 1]?.exercise?.id ?? null}
+            top={insets.top}
+            bottom={floor}
+            onSkip={run.skipSegment}
+            onPause={run.pauseByHand}
+            onResume={() => run.setPlaying(true)}
+            onPain={run.stopForRest}
+            onClose={run.askClose}
+            question={run.question}
+            answer={run.answer}
+          />
+        ) : <Coach
           run={run}
           active={active && !infoOpen}
           hideArt={infoOpen || run.askingClose}
@@ -137,7 +159,7 @@ function SessionRun(props: SessionViewProps) {
           onPain={run.stopForRest}
           onClose={run.askClose}
           onMenu={() => ask(() => setMenuOpen(true))}
-        />
+        />}
       </View>
 
       <MenuSheet

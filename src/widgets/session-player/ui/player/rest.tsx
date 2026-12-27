@@ -1,5 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
+import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
 import PauseIcon from '@hugeicons/core-free-icons/PauseIcon';
 import PlayIcon from '@hugeicons/core-free-icons/PlayIcon';
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -16,17 +17,18 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import type { Segment } from '@/entities/program';
-import { colors, derive, fonts } from '@/shared/config';
+import { colors, fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { Action } from '@/shared/ui/dawn';
 
 import { playCountInCue, preloadCountInSounds } from '../../model/count-in-sound';
 import { CountdownRing } from '../test-day/countdown-ring';
-import { GUTTER, GlyphButton, MoveStage, NUMERAL_SCALE, Rule, TITLE_SCALE, dawnType, peach } from './dawn-parts';
+import { GUTTER, GlyphButton, MoveStage, NUMERAL_SCALE, Rule, TITLE_SCALE, TextAction, dawnType, peach } from './dawn-parts';
+import { StrengthQuestion, type StrengthFeedback } from './strength';
 
 export type Break = Extract<Segment, { kind: 'rest' | 'switch' }>;
 
-export type RestProps = {
+export type RestProps = Pick<StrengthFeedback, 'question' | 'answer'> & {
   /** The rest or change of foot under way, or null while a set is. */
   segment: Break | null;
   /** New for every break, so the bar starts afresh. */
@@ -44,12 +46,13 @@ export type RestProps = {
   onSkip: () => void;
   onPause: () => void;
   onResume: () => void;
+  onPain: () => void;
+  onClose: () => void;
 };
 
 const FADE_IN_MS = 160;
 const FADE_OUT_MS = 220;
 const TICK_FROM = 3;
-const NUMERAL = 64;
 
 /**
  * The rest between sets, and the change of foot: one warm peach surface with
@@ -74,6 +77,10 @@ export function Rest({
   onSkip,
   onPause,
   onResume,
+  onPain,
+  onClose,
+  question,
+  answer,
 }: RestProps) {
   const t = useT();
   const [mounted, setMounted] = useState(segment != null);
@@ -85,7 +92,7 @@ export function Rest({
     if (segment != null) {
       setShown(segment);
       setMounted(true);
-      preloadCountInSounds();
+      if (segment.kind !== 'rest' || !segment.betweenMoves) preloadCountInSounds();
       fade.value = withTiming(1, { duration: FADE_IN_MS, easing: Easing.out(Easing.cubic), reduceMotion: ReduceMotion.System });
       return;
     }
@@ -113,7 +120,7 @@ export function Rest({
 
   const ticked = useRef<string | null>(null);
   useEffect(() => {
-    if (segment == null || !running || secondsLeft < 1 || secondsLeft > TICK_FROM) return;
+    if (segment == null || (segment.kind === 'rest' && segment.betweenMoves) || !running || secondsLeft < 1 || secondsLeft > TICK_FROM) return;
     const key = `${id}:${secondsLeft}`;
     if (ticked.current === key) return;
     ticked.current = key;
@@ -121,7 +128,7 @@ export function Rest({
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid);
   }, [segment, running, secondsLeft, id]);
 
-  const { fontScale, width } = useWindowDimensions();
+  const { fontScale, width, height } = useWindowDimensions();
   const stacked = fontScale > 1.6;
   const hostStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
 
@@ -134,12 +141,14 @@ export function Rest({
     : shown.to === 'left'
       ? t('player.break.switchLeft')
       : t('player.break.switchRight');
-  const ring = stacked ? 168 : Math.min(width - GUTTER * 2 - 40, 224);
+  const next = isRest && !shown.betweenMoves ? t('player.break.restNext', { set: shown.set, sets: shown.sets }) : t('player.countIn.nextUp');
+  const compact = height - top - bottom < 620;
+  const ring = Math.min(width - GUTTER * 2 - 40, stacked ? 168 : 224, Math.max(96, height - top - bottom - 530));
 
   return (
     <Animated.View style={[styles.host, { top, paddingBottom: bottom }, hostStyle]} pointerEvents={live ? 'auto' : 'none'}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false} bounces={false}>
-        <View style={styles.peach}>
+        <View style={[styles.peach, compact && styles.short]}>
           <Text maxFontSizeMultiplier={TITLE_SCALE} accessibilityRole="header" accessibilityLiveRegion="assertive" style={styles.title}>
             {title}
           </Text>
@@ -150,38 +159,47 @@ export function Rest({
             <CountdownRing size={ring} stroke={8} left={left} tone={{ fill: colors.accent, track: track }}>
               <Text
                 maxFontSizeMultiplier={NUMERAL_SCALE}
-                style={[styles.numeral, { fontSize: ring * 0.3, lineHeight: ring * 0.36 }, !playing && styles.dim]}
+                style={[styles.numeral, fonts.bold(ring * 0.3, -1.5), { lineHeight: ring * 0.36 }, !playing && styles.dim]}
                 numberOfLines={1}
                 adjustsFontSizeToFit>
                 {String(Math.floor(secondsLeft / 60)).padStart(2, '0') + ':' + String(secondsLeft % 60).padStart(2, '0')}
               </Text>
             </CountdownRing>
           </View>
-          <GlyphButton
-            icon={playing ? PauseIcon : PlayIcon}
-            size={56}
-            iconSize={26}
-            accent
-            label={playing ? t('player.cta.pause') : t('player.cta.resume')}
-            onPress={playing ? onPause : onResume}
-          />
+          <View style={styles.controls}>
+            <View style={styles.side}>
+              {!playing && <GlyphButton icon={Cancel01Icon} label={t('player.close.a11y')} onPress={onClose} />}
+            </View>
+            <GlyphButton
+              icon={playing ? PauseIcon : PlayIcon}
+              size={compact ? 44 : 56}
+              iconSize={26}
+              accent
+              label={playing ? t('player.cta.pause') : t('player.cta.resume')}
+              onPress={playing ? onPause : onResume}
+            />
+            <View style={styles.side}>
+              <TextAction label={t('widgets.painButton')} onPress={onPain} />
+            </View>
+          </View>
         </View>
 
+        {question && <View style={styles.question}><StrengthQuestion work={question} answer={answer} /></View>}
         <View
-          style={[styles.next, stacked && styles.nextStacked]}
+          style={[styles.next, compact && styles.short, stacked && styles.nextStacked]}
           accessible
-          accessibilityLabel={(isRest ? t('player.break.restNext', { set: shown.set, sets: shown.sets }) : t('player.countIn.nextUp')) + '. ' + move}>
-          <MoveStage exerciseId={exerciseId} width={96} height={72} />
+          accessibilityLabel={`${next}. ${move}`}>
+          <MoveStage exerciseId={exerciseId} width={compact ? 72 : 96} height={compact ? 54 : 72} />
           <View style={styles.nextText}>
             <Text style={styles.nextMeta}>
-              {isRest ? t('player.break.restNext', { set: shown.set, sets: shown.sets }) : t('player.countIn.nextUp')}
+              {next}
             </Text>
             <Text style={styles.nextName}>{move}</Text>
           </View>
         </View>
         <Rule style={styles.rule} />
 
-        <View style={styles.actions}>
+        <View style={[styles.actions, compact && styles.short]}>
           <Action label={isRest ? t('player.break.skipRest') : t('player.break.ready')} onPress={onSkip} />
         </View>
       </ScrollView>
@@ -189,7 +207,7 @@ export function Rest({
   );
 }
 
-const track = derive(peach, (_hex, scheme) => (scheme === 'dark' ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.7)'));
+const track = colors.accentSoft;
 
 const styles = StyleSheet.create({
   host: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 50, backgroundColor: colors.bg },
@@ -200,24 +218,27 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 40,
     borderCurve: 'continuous',
     paddingHorizontal: GUTTER,
-    paddingTop: 28,
-    paddingBottom: 28,
+    paddingTop: 14,
+    paddingBottom: 20,
     alignItems: 'center',
-    gap: 20,
+    gap: 14,
   },
   title: { ...dawnType.title, color: colors.text, textAlign: 'center' },
   numeral: {
-    ...fonts.bold(NUMERAL, -1.5),
     color: colors.accent,
     fontVariant: ['tabular-nums'],
     textAlign: 'center',
   },
   dim: { color: colors.text3 },
+  controls: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch' },
+  side: { flex: 1, alignItems: 'center' },
   next: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: GUTTER, paddingTop: 24, paddingBottom: 20 },
   nextStacked: { flexDirection: 'column', alignItems: 'flex-start' },
   nextText: { flexShrink: 1, flexGrow: 1, gap: 2 },
-  nextMeta: { ...dawnType.meta, color: colors.text2 },
+  nextMeta: { ...fonts.regular(17), color: colors.text2 },
   nextName: { ...dawnType.header, color: colors.text },
   rule: { marginHorizontal: GUTTER },
-  actions: { paddingHorizontal: GUTTER, paddingTop: 20, paddingBottom: 16 },
+  actions: { paddingHorizontal: GUTTER, paddingTop: 20, paddingBottom: 16, marginTop: 'auto' },
+  short: { paddingTop: 6, paddingBottom: 6, gap: 6 },
+  question: { marginHorizontal: 12 },
 });

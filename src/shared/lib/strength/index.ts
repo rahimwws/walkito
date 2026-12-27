@@ -73,9 +73,11 @@ export function strengthLabel(t: Translate, id: string, dose?: PlanDose) {
   const work = strengthWork(id, dose);
   if (!work || !dose) return null;
   const values = { sets: dose.sets, reps: work.reps };
-  const amount = dose.lastReps == null
-    ? t('exercises.strength.amount', values)
-    : t('exercises.strength.previous', { ...values, last: dose.lastReps });
-  const line = dose.perSide ? t('exercises.dose.eachLeg', { dose: amount }) : amount;
+  const amount = dose.perSide
+    ? t('exercises.strength.perLeg', values)
+    : t('exercises.strength.amount', values);
+  const line = dose.lastReps == null || dose.lastReps === work.reps
+    ? amount
+    : t('exercises.strength.previous', { amount, last: dose.lastReps });
   return work.pack === 'none' ? line : t(`exercises.strength.${work.pack}`, { dose: line });
 }

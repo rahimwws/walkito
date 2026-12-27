@@ -122,6 +122,7 @@ type Cadence = { tempo: Tempo; reps: number; sets: number };
 
 type MovePlan = {
   dose?: PlanDose;
+  restAfter?: number;
   /** The catalogue entry behind the title, where the title is one. */
   exercise: Exercise | null;
   /** The whole move, in seconds. Always positive. */
@@ -265,6 +266,7 @@ function workPill(
  * catalogue.
  */
 export type PlaylistStep = {
+  restAfter?: number;
   exerciseId: string;
   seconds: number;
   perSide?: boolean;
@@ -444,10 +446,11 @@ export function useSessionRun({
 
   const basePlan: readonly MovePlan[] = playlist != null
     ? playlist.map((step) => {
-        const timeline = step.dose != null ? doseTimeline(step.dose) : null;
+        const timeline = step.dose != null ? doseTimeline(step.dose, step.restAfter) : null;
         return {
         exercise: exerciseById(step.exerciseId) ?? null,
         dose: library || dayOne ? step.dose : undefined,
+        restAfter: step.restAfter,
         // The playlist's own length, clamped for the same reason `planMove`
         // clamps its own: the frame callback divides by this. A planned dose
         // is timed by its timeline, which is what the plan fitted it with.
@@ -580,6 +583,7 @@ export function useSessionRun({
   const current: MovePlan | null = plan[step] ?? null;
   /** How long the move playing now runs for. */
   const moveSeconds = current?.seconds ?? SECONDS_PER_MOVE;
+  const workSeconds = moveSeconds - (current?.restAfter ?? 0);
 
   /**
    * The plan, reachable from a callback that must not be rebuilt when it
@@ -602,14 +606,8 @@ export function useSessionRun({
   const answer = (feel: Feel) => {
     if (!question) return;
     strength.answer(question, feel);
-    setQuestion(null);
+    if (celebrating) setQuestion(null);
   };
-  useEffect(() => {
-    if (question && !celebrating && !counting) {
-      strength.dismiss();
-      setQuestion(null);
-    }
-  }, [question, celebrating, counting, strength]);
   /** The celebration has been closed, and the host told. See its `onClose`. */
   const closedDone = useRef(false);
   /** The session's length for the closing sheet: the dose the player timed,
@@ -735,6 +733,14 @@ export function useSessionRun({
    */
   const reading: TimelineReading | null =
     current?.timeline != null ? timelineAt(current.timeline, elapsed) : null;
+  const betweenMoves = reading?.segment.kind === 'rest' && reading.segment.betweenMoves === true;
+  const cutShort = useRef(false);
+  useEffect(() => {
+    if (!betweenMoves || counting || finished) return;
+    const move = planRef.current[step];
+    const work = strengthWork(move.exercise?.id ?? '', move.dose);
+    setQuestion(strength.advance(work, false, cutShort.current || skippedRef.current.length > 0));
+  }, [betweenMoves, counting, finished, step, strength]);
 
   const phase: PhaseReading | null =
     reading != null
@@ -842,7 +848,6 @@ export function useSessionRun({
    * the reaction that advances on a move running out takes it from there. A
    * press while paused carries on: it is a way forward, not a step.
    */
-  const cutShort = useRef(false);
   const skipSegment = useCallback(() => {
     if (reading == null || endedRef.current) return;
     const total = moveMs.value / 1000;
@@ -1017,8 +1022,9 @@ export function useSessionRun({
     const id = move?.exercise?.id;
     if (!skipping && id != null) doneMoves.current.add(id);
     if (!timed && !skipping) cutShort.current = true;
-    const work = timed && id ? strengthWork(id, move.dose) : null;
-    setQuestion(strength.advance(work, step + 1 === planRef.current.length, cutShort.current || skippedRef.current.length > 0));
+    const lastMove = step + 1 === planRef.current.length;
+    const work = lastMove && timed && id ? strengthWork(id, move.dose) : null;
+    setQuestion(strength.advance(work, lastMove, cutShort.current || skippedRef.current.length > 0));
     if (goTo(step + 1)) return;
     complete();
   }, [canPlay, goTo, step, complete, strength]);
@@ -1180,7 +1186,7 @@ export function useSessionRun({
   const repeatedFor = useRef<string | null>(null);
   const exerciseId = current?.exercise?.id ?? null;
   useEffect(() => {
-    if (!sound.tempo) {
+    if (!sound.tempo || betweenMoves) {
       stopInstruction();
       return;
     }
@@ -1189,17 +1195,17 @@ export function useSessionRun({
     if (spokenFor.current === key) return;
     spokenFor.current = key;
     // A move picked up past its middle has already had its second telling.
-    if (elapsed >= Math.floor(moveSeconds / 2)) repeatedFor.current = key;
+    if (elapsed >= Math.floor(workSeconds / 2)) repeatedFor.current = key;
     playInstruction(exerciseId, language);
-  }, [sound.tempo, running, step, exerciseId, language, canPlay]);
+  }, [sound.tempo, running, step, exerciseId, language, canPlay, betweenMoves]);
   useEffect(() => {
-    if (!sound.tempo || !running || !canPlay() || exerciseId == null || current?.cadence != null) return;
-    if (moveSeconds < REPEAT_FROM_SECONDS || elapsed < Math.floor(moveSeconds / 2)) return;
+    if (!sound.tempo || !running || betweenMoves || !canPlay() || exerciseId == null || current?.cadence != null) return;
+    if (workSeconds < REPEAT_FROM_SECONDS || elapsed < Math.floor(workSeconds / 2)) return;
     const key = `${step}:${exerciseId}`;
     if (repeatedFor.current === key) return;
     repeatedFor.current = key;
     playInstruction(exerciseId, language);
-  }, [sound.tempo, running, exerciseId, current?.cadence, moveSeconds, elapsed, step, language, canPlay]);
+  }, [sound.tempo, running, betweenMoves, exerciseId, current?.cadence, workSeconds, elapsed, step, language, canPlay]);
   const canReplay = sound.tempo && exerciseId != null && hasInstruction(exerciseId, language) && !finished;
   const replayInstruction = useCallback(() => {
     if (exerciseId == null || endedRef.current) return;

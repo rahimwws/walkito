@@ -1,4 +1,5 @@
 import * as Haptics from 'expo-haptics';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { exerciseById } from '@/entities/program';
@@ -20,6 +21,7 @@ const options = ['easy', 'right', 'hard', 'hurt'] as const;
 
 export function StrengthQuestion({ work, answer }: { work: Work; answer: StrengthFeedback['answer'] }) {
   const t = useT();
+  const [picked, setPicked] = useState<Feel | null>(null);
   const question = t('exercises.strength.question', { move: t(exerciseById(work.id).titleKey) });
   return (
     <ReplayMask style={s.card}>
@@ -28,8 +30,10 @@ export function StrengthQuestion({ work, answer }: { work: Work; answer: Strengt
         {options.map((feel, i) => (
           <Pressable key={feel} accessibilityRole="button"
             accessibilityLabel={`${question} ${t(`sessionDone.feel.${feel}`)}`}
-            onPress={() => { void Haptics.selectionAsync(); answer(feel); }}
-            style={({ pressed }) => [s.option, pressed && s.pressed]}>
+            disabled={picked != null}
+            accessibilityState={{ selected: picked === feel, disabled: picked != null }}
+            onPress={() => { void Haptics.selectionAsync(); setPicked(feel); answer(feel); }}
+            style={({ pressed }) => [s.option, (pressed || picked === feel) && s.pressed]}>
             <Feeling index={i} size={32} />
             <Text style={s.label} maxFontSizeMultiplier={1.25}>{t(`sessionDone.feel.${feel}`)}</Text>
           </Pressable>

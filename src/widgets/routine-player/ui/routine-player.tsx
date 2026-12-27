@@ -24,8 +24,8 @@ export type PlayableRoutine = {
 };
 
 export function timedPlaylist(steps: readonly ProtocolStep[]) {
-  return steps.map(({ exerciseId, seconds, switchAtHalf, fixedSide, dose }) => dose
-    ? playlistOf([{ id: exerciseId, dose }])[0]
+  return steps.map(({ exerciseId, seconds, switchAtHalf, fixedSide, dose, restAfter }) => dose
+    ? { ...playlistOf([{ id: exerciseId, dose }])[0], seconds, restAfter }
     : { exerciseId, seconds, perSide: switchAtHalf === true, fixedSide });
 }
 
