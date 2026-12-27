@@ -57,7 +57,7 @@ describe('built from what already exists', () => {
 
   test('the at-work routine starts with the ankle rocks', () => {
     expect(protocolById('at_work').steps.map(step => [step.exerciseId, step.seconds])).toEqual([
-      ['heel_raise_double', 45], ['big_toe_press', 45], ['ankle_rocks', 40],
+      ['heel_raise_double', 45], ['big_toe_press', 45], ['ankle_rocks', 45],
     ]);
   });
 

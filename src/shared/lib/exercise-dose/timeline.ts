@@ -172,8 +172,8 @@ function repAt(segment: Extract<Segment, { kind: 'work' }>, into: number): RepRe
     const hold = positive(segment.tempo.hold);
     const per = up + hold + positive(segment.tempo.down);
     if (per <= 0) return { rep: reps, reps, phase: 'rep', secondsLeft: left(segment.seconds) };
-    const index = Math.min(reps - 1, Math.floor(into / per));
-    const inRep = into - index * per;
+    const index = Math.min(reps - 1, Math.floor((into + 1e-8) / per));
+    const inRep = into - index * per + 1e-8;
     const rep = index + 1;
     if (inRep < up) return { rep, reps, phase: 'up', secondsLeft: left(index * per + up) };
     if (inRep < up + hold) return { rep, reps, phase: 'hold', secondsLeft: left(index * per + up + hold) };

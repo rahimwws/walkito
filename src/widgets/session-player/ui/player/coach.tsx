@@ -25,7 +25,7 @@ import { WorkoutOverview } from '@/features/workout-overview';
 import { DEFAULT_PAPER, EXERCISE_PAPER, fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { setSoundPrefs } from '@/shared/lib/sound';
-import { ExerciseGuide, guideFor } from '@/shared/ui/exercise-guide';
+import { ExerciseGuide, guideFor, guideFrame, stepAt } from '@/shared/ui/exercise-guide';
 import { coachFrame, MotionStage } from '@/shared/ui/motion-stage';
 import { CircleButton } from '@/shared/ui/workout';
 
@@ -74,9 +74,12 @@ export function Coach({ run, active, hideArt, reduced, width, available, floor, 
   const switching = prompt === 'switchLeft' || prompt === 'switchRight';
   const rest = breakSegment?.kind === 'rest';
   const sideLine = run.sideText ?? (!rest && exercise?.id === 'foot_roll' ? t('player.coach.eachFoot') : null);
+  const toeTempo = exercise?.id === 'toe_spread' && reading?.segment.kind === 'work' ? reading.segment.tempo : null;
   const phaseLabel = !playing && !finished
     ? t('restCare.paused')
     : counting ? t('player.countIn.getReady')
+      : toeTempo && phase?.phase === 'down' ? t('player.phase.relax')
+      : toeTempo && phase?.phase === 'up' ? null
       : switching && !phase ? t('player.coach.switch') : recovery || exercise?.id === 'march_heel_raise' ? null : run.pill?.label;
   const lastTick = useRef<string | null>(null);
   useEffect(() => {
@@ -116,8 +119,11 @@ export function Coach({ run, active, hideArt, reduced, width, available, floor, 
   };
   const guide = guideFor(exercise?.id ?? '');
   const paper = guide?.timing.background ?? EXERCISE_PAPER[exercise?.id ?? ''] ?? DEFAULT_PAPER;
-  const stepCue = exercise?.id === 'march_heel_raise' || exercise?.id === 'star_reach' || exercise?.id === 'split_squat'
-    ? steps[1]?.cueKey : steps[frame.index]?.cueKey;
+  const cueIndex = toeTempo && guide && reading
+    ? stepAt(guide.timing, guideFrame(guide.timing, reading.into, { tempo: toeTempo }))
+    : exercise?.id === 'march_heel_raise' || exercise?.id === 'star_reach' || exercise?.id === 'split_squat' ? 1 : frame.index;
+  const stepCue = exercise?.id === 'ankle_rocks' ? exercise.cueKey
+    : toeTempo && phase?.phase === 'down' ? null : steps[cueIndex]?.cueKey;
   const cue = rest || counting || stepCue == null ? null : t(stepCue);
   const skip = () => {
     if (finished) return;

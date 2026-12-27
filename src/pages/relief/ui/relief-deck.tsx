@@ -20,7 +20,7 @@ const art: Record<string, number> = {
   fascia_stretch: require('@assets/relief/fascia_stretch.webp'),
   short_foot_seated: require('@assets/relief/short_foot_seated.webp'),
   big_toe_lift: require('@assets/relief/big_toe_lift.webp'),
-  ankle_rocks: require('@assets/relief/ankle_rocks.webp'),
+  ankle_rocks: require('@assets/exercise-guides/ankle_rocks.webp'),
   band_inversion: require('@assets/relief/band_inversion.webp'),
   calf_stretch_bent: require('@assets/relief/calf_stretch_bent.webp'),
   calf_stretch_straight: require('@assets/relief/calf_stretch_straight.webp'),

@@ -48,9 +48,9 @@ export const EXERCISES_RU = {
   'exercises.calfStretchBent.cue':
     'Слегка согните оба колена. Не отрывайте пятки от пола.',
 
-  'exercises.ankleRocks.title': 'Качания в голеностопе',
-  'exercises.ankleRocks.rationale': 'Подвижный голеностоп позволяет пятке оставаться на полу.',
-  'exercises.ankleRocks.cue': 'Колено уходит вперёд за пальцы, пятка остаётся на полу.',
+  'exercises.ankleRocks.title': 'Качания у стены',
+  'exercises.ankleRocks.rationale': 'Разминка для голеностопа. Остановитесь, если спереди в суставе защемило.',
+  'exercises.ankleRocks.cue': 'Пятка передней ноги на полу. Колено движется над вторым пальцем стопы.',
 
   // ── The loaded work ──────────────────────────────────────────────────────
   'exercises.heelRaiseTowel.title': 'Подъёмы на носки',
@@ -78,10 +78,9 @@ export const EXERCISES_RU = {
   'exercises.shortFootSingle.cue':
     'Большой палец остаётся прижатым. Если он поднимается - свод схитрил.',
 
-  'exercises.toeSpread.title': 'Разведение пальцев',
-  'exercises.toeSpread.rationale':
-    'Пальцы, которые умеют расходиться, берут часть нагрузки со свода.',
-  'exercises.toeSpread.cue': 'Разведите пальцы в стороны по полу, затем прижмите к полу большой палец и мизинец.',
+  'exercises.toeSpread.title': 'Разведение и прижим пальцев',
+  'exercises.toeSpread.rationale': 'Учимся двигать пальцами по отдельности. Если больно или сводит стопу, остановитесь.',
+  'exercises.toeSpread.cue': 'Пятки и подушечки стоп на полу. Три средних пальца подняты.',
 
   'exercises.bandInversion.title': 'Поворот стопы внутрь',
   'exercises.bandInversion.rationale':
@@ -260,9 +259,9 @@ export const EXERCISES_RU = {
   'exercises.calfStretchStraight.step1': 'Встаньте лицом к стене, руки на стене.',
   'exercises.calfStretchStraight.step2': 'Сделайте шаг одной ногой назад.',
   'exercises.calfStretchStraight.step3': 'Задняя нога прямая, пятка на полу. Наклонитесь вперёд.',
-  'exercises.ankleRocks.step1': 'Шаговая стойка, рука на переднем колене.',
-  'exercises.ankleRocks.step2': 'Подайте колено вперёд за пальцы.',
-  'exercises.ankleRocks.step3': 'Колено впереди, пятка остаётся на полу.',
+  'exercises.ankleRocks.step1': 'Встаньте лицом к стене. Сделайте небольшой шаг вперёд.',
+  'exercises.ankleRocks.step2': 'Плавно подайте колено передней ноги к стене.',
+  'exercises.ankleRocks.step3': 'Вернитесь и повторите. Затем поменяйте ноги.',
   'exercises.balancePillow.step1': 'Встаньте на подушку рядом со стеной.',
   'exercises.balancePillow.step2': 'Поднимите одну ногу.',
   'exercises.balancePillow.step3': 'Стойте неподвижно. Пусть работает голеностоп.',
@@ -338,9 +337,9 @@ export const EXERCISES_RU = {
   'exercises.tibialisRaise.step1': 'Спина у стены, стопы на полу.',
   'exercises.tibialisRaise.step2': 'Начните поднимать пальцы.',
   'exercises.tibialisRaise.step3': 'Пальцы высоко. Пятки остаются на полу.',
-  'exercises.toeSpread.step1': 'Стопа на полу, пальцы вместе.',
-  'exercises.toeSpread.step2': 'Начните разводить пальцы.',
-  'exercises.toeSpread.step3': 'Пальцы широко разведены.',
+  'exercises.toeSpread.step1': 'Сядьте, поставьте стопы на пол. Поднимите все пальцы.',
+  'exercises.toeSpread.step2': 'Отведите мизинцы в стороны и прижмите к полу.',
+  'exercises.toeSpread.step3': 'Отведите большие пальцы от остальных и прижмите к полу. Удерживайте.',
   'exercises.heelToeWalk.step1': 'Сначала ставьте на пол пятку.',
   'exercises.heelToeWalk.step2': 'Перекатывайтесь вперёд по стопе.',
   'exercises.heelToeWalk.step3': 'Стопа на полу, задняя пятка отрывается.',

@@ -32,7 +32,7 @@ export function playlistOf(exercises: readonly { id: string; dose: PlanDose; isN
     seconds: doseSeconds(dose),
     perSide: dose.perSide,
     dose,
-    ...(dose.tempo != null && dose.reps != null
+    ...(dose.tempo != null && dose.reps != null && id !== 'toe_spread'
       ? { cadence: { tempo: dose.tempo, reps: dose.reps, sets: dose.sets } }
       : {}),
     ...(dose.addWeight === true ? { addWeight: true } : {}),

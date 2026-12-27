@@ -6,7 +6,7 @@
  * schemes: it is the drawing's own colour.
  */
 export const EXERCISE_PAPER: Readonly<Record<string, string>> = {
-  ankle_rocks: '#F7F2EB',
+  ankle_rocks: '#F8F3ED',
   balance_pillow: '#F5F3E8',
   band_inversion: '#F7F3EC',
   barefoot_home: '#F8F3ED',
@@ -42,7 +42,7 @@ export const EXERCISE_PAPER: Readonly<Record<string, string>> = {
   sole_massage: '#F9F0EA',
   step_down: '#FDF6F4',
   tibialis_raise: '#F9F4EE',
-  toe_spread: '#F6F0E9',
+  toe_spread: '#F8F3ED',
   towel_scrunch: '#FAF2E7',
 };
 

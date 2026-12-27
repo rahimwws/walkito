@@ -44,9 +44,9 @@ export const EXERCISES_PT = {
   'exercises.calfStretchBent.cue':
     'Dobre um pouco os dois joelhos. Mantenha os dois calcanhares no chão.',
 
-  'exercises.ankleRocks.title': 'Mobilidade de tornozelo',
-  'exercises.ankleRocks.rationale': 'Um tornozelo que dobra deixa o calcanhar ficar no chão.',
-  'exercises.ankleRocks.cue': 'O joelho passa por cima dos dedos, o calcanhar fica no chão.',
+  'exercises.ankleRocks.title': 'Mobilidade do tornozelo na parede',
+  'exercises.ankleRocks.rationale': 'Aqueça o tornozelo sem levantar o calcanhar. Pare se sentir uma fisgada na frente do tornozelo.',
+  'exercises.ankleRocks.cue': 'Mantenha o calcanhar da frente no chão e o joelho alinhado com o segundo dedo do pé.',
 
   // ── The loaded work ──────────────────────────────────────────────────────
   'exercises.heelRaiseTowel.title': 'Elevação de calcanhar',
@@ -74,10 +74,9 @@ export const EXERCISES_PT = {
   'exercises.shortFootSingle.cue':
     'Mantenha o dedão no chão. Se ele levantar, o arco está roubando.',
 
-  'exercises.toeSpread.title': 'Abrir os dedos',
-  'exercises.toeSpread.rationale': 'Dedos que conseguem se abrir dividem a carga com o arco.',
-  'exercises.toeSpread.cue':
-    'Abra os dedos pelo chão e depois pressione o dedão e o dedo mindinho para baixo.',
+  'exercises.toeSpread.title': 'Abrir e pressionar os dedos',
+  'exercises.toeSpread.rationale': 'Treine mover os dedos separadamente. Pare se sentir dor ou cãibra.',
+  'exercises.toeSpread.cue': 'Mantenha os calcanhares e a base dos dedos no chão. Deixe os três dedos do meio levantados.',
 
   'exercises.bandInversion.title': 'Inversão com elástico',
   'exercises.bandInversion.rationale':
@@ -253,9 +252,9 @@ export const EXERCISES_PT = {
   'exercises.calfStretchStraight.step1': 'Fique de frente para a parede, com as mãos apoiadas nela.',
   'exercises.calfStretchStraight.step2': 'Dê um passo para trás com um pé.',
   'exercises.calfStretchStraight.step3': 'Perna de trás esticada, calcanhar no chão. Incline-se para a frente.',
-  'exercises.ankleRocks.step1': 'Um pé à frente do outro, com a mão no joelho da frente.',
-  'exercises.ankleRocks.step2': 'Leve o joelho para a frente, por cima dos dedos.',
-  'exercises.ankleRocks.step3': 'Joelho à frente, calcanhar no chão.',
+  'exercises.ankleRocks.step1': 'De frente para a parede, dê um passo curto à frente.',
+  'exercises.ankleRocks.step2': 'Leve o joelho da frente em direção à parede.',
+  'exercises.ankleRocks.step3': 'Volte e repita. Depois troque de pé.',
   'exercises.balancePillow.step1': 'Fique em pé sobre a almofada, perto de uma parede.',
   'exercises.balancePillow.step2': 'Levante um pé.',
   'exercises.balancePillow.step3': 'Mantenha a posição, sem se mexer. Deixe o tornozelo trabalhar.',
@@ -331,9 +330,9 @@ export const EXERCISES_PT = {
   'exercises.tibialisRaise.step1': 'Costas contra a parede, pés apoiados.',
   'exercises.tibialisRaise.step2': 'Comece a levantar os dedos.',
   'exercises.tibialisRaise.step3': 'Dedos no alto. Os calcanhares ficam no chão.',
-  'exercises.toeSpread.step1': 'Pé apoiado, com os dedos juntos.',
-  'exercises.toeSpread.step2': 'Comece a abrir os dedos.',
-  'exercises.toeSpread.step3': 'Dedos bem abertos.',
+  'exercises.toeSpread.step1': 'Sente-se com os pés no chão. Levante todos os dedos.',
+  'exercises.toeSpread.step2': 'Afaste os dedinhos para fora e pressione-os contra o chão.',
+  'exercises.toeSpread.step3': 'Afaste os dedões dos outros dedos e pressione-os contra o chão. Segure.',
   'exercises.heelToeWalk.step1': 'Apoie primeiro o calcanhar.',
   'exercises.heelToeWalk.step2': 'Role para a frente ao longo do pé.',
   'exercises.heelToeWalk.step3': 'Pé apoiado, o calcanhar de trás se levanta.',

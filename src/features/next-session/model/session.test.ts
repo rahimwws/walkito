@@ -21,7 +21,7 @@ const sets = {
 const firstWeek = { settling: true, equipmentMissing: EQUIPMENT, side: 'left' as const };
 
 test('explicit sets keep their order and full doses in week one, including rests and changes of leg', () => {
-  const seconds = { pre_gym: 172.6, pre_run: 144, pre_football: 176, pre_tennis: 165.2, at_work: 130, strength: 925.2 };
+  const seconds = { pre_gym: 177.6, pre_run: 149, pre_football: 181, pre_tennis: 170.2, at_work: 135, strength: 925.2 };
   for (const how of Object.keys(sets) as (keyof typeof sets)[]) {
     expect(RELIEF_HOWS).toContain(how);
     const facts = { how, zones: [], seatedOnly: false, gentle: false };
@@ -39,6 +39,20 @@ test('explicit sets keep their order and full doses in week one, including rests
   const run = sessionOf({ kind: 'protocol', id: 'pre_run' }, firstWeek);
   expect(run.steps[2].dose).toMatchObject({ sets: 1, reps: 5, perSide: true });
   expect(doseTimeline(run.steps[3].dose!).map(part => [part.kind, part.seconds])).toEqual([['work', 4], ['rest', 15], ['work', 4]]);
+});
+
+test('all five ankle warm-ups count full wall rocks per foot, with a separate switch', () => {
+  for (const how of ['pre_gym', 'pre_run', 'at_work', 'pre_football', 'pre_tennis'] as const) {
+    const session = sessionOf(reliefFor({ how, zones: [], seatedOnly: false, gentle: false }), firstWeek);
+    const step = session.steps.find(move => move.exerciseId === 'ankle_rocks')!;
+    const reps = how === 'pre_football' || how === 'pre_tennis' ? 6 : 8;
+    expect(step.dose).toEqual({ sets: 1, perSide: true, reps, repSec: 2.5 });
+    const [right, change, left] = doseTimeline(step.dose!);
+    expect(right).toMatchObject({ kind: 'work', side: 'right', seconds: reps * 2.5 });
+    expect(change).toMatchObject({ kind: 'switch', seconds: 5 });
+    expect(left).toMatchObject({ kind: 'work', side: 'left', seconds: reps * 2.5 });
+    expect(step.seconds).toBe(left.start + left.seconds);
+  }
 });
 
 test('pain replaces every impact bout; numb feet also omit the one-leg reach', () => {

@@ -22,6 +22,25 @@ test('library-only moves keep their catalogue defaults, not generic per-foot rep
   expect(libraryDose(exerciseById('barefoot_home'))).toBeNull();
 });
 
+test('toe spread counts the lift and presses before the five-second hold, then releases before counting again', () => {
+  const dose = libraryDose(exerciseById('toe_spread'))!;
+  expect(dose).toMatchObject({ sets: 3, reps: 10, holdSec: 5, perSide: false, tempo: { up: 86 / 30, hold: 5, down: 46 / 30 } });
+  const [step] = playlistOf([{ id: 'toe_spread', dose }]);
+  expect(step.cadence).toBeUndefined();
+  expect(step.seconds).toBe(312);
+  const timeline = doseTimeline(dose);
+  expect(timeline.map(segment => segment.kind)).toEqual(['work', 'rest', 'work', 'rest', 'work']);
+  for (const work of timeline) {
+    if (work.kind !== 'work') continue;
+    for (let rep = 1; rep <= 10; rep++) {
+      const start = work.start + (rep - 1) * 9.4;
+      for (const [offset, phase] of [[0, 'up'], [86 / 30, 'hold'], [235 / 30, 'hold'], [236 / 30, 'down'], [9.399, 'down']] as const) {
+        expect(timelineAt(timeline, start + offset)?.rep).toMatchObject({ rep, phase });
+      }
+    }
+  }
+});
+
 test('all 29 timed library exercises keep their own dose, sides and full duration in one playlist', () => {
   const moves = EXERCISE_LIST.flatMap(exercise => {
     const dose = libraryDose(exercise);

@@ -47,10 +47,9 @@ export const EXERCISES_ES = {
   'exercises.calfStretchBent.cue':
     'Flexiona un poco las dos rodillas. Mantén ambos talones en el suelo.',
 
-  'exercises.ankleRocks.title': 'Movilidad de tobillo',
-  'exercises.ankleRocks.rationale': 'Un tobillo que flexiona deja que el talón siga apoyado.',
-  'exercises.ankleRocks.cue':
-    'La rodilla pasa por delante de los dedos y el talón no se despega del suelo.',
+  'exercises.ankleRocks.title': 'Movilidad de tobillo en la pared',
+  'exercises.ankleRocks.rationale': 'Calienta el tobillo sin levantar el talón. Para si notas un pinzamiento en la parte delantera.',
+  'exercises.ankleRocks.cue': 'Mantén el talón delantero en el suelo y la rodilla alineada con el segundo dedo.',
 
   // ── The loaded work ──────────────────────────────────────────────────────
   'exercises.heelRaiseTowel.title': 'Elevaciones de talón',
@@ -78,10 +77,9 @@ export const EXERCISES_ES = {
   'exercises.shortFootSingle.cue':
     'Mantén el dedo gordo apoyado. Si se levanta, el arco está haciendo trampa.',
 
-  'exercises.toeSpread.title': 'Separación de dedos',
-  'exercises.toeSpread.rationale':
-    'Unos dedos que pueden separarse reparten la carga con el arco.',
-  'exercises.toeSpread.cue': 'Separa los dedos por el suelo y luego presiona el dedo gordo y el meñique contra el suelo.',
+  'exercises.toeSpread.title': 'Separar y presionar los dedos',
+  'exercises.toeSpread.rationale': 'Practica mover los dedos por separado. Para si sientes dolor o un calambre.',
+  'exercises.toeSpread.cue': 'Apoya los talones y la base de los dedos. Mantén levantados los tres dedos del medio.',
 
   'exercises.bandInversion.title': 'Inversión con banda',
   'exercises.bandInversion.rationale':
@@ -257,9 +255,9 @@ export const EXERCISES_ES = {
   'exercises.calfStretchStraight.step1': 'Colócate de cara a una pared, con las manos apoyadas en ella.',
   'exercises.calfStretchStraight.step2': 'Da un paso atrás con un pie.',
   'exercises.calfStretchStraight.step3': 'Pierna de atrás recta, talón en el suelo. Inclínate hacia delante.',
-  'exercises.ankleRocks.step1': 'Un pie delante del otro, con la mano en la rodilla de delante.',
-  'exercises.ankleRocks.step2': 'Balancea la rodilla por encima de los dedos.',
-  'exercises.ankleRocks.step3': 'Rodilla adelante, el talón sigue en el suelo.',
+  'exercises.ankleRocks.step1': 'De cara a la pared, da un paso corto hacia delante.',
+  'exercises.ankleRocks.step2': 'Acerca la rodilla de delante a la pared.',
+  'exercises.ankleRocks.step3': 'Vuelve y repite. Luego cambia de pie.',
   'exercises.balancePillow.step1': 'Ponte de pie sobre la almohada, cerca de una pared.',
   'exercises.balancePillow.step2': 'Levanta un pie.',
   'exercises.balancePillow.step3': 'Mantén la posición, sin moverte. Deja que trabaje el tobillo.',
@@ -335,9 +333,9 @@ export const EXERCISES_ES = {
   'exercises.tibialisRaise.step1': 'Espalda contra la pared, pies planos.',
   'exercises.tibialisRaise.step2': 'Empieza a levantar los dedos.',
   'exercises.tibialisRaise.step3': 'Dedos bien arriba. Los talones se quedan en el suelo.',
-  'exercises.toeSpread.step1': 'Pie plano, con los dedos juntos.',
-  'exercises.toeSpread.step2': 'Empieza a separar los dedos.',
-  'exercises.toeSpread.step3': 'Dedos bien separados.',
+  'exercises.toeSpread.step1': 'Siéntate con los pies apoyados. Levanta todos los dedos.',
+  'exercises.toeSpread.step2': 'Abre los meñiques hacia fuera y presiónalos contra el suelo.',
+  'exercises.toeSpread.step3': 'Separa los dedos gordos de los demás y presiónalos contra el suelo. Mantén la posición.',
   'exercises.heelToeWalk.step1': 'Apoya primero el talón.',
   'exercises.heelToeWalk.step2': 'Rueda hacia delante a lo largo del pie.',
   'exercises.heelToeWalk.step3': 'Pie plano, el talón de atrás se despega.',

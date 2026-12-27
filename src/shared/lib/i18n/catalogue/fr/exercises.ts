@@ -36,9 +36,9 @@ export const EXERCISES_FR = {
   'exercises.calfStretchBent.cue':
     'Fléchis un peu les deux genoux. Garde les deux talons bien à plat au sol.',
 
-  'exercises.ankleRocks.title': 'Bascules de cheville',
-  'exercises.ankleRocks.rationale': 'Une cheville qui plie laisse le talon rester au sol.',
-  'exercises.ankleRocks.cue': 'Le genou avance au-dessus des orteils, le talon reste au sol.',
+  'exercises.ankleRocks.title': 'Mobilité de la cheville au mur',
+  'exercises.ankleRocks.rationale': 'Échauffe ta cheville sans lever le talon. Arrête si tu ressens un pincement à l’avant de la cheville.',
+  'exercises.ankleRocks.cue': 'Garde le talon avant au sol et le genou dans l’axe du deuxième orteil.',
 
   // ── The loaded work ──────────────────────────────────────────────────────
   'exercises.heelRaiseTowel.title': 'Montées sur pointes',
@@ -67,11 +67,9 @@ export const EXERCISES_FR = {
   'exercises.shortFootSingle.cue':
     'Garde le gros orteil au sol. S’il se lève, la voûte triche.',
 
-  'exercises.toeSpread.title': 'Écartement des orteils',
-  'exercises.toeSpread.rationale':
-    'Des orteils qui s’écartent partagent la charge avec la voûte.',
-  'exercises.toeSpread.cue':
-    'Écarte les orteils sur le sol, puis appuie le gros orteil et le petit orteil vers le bas.',
+  'exercises.toeSpread.title': 'Écarter et appuyer les orteils',
+  'exercises.toeSpread.rationale': 'Entraîne-toi à bouger les orteils séparément. Arrête en cas de douleur ou de crampe.',
+  'exercises.toeSpread.cue': 'Garde les talons et la base des orteils au sol. Les trois orteils du milieu restent levés.',
 
   'exercises.bandInversion.title': 'Inversion à l’élastique',
   'exercises.bandInversion.rationale':
@@ -246,9 +244,9 @@ export const EXERCISES_FR = {
   'exercises.calfStretchStraight.step1': 'Place-toi face à un mur, les mains dessus.',
   'exercises.calfStretchStraight.step2': 'Recule un pied d’un pas.',
   'exercises.calfStretchStraight.step3': 'Jambe arrière tendue, talon au sol. Penche-toi vers l’avant.',
-  'exercises.ankleRocks.step1': 'En fente, la main sur le genou avant.',
-  'exercises.ankleRocks.step2': 'Avance le genou au-dessus des orteils.',
-  'exercises.ankleRocks.step3': 'Genou en avant, le talon reste au sol.',
+  'exercises.ankleRocks.step1': 'Face au mur, fais un petit pas en avant.',
+  'exercises.ankleRocks.step2': 'Avance le genou de la jambe avant vers le mur.',
+  'exercises.ankleRocks.step3': 'Reviens et répète. Puis change de pied.',
   'exercises.balancePillow.step1': 'Tiens-toi debout sur l’oreiller, près d’un mur.',
   'exercises.balancePillow.step2': 'Lève un pied.',
   'exercises.balancePillow.step3': 'Reste immobile. Laisse la cheville travailler.',
@@ -324,9 +322,9 @@ export const EXERCISES_FR = {
   'exercises.tibialisRaise.step1': 'Dos contre le mur, pieds à plat.',
   'exercises.tibialisRaise.step2': 'Commence à lever les orteils.',
   'exercises.tibialisRaise.step3': 'Orteils bien levés. Les talons restent au sol.',
-  'exercises.toeSpread.step1': 'Pied à plat, orteils joints.',
-  'exercises.toeSpread.step2': 'Commence à écarter les orteils.',
-  'exercises.toeSpread.step3': 'Orteils largement écartés.',
+  'exercises.toeSpread.step1': 'Assieds-toi, pieds à plat. Lève tous les orteils.',
+  'exercises.toeSpread.step2': 'Écarte les petits orteils vers l’extérieur et appuie-les au sol.',
+  'exercises.toeSpread.step3': 'Éloigne les gros orteils des autres et appuie-les au sol. Tiens.',
   'exercises.heelToeWalk.step1': 'Pose d’abord le talon.',
   'exercises.heelToeWalk.step2': 'Déroule vers l’avant à travers le pied.',
   'exercises.heelToeWalk.step3': 'Pied à plat, le talon arrière se lève.',

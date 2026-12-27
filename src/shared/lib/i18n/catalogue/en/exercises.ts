@@ -51,9 +51,9 @@ export const EXERCISES_EN = {
   'exercises.calfStretchBent.rationale': 'Bending both knees shifts the stretch to the soleus, deep in the calf.',
   'exercises.calfStretchBent.cue': 'Bend both knees a little. Keep both heels flat on the floor.',
 
-  'exercises.ankleRocks.title': 'Ankle rocks',
-  'exercises.ankleRocks.rationale': 'An ankle that bends lets the heel stay down.',
-  'exercises.ankleRocks.cue': 'Knee travels over the toes, heel stays on the floor.',
+  'exercises.ankleRocks.title': 'Ankle rocks at the wall',
+  'exercises.ankleRocks.rationale': 'Warm up your ankle without lifting your heel. Stop if you feel a pinch at the front.',
+  'exercises.ankleRocks.cue': 'Keep your front heel down and your knee over your second toe.',
 
   // ── The loaded work ──────────────────────────────────────────────────────
   'exercises.heelRaiseTowel.title': 'Heel raises',
@@ -79,9 +79,9 @@ export const EXERCISES_EN = {
   'exercises.shortFootSingle.rationale': 'One foot at a time is where the weak side shows.',
   'exercises.shortFootSingle.cue': 'Keep the big toe down. If it lifts, the arch is cheating.',
 
-  'exercises.toeSpread.title': 'Toe spread',
-  'exercises.toeSpread.rationale': 'Toes that can spread share the load with the arch.',
-  'exercises.toeSpread.cue': 'Spread your toes apart along the floor, then press the big toe and little toe down.',
+  'exercises.toeSpread.title': 'Toe spread and press',
+  'exercises.toeSpread.rationale': 'Practice moving your toes separately. Stop if it hurts or you feel a cramp.',
+  'exercises.toeSpread.cue': 'Keep your heels and the balls of your feet down. Keep the middle three toes up.',
 
   'exercises.bandInversion.title': 'Band turn-in',
   'exercises.bandInversion.rationale':
@@ -258,9 +258,9 @@ export const EXERCISES_EN = {
   'exercises.calfStretchStraight.step1': 'Face a wall, hands on it.',
   'exercises.calfStretchStraight.step2': 'Step one foot back.',
   'exercises.calfStretchStraight.step3': 'Back leg straight, heel down. Lean in.',
-  'exercises.ankleRocks.step1': 'Split stance, hand on the front knee.',
-  'exercises.ankleRocks.step2': 'Rock the knee over the toes.',
-  'exercises.ankleRocks.step3': 'Knee forward, heel stays down.',
+  'exercises.ankleRocks.step1': 'Face a wall. Take a short step forward.',
+  'exercises.ankleRocks.step2': 'Rock your front knee toward the wall.',
+  'exercises.ankleRocks.step3': 'Rock back and repeat. Then switch feet.',
   'exercises.balancePillow.step1': 'Stand on the pillow, near a wall.',
   'exercises.balancePillow.step2': 'Lift one foot.',
   'exercises.balancePillow.step3': 'Hold still. Let the ankle work.',
@@ -336,9 +336,9 @@ export const EXERCISES_EN = {
   'exercises.tibialisRaise.step1': 'Back against the wall, feet flat.',
   'exercises.tibialisRaise.step2': 'Start lifting your toes.',
   'exercises.tibialisRaise.step3': 'Toes up high. Heels stay down.',
-  'exercises.toeSpread.step1': 'Foot flat, toes together.',
-  'exercises.toeSpread.step2': 'Start spreading your toes.',
-  'exercises.toeSpread.step3': 'Toes wide apart.',
+  'exercises.toeSpread.step1': 'Sit with both feet flat. Lift all your toes.',
+  'exercises.toeSpread.step2': 'Press your little toes down and out.',
+  'exercises.toeSpread.step3': 'Press your big toes down and away from the others. Hold.',
   'exercises.heelToeWalk.step1': 'Land on the heel first.',
   'exercises.heelToeWalk.step2': 'Roll forward through the foot.',
   'exercises.heelToeWalk.step3': 'Foot flat, back heel lifting.',

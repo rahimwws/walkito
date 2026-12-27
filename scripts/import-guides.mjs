@@ -15,7 +15,7 @@ let drawings = readFileSync(catalogue, 'utf8');
 const index = JSON.parse(readFileSync(join(source, 'index.json'), 'utf8'));
 const guides = {};
 const corrected = new Set(['short_foot_seated', 'short_foot_double', 'short_foot_single', 'big_toe_lift',
-  'band_inversion', 'heel_raise_towel', 'hip_abduction', 'toe_spread', 'calf_stretch_bent']);
+  'band_inversion', 'heel_raise_towel', 'hip_abduction', 'toe_spread', 'calf_stretch_bent', 'ankle_rocks']);
 const digest = file => createHash('sha256').update(readFileSync(file)).digest('hex');
 const run = (command, ...args) => execFileSync(command, args, { encoding: 'utf8' });
 const ffmpeg = (...args) => run('ffmpeg', '-v', 'error', '-y', '-threads', '1', '-filter_threads', '1', ...args);
@@ -110,8 +110,11 @@ try {
     copyFileSync(join(temp, `${id}-start.webp`), join(output, `${id}-start.webp`));
     if (corrected.has(id)) {
       const { steps, side, top } = guides[id];
-      if (steps[0] !== 0 || steps[2] !== top[0]) throw new Error(`Check corrected stills for ${id}`);
-      ffmpeg('-i', join(source, id, 'guide.mp4'), '-vf', `select=eq(n\\,${steps[1]})`, '-frames:v', '1', join(temp, 'middle.png'));
+      const middle = id === 'toe_spread' ? 58 : id === 'ankle_rocks' ? 28 : steps[1];
+      if (steps[0] !== 0 || middle >= top[0] || (id === 'toe_spread' ? steps[2] !== 50 : steps[2] !== top[0])) {
+        throw new Error(`Check corrected stills for ${id}`);
+      }
+      ffmpeg('-i', join(source, id, 'guide.mp4'), '-vf', `select=eq(n\\,${middle})`, '-frames:v', '1', join(temp, 'middle.png'));
       run('cwebp', '-quiet', '-q', '92', join(temp, 'middle.png'), '-o', join(output, `${id}-middle.webp`));
       let n = 0;
       drawings = drawings.replace(new RegExp(`image: require\\('@assets/(?:exercise-art|exercise-guides)/${id}(?:-[123]|-start|-middle)?\\.webp'\\), sha256: '[a-f0-9]+', drawnSide: '\\w+', sideConfidence: '\\w+'`, 'g'), () => {

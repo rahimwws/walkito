@@ -34,9 +34,9 @@ export const EXERCISES_DE = {
     'Mit gebeugten Knien dehnst du vor allem den Soleus, den tiefen Wadenmuskel.',
   'exercises.calfStretchBent.cue': 'Beug beide Knie leicht. Beide Fersen bleiben flach am Boden.',
 
-  'exercises.ankleRocks.title': 'Knöchel-Wippen',
-  'exercises.ankleRocks.rationale': 'Ein beweglicher Knöchel lässt die Ferse unten bleiben.',
-  'exercises.ankleRocks.cue': 'Das Knie wandert über die Zehen, die Ferse bleibt am Boden.',
+  'exercises.ankleRocks.title': 'Sprunggelenk an der Wand mobilisieren',
+  'exercises.ankleRocks.rationale': 'Wärme das Sprunggelenk auf, ohne die Ferse anzuheben. Hör auf, wenn es vorne im Gelenk zwickt.',
+  'exercises.ankleRocks.cue': 'Lass die vordere Ferse am Boden und führe das Knie über den zweiten Zeh.',
 
   // ── The loaded work ──────────────────────────────────────────────────────
   'exercises.heelRaiseTowel.title': 'Fersenheben',
@@ -63,9 +63,9 @@ export const EXERCISES_DE = {
   'exercises.shortFootSingle.rationale': 'Mit einem Fuß allein zeigt sich die schwächere Seite.',
   'exercises.shortFootSingle.cue': 'Lass den großen Zeh unten. Hebt er sich, mogelt das Gewölbe.',
 
-  'exercises.toeSpread.title': 'Zehen spreizen',
-  'exercises.toeSpread.rationale': 'Zehen, die sich spreizen können, teilen die Last mit dem Gewölbe.',
-  'exercises.toeSpread.cue': 'Spreiz die Zehen über den Boden auseinander, dann drück großen und kleinen Zeh nach unten.',
+  'exercises.toeSpread.title': 'Zehen spreizen und aufdrücken',
+  'exercises.toeSpread.rationale': 'Übe, die Zehen einzeln zu bewegen. Hör bei Schmerzen oder einem Krampf auf.',
+  'exercises.toeSpread.cue': 'Fersen und Ballen bleiben am Boden, die drei mittleren Zehen oben.',
 
   'exercises.bandInversion.title': 'Band nach innen',
   'exercises.bandInversion.rationale':
@@ -232,9 +232,9 @@ export const EXERCISES_DE = {
   'exercises.calfStretchStraight.step1': 'Stell dich vor eine Wand und stütz die Hände dagegen.',
   'exercises.calfStretchStraight.step2': 'Geh mit einem Fuß einen Schritt zurück.',
   'exercises.calfStretchStraight.step3': 'Hinteres Bein gestreckt, Ferse am Boden. Lehn dich nach vorn.',
-  'exercises.ankleRocks.step1': 'Schrittstellung, die Hand auf dem vorderen Knie.',
-  'exercises.ankleRocks.step2': 'Schieb das Knie über die Zehen.',
-  'exercises.ankleRocks.step3': 'Knie vorn, die Ferse bleibt unten.',
+  'exercises.ankleRocks.step1': 'Stell dich vor eine Wand. Mach einen kleinen Schritt nach vorn.',
+  'exercises.ankleRocks.step2': 'Bewege das vordere Knie zur Wand.',
+  'exercises.ankleRocks.step3': 'Wippe zurück und wiederhole. Wechsle dann den Fuß.',
   'exercises.balancePillow.step1': 'Stell dich auf das Kissen, nah an einer Wand.',
   'exercises.balancePillow.step2': 'Heb einen Fuß an.',
   'exercises.balancePillow.step3': 'Halte still. Lass das Sprunggelenk arbeiten.',
@@ -311,9 +311,9 @@ export const EXERCISES_DE = {
   'exercises.tibialisRaise.step1': 'Rücken an die Wand, Füße flach.',
   'exercises.tibialisRaise.step2': 'Fang an, die Zehen anzuheben.',
   'exercises.tibialisRaise.step3': 'Zehen hoch. Die Fersen bleiben unten.',
-  'exercises.toeSpread.step1': 'Fuß flach, Zehen zusammen.',
-  'exercises.toeSpread.step2': 'Fang an, die Zehen zu spreizen.',
-  'exercises.toeSpread.step3': 'Zehen weit auseinander.',
+  'exercises.toeSpread.step1': 'Setz dich hin und stell beide Füße flach auf. Heb alle Zehen an.',
+  'exercises.toeSpread.step2': 'Spreiz die kleinen Zehen nach außen und drück sie auf den Boden.',
+  'exercises.toeSpread.step3': 'Spreiz die großen Zehen von den anderen weg und drück sie auf den Boden. Halte die Position.',
   'exercises.heelToeWalk.step1': 'Setz zuerst die Ferse auf.',
   'exercises.heelToeWalk.step2': 'Roll über den Fuß nach vorn.',
   'exercises.heelToeWalk.step3': 'Fuß flach, die hintere Ferse hebt ab.',
