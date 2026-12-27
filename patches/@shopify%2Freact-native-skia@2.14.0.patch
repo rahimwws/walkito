@@ -1,0 +1,129 @@
+diff --git a/apple/RNSkAppleVideo.h b/apple/RNSkAppleVideo.h
+index 650576967cb7b18d4f81a63711f05d66e5592bd7..cc8bc731ad0fa1d420457cff912a53a70ef39d65 100644
+--- a/apple/RNSkAppleVideo.h
++++ b/apple/RNSkAppleVideo.h
+@@ -24,9 +24,9 @@ private:
+   AVPlayer *_player = nullptr;
+   AVPlayerItem *_playerItem = nullptr;
+   AVPlayerItemVideoOutput *_videoOutput = nullptr;
++  id _displayLinkTarget = nullptr;
+ #if !TARGET_OS_OSX
+   CADisplayLink *_displayLink = nullptr;
+-  id _displayLinkTarget = nullptr;
+ #else
+   CVDisplayLinkRef _displayLink = nullptr;
+   bool _displayLinkRunning = false;
+diff --git a/apple/RNSkAppleVideo.mm b/apple/RNSkAppleVideo.mm
+index aba8fdf66e352778c6bd7f7d0435a685953c4ecb..298d4a22c5ed2bb9257134d72a6ce8712026e3e6 100644
+--- a/apple/RNSkAppleVideo.mm
++++ b/apple/RNSkAppleVideo.mm
+@@ -12,40 +12,42 @@
+ #include <AVFoundation/AVFoundation.h>
+ #include <CoreVideo/CoreVideo.h>
+ 
+-#if !TARGET_OS_OSX
+ // Helper class to bridge CADisplayLink callback to C++
+ @interface RNSkDisplayLinkTarget : NSObject
+ @property(nonatomic, assign) RNSkia::RNSkAppleVideo *video;
++#if !TARGET_OS_OSX
+ - (void)displayLinkFired:(CADisplayLink *)sender;
++#endif
+ @end
+ 
+ @implementation RNSkDisplayLinkTarget
++#if !TARGET_OS_OSX
+ - (void)displayLinkFired:(CADisplayLink *)sender {
+   if (_video) {
+     _video->onDisplayLink();
+   }
+ }
+-@end
+ #endif
++@end
+ 
+ namespace RNSkia {
+ 
+ RNSkAppleVideo::RNSkAppleVideo(std::string url, RNSkPlatformContext *context)
+     : _url(std::move(url)), _context(context) {
++  _displayLinkTarget = [[RNSkDisplayLinkTarget alloc] init];
++  [_displayLinkTarget setVideo:this];
+   setupPlayer();
+   setupDisplayLink();
+ }
+ 
+ RNSkAppleVideo::~RNSkAppleVideo() {
++  [_displayLinkTarget setVideo:nullptr];
++  _displayLinkTarget = nullptr;
+ #if !TARGET_OS_OSX
+   if (_displayLink) {
+     [_displayLink invalidate];
+     _displayLink = nullptr;
+   }
+-  if (_displayLinkTarget) {
+-    [_displayLinkTarget setVideo:nullptr];
+-    _displayLinkTarget = nullptr;
+-  }
+ #else
+   if (_displayLink) {
+     CVDisplayLinkStop(_displayLink);
+@@ -91,27 +93,29 @@ - (void)displayLinkFired:(CADisplayLink *)sender {
+ 
+   // Set up end-of-playback observer
+   __weak AVPlayer *weakPlayer = _player;
++  __weak RNSkDisplayLinkTarget *weakTarget = _displayLinkTarget;
+   _endObserver = [[NSNotificationCenter defaultCenter]
+       addObserverForName:AVPlayerItemDidPlayToEndTimeNotification
+                   object:playerItem
+                    queue:[NSOperationQueue mainQueue]
+               usingBlock:^(NSNotification *note) {
+-                if (_isLooping) {
++                RNSkAppleVideo *video = weakTarget.video;
++                if (!video) {
++                  return;
++                }
++                if (video->_isLooping) {
+                   [weakPlayer seekToTime:kCMTimeZero
+                          toleranceBefore:kCMTimeZero
+                           toleranceAfter:kCMTimeZero
+                        completionHandler:nil];
+                 } else {
+-                  _isPlaying = false;
++                  video->_isPlaying = false;
+                 }
+               }];
+ }
+ 
+ void RNSkAppleVideo::setupDisplayLink() {
+ #if !TARGET_OS_OSX
+-  _displayLinkTarget = [[RNSkDisplayLinkTarget alloc] init];
+-  [_displayLinkTarget setVideo:this];
+-
+   _displayLink =
+       [CADisplayLink displayLinkWithTarget:_displayLinkTarget
+                                   selector:@selector(displayLinkFired:)];
+@@ -229,15 +233,22 @@ - (void)displayLinkFired:(CADisplayLink *)sender {
+   CMTime seekTime =
+       CMTimeMakeWithSeconds(timeInMilliseconds / 1000.0, NSEC_PER_SEC);
+   CMTime previousTime = [_player currentTime];
++  __weak AVPlayer *weakPlayer = _player;
++  __weak RNSkDisplayLinkTarget *weakTarget = _displayLinkTarget;
+ 
+   [_player seekToTime:seekTime
+         toleranceBefore:kCMTimeZero
+          toleranceAfter:kCMTimeZero
+       completionHandler:^(BOOL finished) {
+-        if (finished &&
+-            CMTimeCompare([_player currentTime], previousTime) != 0) {
++        if (!finished) {
++          return;
++        }
++        RNSkAppleVideo *video = weakTarget.video;
++        AVPlayer *player = weakPlayer;
++        if (video && player &&
++            CMTimeCompare([player currentTime], previousTime) != 0) {
+           // Ensure a frame is extracted after seek, even when paused
+-          expectFrame();
++          video->expectFrame();
+         }
+       }];
+ }
