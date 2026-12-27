@@ -398,7 +398,7 @@ function RootLayoutInner() {
                   <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                   <Stack.Screen name="relief/where" options={{ headerShown: false }} />
                   <Stack.Screen name="relief/how" options={{ headerShown: false, presentation: 'modal' }} />
-                  <Stack.Screen name="relief/session" options={{ headerShown: false, presentation: 'fullScreenModal', statusBarStyle: 'light' }} />
+                  <Stack.Screen name="relief/session" options={{ headerShown: false, presentation: 'fullScreenModal', statusBarStyle: offerWall ? 'dark' : 'light' }} />
                   <Stack.Protected redirectTo={door} guard={entitled}>
                     <Stack.Screen name="trial-review" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
                   </Stack.Protected>
