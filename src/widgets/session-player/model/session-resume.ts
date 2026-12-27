@@ -1,5 +1,6 @@
 import { kv } from '@/shared/lib/storage';
 import { moveKeys } from '@/shared/lib/exercise-dose';
+import type { PlaylistStep } from './use-session-run';
 
 /**
  * Where a session was left, so opening it again carries on from there.
@@ -114,13 +115,17 @@ export function readResume(id: string, ids: readonly string[], now: Date = new D
 
 /** The key a playlist run keeps its place under (`useSessionRun`), so a host
  * that can see only the moves can read where it was left. */
-export function playlistResumeId(ids: readonly string[]): string {
+export function playlistResumeId(steps: readonly PlaylistStep[]): string {
+  const ids = steps.map(step => {
+    if (steps.length === 1 && !step.dose) return `${step.exerciseId}:${step.seconds}:${step.fixedSide ?? 'both'}`;
+    return step.dose ? `${step.exerciseId}:${step.seconds}` : step.exerciseId;
+  });
   return `playlist:${ids.join(',')}`;
 }
 
 /** Where a run of these moves was left today, or null when it was not. */
-export function readPlaylistResume(ids: readonly string[], exercises = ids): ResumePoint | null {
-  return readResume(playlistResumeId(ids), moveKeys(exercises));
+export function readPlaylistResume(steps: readonly PlaylistStep[]): ResumePoint | null {
+  return readResume(playlistResumeId(steps), moveKeys(steps.map(step => step.exerciseId)));
 }
 
 export function writeResume(id: string, ids: readonly string[], point: ResumePoint, now: Date = new Date()): void {

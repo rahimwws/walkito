@@ -59,7 +59,7 @@ export const QUICK_FR = {
   'quick.kicker': 'Routine',
   'quick.whyTitle': 'Pourquoi ça aide',
   'quick.flare.why':
-    'Trois mouvements en position assise qui ne demandent presque rien à la zone douloureuse. Rouler et étirer en douceur relâchent la tension sans mettre de poids sur le pied.',
+    'En position assise, vous pouvez étirer doucement la plante du pied sans prendre appui dessus.',
   'quick.preRun.why': 'Échauffez chevilles, genoux et hanches avant de courir.',
   'quick.postRun.why':
     'Après une course, mollets et voûtes se tendent. Des étirements lents et tenus, tant que le corps est encore chaud, les aident à se relâcher.',

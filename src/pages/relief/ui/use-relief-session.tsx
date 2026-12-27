@@ -53,8 +53,12 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
   const saved = kv.getString(HOW_KEY);
   const preferred = gentle || seatedOnly ? 'flare' : isHow(saved) ? saved : zones.length ? 'aching' : 'first_steps';
   const how = mode === 'home' ? homeChoice(choices, preferred, access)
-    : mode === 'stack' ? choice : morningReminder ? 'first_steps' : isHow(requested) ? requested : 'aching';
-  const session = choices.find((entry) => entry.key === how)!.session;
+    : mode === 'stack' ? choice : morningReminder || requested === 'starter' ? 'first_steps' : isHow(requested) ? requested : 'aching';
+  const selected = choices.find((entry) => entry.key === how)!.session;
+  const starter = !firstDone && !zones.length && how === 'first_steps'
+    && (requested === 'starter' || (mode === 'home' && !isHow(saved)));
+  const session = starter ? sessionOf(selected.pick, { ...limits, starter }) : selected;
+  const target = starter ? 'starter' as const : how;
   const locked = sessionLocked(session, access);
   const first = session.steps[0];
   const initialSide = first.fixedSide ?? (first.switchAtHalf ? sideAt(0, first.seconds).side : null);
@@ -79,7 +83,7 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
       else router.push('/offer');
       return;
     }
-    if (mode !== 'home' && !morningReminder) kv.set(HOW_KEY, how);
+    if (mode !== 'home' && !morningReminder && !starter) kv.set(HOW_KEY, how);
     if (mode === 'card') acknowledgePainRule();
     if (morningReminder && protocol?.id === 'first_steps') track('first_step_session_started', { from: 'notification' });
     const steps = timedPlaylist(session.steps);
@@ -114,5 +118,5 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
       {routine != null && <RoutinePlayer routine={routine} onClose={() => setRoutine(null)} onFinished={finished} />}
     </>
   );
-  return { session, zones, how, meta, direction, choices, choice, choose, start, urgent, locked, firstDone, finished, player };
+  return { session, zones, how, target, meta, direction, choices, choice, choose, start, urgent, locked, firstDone, finished, player };
 }

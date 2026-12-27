@@ -35,7 +35,7 @@ export function ReliefPage() {
   const intake = useIntake();
   const consumed = useRef(false);
   const requested = useDayOneStartRequested();
-  const { session, zones, how, meta, locked, urgent, start, direction, player } = useReliefSession('home');
+  const { session, zones, how, target: homeTarget, meta, locked, urgent, start, direction, player } = useReliefSession('home');
   const first = useProfileName().trim().split(/\s+/)[0];
   const hour = new Date().getHours();
   const greeting = first && !first.includes('@') && first.length <= 24
@@ -43,7 +43,7 @@ export function ReliefPage() {
     : t(hour < 12 ? 'home.greeting.morning' : hour < 18 ? 'home.greeting.afternoon' : 'home.greeting.evening');
   const spot = zones.map((zone) => t(ZONE_LABEL_KEYS[zone])).join(', ') || t('relief.home.pick');
   const exercise = t(exerciseById(session.steps[0].exerciseId).titleKey);
-  const open = (value: ReliefHow) => router.push({ pathname: '/relief/session', params: { how: value } });
+  const open = (value: ReliefHow | 'starter') => router.push({ pathname: '/relief/session', params: { how: value } });
   const edit = () => router.push({ pathname: '/relief/where', params: { edit: '1' } });
   const more = () => router.push('/relief/how');
 
@@ -58,9 +58,9 @@ export function ReliefPage() {
     if (playerOpen()) return;
     if (checkin === 'fine' && recordWidgetFine(intake)) void Haptics.selectionAsync();
     const target = morningScore === '1' ? 'first_steps_reminder' : checkin === 'hurts' ? 'aching'
-      : checkin === 'fine' || checkin === 'open' ? how : null;
+      : checkin === 'fine' || checkin === 'open' ? homeTarget : null;
     if (target != null) router.push({ pathname: '/relief/session', params: { how: target } });
-  }, [checkin, focused, how, intake, morningScore, router]);
+  }, [checkin, focused, homeTarget, intake, morningScore, router]);
   useEffect(() => {
     if (requested && focused) takeDayOneStart();
   }, [requested, focused]);
@@ -82,7 +82,7 @@ export function ReliefPage() {
         ) : (
           <>
             <View style={s.hero}>
-              <Pressable accessibilityRole="button" onPress={() => open(how)}
+              <Pressable accessibilityRole="button" onPress={() => open(homeTarget)}
                 style={({ pressed }) => [s.heroBody, pressed && sheet.press]}>
                 <MovementCover id={session.steps[0].exerciseId} />
                 <View style={s.copy}>
@@ -91,7 +91,7 @@ export function ReliefPage() {
                   {direction && <Text style={s.meta}>{direction}</Text>}
                 </View>
               </Pressable>
-              <Pressable accessibilityRole="button" onPress={locked ? () => open(how) : start}
+              <Pressable accessibilityRole="button" onPress={locked ? () => open(homeTarget) : start}
                 style={({ pressed }) => [s.start, pressed && sheet.press]}>
                 {locked ? <HugeiconsIcon icon={LockKeyIcon} size={21} color="#FFF" /> :
                   <Text style={s.startText} numberOfLines={1} adjustsFontSizeToFit>{t('quick.start')}</Text>}

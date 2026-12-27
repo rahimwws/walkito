@@ -134,7 +134,6 @@ export const STORY_ES = {
   'story.paywall.ready': 'Tu rutina del primer paso está lista',
   'story.firstSteps.title': 'Primeros pasos',
   'story.firstSteps.cue': 'En la cama o en su borde, antes de tu primer paso. Despacio y con calma.',
-  'story.firstSteps.why': 'Tres movimientos en el borde de la cama: el estiramiento de la fascia plantar, la elevación del dedo gordo y el pie corto. 2 minutos en la cama, antes de tu primer paso del día.',
   'story.notify.title': 'Antes de tu primer paso',
   'story.notify.body': 'Tu rutina del primer paso está lista: 2 minutos en la cama.',
 };

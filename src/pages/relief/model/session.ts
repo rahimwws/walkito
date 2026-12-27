@@ -1,6 +1,6 @@
 import { planMeta, type Equipment } from '@/entities/program';
 import {
-  PROTOCOLS_BY_ID, PICKED_SETS, adaptProtocol, openToEveryone, protocolForSide, routineLocked, timedStep,
+  ONBOARDING_STARTER, PROTOCOLS_BY_ID, PICKED_SETS, adaptProtocol, openToEveryone, protocolForSide, routineLocked, timedStep,
   type MovementLimits, type ProtocolPosition, type ProtocolStep,
 } from '@/entities/protocols/routines';
 import { ACHILLES_RELIEF } from '@/shared/lib/exercise-dose';
@@ -18,7 +18,7 @@ export type ReliefSession = {
   readonly everyone: boolean;
 };
 
-type Limits = MovementLimits & { equipmentMissing: readonly Equipment[]; settling: boolean; side?: 'left' | 'right' | 'both' | null };
+type Limits = MovementLimits & { equipmentMissing: readonly Equipment[]; settling: boolean; side?: 'left' | 'right' | 'both' | null; starter?: boolean };
 
 export function sessionOf(pick: ReliefPick, limits?: Limits): ReliefSession {
   const available = (id: string) => {
@@ -28,7 +28,8 @@ export function sessionOf(pick: ReliefPick, limits?: Limits): ReliefSession {
       && !(limits.settling && (meta.fascia || meta.level > 2));
   };
   if (pick.kind === 'protocol') {
-    const protocol = adaptProtocol(protocolForSide(PROTOCOLS_BY_ID[pick.id], limits?.side), limits ?? {});
+    const source = limits?.starter && pick.id === 'first_steps' ? ONBOARDING_STARTER : PROTOCOLS_BY_ID[pick.id];
+    const protocol = adaptProtocol(protocolForSide(source, limits?.side), limits ?? {});
     const keepWhole = PICKED_SETS.some(id => id === pick.id) || (pick.id === 'post_run' && limits?.achilles);
     const steps = keepWhole ? protocol.steps : protocol.steps.filter((step) => available(step.exerciseId));
     return {

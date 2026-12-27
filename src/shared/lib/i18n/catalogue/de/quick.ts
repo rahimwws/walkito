@@ -57,7 +57,7 @@ export const QUICK_DE = {
   'quick.kicker': 'Routine',
   'quick.whyTitle': 'Warum das hilft',
   'quick.flare.why':
-    'Drei Übungen im Sitzen, die der schmerzenden Stelle kaum etwas abverlangen. Rollen und sanftes Dehnen lösen die Spannung, ohne Gewicht auf den Fuß zu bringen.',
+    'Im Sitzen kannst du die Fußsohle sanft dehnen, ohne den Fuß zu belasten.',
   'quick.preRun.why': 'Wärme vor dem Laufen Sprunggelenke, Knie und Hüften auf.',
   'quick.postRun.why':
     'Nach dem Laufen werden Waden und Fußsohlen fest. Langsames, gehaltenes Dehnen, solange du noch warm bist, hilft ihnen, sich zu lösen.',

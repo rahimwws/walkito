@@ -58,7 +58,7 @@ export const QUICK_ES = {
   'quick.kicker': 'Rutina',
   'quick.whyTitle': 'Por qué ayuda',
   'quick.flare.why':
-    'Tres ejercicios sentados que casi no exigen nada a la zona que duele. Rodar y estirar con suavidad alivian la tensión sin cargar peso en el pie.',
+    'Al sentarte puedes estirar suavemente la planta del pie sin cargar peso sobre él.',
   'quick.preRun.why': 'Calienta tobillos, rodillas y caderas antes de correr.',
   'quick.postRun.why':
     'Después de correr, pantorrillas y plantas se tensan. Estiramientos lentos y mantenidos, mientras el cuerpo sigue caliente, ayudan a relajarlas.',

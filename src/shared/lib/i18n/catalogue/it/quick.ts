@@ -60,7 +60,7 @@ export const QUICK_IT = {
   'quick.kicker': 'Routine',
   'quick.whyTitle': 'Perché aiuta',
   'quick.flare.why':
-    'Tre esercizi in posizione seduta che non chiedono quasi nulla alla zona che fa male. Rullare e allungare con delicatezza sciolgono la tensione senza caricare il piede.',
+    'Da seduto puoi allungare delicatamente la pianta del piede senza caricarlo di peso.',
   'quick.preRun.why': 'Riscalda caviglie, ginocchia e anche prima della corsa.',
   'quick.postRun.why':
     'Dopo la corsa polpacci e piante si irrigidiscono. Allungamenti lenti e tenuti, finché il corpo è ancora caldo, li aiutano a sciogliersi.',

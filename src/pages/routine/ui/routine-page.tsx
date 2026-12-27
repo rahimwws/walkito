@@ -59,10 +59,7 @@ function Routine({ protocol, from }: { protocol: Protocol; from?: string }) {
   const t = useT();
 
   const { gentle, locked, running, start, stop } = useStartRoutine(protocol, from === 'home');
-  const resume = !gentle && !running && readPlaylistResume(
-    protocol.steps.map(step => step.dose ? `${step.exerciseId}:${step.seconds}` : step.exerciseId),
-    protocol.steps.map(step => step.exerciseId),
-  ) != null;
+  const resume = !gentle && !running && readPlaylistResume(protocol.steps) != null;
   // The first-step routine, opened from its morning: counted from start to end.
   const firstSteps = protocol?.id === 'first_steps';
   useEffect(() => {

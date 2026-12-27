@@ -9,9 +9,9 @@ import Animated, { useAnimatedRef, useScrollOffset } from 'react-native-reanimat
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { RemindersOffBanner, firstStepTimeOfDay, wakeLabel } from '@/entities/notifications';
-import { firstName, useProfileName } from '@/entities/profile';
+import { firstName, useIntake, useProfileName } from '@/entities/profile';
 import { exerciseById, firstStepsStatus, sessions, todayDayNumber, todayKey, useLogsVersion, useNextSession } from '@/entities/program';
-import { protocolById } from '@/entities/protocols';
+import { protocolById, protocolForSide } from '@/entities/protocols';
 import { finishFreeStart, useAccessLapsed, useEntitled, useFreeStart, useLookingAround } from '@/entities/purchase';
 import { takeDayOneStart, useDayOneStartRequested } from '@/entities/session';
 import { CareWeek } from '@/features/care-week';
@@ -128,7 +128,7 @@ export function TodayPage() {
   const resumeAt = useMemo(() => {
     if (dayOneStarted || count > 0) return null;
     const run = dayOneRun();
-    const place = readPlaylistResume(run.steps.map((step) => step.exerciseId));
+    const place = readPlaylistResume(run.steps);
     if (place == null) return null;
     const total = run.steps.reduce((sum, step) => sum + step.seconds, 0);
     const done =
@@ -157,7 +157,7 @@ export function TodayPage() {
   const handoff = freeStartOf({ hero, looking, gentle, state: freeStart });
   const heroFirst = handoff.start && morningScore == null && requestedDay !== day;
   const artHeight = Math.min(320, Math.round(Math.min(width * 0.76, height * (heroFirst ? 0.27 : 0.35))));
-  const steps = protocolById('first_steps');
+  const steps = protocolForSide(protocolById('first_steps'), useIntake()?.side);
   const showLockedPlan = !handoff.quiet && !planOff && planSessionsLocked(looking, count);
   const showRule = (hero === 'day1' || hero === 'resume' || hero === 'firstSteps') && painRulePending();
   const run = dayOneRun();
@@ -215,7 +215,7 @@ export function TodayPage() {
           title: t(steps.titleKey),
           meta: t('morningCare.optional'),
           action: {
-            label: readPlaylistResume(steps.steps.map((step) => step.exerciseId)) != null
+            label: readPlaylistResume(steps.steps) != null
               ? t('firstRun.session.resume')
               : t('home.today.start', { minutes: minutes(steps.minutes) }),
             onPress: () => {

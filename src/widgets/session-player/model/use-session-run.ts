@@ -470,7 +470,7 @@ export function useSessionRun({
   const resumeId =
     resumeKey ??
     (playlist != null
-      ? playlistResumeId(playlist.map((step) => step.dose ? `${step.exerciseId}:${step.seconds}` : step.exerciseId))
+      ? playlistResumeId(playlist)
       : override != null
         ? `moves:${day.day}:${override.join('|')}`
         : `day:${day.day}`);

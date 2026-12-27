@@ -78,8 +78,7 @@ test('protocols respect dose sides, using the named foot only for targeted relie
     for (const { id } of Object.values(PROTOCOLS_BY_ID)) {
       const session = sessionOf({ kind: 'protocol', id }, { side, settling: false, equipmentMissing: [] });
       const targeted = (side === 'left' || side === 'right') && ['first_steps', 'flare', 'morning'].includes(id);
-      if (id === 'morning') expect(session.seconds).toBe(targeted ? 140 : 280);
-      if (id === 'first_steps') expect(session.seconds).toBe(120);
+      if (id === 'morning' || id === 'first_steps') expect(session.seconds).toBe(targeted ? 140 : 280);
       if (id === 'flare') expect(session.seconds).toBe(180);
       for (const step of session.steps) {
         const perSide = libraryDose(exerciseById(step.exerciseId))!.perSide;
@@ -88,6 +87,34 @@ test('protocols respect dose sides, using the named foot only for targeted relie
       }
     }
   }
+});
+
+test('the no-zone onboarding starter keeps its three forty-second moves, unlike an explicit morning session', () => {
+  const facts = { how: 'first_steps' as const, zones: [], seatedOnly: false, gentle: false };
+  const pick = reliefFor(facts);
+  for (const side of ['left', 'right', 'both', null] as const) {
+    const starter = sessionOf(pick, { ...firstWeek, side, starter: true });
+    expect(starter.steps.map(step => [step.exerciseId, step.seconds])).toEqual([
+      ['fascia_stretch', 40], ['big_toe_lift', 40], ['short_foot_seated', 40],
+    ]);
+    expect(starter.seconds).toBe(120);
+    const morning = sessionOf(pick, { ...firstWeek, side });
+    expect(morning.steps).toEqual(sessionOf({ kind: 'protocol', id: 'morning' }, { ...firstWeek, side }).steps);
+  }
+  const gentle = sessionOf(reliefFor({ ...facts, gentle: true }), { ...firstWeek, starter: true });
+  expect(gentle.pick).toEqual({ kind: 'protocol', id: 'flare' });
+  expect(gentle.seconds).toBe(60);
+});
+
+test('flare gives the roll two minutes, leaving only the seated stretch without a ball', () => {
+  const pick = { kind: 'protocol', id: 'flare' } as const;
+  expect(sessionOf(pick).steps).toEqual([
+    { exerciseId: 'foot_roll', seconds: 120, switchAtHalf: true },
+    { exerciseId: 'fascia_stretch', seconds: 60, switchAtHalf: true },
+  ]);
+  expect(sessionOf(pick, firstWeek).steps).toEqual([
+    { exerciseId: 'fascia_stretch', seconds: 60, fixedSide: 'left' },
+  ]);
 });
 
 test('zone relief splits the roll and straight calf holds but not the bilateral soleus stretch', () => {

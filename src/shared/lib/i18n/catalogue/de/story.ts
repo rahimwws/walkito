@@ -134,7 +134,6 @@ export const STORY_DE = {
   'story.paywall.ready': 'Deine Routine vor dem ersten Schritt ist bereit',
   'story.firstSteps.title': 'Erste Schritte',
   'story.firstSteps.cue': 'Im Bett oder auf der Bettkante, vor deinem ersten Schritt. Langsam und ruhig.',
-  'story.firstSteps.why': 'Drei Übungen auf der Bettkante: die Dehnung der Plantarfaszie, das Anheben der großen Zehe und der kurze Fuß. 2 Minuten im Bett, vor deinem ersten Schritt des Tages.',
   'story.notify.title': 'Vor deinem ersten Schritt',
   'story.notify.body': 'Deine Routine vor dem ersten Schritt ist bereit: 2 Minuten im Bett.',
 };

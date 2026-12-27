@@ -76,7 +76,7 @@ export const QUICK_EN = {
   // A short paragraph per routine. What it does and why now, never a promised
   // result and never a diagnosis.
   'quick.flare.why':
-    'Three seated moves that ask almost nothing of the sore tissue. Rolling and gentle stretching ease the tension while your weight stays off the foot.',
+    'Stay seated so you can gently stretch the sole of your foot without putting weight on it.',
   'quick.preRun.why': 'Warm up your ankles, knees and hips before your run.',
   'quick.postRun.why':
     'Calves and soles tighten after a run. Slow, held stretches while you are still warm help them settle.',

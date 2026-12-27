@@ -134,7 +134,6 @@ export const STORY_FR = {
   'story.paywall.ready': 'Ta routine du premier pas est prête',
   'story.firstSteps.title': 'Premiers pas',
   'story.firstSteps.cue': 'Au lit ou sur le bord, avant ton premier pas. Doucement et calmement.',
-  'story.firstSteps.why': 'Trois mouvements sur le bord du lit : l’étirement du fascia plantaire, le lever du gros orteil et le pied court. 2 minutes au lit, avant ton premier pas de la journée.',
   'story.notify.title': 'Avant ton premier pas',
   'story.notify.body': 'Ta routine du premier pas est prête : 2 minutes au lit.',
 };

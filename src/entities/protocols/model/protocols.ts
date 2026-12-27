@@ -45,6 +45,7 @@ export type Protocol = {
   /** The one line shown in the player. Sets the intent before the first move. */
   readonly cueKey: Key;
   readonly steps: readonly ProtocolStep[];
+  readonly fixedDosePerFoot?: boolean;
   /** Runnable without paying: the flare (`FREE_PROTOCOL`) and the morning stretch. */
   readonly free: boolean;
   /** Open to everybody, including somebody who has not bought and is looking
@@ -116,9 +117,8 @@ const WRITTEN: readonly Omit<Protocol, 'minutes'>[] = [
     cueKey: 'quick.flare.cue',
     free: true,
     steps: [
-      timedStep('foot_roll', 60),
+      timedStep('foot_roll', 120),
       timedStep('fascia_stretch', 60),
-      timedStep('big_toe_lift', 60),
     ],
   },
   {
@@ -205,23 +205,12 @@ const WRITTEN: readonly Omit<Protocol, 'minutes'>[] = [
     // Open to somebody looking around before any purchase too: Home and the
     // first session promise the free morning, and this is the same morning
     // in the Library, under the same name.
+    fixedDosePerFoot: true,
     steps: [timedStep('fascia_stretch', 2 * 10 * (2 + 10 + 2))],
   },
 ];
 
-/**
- * The first-step routine: two minutes on the edge of the bed, before the
- * first step of the day, at the time she gets up (the onboarding asks it).
- * The plantar fascia stretch, the big toe lift and the seated short foot:
- * all seated, nothing to hold, each with its clip and still, and the same
- * three the web funnel shows. Forty seconds each, two minutes on the card.
- *
- * Not in the Library's list (`PROTOCOLS`): it is opened from Home, the
- * morning notification, or on her first open that morning. It is free to
- * everybody, bought or not: the first session promises this morning, and the
- * plan's sessions are what a subscription adds.
- */
-const FIRST_STEPS_WRITTEN: Omit<Protocol, 'minutes'> = {
+const STARTER_WRITTEN: Omit<Protocol, 'minutes'> = {
   id: 'first_steps',
   position: 'in_bed',
   accent: 'amber',
@@ -245,12 +234,18 @@ function withPhotos(protocol: Omit<Protocol, 'minutes'>): Protocol {
 /** The moves a routine is written with and cannot show, for the test that
  * holds the written routines to the photographed set. Empty when nothing is
  * being dropped. */
-export const ROUTINE_STEPS_WITHOUT_PHOTOS: readonly string[] = [...WRITTEN, FIRST_STEPS_WRITTEN].flatMap((protocol) =>
+export const ROUTINE_STEPS_WITHOUT_PHOTOS: readonly string[] = [...WRITTEN, STARTER_WRITTEN].flatMap((protocol) =>
   protocol.steps.filter((step) => !hasPhotos(step.exerciseId)).map((step) => `${protocol.id}:${step.exerciseId}`),
 );
 
 export const PROTOCOLS: readonly Protocol[] = WRITTEN.map(withPhotos);
-export const FIRST_STEPS: Protocol = withPhotos(FIRST_STEPS_WRITTEN);
+export const ONBOARDING_STARTER: Protocol = withPhotos(STARTER_WRITTEN);
+export const FIRST_STEPS: Protocol = {
+  ...PROTOCOLS.find(protocol => protocol.id === 'morning')!,
+  id: 'first_steps',
+  titleKey: 'story.firstSteps.title',
+  everyone: openToEveryone('first_steps'),
+};
 
 export const PROTOCOLS_BY_ID: Readonly<Record<ProtocolId, Protocol>> = Object.fromEntries(
   [...PROTOCOLS, FIRST_STEPS].map((protocol) => [protocol.id, protocol]),
@@ -286,7 +281,7 @@ export function protocolForSide(protocol: Protocol, side?: 'left' | 'right' | 'b
   if (side !== 'left' && side !== 'right') return protocol;
   if (protocol.id !== 'flare' && protocol.id !== 'first_steps' && protocol.id !== 'morning') return protocol;
   const steps = protocol.steps.map(step => step.switchAtHalf
-    ? { exerciseId: step.exerciseId, fixedSide: side, seconds: protocol.id === 'morning' ? step.seconds / 2 : step.seconds }
+    ? { exerciseId: step.exerciseId, fixedSide: side, seconds: protocol.fixedDosePerFoot ? step.seconds / 2 : step.seconds }
     : step);
   return { ...protocol, steps, minutes: Math.round(protocolSeconds({ steps }) / 60) };
 }

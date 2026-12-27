@@ -58,7 +58,7 @@ export const QUICK_PT = {
   'quick.kicker': 'Rotina',
   'quick.whyTitle': 'Por que ajuda',
   'quick.flare.why':
-    'Três exercícios sentados que quase não exigem nada da região dolorida. Rolar e alongar com calma aliviam a tensão sem colocar peso no pé.',
+    'Sentado, você pode alongar suavemente a sola do pé sem colocar peso nele.',
   'quick.preRun.why': 'Aqueça tornozelos, joelhos e quadris antes de correr.',
   'quick.postRun.why':
     'Depois da corrida, panturrilhas e solas ficam tensas. Alongamentos lentos e sustentados, ainda com o corpo aquecido, ajudam a soltar.',
