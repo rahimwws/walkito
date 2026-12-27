@@ -16,14 +16,16 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
+import { useIntake } from '@/entities/profile';
 import type { Segment } from '@/entities/program';
 import { colors, fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { Action } from '@/shared/ui/dawn';
+import { GuideStill } from '@/shared/ui/exercise-guide';
 
 import { playCountInCue, preloadCountInSounds } from '../../model/count-in-sound';
 import { CountdownRing } from '../test-day/countdown-ring';
-import { GUTTER, GlyphButton, MoveStage, NUMERAL_SCALE, Rule, TITLE_SCALE, TextAction, dawnType, peach } from './dawn-parts';
+import { GUTTER, GlyphButton, NUMERAL_SCALE, Rule, TITLE_SCALE, TextAction, dawnType, peach } from './dawn-parts';
 import { StrengthQuestion, type StrengthFeedback } from './strength';
 
 export type Break = Extract<Segment, { kind: 'rest' | 'switch' }>;
@@ -83,6 +85,7 @@ export function Rest({
   answer,
 }: RestProps) {
   const t = useT();
+  const side = useIntake()?.side;
   const [mounted, setMounted] = useState(segment != null);
   const [shown, setShown] = useState<Break | null>(segment);
   const fade = useSharedValue(segment != null ? 1 : 0);
@@ -189,7 +192,7 @@ export function Rest({
           style={[styles.next, compact && styles.short, stacked && styles.nextStacked]}
           accessible
           accessibilityLabel={`${next}. ${move}`}>
-          <MoveStage exerciseId={exerciseId} width={compact ? 72 : 96} height={compact ? 54 : 72} />
+          {exerciseId != null && <GuideStill id={exerciseId} side={side} style={{ width: compact ? 72 : 96, height: compact ? 54 : 72 }} />}
           <View style={styles.nextText}>
             <Text style={styles.nextMeta}>
               {next}

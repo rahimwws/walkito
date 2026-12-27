@@ -2,18 +2,20 @@ import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
+import { useIntake } from '@/entities/profile';
 import { todayKey } from '@/entities/program';
 import { rateRelief, type Feeling } from '@/entities/relief';
 import { NextQuestion, nextAsk, stopped } from '@/features/next-session';
-import { colors, fonts, stepsFor } from '@/shared/config';
+import { colors, fonts } from '@/shared/config';
 import { useT, type Key } from '@/shared/lib/i18n';
 import { holdReview } from '@/shared/lib/review';
 import { useTokens } from '@/shared/lib/theme';
+import { GuideStill } from '@/shared/ui/exercise-guide';
 import { MascotStill, celebrateRig } from '@/shared/ui/mascot';
 import { SIDE, SkipLink, SlabButton, Wash } from '@/shared/ui/ref-kit';
 
@@ -177,15 +179,15 @@ function Glow() {
 
 /** The moves just done down a dashed line, each ticked, the first named. */
 function Path({ ids, title }: { ids: readonly string[]; title: string }) {
+  const side = useIntake()?.side;
   const shown = ids.slice(0, 2);
   return (
     <View style={styles.path} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {shown.map((id, index) => {
-        const still = stepsFor(id)?.find((pose) => pose.image != null)?.image;
         return (
           <View key={`${id}-${index}`} style={styles.pathRow}>
             {index > 0 && <View style={styles.dash} />}
-            <View style={styles.thumb}>{still != null && <Image source={still} resizeMode="cover" style={styles.thumbImage} fadeDuration={0} />}</View>
+            <View style={styles.thumb}><GuideStill id={id} side={side} resizeMode="cover" style={styles.thumbImage} /></View>
             <View style={styles.tick}>
               <HugeiconsIcon icon={Tick02Icon} size={18} color={colors.onTone} strokeWidth={3} />
             </View>

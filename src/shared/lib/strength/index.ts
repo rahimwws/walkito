@@ -22,6 +22,12 @@ function isStrength(id: string): id is Id {
   return Object.hasOwn(limits, id);
 }
 
+export function validWork(work: Work | undefined) {
+  return work != null && isStrength(work.id)
+    && Number.isInteger(work.reps) && work.reps >= 5 && work.reps <= limits[work.id]
+    && ['none', 'wear', 'more'].includes(work.pack) && (work.id !== 'tibialis_raise' || work.pack === 'none');
+}
+
 export function strengthWork(id: string, dose?: PlanDose): Work | null {
   if (!isStrength(id) || !dose?.reps || dose.sets < 2) return null;
   return { id, reps: dose.reps, pack: dose.moreWeight ? 'more' : dose.addWeight ? 'wear' : 'none' };
@@ -54,15 +60,17 @@ export function saveLoad(load: NextLoad) {
   for (const listener of listeners) listener();
 }
 
+export function isCurrentLoad(load: NextLoad) {
+  return isStrength(load.id) && kv.getString(`strength/${load.id}`) === JSON.stringify(load);
+}
+
 export function strengthDose(id: string, dose: PlanDose): PlanDose {
   if (!isStrength(id) || dose.sets < 2) return dose;
   const raw = kv.getString(`strength/${id}`);
   if (!raw) return dose;
   try {
     const load = JSON.parse(raw) as NextLoad;
-    const valid = (n: number) => Number.isInteger(n) && n >= 5 && n <= limits[id];
-    if (load.id !== id || !valid(load.reps) || !valid(load.lastReps)) return dose;
-    if (!['none', 'wear', 'more'].includes(load.pack) || (id === 'tibialis_raise' && load.pack !== 'none')) return dose;
+    if (load.id !== id || !validWork(load) || !validWork({ ...load, reps: load.lastReps })) return dose;
     return { ...dose, reps: load.reps, lastReps: load.lastReps, addWeight: load.pack !== 'none', moreWeight: load.pack === 'more' };
   } catch {
     return dose;

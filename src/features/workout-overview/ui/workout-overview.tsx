@@ -1,21 +1,24 @@
 import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
-import { Image, Modal, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Modal, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
+import { useIntake } from '@/entities/profile';
 import { exerciseById } from '@/entities/program';
 import { formatProtocolDuration } from '@/entities/protocols/routines';
-import { colors, fonts, stepsFor } from '@/shared/config';
+import { colors, fonts } from '@/shared/config';
 import type { PlanDose } from '@/shared/lib/exercise-dose';
 import { useT } from '@/shared/lib/i18n';
 import { strengthLabel } from '@/shared/lib/strength';
+import { GuideStill } from '@/shared/ui/exercise-guide';
 import { ReplayMask } from '@/shared/ui/replay-mask';
 import { CircleButton, sheet, tones } from '@/shared/ui/workout';
 
-type Step = { exerciseId: string; seconds: number; dose?: PlanDose; restAfter?: number };
+type Step = { exerciseId: string; seconds: number; dose?: PlanDose; restAfter?: number; fixedSide?: 'left' | 'right' };
 
 export function WorkoutOverview({ visible, current, steps, onClose }: {
   visible: boolean; current?: number; steps: readonly Step[]; onClose: () => void;
 }) {
   const t = useT();
+  const side = useIntake()?.side;
   const compact = useWindowDimensions().width < 360;
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
@@ -26,12 +29,11 @@ export function WorkoutOverview({ visible, current, steps, onClose }: {
           <View style={sheet.spacer} />
         </View>
         <ScrollView contentContainerStyle={s.list}>
-          {steps.map(({ exerciseId, seconds, dose, restAfter = 0 }, i) => {
+          {steps.map(({ exerciseId, seconds, dose, restAfter = 0, fixedSide }, i) => {
             const amount = strengthLabel(t, exerciseId, dose);
-            const drawing = stepsFor(exerciseId)?.at(-1)?.image;
             return (
               <View key={`${exerciseId}.${i}`} style={[s.row, compact && s.compact, current === i && s.active]}>
-                {drawing != null && <Image source={drawing} style={[s.photo, compact && s.small]} resizeMode="contain" />}
+                <GuideStill id={exerciseId} side={fixedSide ?? side} fallback="last" style={[s.photo, compact && s.small]} />
                 <View style={s.content}>
                   <Text style={s.title}>{t(exerciseById(exerciseId).titleKey)}</Text>
                   {amount && <Text style={sheet.muted}>{amount}</Text>}
