@@ -9,6 +9,7 @@ import { colors, fonts, stepsFor } from '@/shared/config';
 import type { ExerciseSide } from '@/shared/lib/exercise-side';
 import { useT } from '@/shared/lib/i18n';
 import { Action } from '@/shared/ui/dawn';
+import { ExerciseGuide, guideFor } from '@/shared/ui/exercise-guide';
 import { StepArtwork } from '@/shared/ui/step-photos';
 
 import { RoundButton, TITLE_SCALE, ink } from './kit';
@@ -30,12 +31,14 @@ export function DayOneIntro({ visible, moves, width, side, sideText, onBegin, on
   if (!visible) return null;
   const firstId = moves[0]?.exerciseId ?? '';
   const steps = stepsFor(firstId);
+  const guide = guideFor(firstId);
   const duration = formatProtocolDuration(t, moves.reduce((sum, move) => sum + move.seconds, 0));
   return (
     <View style={styles.root} accessibilityViewIsModal>
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
         <View style={styles.stage}>
-          {steps != null && <StepArtwork steps={steps} index={0} width={width} side={isPilot(firstId) ? undefined : side} />}
+          {guide ? <ExerciseGuide id={firstId} guide={guide} width={width} side={side} />
+            : steps != null && <StepArtwork steps={steps} index={0} width={width} side={isPilot(firstId) ? undefined : side} />}
           <View style={[styles.bar, { top: insets.top + 8 }]}>
             <RoundButton icon={Cancel01Icon} size={44} label={t('player.close.a11y')} onPress={onClose} />
           </View>

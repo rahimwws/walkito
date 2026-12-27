@@ -1,10 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { colors, fonts, stepsFor, type ExerciseStep } from '@/shared/config';
 import type { ExerciseSide } from '@/shared/lib/exercise-side';
 import { useT } from '@/shared/lib/i18n';
+import { ExerciseGuide, type Guide } from '@/shared/ui/exercise-guide';
 import { MotionStage } from '@/shared/ui/motion-stage';
 
 import { CLIP_BACKDROP, StepImage, type StepImageProps } from './step-image';
@@ -45,6 +46,7 @@ export function StepDots({
 
 export type StepStageProps = {
   exerciseId: string;
+  guide?: Guide;
   /** Which step is in front. The host owns it (`useStepCycle`). */
   index: number;
   onSelect: (next: number) => void;
@@ -96,11 +98,13 @@ export function StepArtwork({
   );
 }
 
-export function StepStage({ exerciseId, index, onSelect, width, height, side, caption = true, controls = true, annotated = false, style }: StepStageProps) {
+export function StepStage({ exerciseId, guide, index, onSelect, width, height, side, caption = true, controls = true, annotated = false, style }: StepStageProps) {
   const t = useT();
+  const [cue, setCue] = useState(0);
+  const [selected, setSelected] = useState<number | null>(null);
   const steps = stepsFor(exerciseId);
   if (steps == null || steps.length === 0) return null;
-  const at = Math.min(index, steps.length - 1);
+  const at = Math.min(guide ? selected ?? cue : index, steps.length - 1);
   const step = steps[at];
   const h = height ?? Math.round(width / SHAPE);
   return (
@@ -110,7 +114,10 @@ export function StepStage({ exerciseId, index, onSelect, width, height, side, ca
         accessible
         accessibilityLabel={`${t('exercises.stepLabel', { n: at + 1, total: steps.length })}. ${t(step.cueKey)}`}
         accessibilityLiveRegion="polite">
-        {annotated ? (
+        {guide ? (
+          <ExerciseGuide id={exerciseId} guide={guide} width={width} height={h} side={side}
+            selected={selected} playing={selected == null} onStep={setCue} />
+        ) : annotated ? (
           <MotionStage
             exerciseId={exerciseId}
             steps={steps}
@@ -134,7 +141,7 @@ export function StepStage({ exerciseId, index, onSelect, width, height, side, ca
           ))}
         </View>
       )}
-      {controls && <StepDots count={steps.length} index={at} onSelect={onSelect} />}
+      {controls && <StepDots count={steps.length} index={at} onSelect={guide ? setSelected : onSelect} />}
     </View>
   );
 }

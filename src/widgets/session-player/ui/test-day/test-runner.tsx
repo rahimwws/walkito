@@ -27,6 +27,7 @@ import { colors, derive, fonts, radius, stepsFor } from '@/shared/config';
 import type { ExerciseSide } from '@/shared/lib/exercise-side';
 import { useT } from '@/shared/lib/i18n';
 import { Action } from '@/shared/ui/dawn';
+import { guideFor } from '@/shared/ui/exercise-guide';
 import { StepImage, StepPhotosModal, StepStage, useStepCycle } from '@/shared/ui/step-photos';
 
 import { TEST_PICTURES } from '../../config/test-pictures';
@@ -136,7 +137,8 @@ export function TestRunner({
   /** The step photographs at full size, opened from the corner picture. */
   const [viewing, setViewing] = useState(false);
 
-  const cycle = useStepCycle(cycleCount, { running: stage === 'ready', resetKey: meta.clip });
+  const guide = guideFor(meta.clip);
+  const cycle = useStepCycle(cycleCount, { running: !guide && stage === 'ready', resetKey: meta.clip });
 
   /** What the ring shows is left, 1 → 0. */
   const ring = useSharedValue(1);
@@ -302,6 +304,8 @@ export function TestRunner({
                 <View style={styles.art}>
                   {photos ? (
                     <StepStage
+                      key={meta.clip}
+                      guide={guide}
                       exerciseId={meta.clip}
                       index={cycle.index}
                       onSelect={cycle.select}
@@ -393,7 +397,7 @@ export function TestRunner({
 
   return (
     <View style={styles.root}>
-      {photos && <StepPhotosModal exerciseId={meta.clip} side={side} visible={viewing} onClose={() => setViewing(false)} />}
+      {photos && <StepPhotosModal guided exerciseId={meta.clip} side={side} visible={viewing} onClose={() => setViewing(false)} />}
       <ScrollView style={styles.flex} contentContainerStyle={styles.measure} showsVerticalScrollIndicator={false} bounces={false}>
         <View style={styles.peachMeasure}>
         <View style={styles.measureHead}>

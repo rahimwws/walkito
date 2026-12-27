@@ -2,7 +2,7 @@ import PauseIcon from '@hugeicons/core-free-icons/PauseIcon';
 import PlayIcon from '@hugeicons/core-free-icons/PlayIcon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { useIsFocused } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   cancelAnimation, Easing, runOnJS, useAnimatedReaction, useDerivedValue, useSharedValue, withTiming,
@@ -11,15 +11,42 @@ import { scheduleOnUI } from 'react-native-worklets';
 
 import { HEEL_RAISE_TEMPO } from '@/entities/program';
 import { colors, fonts, stepsFor } from '@/shared/config';
+import type { ExerciseSide } from '@/shared/lib/exercise-side';
 import { useT } from '@/shared/lib/i18n';
+import { ExerciseGuide, guideFor, useGuideMotion, type Guide } from '@/shared/ui/exercise-guide';
 import { MotionStage } from '@/shared/ui/motion-stage';
 import { sheet, tones } from '@/shared/ui/workout';
 
-import { exampleFor, sampleAt } from '../model/example';
+import { exampleFor, isPilot, sampleAt } from '../model/example';
 import type { Id } from '../model/motion';
 import { PilotArt, registeredPilot } from './pilot-art';
 
-export function TechniquePreview({ id, width, active = true }: { id: Id; width: number; active?: boolean }) {
+type PreviewProps = { id: string; width: number; active?: boolean; side?: ExerciseSide };
+
+export function TechniquePreview(props: PreviewProps) {
+  const guide = guideFor(props.id);
+  if (guide) return <GuidePreview {...props} guide={guide} />;
+  return isPilot(props.id) ? <PilotPreview {...props} id={props.id} /> : null;
+}
+
+function GuidePreview({ id, width, active, side, guide }: PreviewProps & { guide: Guide }) {
+  const t = useT();
+  const reduced = useGuideMotion();
+  const [playing, setPlaying] = useState(true);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [index, setIndex] = useState(0);
+  return (
+    <ExampleCard id={id} width={width} index={selected ?? index} playing={playing}
+      label={reduced ? null : t(playing ? 'player.cta.pause' : 'player.cta.resume')}
+      toggle={() => { setSelected(null); setPlaying(!playing); }}
+      select={i => { setPlaying(false); setSelected(i); }}>
+      <ExerciseGuide id={id} guide={guide} width={width} active={active} side={side}
+        playing={playing} onStep={setIndex} selected={selected} />
+    </ExampleCard>
+  );
+}
+
+function PilotPreview({ id, width, active = true }: PreviewProps & { id: Id }) {
   const t = useT();
   const focused = useIsFocused();
   const steps = stepsFor(id) ?? [];
@@ -88,23 +115,37 @@ export function TechniquePreview({ id, width, active = true }: { id: Id; width: 
       phase="pose" active={false} reducedMotion />
   );
   return (
-    <View style={{ width }}>
+    <ExampleCard id={id} width={width} index={index} playing={playing}
+      label={!ready || reduced ? null : t(playing ? 'player.cta.pause' : selected == null && !ended
+        ? 'player.cta.resume' : 'relief.show')}
+      toggle={toggle} select={i => { setPlaying(false); setSelected(i); }}>
       {ready && !reduced && focused && active && foreground ? (
         <PilotArt id={id} target={null} steps={steps} width={width} phase={playingSample ? part.phase : undefined}
           progress={progress}>{fallback}</PilotArt>
       ) : fallback}
+    </ExampleCard>
+  );
+}
+
+function ExampleCard({ id, width, index, playing, toggle, select, label, children }: PreviewProps & {
+  index: number; playing: boolean; toggle: () => void; select: (i: number) => void; label: string | null; children: ReactNode;
+}) {
+  const t = useT();
+  const steps = stepsFor(id) ?? [];
+  return (
+    <View style={{ width }}>
+      {children}
       <View style={s.details}>
         <Text style={sheet.muted}>{t('relief.example')}</Text>
-        {ready && !reduced && (
+        {label != null && (
           <Pressable accessibilityRole="button" onPress={toggle} style={({ pressed }) => [sheet.button, pressed && sheet.press]}>
             <HugeiconsIcon icon={playing ? PauseIcon : PlayIcon} size={19} color={colors.bg} strokeWidth={2} />
-            <Text style={sheet.buttonText}>{t(playing ? 'player.cta.pause' : selected == null && !ended
-              ? 'player.cta.resume' : 'relief.show')}</Text>
+            <Text style={sheet.buttonText}>{label}</Text>
           </Pressable>
         )}
         {steps.map((item, i) => (
           <Pressable key={item.cueKey} accessibilityRole="button" accessibilityState={{ selected: index === i }}
-            style={[s.row, i === index && s.highlight]} onPress={() => { setPlaying(false); setSelected(i); }}>
+            style={[s.row, i === index && s.highlight]} onPress={() => select(i)}>
             <Text style={s.number}>{i + 1}</Text>
             <Text style={s.cue}>{t(item.cueKey)}</Text>
           </Pressable>

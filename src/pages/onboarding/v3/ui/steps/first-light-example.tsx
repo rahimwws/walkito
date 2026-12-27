@@ -15,6 +15,7 @@ import type { LegZone } from '@/entities/leg-zone';
 import { reliefIdsFor } from '@/entities/leg-zone/relief';
 import { CHROME_MAX_FONT_SCALE, fonts, stepsFor } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
+import { ExerciseGuide, guideFor } from '@/shared/ui/exercise-guide';
 import { REPLAY_MASK } from '@/shared/ui/replay-mask';
 
 import { FootDemo } from '@/features/onboarding-offer';
@@ -64,32 +65,35 @@ function Demo({ id, multiple, active = true }: Pick<Props, 'multiple' | 'active'
   const inner = width - 40;
   const height = Math.min(multiple ? 180 : 220, Math.max(150, viewport - 654), inner * 0.75);
   const steps = stepsFor(id) ?? [];
+  const guide = guideFor(id);
   const [title, ...cues] = moves[id];
   const [phase, setPhase] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(guide != null);
+  const [selected, setSelected] = useState<number | null>(null);
   const initialReduced = useReducedMotion();
   const [reduced, setReduced] = useState(initialReduced);
   const rig = id === 'foot_roll' || id === 'short_foot_seated';
   const roll = useSharedValue(0);
-  const last = phase === 2;
+  const last = !guide && phase === 2;
 
   useEffect(() => {
     const state = AppState.addEventListener('change', (value) => {
-      if (value !== 'active') setPlaying(false);
+      if (!guide && value !== 'active') setPlaying(false);
     });
     let current = true;
     const motion = AccessibilityInfo.addEventListener('reduceMotionChanged', (value) => {
       current = false;
       setReduced(value);
-      if (value) setPlaying(false);
+      if (!guide && value) setPlaying(false);
     });
     void AccessibilityInfo.isReduceMotionEnabled().then((value) => {
       if (current) setReduced(value);
     }).catch(() => {});
     return () => { current = false; state.remove(); motion.remove(); };
-  }, []);
+  }, [guide]);
 
   useEffect(() => {
+    if (guide) return;
     if (rig && reduced) roll.set(phase);
     if (!playing) return;
     if (reduced || !active || !focused || AppState.currentState !== 'active') {
@@ -104,15 +108,17 @@ function Demo({ id, multiple, active = true }: Pick<Props, 'multiple' | 'active'
       else setPhase(phase + 1);
     }, phase === 0 ? 540 : 970);
     return () => { clearTimeout(timer); cancelAnimation(roll); };
-  }, [active, focused, phase, playing, roll, rig, reduced]);
+  }, [active, focused, phase, playing, roll, rig, reduced, guide]);
 
   const seek = (next: number) => {
     setPlaying(false);
+    if (guide) setSelected(next);
     roll.set(next);
     setPhase(next);
   };
   const toggle = () => {
     if (reduced) return seek((phase + 1) % 3);
+    setSelected(null);
     if (!playing && last) seek(0);
     setPlaying(!playing);
   };
@@ -136,7 +142,9 @@ function Demo({ id, multiple, active = true }: Pick<Props, 'multiple' | 'active'
         </Text>
       </View>
       <View style={[s.stage, { height }]}>
-        {rig ? <FootDemo kind={id === 'foot_roll' ? 'roll' : 'arch'} width={inner} height={height} progress={roll} />
+        {guide ? <ExerciseGuide id={id} guide={guide} width={inner} height={height} active={active}
+          playing={playing} selected={selected} onStep={setPhase} />
+          : rig ? <FootDemo kind={id === 'foot_roll' ? 'roll' : 'arch'} width={inner} height={height} progress={roll} />
           : steps.map(({ image, cueKey }, i) => image ? (
           <Animated.Image key={cueKey} source={image} resizeMode="contain" accessible={false} style={[s.picture, {
             opacity: i === phase ? 1 : 0, transitionProperty: 'opacity', transitionDuration: reduced ? 0 : 180,

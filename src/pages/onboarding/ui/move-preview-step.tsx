@@ -59,6 +59,7 @@ export function MovePreviewStep({ exerciseId, speakerInset = 0, speakerSize = 0,
       </View>
       <View style={styles.clip}>
         <ExercisePreview
+          guided
           exerciseId={exerciseId}
           style={{ width: clipWidth, height: Math.round(clipWidth / shape) }}
           aspectRatio={shape}

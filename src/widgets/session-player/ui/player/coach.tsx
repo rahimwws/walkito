@@ -25,6 +25,7 @@ import { WorkoutOverview } from '@/features/workout-overview';
 import { DEFAULT_PAPER, EXERCISE_PAPER, fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { setSoundPrefs } from '@/shared/lib/sound';
+import { ExerciseGuide, guideFor } from '@/shared/ui/exercise-guide';
 import { coachFrame, MotionStage } from '@/shared/ui/motion-stage';
 import { CircleButton } from '@/shared/ui/workout';
 
@@ -32,7 +33,7 @@ import { coachStepIndex, sidePrompt } from '../../model/coach';
 import { COUNT_IN_FROM } from '../../model/count-in';
 import { playCountInCue } from '../../model/count-in-sound';
 import { sideSwitchAt } from '../../model/tempo';
-import type { useSessionRun } from '../../model/use-session-run';
+import { TICK_MS, type useSessionRun } from '../../model/use-session-run';
 import { useLeadIn } from './use-lead-in';
 
 type Props = {
@@ -113,7 +114,8 @@ export function Coach({ run, active, hideArt, reduced, width, available, floor, 
     else if (breakSegment != null) run.setPlaying(true);
     else run.resumeByHand();
   };
-  const paper = EXERCISE_PAPER[exercise?.id ?? ''] ?? DEFAULT_PAPER;
+  const guide = guideFor(exercise?.id ?? '');
+  const paper = guide?.timing.background ?? EXERCISE_PAPER[exercise?.id ?? ''] ?? DEFAULT_PAPER;
   const stepCue = steps[frame.index]?.cueKey;
   const cue = rest || counting || stepCue == null ? null : t(stepCue);
   const skip = () => {
@@ -166,6 +168,14 @@ export function Coach({ run, active, hideArt, reduced, width, available, floor, 
     });
   const id = exercise?.id;
   const pilot = id != null && isPilot(id);
+  const seconds = current?.seconds ?? 0;
+  const tempo = work?.tempo ?? current?.cadence?.tempo;
+  const start = reading?.segment.start ?? (side?.last ? sideSwitchAt(seconds, tempo) : 0);
+  const hold = work ? work.holdSec ?? undefined : exercise?.defaultHoldSec;
+  const priorSegment = reading && current?.timeline?.[reading.index - 1];
+  const releasing = !!breakSegment && guide?.timing.stay && priorSegment?.kind === 'work' && priorSegment.reps == null;
+  const period = work && !tempo && (work.reps || (guide?.timing.stay && hold))
+    ? work.seconds / (work.reps ?? 1) : undefined;
   const [lo, hi] = frame.window ?? [0, 0];
   const fraction = useDerivedValue(() => {
     if (hi <= lo) return 1;
@@ -203,7 +213,11 @@ export function Coach({ run, active, hideArt, reduced, width, available, floor, 
         <View style={[s.stage, { top: top + 64, bottom: collapsed + 86 }]}>
           {exercise != null && !finished && (
             <Animated.View style={[artwork, fit]}>
-              {timedRaise
+              {guide ? (
+                <ExerciseGuide key={`${step}:${exercise.id}`} id={exercise.id} guide={guide} side={frame.side}
+                  width={artWidth} active={active && !overview} playing={running && (!breakSegment || releasing)}
+                  clock={{ progress, seconds, start, tickMs: TICK_MS, pace: { hold, tempo, period, releasing } }} />
+              ) : timedRaise
                 ? <PilotArt id="heel_raise_plain" steps={steps} target={frame.side} width={artWidth} progress={fraction} phase={raisePhase}>{art}</PilotArt>
                 : art}
               <View pointerEvents="none" style={[s.edge, { top: 0, experimental_backgroundImage: `linear-gradient(180deg, ${paper}, ${paper}00)` }]} />

@@ -162,7 +162,7 @@ export function acknowledgePainRule() {
 /** How often the countdown is re-read off the wall clock. Four times a second
  * is finer than the whole-second readout needs, and nothing on screen follows
  * the playhead continuously any more. */
-const TICK_MS = 250;
+export const TICK_MS = 250;
 const NOTE_MS = 2_500;
 
 function silencePlayer() {

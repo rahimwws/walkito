@@ -133,6 +133,7 @@ export function MoveCard({
       <View style={[styles.lift, scheme === 'light' && styles.shadow]}>
         {active ? (
           <ExercisePreview
+            guided
             ref={previewRef}
             exerciseId={card.id}
             aspectRatio={CLIP_SHAPE}
