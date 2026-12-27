@@ -53,10 +53,8 @@ export function ExerciseSheetPage() {
   const meta = planMeta(id);
   const equipment = exerciseEquipment(id);
   const dose = libraryDose(exercise);
-  const facts = [
-    dose == null ? null : strengthLabel(t, id, dose) ?? t('quick.exampleDose', { dose: formatExerciseDose(t, id, dose) }),
-    ...equipment.map((item) => t(`settings.equipment.${item}`)),
-  ].filter(Boolean).join(' · ');
+  const amount = dose && formatExerciseDose(t, id, dose);
+  const strength = dose && strengthLabel(t, id, dose);
 
   const pick = (reason: CantDoReason) => {
     markCantDo(id, reason);
@@ -66,8 +64,12 @@ export function ExerciseSheetPage() {
     setSaved(true);
   };
 
-  return (
-    <View style={[styles.root, { paddingBottom: Math.max(insets.bottom, 20) }]}>
+  const details = (canStart: boolean) => {
+    const facts = [
+      strength ?? (amount == null || canStart ? amount : t('quick.exampleDose', { dose: amount })),
+      ...equipment.map((item) => t(`settings.equipment.${item}`)),
+    ].filter(Boolean).join(' · ');
+    return (
       <ScrollView
         contentContainerStyle={{ paddingBottom: 16 }}
         showsVerticalScrollIndicator={false}>
@@ -92,7 +94,7 @@ export function ExerciseSheetPage() {
           {facts.length > 0 && <Text style={styles.facts}>{facts}</Text>}
         </View>
 
-        {technique ? <TechniquePreview key={id} id={id} width={width} side={side} />
+        {technique ? <TechniquePreview key={id} id={id} width={width} side={side} canStart={canStart} />
           : <StepStrip exerciseId={id} side={side} gutter={SIDE} style={styles.strip} />}
 
         <View style={styles.body}>
@@ -146,7 +148,14 @@ export function ExerciseSheetPage() {
           )}
         </View>
       </ScrollView>
-      {dose && inLibrary(id) && <ExerciseStart key={id} exercise={exercise} dose={dose} />}
+    );
+  };
+
+  return (
+    <View style={[styles.root, { paddingBottom: Math.max(insets.bottom, 20) }]}>
+      {dose && inLibrary(id)
+        ? <ExerciseStart key={id} exercise={exercise} dose={dose}>{details}</ExerciseStart>
+        : details(false)}
     </View>
   );
 }
@@ -154,8 +163,8 @@ export function ExerciseSheetPage() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   bar: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: SIDE - 10, paddingTop: 14 },
-  top: { paddingHorizontal: SIDE },
-  strip: { flexGrow: 0, marginTop: 16 },
+  top: { paddingHorizontal: SIDE, marginBottom: 16 },
+  strip: { flexGrow: 0 },
   title: { ...fonts.display(32, -1.2), color: colors.text },
   facts: { ...fonts.regular(17), color: colors.text2, marginTop: 8 },
   body: { paddingHorizontal: SIDE, paddingTop: 28, gap: 12 },
