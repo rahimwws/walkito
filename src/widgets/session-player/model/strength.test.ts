@@ -8,6 +8,7 @@ import { translatorFor } from '@/shared/lib/i18n';
 import { kv } from '@/shared/lib/storage';
 import { nextLoad, saveLoad, strengthLabel, strengthWork, type Work } from '@/shared/lib/strength';
 
+import { clearResume, playlistResumeId, readPlaylistResume, writeResume } from './session-resume';
 import { latestPain, strengthRun } from './strength';
 
 const step: Work = { id: 'heel_raise_step', reps: 8, pack: 'none' };
@@ -44,16 +45,97 @@ test('only completing 12 starts a backpack cycle, then a heavier one; pain vetoe
   expect(nextLoad({ ...toes, reps: 15 }, 'right', null)).toMatchObject({ reps: 15, pack: 'none' });
 });
 
-test('a stop or skip discards pending changes, a replay and double tap cannot earn a second increase', () => {
+test('skipping the third move keeps the first answer and still asks about the last; replay and double taps count once', () => {
   const run = strengthRun(() => null);
   expect(run.advance(step, false, false)).toBe(step);
   run.answer(step, 'easy');
   run.answer(step, 'hurt');
   expect(alone(step.id).reps).toBe(8);
   expect(run.advance({ ...step }, false, false)).toBeNull();
-  expect(run.advance(toes, true, true)).toBeNull();
-  expect(alone(step.id).reps).toBe(8);
-  expect(run.changes).toEqual([]);
+  expect(run.advance(null, false, false)).toBeNull();
+  expect(run.advance({ ...step, id: 'split_squat' }, false, true)).toBeNull();
+  expect(run.advance(toes, true, false)).toBe(toes);
+  run.answer(toes, 'right');
+  expect(alone(step.id).reps).toBe(10);
+  expect(alone('split_squat').reps).toBe(8);
+  expect(run.changes.map(change => change.reps)).toEqual([10, 11]);
+});
+
+test('an ordinary early end or shortened last exercise keeps the earlier completed work', () => {
+  for (const early of [true, false]) {
+    const run = strengthRun(() => null);
+    run.advance(step, false, false);
+    run.answer(step, 'easy');
+    if (early) run.finish();
+    else expect(run.advance(toes, true, true)).toBeNull();
+    expect(alone(step.id).reps).toBe(10);
+    expect(alone(toes.id).reps).toBe(10);
+    expect(run.changes).toEqual([{ ...step, lastReps: 8, reps: 10 }]);
+  }
+});
+
+test('leaving and resuming a circuit keeps the answer and the shortened move without changing the resume key', () => {
+  const run = strengthRun(() => null);
+  const original = strength();
+  const key = playlistResumeId(original);
+  try {
+    run.advance(step, false, false);
+    run.answer(step, 'easy');
+    writeResume(key, original.map(s => s.exerciseId), { step: 2, fraction: 0.4, skipped: [], strength: run.checkpoint(), cutShort: true });
+    expect(alone(step.id).reps).toBe(10);
+    const point = readPlaylistResume(strength());
+    expect(point).toMatchObject({ step: 2, fraction: 0.4, cutShort: true });
+    const resumed = strengthRun(() => null, point!.strength);
+    expect(resumed.advance({ ...step, id: 'split_squat' }, false, point!.cutShort!)).toBeNull();
+    expect(resumed.advance({ ...step, reps: 10 }, false, false)).toBeNull();
+    resumed.advance(toes, true, false);
+    expect(resumed.changes).toEqual([{ ...step, lastReps: 8, reps: 10 }]);
+    expect(alone(step.id).reps).toBe(10);
+  } finally {
+    clearResume(key);
+  }
+});
+
+test('a pain stop vetoes increases, including a backpack after resuming, but keeps decreases', () => {
+  for (const resumed of [false, true]) {
+    const run = strengthRun(() => null);
+    const squat = { ...step, id: 'split_squat', reps: 12 } as const;
+    run.advance(step, false, false);
+    run.answer(step, 'easy');
+    run.advance(squat, false, false);
+    run.answer(squat, 'right');
+    const active = resumed ? strengthRun(() => null, run.checkpoint()) : run;
+    active.advance(toes, false, false);
+    active.answer(toes, 'hurt');
+    active.finish(true);
+    expect(alone(step.id).reps).toBe(8);
+    expect(alone('split_squat')).toMatchObject({ reps: 12, addWeight: false });
+    expect(alone(toes.id).reps).toBe(8);
+    expect(active.changes).toEqual([{ ...toes, lastReps: 10, reps: 8 }]);
+  }
+});
+
+test('a late pain veto withdraws a saved increase only while this run still owns the new dose', () => {
+  const tracked = spyOn(analytics, 'track').mockImplementation(() => {});
+  try {
+    const run = strengthRun(() => null);
+    run.advance(step, false, false);
+    run.answer(step, 'easy');
+    run.advance(toes, false, false);
+    run.answer(toes, 'right');
+    const saved = run.checkpoint();
+    expect(alone(step.id).reps).toBe(10);
+    expect(alone(toes.id).reps).toBe(11);
+    saveLoad(nextLoad({ ...toes, reps: 11 }, 'hurt', 6));
+    const resumed = strengthRun(() => 6, saved);
+    resumed.finish();
+    expect(alone(step.id).reps).toBe(8);
+    expect(alone(toes.id).reps).toBe(9);
+    expect(resumed.changes).toEqual([]);
+    expect(tracked.mock.calls.map(([event]) => event)).toEqual(['strength_answered', 'strength_answered']);
+  } finally {
+    tracked.mockRestore();
+  }
 });
 
 test('expired questions do not reopen, and the last move can be answered once at the finish', () => {

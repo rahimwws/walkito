@@ -3,7 +3,7 @@ import {
   allLogs, dateKeyForDay, fromDateKey, intakeScore, painEntriesOn, sessions, todayDayNumber, toDateKey,
 } from '@/entities/program';
 import { track } from '@/shared/lib/analytics';
-import { nextLoad, saveLoad, type NextLoad, type Work } from '@/shared/lib/strength';
+import { isCurrentLoad, nextLoad, saveLoad, type NextLoad, type Work } from '@/shared/lib/strength';
 
 import { feedbackOf, feelForAnalytics, type Feel } from './feel';
 
@@ -16,35 +16,61 @@ export function latestPain(intake: Pick<Intake, 'completedAt' | 'pain' | 'mornin
   return session?.inSessionPain ?? reading?.score ?? (intake ? intakeScore(intake, toDateKey(new Date(intake.completedAt)), null) : null);
 }
 
-export function strengthRun(pain: () => number | null) {
+export type SavedStrength = { work: Work; load: NextLoad; increased: boolean };
+
+export function strengthRun(pain: () => number | null, saved: readonly SavedStrength[] = []) {
+  const recorded = new Map(saved.map(entry => [entry.work.id, entry]));
   const answers = new Map<string, { work: Work; feel?: Feel }>();
   let pending: Work | null = null;
   let complete = false;
-  let changes: NextLoad[] = [];
 
-  function commit(work: Work, feel?: Feel) {
-    const load = nextLoad(work, feel, feel ? pain() : null);
+  function changes() {
+    return [...recorded.values()].flatMap(({ work, load }) =>
+      load.reps !== work.reps && isCurrentLoad(load) ? [load] : []);
+  }
+
+  function commit(work: Work, feel?: Feel, stopped = false) {
+    const load = nextLoad(work, stopped && feel !== 'hurt' ? undefined : feel, feel ? pain() : null);
     saveLoad(load);
-    if (load.reps !== work.reps) {
-      changes = [...changes, load];
-      track('strength_changed', { exercise: work.id });
+    recorded.set(work.id, { work, load, increased: (feel === 'easy' || feel === 'right') && load.reps !== work.reps });
+    return load;
+  }
+
+  function finish(stopped = false) {
+    if (complete) return;
+    complete = true;
+    if (recorded.size && (stopped || (pain() ?? 0) > 4)) {
+      for (const { work, load, increased } of recorded.values()) {
+        if (increased && isCurrentLoad(load)) commit(work);
+      }
     }
+    for (const { work, feel } of answers.values()) commit(work, feel, stopped);
+    answers.clear();
+    for (const load of changes()) track('strength_changed', { exercise: load.id });
   }
 
   return {
-    get changes() { return changes; },
-    dismiss() { pending = null; },
-    advance(work: Work | null, last: boolean, partial: boolean) {
+    get changes() { return complete ? changes() : []; },
+    checkpoint() {
+      for (const [id, { work, feel }] of answers) {
+        if (work === pending) continue;
+        commit(work, feel);
+        answers.delete(id);
+      }
+      return recorded.size ? [...recorded.values()] : undefined;
+    },
+    finish(stopped = false) {
       pending = null;
-      if (partial) return null;
-      if (work && !answers.has(work.id)) {
+      finish(stopped);
+    },
+    dismiss() { pending = null; },
+    advance(work: Work | null, last: boolean, cutShort: boolean) {
+      pending = null;
+      if (!cutShort && work && !answers.has(work.id) && !recorded.has(work.id)) {
         answers.set(work.id, { work });
         pending = work;
       }
-      if (last && !complete) {
-        complete = true;
-        for (const answer of answers.values()) commit(answer.work, answer.feel);
-      }
+      if (last) finish();
       return pending;
     },
     answer(work: Work, feel: Feel) {
@@ -52,8 +78,10 @@ export function strengthRun(pain: () => number | null) {
       pending = null;
       const sent = feelForAnalytics(feel);
       track('strength_answered', { exercise: work.id, feedback: feedbackOf(feel), ...(sent ? { feel: sent } : {}) });
-      if (complete) commit(work, feel);
-      else answers.set(work.id, { work, feel });
+      if (complete) {
+        const load = commit(work, feel);
+        if (load.reps !== work.reps) track('strength_changed', { exercise: work.id });
+      } else answers.set(work.id, { work, feel });
     },
   };
 }

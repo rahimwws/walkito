@@ -310,7 +310,7 @@ export function Coach({ run, active, hideArt, reduced, width, available, floor, 
           </GestureDetector>
         </Animated.View>
         <WorkoutOverview visible={overview} current={step}
-          steps={run.plan.flatMap((p) => p.exercise ? [{ exerciseId: p.exercise.id, seconds: p.seconds, dose: p.dose, restAfter: p.restAfter }] : [])}
+          steps={run.plan.flatMap((p) => p.exercise ? [{ exerciseId: p.exercise.id, seconds: p.seconds, dose: p.dose, restAfter: p.restAfter, fixedSide: p.fixedSide }] : [])}
           onClose={() => { setOverview(false); run.resumeAfterQuestion(); }} />
       </View>
     </GestureDetector>
