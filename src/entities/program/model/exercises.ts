@@ -8,9 +8,7 @@
  *
  * Two fields carry logic rather than copy:
  *
- * - `loadsFascia` is what a high-pain day removes. It is true on exactly the
- *   two heel-raise variants, and that is the whole mechanism behind Rule 1 of
- *   the adaptation engine.
+ * - `loadsFascia` is what a high-pain day removes.
  * - `track` splits loaded work (A) from work that can be done in a flare (B).
  *   Internal only — it is never shown, because "track B" means nothing to
  *   someone whose foot hurts.
@@ -29,6 +27,7 @@
  * loaded. See `exerciseText` below.
  */
 
+import { HEEL_RAISE_TEMPO, type Tempo } from '@/shared/lib/exercise-dose';
 import { dosePerSide } from '@/shared/lib/exercise-side';
 import { LANGUAGES, getLanguage, translatorFor, type Key } from '@/shared/lib/i18n';
 
@@ -56,11 +55,7 @@ export type ExerciseTrack = 'A' | 'B';
 export type ExercisePosition = 'standing' | 'seated' | 'wall' | 'none';
 
 /** Seconds per phase of one rep. Only the heel raises carry it. */
-export type Tempo = {
-  up: number;
-  hold: number;
-  down: number;
-};
+export type { Tempo } from '@/shared/lib/exercise-dose';
 
 /**
  * The three copy keys an exercise carries, narrowed off the catalogue itself.
@@ -139,7 +134,7 @@ function withCopy(spec: ExerciseSpec): Exercise {
 }
 
 /** The tempo both heel-raise variants run at: three up, two held, three down. */
-export const HEEL_RAISE_TEMPO: Tempo = { up: 3, hold: 2, down: 3 };
+export { HEEL_RAISE_TEMPO };
 
 /**
  * The catalogue.
@@ -514,6 +509,76 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     loadsFascia: true,
     defaultSets: 3,
     defaultReps: 10,
+  }),
+  withCopy({
+    id: 'heel_raise_step',
+    titleKey: 'exercises.heelRaiseStep.title',
+    rationaleKey: 'exercises.heelRaiseStep.rationale',
+    cueKey: 'exercises.heelRaiseStep.cue',
+    category: 'Fitness',
+    track: 'A',
+    position: 'standing',
+    loadsFascia: true,
+  }),
+  withCopy({
+    id: 'big_toe_press',
+    titleKey: 'exercises.bigToePress.title',
+    rationaleKey: 'exercises.bigToePress.rationale',
+    cueKey: 'exercises.bigToePress.cue',
+    category: 'Fitness',
+    track: 'A',
+    position: 'standing',
+    loadsFascia: true,
+  }),
+  withCopy({
+    id: 'march_heel_raise',
+    titleKey: 'exercises.marchHeelRaise.title',
+    rationaleKey: 'exercises.marchHeelRaise.rationale',
+    cueKey: 'exercises.marchHeelRaise.cue',
+    category: 'Fitness',
+    track: 'A',
+    position: 'standing',
+    loadsFascia: true,
+  }),
+  withCopy({
+    id: 'split_squat',
+    titleKey: 'exercises.splitSquat.title',
+    rationaleKey: 'exercises.splitSquat.rationale',
+    cueKey: 'exercises.splitSquat.cue',
+    category: 'Fitness',
+    track: 'A',
+    position: 'standing',
+    loadsFascia: true,
+  }),
+  withCopy({
+    id: 'side_hop_hold',
+    titleKey: 'exercises.sideHopHold.title',
+    rationaleKey: 'exercises.sideHopHold.rationale',
+    cueKey: 'exercises.sideHopHold.cue',
+    category: 'Fitness',
+    track: 'A',
+    position: 'standing',
+    loadsFascia: true,
+  }),
+  withCopy({
+    id: 'star_reach',
+    titleKey: 'exercises.starReach.title',
+    rationaleKey: 'exercises.starReach.rationale',
+    cueKey: 'exercises.starReach.cue',
+    category: 'Fitness',
+    track: 'A',
+    position: 'standing',
+    loadsFascia: true,
+  }),
+  withCopy({
+    id: 'split_step',
+    titleKey: 'exercises.splitStep.title',
+    rationaleKey: 'exercises.splitStep.rationale',
+    cueKey: 'exercises.splitStep.cue',
+    category: 'Fitness',
+    track: 'A',
+    position: 'standing',
+    loadsFascia: true,
   }),
 ];
 

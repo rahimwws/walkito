@@ -1,11 +1,24 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 
-import { clearResume, placeIn, readResume, writeResume } from './session-resume';
+import { clearResume, placeIn, playlistResumeId, readPlaylistResume, readResume, writeResume } from './session-resume';
 
 const KEY = 'plan:2026-11-20';
 const NOON = new Date(2026, 10, 20, 12, 0);
 
 afterEach(() => clearResume(KEY));
+
+test('a paused no-ball flare cannot shorten the next morning’s plantar stretch', () => {
+  const flare = [{ exerciseId: 'fascia_stretch', seconds: 60 }];
+  const key = playlistResumeId(flare);
+  try {
+    writeResume(key, ['fascia_stretch'], { step: 0, fraction: 0.5, skipped: [] });
+    expect(readPlaylistResume(flare)?.fraction).toBe(0.5);
+    expect(readPlaylistResume([{ exerciseId: 'fascia_stretch', seconds: 280 }])).toBeNull();
+    expect(readPlaylistResume([{ exerciseId: 'fascia_stretch', seconds: 140, fixedSide: 'right' }])).toBeNull();
+  } finally {
+    clearResume(key);
+  }
+});
 
 describe('placeIn', () => {
   const saved = { ids: ['a', 'b', 'c', 'd'], step: 2, fraction: 0.4 };

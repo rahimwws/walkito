@@ -17,11 +17,12 @@ export const EXERCISES_IT = {
   'exercises.fasciaStretch.cue': 'Tira le dita verso di te finché senti l’arco, non il polpaccio.',
 
   'exercises.calfStretchStraight.title': 'Allungamento del polpaccio',
-  'exercises.calfStretchStraight.rationale': 'Un polpaccio più sciolto toglie un po’ di tensione al tallone.',
-  'exercises.calfStretchStraight.cue': 'Gamba dietro tesa, tallone a terra, bacino in avanti.',
+  'exercises.calfStretchStraight.rationale': 'Con la gamba dietro tesa, allunghi la parte alta del polpaccio.',
+  'exercises.calfStretchStraight.cue': 'Punta il piede dietro in avanti. Tieni la gamba tesa e il tallone a terra.',
 
   'exercises.calfStretchBent.title': 'Allungamento del soleo',
-  'exercises.calfStretchBent.rationale': 'Il muscolo più profondo del polpaccio cede solo con il ginocchio piegato.',
+  'exercises.calfStretchBent.rationale':
+    'Piegando entrambe le ginocchia, allunghi soprattutto il soleo, il muscolo profondo del polpaccio.',
   'exercises.calfStretchBent.cue': 'Piega un po’ entrambe le ginocchia. Tieni entrambi i talloni a terra.',
 
   'exercises.ankleRocks.title': 'Oscillazioni della caviglia',
@@ -30,12 +31,15 @@ export const EXERCISES_IT = {
 
   // ── The loaded work ──────────────────────────────────────────────────────
   'exercises.heelRaiseTowel.title': 'Sollevamenti dei talloni',
-  'exercises.heelRaiseTowel.rationale': 'In uno studio, sollevamenti lenti e con carico hanno alleviato il dolore prima del solo stretching.',
-  'exercises.heelRaiseTowel.cue': 'Asciugamano sotto le dita. Senza, stai allenando solo il polpaccio.',
+  'exercises.heelRaiseTowel.rationale':
+    'L’asciugamano solleva le dita e mette in tensione la fascia plantare. Evita se ti fanno male le dita. Fermati quando puoi fare ancora 1 o 2 ripetizioni. Se 15 sono facili, metti uno zaino.',
+  'exercises.heelRaiseTowel.cue': 'Metti il rotolo sotto le dita, non sotto l’avampiede.',
 
   'exercises.heelRaisePlain.title': 'Sollevamenti su una gamba',
-  'exercises.heelRaisePlain.rationale': 'La versione semplice che mantiene la forza che hai costruito.',
-  'exercises.heelRaisePlain.cue': 'Tre secondi su, tre giù. È la velocità che lo rende inutile.',
+  'exercises.heelRaisePlain.rationale':
+    'Alleni un polpaccio alla volta. Fermati quando puoi fare ancora 1 o 2 ripetizioni. Se 15 sono facili, metti uno zaino.',
+  'exercises.heelRaisePlain.cue':
+    'Sali in 3 secondi, tieni per 2 e scendi in 3. Usa il muro per tenerti in equilibrio.',
 
   // ── Intrinsic foot work ──────────────────────────────────────────────────
   'exercises.shortFootSeated.title': 'Piede corto',
@@ -96,8 +100,8 @@ export const EXERCISES_IT = {
   'exercises.heelRaiseDouble.cue': 'Sali in verticale sopra gli alluci, poi scendi piano.',
 
   'exercises.heelRaiseSeated.title': 'Sollevamenti dei talloni da seduti',
-  'exercises.heelRaiseSeated.rationale': 'Lavoro per il polpaccio quasi senza carico sul tallone.',
-  'exercises.heelRaiseSeated.cue': 'Spingi con l’avampiede. Le mani sulle ginocchia aggiungono resistenza.',
+  'exercises.heelRaiseSeated.rationale': 'Sulla sedia alleni i polpacci senza sollevare il peso del corpo.',
+  'exercises.heelRaiseSeated.cue': 'Ginocchia sopra i piedi. Solleva entrambi i talloni senza arricciare le dita.',
 
   'exercises.heelRaiseHold.title': 'Tenuta a talloni sollevati',
   'exercises.heelRaiseHold.rationale': 'Restare in alto carica il tendine senza rimbalzo.',
@@ -112,8 +116,8 @@ export const EXERCISES_IT = {
   'exercises.towelScrunch.cue': 'Tira a te l’asciugamano con le dita. Il tallone resta giù.',
 
   'exercises.kneeToWall.title': 'Ginocchio al muro',
-  'exercises.kneeToWall.rationale': 'Libera la caviglia così il tallone non si prende la tensione.',
-  'exercises.kneeToWall.cue': 'Tallone ben a terra. Porta il ginocchio in avanti sopra il secondo dito.',
+  'exercises.kneeToWall.rationale': 'Impari a flettere la caviglia senza alzare il tallone.',
+  'exercises.kneeToWall.cue': 'Porta il ginocchio in linea con il secondo dito. Se non arrivi al muro, avvicinati.',
 
   'exercises.balancePillow.title': 'Equilibrio sul cuscino',
   'exercises.balancePillow.rationale': 'Una superficie morbida fa lavorare la caviglia a ogni oscillazione.',
@@ -133,19 +137,57 @@ export const EXERCISES_IT = {
 
   'exercises.soleMassage.title': 'Massaggio della pianta',
   'exercises.soleMassage.rationale': 'Può dare sollievo alla pianta stanca dopo una lunga giornata.',
-  'exercises.soleMassage.cue': 'Passate decise col pollice dal tallone alle dita. Alleggerisci dove senti fitte.',
+  'exercises.soleMassage.cue': 'Scorri con i pollici dal tallone alla base delle dita. Premi meno se fa male.',
 
   'exercises.pogoHops.title': 'Saltelli pogo',
   'exercises.pogoHops.rationale': 'Insegna di nuovo al piede a rimbalzare - solo quando il dolore è passato.',
   'exercises.pogoHops.cue': 'Saltelli piccoli e rapidi a caviglie rigide. Fermati se il tallone fa male.',
+
+  'exercises.heelRaiseStep.title': 'Polpacci sul gradino',
+  'exercises.heelRaiseStep.rationale':
+    'Qui il tallone scende di più. Resta in piano se senti dolore dietro il tallone o non controlli la discesa. Fermati quando puoi fare ancora 1 o 2 ripetizioni. Se 15 sono facili, metti uno zaino.',
+  'exercises.heelRaiseStep.cue':
+    'Tieniti al corrimano. Appoggia un avampiede sul gradino e tieni l’altro piede sollevato.',
+
+  'exercises.bigToePress.title': 'Spinta dell’alluce',
+  'exercises.bigToePress.rationale':
+    'Alleni i muscoli che abbassano gli alluci. Evita se perdi l’equilibrio o senti dolore sotto un alluce.',
+  'exercises.bigToePress.cue': 'Tieni talloni e avampiedi a terra senza arricciare le dita.',
+
+  'exercises.marchHeelRaise.title': 'Marcia a ginocchia alte',
+  'exercises.marchHeelRaise.rationale':
+    'Riscalda polpacci e anche. Evita se perdi l’equilibrio o senti dolore al tallone, al tendine d’Achille o all’avampiede.',
+  'exercises.marchHeelRaise.cue':
+    'Solleva la punta del piede in aria. Tieni tesa la gamba d’appoggio. Non saltare.',
+
+  'exercises.splitSquat.title': 'Affondo sul posto',
+  'exercises.splitSquat.rationale':
+    'Alleni cosce e glutei. Evita se zoppichi o ti fa male il tallone o l’alluce del piede dietro. Se ti fa male il ginocchio, scendi meno. Fermati se il dolore continua.',
+  'exercises.splitSquat.cue': 'Tieni a terra il tallone davanti e il ginocchio in linea con le dita del piede.',
+
+  'exercises.sideHopHold.title': 'Salto laterale e stop',
+  'exercises.sideHopHold.rationale':
+    'Dopo il riscaldamento, prova ad atterrare su un piede. Evita in caso di dolore, gonfiore, distorsione recente o atterraggio instabile.',
+  'exercises.sideHopHold.cue': 'Atterra sull’avampiede e poi appoggia il tallone. Ginocchio in linea con le dita.',
+
+  'exercises.starReach.title': 'Tocchi a stella',
+  'exercises.starReach.rationale':
+    'Alleni l’equilibrio. Usa un appoggio se serve. Evita se la caviglia cede o in caso di dolore, gonfiore o distorsione recente.',
+  'exercises.starReach.cue':
+    'Tieni il peso sulla gamba d’appoggio, il ginocchio leggermente piegato e il tallone a terra.',
+
+  'exercises.splitStep.title': 'Split step',
+  'exercises.splitStep.rationale':
+    'Dopo il riscaldamento, prova la partenza laterale. Evita su superfici scivolose, se saltare fa male o in caso di gonfiore, instabilità o distorsione recente.',
+  'exercises.splitStep.cue': 'Tieni le ginocchia piegate. Spingi appena tocchi terra, senza pause.',
 
   // ── The morning stretch ──────────────────────────────────────────────────
   'exercises.morningStretch.copy':
     'Prima di alzarti: tira le dita verso di te, 10 secondi, 10 volte.',
 
   // ── Load notes ───────────────────────────────────────────────────────────
-  'exercises.loadNote.backpack': 'Aggiungi uno zaino. Pesante abbastanza che l’ultima ripetizione sia davvero l’ultima.',
-  'exercises.loadNote.heavier': 'Aggiungi peso. Otto ripetizioni dovrebbero essere tutto quello che hai.',
+  'exercises.loadNote.backpack': 'Quando fai 15 ripetizioni con facilità, metti uno zaino sulle spalle.',
+  'exercises.loadNote.heavier': 'Fermati quando potresti ancora fare una o due ripetizioni.',
   'exercises.loadNote.towelOff': 'Via l’asciugamano. Solo il tuo peso. Questa è la versione che continui a fare.',
 
   // ── Categories ───────────────────────────────────────────────────────────
@@ -171,6 +213,9 @@ export const EXERCISES_IT = {
   },
   'exercises.dose.inSets': '{sets} × {amount}',
   'exercises.dose.eachFoot': '{dose} · per piede',
+  'exercises.dose.landings': '{sets} × {each} atterraggi per lato',
+  'exercises.dose.starts': '{sets} × {reps} partenze',
+  'exercises.dose.starRounds': '{rounds} giri',
   'exercises.dose.eachLeg': '{dose} · per gamba',
   'exercises.dose.eachSide': '{dose} · per lato',
   // BEGIN step cues (generated from the photo manifest; see scripts/exercise-photos.mjs)
@@ -205,9 +250,9 @@ export const EXERCISES_IT = {
   'exercises.heelRaiseHold.step1': 'Stai dritto, piedi ben appoggiati.',
   'exercises.heelRaiseHold.step2': 'Sali lentamente.',
   'exercises.heelRaiseHold.step3': 'Resta in alto. Non scendere.',
-  'exercises.heelRaiseTowel.step1': 'Dita su un asciugamano arrotolato, tallone appoggiato.',
-  'exercises.heelRaiseTowel.step2': 'Solleva il tallone.',
-  'exercises.heelRaiseTowel.step3': 'Tallone alto. Scendi lentamente.',
+  'exercises.heelRaiseTowel.step1': 'Appoggiati al muro. Su un piede solo, dita sull’asciugamano arrotolato.',
+  'exercises.heelRaiseTowel.step2': 'Tieni l’avampiede a terra. Sali in 3 secondi.',
+  'exercises.heelRaiseTowel.step3': 'Tieni per 2 secondi. Scendi in 3.',
   'exercises.hipAbduction.step1': 'Sdraiati su un fianco, con le gambe unite.',
   'exercises.hipAbduction.step2': 'Solleva la gamba sopra, con le dita in avanti.',
   'exercises.hipAbduction.step3': 'Gamba sopra in alto. Scendi lentamente.',
@@ -224,12 +269,12 @@ export const EXERCISES_IT = {
   'exercises.heelDropStraight.step2': 'Sposta il peso su un piede solo.',
   'exercises.heelDropStraight.step3': 'Abbassa il tallone sotto il livello del gradino.',
   'exercises.heelRaisePlain.step1': 'Stai su un piede, con una mano sul muro.',
-  'exercises.heelRaisePlain.step2': 'Sali a metà. Tre secondi per salire.',
-  'exercises.heelRaisePlain.step3': 'In alto. Scendi lentamente per tre secondi.',
+  'exercises.heelRaisePlain.step2': 'Solleva il tallone in 3 secondi.',
+  'exercises.heelRaisePlain.step3': 'Tieni per 2 secondi. Scendi in 3.',
   'exercises.retestCalfRaise.step1': 'Un solo piede, con le punte delle dita sul muro.',
   'exercises.retestCalfRaise.step2': 'Sali.',
   'exercises.retestCalfRaise.step3': 'In alto, con il tallone il più alto possibile.',
-  'exercises.kneeToWall.step1': 'Inginocchiati di fronte al muro, con le mani appoggiate.',
+  'exercises.kneeToWall.step1': 'Appoggia un ginocchio a terra e le mani al muro.',
   'exercises.kneeToWall.step2': 'Il ginocchio avanza verso il muro.',
   'exercises.kneeToWall.step3': 'Ginocchio avanti, il tallone resta appoggiato.',
   'exercises.shortFootSeated.step1': 'Piede appoggiato, dita lunghe e rilassate.',
@@ -245,7 +290,7 @@ export const EXERCISES_IT = {
   'exercises.calfStretchBent.step2': 'Inizia a piegare entrambe le ginocchia.',
   'exercises.calfStretchBent.step3': 'Ginocchia piegate, i talloni restano a terra.',
   'exercises.heelRaiseSeated.step1': 'Siediti dritto, piedi appoggiati, mani sulle ginocchia.',
-  'exercises.heelRaiseSeated.step2': 'Inizia a sollevare i talloni.',
+  'exercises.heelRaiseSeated.step2': 'Solleva entrambi i talloni senza arricciare le dita.',
   'exercises.heelRaiseSeated.step3': 'Spingi verso l’alto, fino a salire sull’avampiede.',
   'exercises.towelScrunch.step1': 'Piede appoggiato sull’asciugamano, dita distese.',
   'exercises.towelScrunch.step2': 'Inizia a piegare le dita.',
@@ -268,5 +313,28 @@ export const EXERCISES_IT = {
   'exercises.breathingReset.step1': 'Siediti dritto, con le mani sulle cosce.',
   'exercises.breathingReset.step2': 'Inspira. Mano sulla pancia.',
   'exercises.breathingReset.step3': 'Espira lentamente. Spalle rilassate.',
+  'exercises.heelRaiseStep.step1': 'Tieniti al corrimano. Un avampiede sul bordo, tallone più in basso.',
+  'exercises.heelRaiseStep.step2': 'Sali più in alto che puoi, col ginocchio teso.',
+  'exercises.heelRaiseStep.step3': 'Fai una pausa. Abbassa piano il tallone sotto il livello del gradino.',
+  'exercises.bigToePress.step1': 'Polpastrelli al muro. Inclinati in avanti dalle caviglie, talloni a terra.',
+  'exercises.bigToePress.step2': 'Premi entrambi gli alluci a terra senza piegarli.',
+  'exercises.bigToePress.step3': 'Solleva le altre dita. Continua a premere per 3 secondi, poi rilassa.',
+  'exercises.marchHeelRaise.step1': 'In piedi, con i piedi alla larghezza del bacino.',
+  'exercises.marchHeelRaise.step2': 'Alza un ginocchio fino all’anca e solleva il tallone opposto.',
+  'exercises.marchHeelRaise.step3': 'Appoggia il piede piano. Cambia lato senza saltare.',
+  'exercises.splitSquat.step1': 'Fai un passo lungo indietro. Lascia sollevato il tallone dietro.',
+  'exercises.splitSquat.step2': 'Piega entrambe le ginocchia. Scendi in verticale senza spostare i piedi.',
+  'exercises.splitSquat.step3': 'Prima di toccare terra con il ginocchio dietro, spingi per risalire.',
+  'exercises.sideHopHold.step1': 'Su un pavimento che non scivola, stai su un piede accanto a una linea.',
+  'exercises.sideHopHold.step2': 'Salta di lato oltre la linea e atterra sull’altro piede.',
+  'exercises.sideHopHold.step3':
+    'Piega il ginocchio. Dopo 2 secondi di pausa, torna con un salto.',
+  'exercises.starReach.step1': 'Stai su un piede. Solleva l’altro appena da terra.',
+  'exercises.starReach.step2': 'Tocca terra con la punta del piede davanti, di lato e poi dietro.',
+  'exercises.starReach.step3': 'Riporta il piede al centro dopo ogni tocco.',
+  'exercises.splitStep.step1': 'Preparati con le ginocchia leggermente piegate.',
+  'exercises.splitStep.step2':
+    'Salta appena prima del colpo avversario. Atterra sugli avampiedi a gambe divaricate.',
+  'exercises.splitStep.step3': 'Spingi e fai un passo di lato. Torna al centro e cambia lato.',
   // END step cues
 };

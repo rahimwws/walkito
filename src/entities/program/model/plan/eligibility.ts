@@ -30,7 +30,7 @@ export type EligibilityContext = {
  * Numbness and diabetes were asked about in onboarding, saved, and changed
  * nothing; a foot that cannot feel a landing should not be landing.
  */
-export const PROTECTED_FEET_EXCLUDE: ReadonlySet<string> = new Set(['pogo_hops', 'eyes_closed_stand']);
+export const PROTECTED_FEET_EXCLUDE: ReadonlySet<string> = new Set(['pogo_hops', 'eyes_closed_stand', 'side_hop_hold', 'split_step', 'star_reach']);
 
 /**
  * `band_inversion` used to wait for six standing short-foot sessions. It works
@@ -64,6 +64,7 @@ export function playableId(id: string, ctx: Pick<EligibilityContext, 'clips' | '
 
 /** Whether `id` may appear in a session at all, under this context. */
 export function allowed(id: string, ctx: EligibilityContext): boolean {
+  if (id === 'eyes_closed_stand') return false;
   const meta = planMeta(id);
   if (meta == null) return false;
   if (!ctx.clips.has(id)) return false;

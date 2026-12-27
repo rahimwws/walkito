@@ -36,4 +36,11 @@ export const PHOTOGRAPHED_IDS: readonly string[] = [
   'tibialis_raise',
   'toe_spread',
   'towel_scrunch',
+  'heel_raise_step',
+  'big_toe_press',
+  'march_heel_raise',
+  'split_squat',
+  'side_hop_hold',
+  'star_reach',
+  'split_step',
 ];

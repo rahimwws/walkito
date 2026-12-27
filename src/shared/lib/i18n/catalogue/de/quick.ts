@@ -23,9 +23,9 @@ export const QUICK_DE = {
   'quick.morning.title': 'Vor dem ersten Schritt',
 
   'quick.flare.cue': 'Sanft. Das ist Linderung, kein Training.',
-  'quick.preRun.cue': 'Weck den Fuß auf. Nicht lange dehnen.',
+  'quick.preRun.cue': 'Fang langsam an. Steigere dich nach und nach.',
   'quick.postRun.cue': 'Halte jede Dehnung. Nicht wippen.',
-  'quick.atWork.cue': 'Niemand merkt es. Die Schuhe bleiben an.',
+  'quick.atWork.cue': 'Lass die Schuhe an.',
   'quick.morning.cue': 'Bevor dein Fuß den Boden berührt. 10 Sekunden halten, lösen, 10-mal pro Fuß.',
 
   'quick.seated': 'im Sitzen',
@@ -57,13 +57,11 @@ export const QUICK_DE = {
   'quick.kicker': 'Routine',
   'quick.whyTitle': 'Warum das hilft',
   'quick.flare.why':
-    'Drei Übungen im Sitzen, die der schmerzenden Stelle kaum etwas abverlangen. Rollen und sanftes Dehnen lösen die Spannung, ohne Gewicht auf den Fuß zu bringen.',
-  'quick.preRun.why':
-    'Zwei Minuten, die das Sprunggelenk und die kleinen Muskeln unter dem Gewölbe wecken, damit dein Fuß ab dem ersten Schritt bereit ist.',
+    'Im Sitzen kannst du die Fußsohle sanft dehnen, ohne den Fuß zu belasten.',
+  'quick.preRun.why': 'Wärme vor dem Laufen Sprunggelenke, Knie und Hüften auf.',
   'quick.postRun.why':
     'Nach dem Laufen werden Waden und Fußsohlen fest. Langsames, gehaltenes Dehnen, solange du noch warm bist, hilft ihnen, sich zu lösen.',
-  'quick.atWork.why':
-    'Stundenlanges Stehen ist hart für die Füße. Ein paar unauffällige Übungen halten das Gewölbe aktiv und das Sprunggelenk beweglich, ohne dass du deinen Platz verlässt.',
+  'quick.atWork.why': 'Bewege Füße und Knöchel, ohne die Schuhe auszuziehen.',
   'quick.morning.why':
     'Die ersten Schritte am Tag sind oft die schwersten. Die Sohle vor dem Aufstehen zu dehnen, gibt ihr einen sanften Start.',
   'quick.moves': { one: '{count} Übung', other: '{count} Übungen' },

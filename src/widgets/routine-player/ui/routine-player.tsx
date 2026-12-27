@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react';
 import { Modal, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { PROGRAM, TODAY_INDEX, recordSession, todayKey } from '@/entities/program';
+import { PROGRAM, TODAY_INDEX, playlistOf, recordSession, todayKey } from '@/entities/program';
 import type { ProtocolStep } from '@/entities/protocols';
 import { colors } from '@/shared/config';
+import { moveKeys } from '@/shared/lib/exercise-dose';
 import { SessionView, type PlaylistStep } from '@/widgets/session-player';
 
 /** What the player runs: a Library routine, or the relief flow's list by spot. */
@@ -22,9 +23,9 @@ export type PlayableRoutine = {
 };
 
 export function timedPlaylist(steps: readonly ProtocolStep[]) {
-  return steps.map(({ exerciseId, seconds, switchAtHalf, fixedSide }) => ({
-    exerciseId, seconds, perSide: switchAtHalf === true, fixedSide,
-  }));
+  return steps.map(({ exerciseId, seconds, switchAtHalf, fixedSide, dose }) => dose
+    ? playlistOf([{ id: exerciseId, dose }])[0]
+    : { exerciseId, seconds, perSide: switchAtHalf === true, fixedSide });
 }
 
 type Props = {
@@ -62,7 +63,8 @@ export function RoutinePlayer({ routine, onClose, onFinished }: Props) {
           everyone={routine.everyone}
           onBack={onClose}
           onFinish={({ skipped, early }) => {
-            const completed = routine.steps.filter((step) => !skipped.includes(step.exerciseId));
+            const keys = moveKeys(routine.steps.map(step => step.exerciseId));
+            const completed = routine.steps.filter((_, i) => !skipped.includes(keys[i]));
             if (completed.length === 0) {
               onClose();
               return;
@@ -72,8 +74,8 @@ export function RoutinePlayer({ routine, onClose, onFinished }: Props) {
               source: 'library',
               ...(routine.routineId != null ? { routineId: routine.routineId } : {}),
               minutes: skipped.length === 0 ? routine.minutes : Math.max(1, Math.round(completed.reduce((sum, step) => sum + step.seconds, 0) / 60)),
-              exercises: routine.steps.map((step) =>
-                skipped.includes(step.exerciseId)
+              exercises: routine.steps.map((step, i) =>
+                skipped.includes(keys[i])
                   ? { id: step.exerciseId, status: 'skipped' as const, skippedForToday: true as const }
                   : { id: step.exerciseId, status: 'done' as const },
               ),

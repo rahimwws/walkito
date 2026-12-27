@@ -2,13 +2,16 @@ import { expect, test } from 'bun:test';
 
 import { EXERCISE_LIST, exerciseById } from './exercises';
 import { libraryDose, playlistOf } from './library-dose';
+import { inLibrary } from './library-parts';
 import { planMeta } from './plan/catalogue-meta';
 import { doseFor } from './plan/dose';
 import { doseTimeline, timelineAt, timelineSeconds } from './plan/timeline';
 
 test('the library uses the plan’s own reference dose for plan moves', () => {
   for (const exercise of EXERCISE_LIST) {
-    if (planMeta(exercise.id)) expect(libraryDose(exercise)).toEqual(doseFor(exercise.id));
+    if (exercise.id === 'heel_raise_plain' || exercise.id === 'heel_raise_towel') {
+      expect(libraryDose(exercise)).toEqual({ sets: 3, reps: 8, perSide: true, tempo: { up: 3, hold: 2, down: 3 } });
+    } else if (planMeta(exercise.id)) expect(libraryDose(exercise)).toEqual(doseFor(exercise.id));
   }
 });
 
@@ -25,7 +28,8 @@ test('all 29 timed library exercises keep their own dose, sides and full duratio
     return dose ? [{ id: exercise.id, dose }] : [];
   });
   const steps = playlistOf(moves);
-  expect(steps).toHaveLength(29);
+  expect(steps).toHaveLength(36);
+  expect(steps.filter(step => inLibrary(step.exerciseId))).toHaveLength(32);
   for (const [index, step] of steps.entries()) {
     expect(step.exerciseId).toBe(moves[index].id);
     expect(step.dose).toEqual(moves[index].dose);
@@ -40,9 +44,9 @@ test('all 29 timed library exercises keep their own dose, sides and full duratio
     }
   }
   const raise = steps.find(step => step.exerciseId === 'heel_raise_plain')!;
-  expect(raise.cadence).toEqual({ reps: 8, sets: 2, tempo: { up: 3, hold: 2, down: 3 } });
-  expect(raise.seconds).toBe(281);
-  expect(doseTimeline(raise.dose).map(part => part.kind)).toEqual(['work', 'switch', 'work', 'rest', 'work', 'switch', 'work']);
+  expect(raise.cadence).toEqual({ reps: 8, sets: 3, tempo: { up: 3, hold: 2, down: 3 } });
+  expect(raise.seconds).toBe(429);
+  expect(doseTimeline(raise.dose).map(part => part.kind)).toEqual(['work', 'switch', 'work', 'rest', 'work', 'switch', 'work', 'rest', 'work', 'switch', 'work']);
   for (const id of ['big_toe_lift', 'calf_stretch_bent', 'eyes_closed_stand']) expect(doseFor(id).perSide).toBe(false);
   expect(doseFor('foot_roll').perSide).toBe(true);
 });

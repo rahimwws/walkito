@@ -13,6 +13,8 @@ export function thumbnailFocus(exerciseId: string, sha256?: string) {
 }
 
 export function sideRole(exerciseId: string): SideRole {
+  if (exerciseId === 'star_reach') return 'support';
+  if (exerciseId === 'split_squat' || exerciseId === 'heel_raise_step') return 'leg';
   const role = entries[exerciseId]?.sideRole;
   return role === 'support' || role === 'leg' ? role : 'foot';
 }

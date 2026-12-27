@@ -31,9 +31,9 @@ export const QUICK_EN = {
   // is the only place the app says out loud that this is not training, which is
   // what stops somebody pushing through it.
   'quick.flare.cue': 'Gentle. This is relief, not training.',
-  'quick.preRun.cue': 'Wake the foot up. Don’t stretch it long.',
+  'quick.preRun.cue': 'Start gently. Build up as you go.',
   'quick.postRun.cue': 'Hold each stretch. Don’t bounce.',
-  'quick.atWork.cue': 'Nobody will notice. Keep your shoes on.',
+  'quick.atWork.cue': 'Keep your shoes on.',
   'quick.morning.cue': 'Before your foot touches the floor. Hold 10 seconds, let go, 10 times a foot.',
 
   // ── Where you will be ─────────────────────────────────────────────────────
@@ -76,13 +76,11 @@ export const QUICK_EN = {
   // A short paragraph per routine. What it does and why now, never a promised
   // result and never a diagnosis.
   'quick.flare.why':
-    'Three seated moves that ask almost nothing of the sore tissue. Rolling and gentle stretching ease the tension while your weight stays off the foot.',
-  'quick.preRun.why':
-    'Two minutes that wake up the ankle and the small muscles under the arch, so your foot is ready from the first stride.',
+    'Stay seated so you can gently stretch the sole of your foot without putting weight on it.',
+  'quick.preRun.why': 'Warm up your ankles, knees and hips before your run.',
   'quick.postRun.why':
     'Calves and soles tighten after a run. Slow, held stretches while you are still warm help them settle.',
-  'quick.atWork.why':
-    'Hours on your feet are hard on them. A few quiet moves keep the arch working and the ankle moving, without leaving your spot.',
+  'quick.atWork.why': 'Give your feet and ankles a break without taking off your shoes.',
   'quick.morning.why':
     'The first steps of the day are often the hardest. Stretching the sole before you stand gives it a gentle start.',
   'quick.moves': { one: '{count} move', other: '{count} moves' },

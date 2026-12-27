@@ -499,19 +499,18 @@ export function ProgramPage() {
   /** Day 1 is the free two minutes, which a plan tap before any session
    * answers by starting (`start`): never today's planned minutes or kind. */
   const firstSession = !hasStarted && (variant === 'session' || variant === 'easy' || variant === 'test');
-  const dayOneMoves: TodayMove[] = firstSession
-    ? dayOneRun().steps.map((step) => ({
-        id: step.exerciseId,
-        title: exerciseById(step.exerciseId).title,
-        dose: formatExerciseDose(t, step.exerciseId, {
-          sets: 1,
-          holdSec: step.perSide ? step.seconds / 2 : step.seconds,
-          perSide: step.perSide,
-        }),
-        timed: true,
-        done: ticked.includes(step.exerciseId),
-      }))
-    : [];
+  const dayOneSteps = firstSession ? dayOneRun().steps : [];
+  const dayOneMoves: TodayMove[] = dayOneSteps.map((step) => ({
+    id: step.exerciseId,
+    title: exerciseById(step.exerciseId).title,
+    dose: formatExerciseDose(t, step.exerciseId, {
+      sets: 1,
+      holdSec: step.perSide ? step.seconds / 2 : step.seconds,
+      perSide: step.perSide,
+    }),
+    timed: true,
+    done: ticked.includes(step.exerciseId),
+  }));
 
   const title = firstSession ? t('home.day1.title')
     : variant === 'test' && firstCheck ? t('pages.plan.firstCheck')
@@ -577,7 +576,7 @@ export function ProgramPage() {
     : t('pages.plan.testBody', { count: RETEST_TESTS, minutes: RETEST_MINUTES });
   const tests = [t('pages.program.zoneCalf'), t('pages.program.zoneArch'), t('pages.program.zoneBalance')];
   const resumable = !gentle && (firstSession
-    ? readPlaylistResume(dayOneMoves.map((move) => move.id)) != null
+    ? readPlaylistResume(dayOneSteps) != null
     : readResume(`plan:${today}`, checklist.map((move) => move.id)) != null);
 
   const todayContent =

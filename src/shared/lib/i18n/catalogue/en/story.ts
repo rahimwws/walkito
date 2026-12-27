@@ -174,7 +174,6 @@ export const STORY_EN = {
   'story.paywall.ready': 'Your first-step routine is ready',
   'story.firstSteps.title': 'First steps',
   'story.firstSteps.cue': 'Sitting up in bed or on its edge, before your first step. Slow and easy.',
-  'story.firstSteps.why': 'Three seated moves for the edge of your bed: the plantar fascia stretch, the big toe lift and the short foot. 2 minutes in bed, before your first step of the day.',
   'story.notify.title': 'Before your first step',
   'story.notify.body': 'Your first-step routine is ready: 2 minutes in bed.',
 } as const satisfies Record<string, SourceEntry>;

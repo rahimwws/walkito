@@ -3,8 +3,41 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { mirroredFor } from '@/shared/lib/exercise-side';
+import { doseTimeline, selectedDose, timelineAt } from '@/shared/lib/exercise-dose';
 
 import { guideFrame, stepAt, type Timing } from './timing';
+
+test('counted moves advance once per drawn rep, including both landings or starts in a loop', () => {
+  const source = readFileSync(join(import.meta.dir, 'sources.ts'), 'utf8');
+  for (const [id, sets, reps, sides, perLoop] of [
+    ['heel_raise_step', 3, 8, 2, 1],
+    ['big_toe_press', 2, 10, 1, 1],
+    ['split_squat', 2, 8, 2, 1],
+    ['side_hop_hold', 2, 6, 1, 2],
+    ['star_reach', 1, 2, 2, 1],
+    ['split_step', 2, 4, 1, 2],
+    ['tibialis_raise', 3, 10, 1, 1],
+  ] as const) {
+    const timing: Timing = JSON.parse(source.match(new RegExp(`${id}: \\{[^}]+timing: (\\{.+\\}),`))![1]);
+    const dose = selectedDose(id)!;
+    const timeline = doseTimeline(dose);
+    expect(dose.sets).toBe(sets);
+    expect(dose.reps).toBe(reps);
+    expect(dose.perSide).toBe(sides === 2);
+    expect(dose.repSec).toBe(timing.frames / timing.fps / perLoop);
+    if (id === 'big_toe_press') expect(timing.top[1] - timing.top[0] + 1).toBe(3 * timing.fps);
+    for (const work of timeline) {
+      if (work.kind !== 'work') continue;
+      for (let n = 0; n < reps; n++) {
+        const sec = n * work.repSec;
+        expect(timelineAt(timeline, work.start + sec)?.rep?.rep).toBe(n + 1);
+        expect(guideFrame(timing, sec, { period: work.repSec })).toBe((n % perLoop) * timing.frames / perLoop);
+        expect(timelineAt(timeline, work.start + sec + work.repSec - 0.001)?.rep?.rep).toBe(n + 1);
+      }
+    }
+  }
+  expect(selectedDose('march_heel_raise')).toEqual({ sets: 1, holdSec: 60, perSide: false });
+});
 
 const stretch: Timing = {
   fps: 30, background: '#F8F3ED', side: 'left', frames: 293, opening: [0, 106], loop: [107, 292],
@@ -68,7 +101,7 @@ test('every drawn guide has a complete loop, three poses and its own working sid
   const entries = [...source.matchAll(/^  (\w+): \{[^}]+timing: (\{.+\}),$/gm)];
   const catalogue = readFileSync(join(import.meta.dir, '../../config/exercise-photos.ts'), 'utf8');
   const ids = [...catalogue.matchAll(/^  (\w+): \[$/gm)].map(match => match[1]);
-  expect(ids).toHaveLength(31);
+  expect(ids).toHaveLength(38);
   expect(entries.map(match => match[1]).sort()).toEqual(ids.sort());
   for (const [, id, json] of entries) {
     const timing: Timing = JSON.parse(json);

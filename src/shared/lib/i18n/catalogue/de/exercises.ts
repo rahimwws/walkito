@@ -17,11 +17,12 @@ export const EXERCISES_DE = {
   'exercises.fasciaStretch.cue': 'Zieh die Zehen zu dir, bis du das Gewölbe spürst, nicht die Wade.',
 
   'exercises.calfStretchStraight.title': 'Wadendehnung',
-  'exercises.calfStretchStraight.rationale': 'Eine lockerere Wade nimmt der Ferse etwas Zug ab.',
-  'exercises.calfStretchStraight.cue': 'Hinteres Bein gestreckt, Ferse am Boden, Hüfte nach vorn.',
+  'exercises.calfStretchStraight.rationale': 'Mit gestrecktem hinterem Bein dehnst du die Wade weiter oben.',
+  'exercises.calfStretchStraight.cue': 'Die hintere Fußspitze zeigt nach vorn. Bein gestreckt, Ferse am Boden.',
 
   'exercises.calfStretchBent.title': 'Soleus-Dehnung',
-  'exercises.calfStretchBent.rationale': 'Der tiefere Wadenmuskel lässt nur mit gebeugtem Knie los.',
+  'exercises.calfStretchBent.rationale':
+    'Mit gebeugten Knien dehnst du vor allem den Soleus, den tiefen Wadenmuskel.',
   'exercises.calfStretchBent.cue': 'Beug beide Knie leicht. Beide Fersen bleiben flach am Boden.',
 
   'exercises.ankleRocks.title': 'Knöchel-Wippen',
@@ -30,12 +31,15 @@ export const EXERCISES_DE = {
 
   // ── The loaded work ──────────────────────────────────────────────────────
   'exercises.heelRaiseTowel.title': 'Fersenheben',
-  'exercises.heelRaiseTowel.rationale': 'In einer Studie linderte langsames, schweres Fersenheben den Schmerz früher als Dehnen allein.',
-  'exercises.heelRaiseTowel.cue': 'Handtuch unter die Zehen. Ohne trainierst du nur die Waden.',
+  'exercises.heelRaiseTowel.rationale':
+    'Das Handtuch hebt die Zehen an und spannt die Plantarfaszie. Nicht bei Zehenschmerzen. Hör auf, wenn du noch 1–2 Wiederholungen schaffst. Fallen dir 15 leicht, setz einen Rucksack auf.',
+  'exercises.heelRaiseTowel.cue': 'Leg die Rolle unter die Zehen, nicht unter den Fußballen.',
 
   'exercises.heelRaisePlain.title': 'Einbeiniges Fersenheben',
-  'exercises.heelRaisePlain.rationale': 'Die einfache Version, die die aufgebaute Kraft hält.',
-  'exercises.heelRaisePlain.cue': 'Drei Sekunden hoch, drei runter. Tempo macht es nutzlos.',
+  'exercises.heelRaisePlain.rationale':
+    'Jede Wade arbeitet für sich. Hör auf, wenn du noch 1–2 Wiederholungen schaffst. Fallen dir 15 leicht, setz einen Rucksack auf.',
+  'exercises.heelRaisePlain.cue':
+    'In 3 Sekunden hoch, 2 Sekunden halten, in 3 zurück. Die Wand hilft dir, das Gleichgewicht zu halten.',
 
   // ── Intrinsic foot work ──────────────────────────────────────────────────
   'exercises.shortFootSeated.title': 'Kurzer Fuß',
@@ -96,8 +100,8 @@ export const EXERCISES_DE = {
   'exercises.heelRaiseDouble.cue': 'Geh gerade über die großen Zehen hoch, dann langsam ablassen.',
 
   'exercises.heelRaiseSeated.title': 'Fersenheben im Sitzen',
-  'exercises.heelRaiseSeated.rationale': 'Wadenarbeit fast ohne Last auf der Ferse.',
-  'exercises.heelRaiseSeated.cue': 'Drück dich über die Fußballen hoch. Hände auf den Knien geben Widerstand.',
+  'exercises.heelRaiseSeated.rationale': 'Im Sitzen trainierst du die Waden, ohne dein Körpergewicht anzuheben.',
+  'exercises.heelRaiseSeated.cue': 'Knie über den Füßen. Heb beide Fersen, ohne die Zehen zu krallen.',
 
   'exercises.heelRaiseHold.title': 'Fersenheben halten',
   'exercises.heelRaiseHold.rationale': 'Oben halten belastet die Sehne ohne Federn.',
@@ -112,8 +116,9 @@ export const EXERCISES_DE = {
   'exercises.towelScrunch.cue': 'Zieh das Handtuch mit den Zehen zu dir. Die Ferse bleibt unten.',
 
   'exercises.kneeToWall.title': 'Knie zur Wand',
-  'exercises.kneeToWall.rationale': 'Macht den Knöchel frei, damit die Ferse nicht den Zug abbekommt.',
-  'exercises.kneeToWall.cue': 'Die Ferse bleibt flach. Schieb das Knie über den zweiten Zeh nach vorn.',
+  'exercises.kneeToWall.rationale': 'Du übst, das Sprunggelenk zu beugen, ohne die Ferse anzuheben.',
+  'exercises.kneeToWall.cue':
+    'Schieb das Knie über den zweiten Zeh. Kommst du nicht an die Wand, rück näher heran.',
 
   'exercises.balancePillow.title': 'Balance auf dem Kissen',
   'exercises.balancePillow.rationale': 'Ein weicher Untergrund lässt den Knöchel bei jedem Wackeln arbeiten.',
@@ -133,19 +138,56 @@ export const EXERCISES_DE = {
 
   'exercises.soleMassage.title': 'Fußsohlen-Massage',
   'exercises.soleMassage.rationale': 'Kann eine müde Sohle nach einem langen Tag entlasten.',
-  'exercises.soleMassage.cue': 'Feste Daumenstriche von der Ferse zu den Zehen. Bei Stechendem nachlassen.',
+  'exercises.soleMassage.cue': 'Streiche mit den Daumen von der Ferse zum Ballen. Bei Schmerzen weniger Druck.',
 
   'exercises.pogoHops.title': 'Pogo-Sprünge',
   'exercises.pogoHops.rationale': 'Bringt dem Fuß das Federn wieder bei - erst wenn der Schmerz weg ist.',
   'exercises.pogoHops.cue': 'Kleine, schnelle Sprünge mit festen Knöcheln. Hör auf, wenn die Ferse wehtut.',
+
+  'exercises.heelRaiseStep.title': 'Wadenheben an der Stufe',
+  'exercises.heelRaiseStep.rationale':
+    'Die Ferse sinkt tiefer. Bleib am Boden, wenn die Ferse hinten schmerzt oder du sie nicht langsam senken kannst. Hör auf, wenn du noch 1–2 Wiederholungen schaffst. Fallen dir 15 leicht, setz einen Rucksack auf.',
+  'exercises.heelRaiseStep.cue':
+    'Halt dich am Geländer fest. Ein Fußballen bleibt auf der Stufe, der andere Fuß in der Luft.',
+
+  'exercises.bigToePress.title': 'Großzehendruck',
+  'exercises.bigToePress.rationale':
+    'Du trainierst die Muskeln, die die großen Zehen nach unten drücken. Lass die Übung aus, wenn du unsicher stehst oder es unter einem großen Zeh wehtut.',
+  'exercises.bigToePress.cue': 'Lass Fersen und Fußballen am Boden. Krall die Zehen nicht ein.',
+
+  'exercises.marchHeelRaise.title': 'Marsch mit Kniehub',
+  'exercises.marchHeelRaise.rationale':
+    'Wärmt Waden und Hüften auf. Lass die Übung aus, wenn du unsicher stehst oder Ferse, Achillessehne oder Vorfuß schmerzen.',
+  'exercises.marchHeelRaise.cue':
+    'Zieh die Fußspitze des freien Fußes hoch. Lass das Standbein gestreckt. Nicht hüpfen.',
+
+  'exercises.splitSquat.title': 'Ausfallschritt am Platz',
+  'exercises.splitSquat.rationale':
+    'Trainiert Oberschenkel und Gesäß. Nicht bei Hinken oder Schmerzen an der Ferse oder am großen Zeh hinten. Tut das Knie weh, geh weniger tief. Bleibt der Schmerz, hör auf.',
+  'exercises.splitSquat.cue': 'Lass die vordere Ferse am Boden. Das Knie zeigt in Richtung der Zehen.',
+
+  'exercises.sideHopHold.title': 'Seitsprung mit Stopp',
+  'exercises.sideHopHold.rationale':
+    'Übe nach dem Aufwärmen die Landung auf einem Bein. Lass die Übung bei Schmerzen, Schwellung, frischer Verstauchung oder unsicherer Landung aus.',
+  'exercises.sideHopHold.cue': 'Lande auf dem Fußballen, dann setz die Ferse ab. Knie über den Zehen.',
+
+  'exercises.starReach.title': 'Stern im Einbeinstand',
+  'exercises.starReach.rationale':
+    'Trainiert dein Gleichgewicht. Halt dich bei Bedarf fest. Nicht bei Schmerzen, Schwellung, frischer Verstauchung oder wenn der Fuß wegknickt.',
+  'exercises.starReach.cue': 'Gewicht auf dem Standbein, Knie leicht gebeugt und Ferse am Boden.',
+
+  'exercises.splitStep.title': 'Split-Step',
+  'exercises.splitStep.rationale':
+    'Übe nach dem Aufwärmen den Start zur Seite. Nicht auf glattem Boden, bei Schmerzen, Schwellung, frischer Verstauchung oder instabilem Sprunggelenk.',
+  'exercises.splitStep.cue': 'Bleib tief. Drück dich bei der Landung sofort wieder ab.',
 
   // ── The morning stretch ──────────────────────────────────────────────────
   'exercises.morningStretch.copy':
     'Bevor du aufstehst: Zieh die Zehen zu dir, 10 Sekunden, 10-mal.',
 
   // ── Load notes ───────────────────────────────────────────────────────────
-  'exercises.loadNote.backpack': 'Nimm einen Rucksack dazu. So schwer, dass die letzte Wiederholung wirklich die letzte ist.',
-  'exercises.loadNote.heavier': 'Nimm mehr Gewicht. Acht Wiederholungen sollten alles sein, was du schaffst.',
+  'exercises.loadNote.backpack': 'Wenn dir 15 Wiederholungen leichtfallen, setz einen Rucksack auf.',
+  'exercises.loadNote.heavier': 'Hör auf, wenn du noch eine oder zwei Wiederholungen schaffen würdest.',
   'exercises.loadNote.towelOff': 'Handtuch weg. Nur Körpergewicht. Das ist die Version, die du beibehältst.',
 
   // ── Categories ───────────────────────────────────────────────────────────
@@ -171,6 +213,9 @@ export const EXERCISES_DE = {
   },
   'exercises.dose.inSets': '{sets} × {amount}',
   'exercises.dose.eachFoot': '{dose} · pro Fuß',
+  'exercises.dose.landings': '{sets} × {each} Landungen je Seite',
+  'exercises.dose.starts': '{sets} × {reps} Antritte',
+  'exercises.dose.starRounds': '{rounds} Runden',
   'exercises.dose.eachLeg': '{dose} · pro Bein',
   'exercises.dose.eachSide': '{dose} · pro Seite',
   // BEGIN step cues (generated from the photo manifest; see scripts/exercise-photos.mjs)
@@ -205,9 +250,10 @@ export const EXERCISES_DE = {
   'exercises.heelRaiseHold.step1': 'Stell dich aufrecht hin, Füße flach.',
   'exercises.heelRaiseHold.step2': 'Komm langsam hoch.',
   'exercises.heelRaiseHold.step3': 'Halte oben. Sink nicht ab.',
-  'exercises.heelRaiseTowel.step1': 'Zehen auf einem gerollten Handtuch, Ferse unten.',
-  'exercises.heelRaiseTowel.step2': 'Heb die Ferse an.',
-  'exercises.heelRaiseTowel.step3': 'Ferse hoch. Lass sie langsam ab.',
+  'exercises.heelRaiseTowel.step1':
+    'Stütz dich an der Wand ab. Steh auf einem Fuß, Zehen auf dem gerollten Handtuch.',
+  'exercises.heelRaiseTowel.step2': 'Lass den Fußballen am Boden. Komm in 3 Sekunden hoch.',
+  'exercises.heelRaiseTowel.step3': 'Halte 2 Sekunden. Senk die Ferse in 3 Sekunden.',
   'exercises.hipAbduction.step1': 'Leg dich auf die Seite, Beine übereinander.',
   'exercises.hipAbduction.step2': 'Heb das obere Bein an, die Zehen zeigen nach vorn.',
   'exercises.hipAbduction.step3': 'Oberes Bein oben. Lass es langsam ab.',
@@ -224,12 +270,12 @@ export const EXERCISES_DE = {
   'exercises.heelDropStraight.step2': 'Verlagere das Gewicht auf einen Fuß.',
   'exercises.heelDropStraight.step3': 'Senk die Ferse unter die Stufe.',
   'exercises.heelRaisePlain.step1': 'Steh auf einem Fuß, eine Hand an der Wand.',
-  'exercises.heelRaisePlain.step2': 'Komm bis zur Hälfte hoch. Drei Sekunden hoch.',
-  'exercises.heelRaisePlain.step3': 'Oben. Lass dich drei Sekunden lang langsam ab.',
+  'exercises.heelRaisePlain.step2': 'Heb die Ferse in 3 Sekunden.',
+  'exercises.heelRaisePlain.step3': 'Halte 2 Sekunden. Senk die Ferse in 3 Sekunden.',
   'exercises.retestCalfRaise.step1': 'Ein Fuß, die Fingerspitzen an der Wand.',
   'exercises.retestCalfRaise.step2': 'Komm hoch.',
   'exercises.retestCalfRaise.step3': 'Oben, die Ferse so hoch wie möglich.',
-  'exercises.kneeToWall.step1': 'Knie dich vor die Wand, die Hände an der Wand.',
+  'exercises.kneeToWall.step1': 'Setz ein Knie auf den Boden und leg beide Hände an die Wand.',
   'exercises.kneeToWall.step2': 'Das Knie wandert zur Wand.',
   'exercises.kneeToWall.step3': 'Knie vorn, die Ferse bleibt flach am Boden.',
   'exercises.shortFootSeated.step1': 'Fuß flach, Zehen lang und entspannt.',
@@ -245,7 +291,7 @@ export const EXERCISES_DE = {
   'exercises.calfStretchBent.step2': 'Fang an, beide Knie zu beugen.',
   'exercises.calfStretchBent.step3': 'Knie gebeugt, die Fersen bleiben unten.',
   'exercises.heelRaiseSeated.step1': 'Setz dich aufrecht hin, Füße flach, Hände auf den Knien.',
-  'exercises.heelRaiseSeated.step2': 'Fang an, die Fersen anzuheben.',
+  'exercises.heelRaiseSeated.step2': 'Heb beide Fersen. Lass die Zehen lang.',
   'exercises.heelRaiseSeated.step3': 'Drück dich auf die Fußballen hoch.',
   'exercises.towelScrunch.step1': 'Fuß flach auf das Handtuch, Zehen lang.',
   'exercises.towelScrunch.step2': 'Fang an, die Zehen einzukrallen.',
@@ -268,5 +314,26 @@ export const EXERCISES_DE = {
   'exercises.breathingReset.step1': 'Setz dich aufrecht hin, die Hände auf den Oberschenkeln.',
   'exercises.breathingReset.step2': 'Atme ein. Eine Hand auf den Bauch.',
   'exercises.breathingReset.step3': 'Atme langsam aus. Schultern locker.',
+  'exercises.heelRaiseStep.step1': 'Halt dich am Geländer fest. Ein Fußballen auf der Kante, Ferse tiefer.',
+  'exercises.heelRaiseStep.step2': 'Komm so hoch wie möglich. Lass das Knie gestreckt.',
+  'exercises.heelRaiseStep.step3': 'Halte kurz. Senk die Ferse langsam unter die Stufenkante.',
+  'exercises.bigToePress.step1': 'Fingerspitzen an die Wand. Lehn dich aus den Fußgelenken vor, Fersen unten.',
+  'exercises.bigToePress.step2': 'Drück beide großen Zehen flach auf den Boden.',
+  'exercises.bigToePress.step3': 'Heb die übrigen Zehen. Drück 3 Sekunden weiter, dann lass locker.',
+  'exercises.marchHeelRaise.step1': 'Stell dich aufrecht hin, Füße hüftbreit.',
+  'exercises.marchHeelRaise.step2': 'Heb ein Knie auf Hüfthöhe und gleichzeitig die andere Ferse.',
+  'exercises.marchHeelRaise.step3': 'Setz den Fuß sanft ab. Wechsle die Seite, ohne zu hüpfen.',
+  'exercises.splitSquat.step1': 'Mach einen großen Schritt zurück. Die hintere Ferse bleibt oben.',
+  'exercises.splitSquat.step2': 'Beug beide Knie. Geh gerade nach unten, die Füße bleiben stehen.',
+  'exercises.splitSquat.step3': 'Drück dich hoch, kurz bevor das hintere Knie den Boden berührt.',
+  'exercises.sideHopHold.step1': 'Steh neben einer Linie auf einem Bein. Der Boden muss rutschfest sein.',
+  'exercises.sideHopHold.step2': 'Spring seitlich über die Linie und lande auf dem anderen Fuß.',
+  'exercises.sideHopHold.step3': 'Beug das Knie. Halte 2 Sekunden still, dann spring zurück.',
+  'exercises.starReach.step1': 'Stell dich auf ein Bein. Heb den anderen Fuß leicht an.',
+  'exercises.starReach.step2': 'Tipp mit der Fußspitze vorn, seitlich und hinten auf den Boden.',
+  'exercises.starReach.step3': 'Bring den Fuß nach jedem Tippen zurück zur Mitte.',
+  'exercises.splitStep.step1': 'Geh mit leicht gebeugten Knien in Startposition.',
+  'exercises.splitStep.step2': 'Hüpf kurz vor dem gegnerischen Schlag. Lande breit auf den Fußballen.',
+  'exercises.splitStep.step3': 'Drück dich ab und tritt zur Seite. Zurück zur Mitte, dann zur anderen Seite.',
   // END step cues
 };

@@ -5,6 +5,7 @@ import { AccessibilityInfo, Alert, AppState, Platform } from 'react-native';
 import { runOnJS, useAnimatedReaction, useSharedValue } from 'react-native-reanimated';
 
 import { saveSessionToHealth } from '@/entities/health';
+import { moveKeys } from '@/shared/lib/exercise-dose';
 import {
   HEEL_RAISE_IDS,
   PLAN_BLOCKS,
@@ -445,7 +446,7 @@ export function useSessionRun({
         // The playlist's own length, clamped for the same reason `planMove`
         // clamps its own: the frame callback divides by this. A planned dose
         // is timed by its timeline, which is what the plan fitted it with.
-        seconds: Math.max(1, Math.round(timeline != null ? timelineSeconds(timeline) : step.seconds)),
+        seconds: Math.max(1, timeline != null ? timelineSeconds(timeline) : step.seconds),
         timeline,
         // No tempo unless the step brings one. A protocol is held time, not
         // counted reps, and a readout counting reps over a stretch would be
@@ -469,14 +470,14 @@ export function useSessionRun({
   const resumeId =
     resumeKey ??
     (playlist != null
-      ? playlistResumeId(playlist.map((step) => step.dose ? `${step.exerciseId}:${step.seconds}` : step.exerciseId))
+      ? playlistResumeId(playlist)
       : override != null
         ? `moves:${day.day}:${override.join('|')}`
         : `day:${day.day}`);
   /** The moves as planned, by exercise id: what a saved place is matched
    * against, and what Skip files. A move swapped in by "Can't do this" stands
    * in its slot under the planned move's id, as the hosts file it. */
-  const moveIds = basePlan.map((entry) => entry.exercise?.id ?? '');
+  const moveIds = moveKeys(basePlan.map((entry) => entry.exercise?.id ?? ''));
   const moveIdsRef = useRef(moveIds);
   moveIdsRef.current = moveIds;
   /** Read once, at mount. The player is keyed per run by its hosts, so this is
@@ -656,7 +657,7 @@ export function useSessionRun({
    * second. With a video decoding underneath it, that was a large part of why
    * the phone warmed up during a session. The arithmetic is the same.
    */
-  const fastReps = current?.timeline?.some(segment => segment.kind === 'work' && segment.repSec < 1) === true;
+  const fastReps = current?.timeline?.some(segment => segment.kind === 'work' && !Number.isInteger(segment.repSec)) === true;
   const tickMs = fastReps ? 50 : TICK_MS;
   useEffect(() => {
     if (!running) {
@@ -752,7 +753,7 @@ export function useSessionRun({
   /** What is left of the move itself, whatever the big number happens to be
    * counting. This is what "the move is over" means, and the only thing that
    * gates Continue. */
-  const moveLeft = Math.max(0, moveSeconds - elapsed);
+  const moveLeft = Math.max(0, Math.ceil(moveSeconds - elapsed - 1e-8));
   const role = sideRole(current?.exercise?.id ?? '');
   const namedSide = current?.fixedSide ?? side?.side;
   const sideText = namedSide == null ? null : t(`player.side.${role}.${namedSide}`);
@@ -831,7 +832,7 @@ export function useSessionRun({
     void Haptics.selectionAsync();
     progress.value = Math.min(1, end / total);
     deadline.value = 0;
-    setElapsed(Math.floor(end));
+    setElapsed(end);
     setPlaying(true);
   }, [reading, moveMs, progress, deadline, setPlaying]);
 
@@ -1090,8 +1091,7 @@ export function useSessionRun({
       // already out of the picture, and the rest of the plan follows.
       markCantDo(id, reason);
       track('exercise_cant_do', { exercise: id, reason });
-      const pickedDose = (dayOne || library) && current.timeline != null;
-      const replacement = pickedDose ? null : swapFor(id);
+      const replacement = dayOne || library ? null : swapFor(id);
       if (replacement == null) {
         // The slot's planned id, which is what the record names (a move swapped
         // in earlier stands under it).
@@ -1557,7 +1557,7 @@ export function useSessionRun({
     if (endedRef.current) return;
     const id = moveIdsRef.current[step];
     if (id == null || id === '') return;
-    track('exercise_skipped', { exercise: id, day: day.day });
+    track('exercise_skipped', { exercise: id.split(':')[0], day: day.day });
     passOver(id, t('player.skip.note'));
   }, [step, day, t, passOver]);
 

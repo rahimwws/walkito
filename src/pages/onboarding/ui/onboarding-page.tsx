@@ -71,7 +71,7 @@ import {
   saveStory,
   suggestedGoals,
 } from "@/entities/profile";
-import { FIRST_STEPS } from "@/entities/protocols";
+import { ONBOARDING_STARTER } from "@/entities/protocols";
 import { dayOneRun, finishDayOne, type DayOneRun } from "@/features/first-session";
 import {
   DEFAULT_SETTINGS,
@@ -1795,7 +1795,7 @@ export function OnboardingPage() {
               {step.kind === "routine" && (
                 <RoutineStep
                   time={wakeLabel(wake, language)}
-                  moves={FIRST_STEPS.steps.map((s) => s.exerciseId)}
+                  moves={ONBOARDING_STARTER.steps.map((s) => s.exerciseId)}
                   hero={routineIsHero(answers)}
                 />
               )}

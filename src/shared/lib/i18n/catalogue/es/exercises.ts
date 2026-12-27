@@ -27,13 +27,14 @@ export const EXERCISES_ES = {
   'exercises.fasciaStretch.cue': 'Tira de los dedos hacia ti hasta notar el arco, no la pantorrilla.',
 
   'exercises.calfStretchStraight.title': 'Estiramiento de pantorrilla',
-  'exercises.calfStretchStraight.rationale': 'Una pantorrilla más suelta quita algo de tensión al talón.',
+  'exercises.calfStretchStraight.rationale':
+    'Con la pierna de atrás recta, se estira la parte alta de la pantorrilla.',
   'exercises.calfStretchStraight.cue':
-    'Pierna de atrás recta, talón en el suelo, cadera hacia delante.',
+    'Apunta el pie de atrás hacia delante. Mantén la pierna recta y el talón en el suelo.',
 
   'exercises.calfStretchBent.title': 'Estiramiento de sóleo',
   'exercises.calfStretchBent.rationale':
-    'El sóleo está más profundo y solo cede con la rodilla flexionada.',
+    'Al flexionar ambas rodillas, el estiramiento se centra en el sóleo, el músculo profundo de la pantorrilla.',
   'exercises.calfStretchBent.cue':
     'Flexiona un poco las dos rodillas. Mantén ambos talones en el suelo.',
 
@@ -44,14 +45,14 @@ export const EXERCISES_ES = {
 
   // ── The loaded work ──────────────────────────────────────────────────────
   'exercises.heelRaiseTowel.title': 'Elevaciones de talón',
-  'exercises.heelRaiseTowel.rationale': 'En un ensayo, las elevaciones lentas con peso aliviaron el dolor antes que estirar solamente.',
-  'exercises.heelRaiseTowel.cue':
-    'Toalla bajo los dedos. Sin ella solo estás trabajando la pantorrilla.',
+  'exercises.heelRaiseTowel.rationale':
+    'La toalla eleva los dedos del pie y tensa la fascia plantar. Si te duelen los dedos, para. Deja 1 o 2 repeticiones en reserva. Cuando hagas 15 con facilidad, ponte una mochila.',
+  'exercises.heelRaiseTowel.cue': 'Pon la toalla enrollada bajo los dedos, no bajo la almohadilla del pie.',
 
   'exercises.heelRaisePlain.title': 'Elevaciones a una pierna',
-  'exercises.heelRaisePlain.rationale': 'La versión sencilla que mantiene la fuerza que has ganado.',
-  'exercises.heelRaisePlain.cue':
-    'Tres segundos al subir y tres al bajar. La velocidad es lo que lo vuelve inútil.',
+  'exercises.heelRaisePlain.rationale':
+    'Trabajas una pantorrilla a la vez. Deja 1 o 2 repeticiones en reserva. Cuando hagas 15 con facilidad, ponte una mochila.',
+  'exercises.heelRaisePlain.cue': 'Sube en 3 segundos, mantén 2 y baja en 3. Usa la pared para equilibrarte.',
 
   // ── Intrinsic foot work ──────────────────────────────────────────────────
   'exercises.shortFootSeated.title': 'Pie corto',
@@ -118,8 +119,8 @@ export const EXERCISES_ES = {
   'exercises.heelRaiseDouble.cue': 'Sube recto sobre los dedos gordos y baja despacio.',
 
   'exercises.heelRaiseSeated.title': 'Elevaciones de talón sentado',
-  'exercises.heelRaiseSeated.rationale': 'Trabajo de pantorrilla casi sin carga en el talón.',
-  'exercises.heelRaiseSeated.cue': 'Empuja con la parte delantera del pie. Las manos en las rodillas añaden resistencia.',
+  'exercises.heelRaiseSeated.rationale': 'En una silla trabajas las pantorrillas sin levantar el peso del cuerpo.',
+  'exercises.heelRaiseSeated.cue': 'Rodillas sobre los pies. Eleva ambos talones sin encoger los dedos.',
 
   'exercises.heelRaiseHold.title': 'Elevación de talón sostenida',
   'exercises.heelRaiseHold.rationale': 'Sostener arriba carga el tendón sin rebote.',
@@ -134,8 +135,8 @@ export const EXERCISES_ES = {
   'exercises.towelScrunch.cue': 'Atrae la toalla con los dedos. El talón no se levanta.',
 
   'exercises.kneeToWall.title': 'Rodilla a la pared',
-  'exercises.kneeToWall.rationale': 'Libera el tobillo para que el talón no cargue con la tensión.',
-  'exercises.kneeToWall.cue': 'El talón queda plano. Lleva la rodilla hacia delante sobre el segundo dedo.',
+  'exercises.kneeToWall.rationale': 'Practicas la flexión del tobillo sin despegar el talón.',
+  'exercises.kneeToWall.cue': 'Lleva la rodilla hacia el segundo dedo del pie. Si no llegas a la pared, acércate.',
 
   'exercises.balancePillow.title': 'Equilibrio sobre almohada',
   'exercises.balancePillow.rationale': 'Una superficie blanda hace trabajar al tobillo en cada vaivén.',
@@ -155,21 +156,57 @@ export const EXERCISES_ES = {
 
   'exercises.soleMassage.title': 'Masaje de planta',
   'exercises.soleMassage.rationale': 'Puede aliviar la planta cansada después de un día largo.',
-  'exercises.soleMassage.cue': 'Pasadas firmes con el pulgar del talón a los dedos. Afloja si notas un dolor agudo.',
+  'exercises.soleMassage.cue': 'Desliza los pulgares desde el talón hasta la base de los dedos. Afloja si duele.',
 
   'exercises.pogoHops.title': 'Saltos pogo',
   'exercises.pogoHops.rationale': 'Enseña al pie a rebotar de nuevo, solo cuando ya no haya dolor.',
   'exercises.pogoHops.cue': 'Saltos pequeños y rápidos con tobillos firmes. Para si duele el talón.',
+
+  'exercises.heelRaiseStep.title': 'Elevación en escalón',
+  'exercises.heelRaiseStep.rationale':
+    'El escalón permite bajar más el talón. Hazlo en el suelo si te duele detrás del talón o no controlas la bajada. Deja 1 o 2 repeticiones en reserva. Cuando hagas 15 con facilidad, ponte una mochila.',
+  'exercises.heelRaiseStep.cue':
+    'Sujétate a la baranda. Apoya la almohadilla de un pie y mantén el otro en el aire.',
+
+  'exercises.bigToePress.title': 'Presión del dedo gordo',
+  'exercises.bigToePress.rationale':
+    'Trabajas los músculos que bajan los dedos gordos. Evítalo si pierdes el equilibrio o te duele debajo de un dedo gordo.',
+  'exercises.bigToePress.cue':
+    'Mantén los talones y las almohadillas de los pies en el suelo. No encogas los dedos.',
+
+  'exercises.marchHeelRaise.title': 'Marcha con rodillas altas',
+  'exercises.marchHeelRaise.rationale':
+    'Calienta las pantorrillas y las caderas. Evítalo si te cuesta mantener el equilibrio o te duele el talón, el tendón de Aquiles o la parte delantera del pie.',
+  'exercises.marchHeelRaise.cue':
+    'Lleva la punta del pie que levantas hacia arriba. Pierna de apoyo recta, sin saltar.',
+
+  'exercises.splitSquat.title': 'Zancada fija',
+  'exercises.splitSquat.rationale':
+    'Trabajas muslos y glúteos. Evítalo si cojeas o te duele el talón o el dedo gordo del pie de atrás. Si te duele la rodilla, baja menos. Si sigue doliendo, para.',
+  'exercises.splitSquat.cue': 'Mantén el talón delantero en el suelo y la rodilla alineada con los dedos del pie.',
+
+  'exercises.sideHopHold.title': 'Salto lateral con pausa',
+  'exercises.sideHopHold.rationale':
+    'Tras calentar, practica caer sobre un pie. Evítalo si hay dolor, hinchazón, un esguince reciente o si pierdes el equilibrio al caer.',
+  'exercises.sideHopHold.cue': 'Cae sobre la almohadilla del pie y luego baja el talón. Rodilla sobre los dedos.',
+
+  'exercises.starReach.title': 'Toques en estrella',
+  'exercises.starReach.rationale':
+    'Trabajas el equilibrio. Usa un apoyo si lo necesitas. Evítalo si el tobillo te falla o si hay dolor, hinchazón o un esguince reciente.',
+  'exercises.starReach.cue': 'Peso en la pierna de apoyo, rodilla algo flexionada y talón en el suelo.',
+
+  'exercises.splitStep.title': 'Salto de preparación',
+  'exercises.splitStep.rationale':
+    'Tras calentar, practica la salida lateral. Evítalo si te duele saltar, el suelo resbala, tienes el tobillo hinchado o inestable o has sufrido un esguince hace poco.',
+  'exercises.splitStep.cue': 'Mantente en una posición baja. Impúlsate en cuanto aterrices.',
 
   // ── The morning stretch ──────────────────────────────────────────────────
   'exercises.morningStretch.copy':
     'Antes de levantarte: tira de los dedos hacia ti, 10 segundos, 10 veces.',
 
   // ── Load notes ───────────────────────────────────────────────────────────
-  'exercises.loadNote.backpack':
-    'Ponte una mochila. Lo bastante pesada como para que la última repetición sea de verdad la última.',
-  'exercises.loadNote.heavier':
-    'Añade más peso. Ocho repeticiones deberían ser todo lo que te queda.',
+  'exercises.loadNote.backpack': 'Cuando te resulte fácil hacer 15 repeticiones, ponte una mochila.',
+  'exercises.loadNote.heavier': 'Para cuando aún puedas hacer una o dos repeticiones más.',
   'exercises.loadNote.towelOff':
     'Fuera la toalla. Solo tu peso. Esta es la versión que vas a seguir haciendo.',
 
@@ -201,6 +238,9 @@ export const EXERCISES_ES = {
   },
   'exercises.dose.inSets': '{sets} × {amount}',
   'exercises.dose.eachFoot': '{dose} · por pie',
+  'exercises.dose.landings': '{sets} × {each} caídas por lado',
+  'exercises.dose.starts': '{sets} × {reps} salidas',
+  'exercises.dose.starRounds': '{rounds} rondas',
   'exercises.dose.eachLeg': '{dose} · por pierna',
   'exercises.dose.eachSide': '{dose} · por lado',
   // BEGIN step cues (generated from the photo manifest; see scripts/exercise-photos.mjs)
@@ -235,9 +275,9 @@ export const EXERCISES_ES = {
   'exercises.heelRaiseHold.step1': 'Ponte erguido, con los pies planos.',
   'exercises.heelRaiseHold.step2': 'Sube despacio.',
   'exercises.heelRaiseHold.step3': 'Mantén arriba. No bajes.',
-  'exercises.heelRaiseTowel.step1': 'Dedos sobre una toalla enrollada, talón abajo.',
-  'exercises.heelRaiseTowel.step2': 'Levanta el talón.',
-  'exercises.heelRaiseTowel.step3': 'Talón bien alto. Baja despacio.',
+  'exercises.heelRaiseTowel.step1': 'Apóyate en la pared. Un pie en el suelo, dedos sobre la toalla enrollada.',
+  'exercises.heelRaiseTowel.step2': 'Deja la almohadilla del pie en el suelo. Sube en 3 segundos.',
+  'exercises.heelRaiseTowel.step3': 'Mantén 2 segundos. Baja en 3.',
   'exercises.hipAbduction.step1': 'Túmbate de lado, con las piernas juntas.',
   'exercises.hipAbduction.step2': 'Levanta la pierna de arriba, con los dedos hacia delante.',
   'exercises.hipAbduction.step3': 'Pierna de arriba levantada. Baja despacio.',
@@ -254,12 +294,12 @@ export const EXERCISES_ES = {
   'exercises.heelDropStraight.step2': 'Pasa el peso a un solo pie.',
   'exercises.heelDropStraight.step3': 'Baja el talón por debajo del escalón.',
   'exercises.heelRaisePlain.step1': 'Ponte sobre un pie, con una mano en la pared.',
-  'exercises.heelRaisePlain.step2': 'Sube hasta la mitad. Tres segundos para subir.',
-  'exercises.heelRaisePlain.step3': 'Arriba. Baja despacio durante tres segundos.',
+  'exercises.heelRaisePlain.step2': 'Eleva el talón en 3 segundos.',
+  'exercises.heelRaisePlain.step3': 'Mantén 2 segundos. Baja en 3.',
   'exercises.retestCalfRaise.step1': 'Un solo pie, con las yemas de los dedos en la pared.',
   'exercises.retestCalfRaise.step2': 'Sube.',
   'exercises.retestCalfRaise.step3': 'Arriba, con el talón lo más alto posible.',
-  'exercises.kneeToWall.step1': 'Arrodíllate de cara a la pared, con las manos apoyadas en ella.',
+  'exercises.kneeToWall.step1': 'Apoya una rodilla en el suelo y ambas manos en la pared.',
   'exercises.kneeToWall.step2': 'La rodilla avanza hacia la pared.',
   'exercises.kneeToWall.step3': 'Rodilla adelante, el talón sigue plano en el suelo.',
   'exercises.shortFootSeated.step1': 'Pie plano, dedos largos y relajados.',
@@ -275,7 +315,7 @@ export const EXERCISES_ES = {
   'exercises.calfStretchBent.step2': 'Empieza a flexionar las dos rodillas.',
   'exercises.calfStretchBent.step3': 'Rodillas flexionadas, los talones se quedan en el suelo.',
   'exercises.heelRaiseSeated.step1': 'Siéntate erguido, con los pies planos y las manos en las rodillas.',
-  'exercises.heelRaiseSeated.step2': 'Empieza a levantar los talones.',
+  'exercises.heelRaiseSeated.step2': 'Eleva ambos talones sin encoger los dedos.',
   'exercises.heelRaiseSeated.step3': 'Empuja hacia arriba hasta quedar sobre la parte delantera de los pies.',
   'exercises.towelScrunch.step1': 'Pie plano sobre la toalla, con los dedos estirados.',
   'exercises.towelScrunch.step2': 'Empieza a encoger los dedos.',
@@ -298,5 +338,27 @@ export const EXERCISES_ES = {
   'exercises.breathingReset.step1': 'Siéntate erguido, con las manos sobre los muslos.',
   'exercises.breathingReset.step2': 'Inspira. Mano en el abdomen.',
   'exercises.breathingReset.step3': 'Espira despacio. Hombros relajados.',
+  'exercises.heelRaiseStep.step1':
+    'Sujétate a la baranda. La almohadilla de un pie en el borde y el talón más abajo.',
+  'exercises.heelRaiseStep.step2': 'Sube todo lo que puedas sin doblar la rodilla.',
+  'exercises.heelRaiseStep.step3': 'Haz una pausa. Baja despacio el talón por debajo del escalón.',
+  'exercises.bigToePress.step1': 'Dedos de la mano en la pared. Inclínate desde los tobillos, talones en el suelo.',
+  'exercises.bigToePress.step2': 'Presiona el suelo con los dos dedos gordos sin doblarlos.',
+  'exercises.bigToePress.step3': 'Levanta los demás dedos. Mantén la presión 3 segundos y relaja.',
+  'exercises.marchHeelRaise.step1': 'Ponte de pie, con los pies al ancho de las caderas.',
+  'exercises.marchHeelRaise.step2': 'Sube una rodilla hasta la cadera y eleva el talón del otro pie.',
+  'exercises.marchHeelRaise.step3': 'Apoya el pie suavemente. Cambia de lado sin saltar.',
+  'exercises.splitSquat.step1': 'Da un paso largo hacia atrás. Mantén el talón trasero elevado.',
+  'exercises.splitSquat.step2': 'Flexiona las dos rodillas. Baja en vertical sin mover los pies.',
+  'exercises.splitSquat.step3': 'Antes de que la rodilla de atrás toque el suelo, empuja para subir.',
+  'exercises.sideHopHold.step1': 'En un suelo que no resbale, apóyate en un pie junto a una línea.',
+  'exercises.sideHopHold.step2': 'Salta de lado sobre la línea y cae sobre el otro pie.',
+  'exercises.sideHopHold.step3': 'Flexiona la rodilla. Mantén la posición 2 segundos y salta de vuelta.',
+  'exercises.starReach.step1': 'Apóyate en un pie. Levanta el otro apenas del suelo.',
+  'exercises.starReach.step2': 'Toca el suelo con la punta del pie delante, al lado y detrás.',
+  'exercises.starReach.step3': 'Vuelve al centro con el pie después de cada toque.',
+  'exercises.splitStep.step1': 'Prepárate con las rodillas algo flexionadas.',
+  'exercises.splitStep.step2': 'Salta justo antes del golpe rival. Cae con los pies separados sobre el antepié.',
+  'exercises.splitStep.step3': 'Impúlsate y da un paso lateral. Vuelve y cambia de lado.',
   // END step cues
 };

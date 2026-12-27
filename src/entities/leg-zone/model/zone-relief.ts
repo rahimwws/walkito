@@ -1,3 +1,5 @@
+import { ACHILLES_RELIEF } from '@/shared/lib/exercise-dose';
+
 import type { LegZone } from './leg-zones';
 
 /**
@@ -38,7 +40,7 @@ const BY_ZONE: Readonly<Record<LegZone, readonly string[]>> = {
   // answer is ankle mobility rather than anything that loads the heel.
   tibia: ['ankle_rocks', 'foot_roll'],
   tib_ant: ['ankle_rocks', 'foot_roll'],
-  achilles: ['calf_stretch_bent', 'calf_stretch_straight', 'heel_raise_towel'],
+  achilles: ACHILLES_RELIEF,
   // `ankle` is drawn but never selectable — a tap on the ankle mass resolves to
   // `inner_ankle`, whose centre sits on top of it. Present so the map stays
   // exhaustive: a zone added to the drawing later must not silently fall
@@ -87,6 +89,7 @@ export const RELIEF_DEFAULT: readonly string[] = [
  * a title with no video.
  */
 export function reliefIdsFor(zones: readonly LegZone[]): readonly string[] {
+  if (zones.includes('achilles')) return ACHILLES_RELIEF;
   if (zones.length === 0) return RELIEF_DEFAULT;
 
   const lists = zones.map((zone) => BY_ZONE[zone] ?? []);

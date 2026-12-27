@@ -8,9 +8,11 @@ import { playlistOf, useLogsVersion, usePlanVersion, type Exercise, type PlanDos
 import { formatProtocolDuration, routineLocked } from '@/entities/protocols';
 import { askForPlans, browsingLapsed, clearBrowsingLapsed, useEntitled, useLookingAround } from '@/entities/purchase';
 import { dayOneDone, startFirstSession, type DayOneRun } from '@/features/first-session';
+import { DoctorCheckButton } from '@/features/safety-check';
 import { colors, fonts } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
+import { REPLAY_MASK } from '@/shared/ui/replay-mask';
 import { sheet } from '@/shared/ui/workout';
 import { DayOneSession } from '@/widgets/day-one-session';
 import { RoutinePlayer, type PlayableRoutine } from '@/widgets/routine-player';
@@ -65,8 +67,13 @@ export function ExerciseStart({ exercise, dose }: { exercise: Exercise; dose: Pl
   };
   const duration = formatProtocolDuration(t, seconds);
   return (
-    <View style={styles.actions}>
-      {availability === 'stop' ? <Text style={styles.note}>{t('safety.resultA')}</Text> : (
+    <View style={styles.actions} {...REPLAY_MASK}>
+      {availability === 'stop' ? (
+        <>
+          <Text style={styles.note}>{t('safety.resultA')}</Text>
+          <DoctorCheckButton />
+        </>
+      ) : (
         <>
           {availability === 'relief' && <Text style={styles.note}>{t('quick.paused')}</Text>}
           <Pressable accessibilityRole="button" onPress={start} style={({ pressed }) => [styles.start, pressed && sheet.press]}>

@@ -23,9 +23,9 @@ export const QUICK_ES = {
   'quick.morning.title': 'Antes del primer paso',
 
   'quick.flare.cue': 'Suave. Esto es alivio, no entrenamiento.',
-  'quick.preRun.cue': 'Despierta el pie. No estires mucho tiempo.',
+  'quick.preRun.cue': 'Empieza suave. Sube el ritmo poco a poco.',
   'quick.postRun.cue': 'Mantén cada estiramiento. Sin rebotes.',
-  'quick.atWork.cue': 'Nadie lo notará. Puedes dejarte los zapatos.',
+  'quick.atWork.cue': 'No te quites los zapatos.',
   'quick.morning.cue': 'Antes de que el pie toque el suelo. Aguanta 10 segundos, suelta, 10 veces cada pie.',
 
   'quick.seated': 'sentado',
@@ -58,13 +58,11 @@ export const QUICK_ES = {
   'quick.kicker': 'Rutina',
   'quick.whyTitle': 'Por qué ayuda',
   'quick.flare.why':
-    'Tres ejercicios sentados que casi no exigen nada a la zona que duele. Rodar y estirar con suavidad alivian la tensión sin cargar peso en el pie.',
-  'quick.preRun.why':
-    'Dos minutos para despertar el tobillo y los músculos pequeños bajo el arco, y que el pie esté listo desde la primera zancada.',
+    'Al sentarte puedes estirar suavemente la planta del pie sin cargar peso sobre él.',
+  'quick.preRun.why': 'Calienta tobillos, rodillas y caderas antes de correr.',
   'quick.postRun.why':
     'Después de correr, pantorrillas y plantas se tensan. Estiramientos lentos y mantenidos, mientras el cuerpo sigue caliente, ayudan a relajarlas.',
-  'quick.atWork.why':
-    'Pasar horas de pie cansa los pies. Unos movimientos discretos mantienen el arco activo y el tobillo en movimiento, sin moverte de tu sitio.',
+  'quick.atWork.why': 'Mueve los pies y los tobillos sin quitarte los zapatos.',
   'quick.morning.why':
     'Los primeros pasos del día suelen ser los más duros. Estirar la planta antes de levantarte le da un comienzo suave.',
   'quick.moves': { one: '{count} ejercicio', other: '{count} ejercicios' },

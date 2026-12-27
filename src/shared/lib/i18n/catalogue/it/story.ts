@@ -134,7 +134,6 @@ export const STORY_IT = {
   'story.paywall.ready': 'La tua routine del primo passo è pronta',
   'story.firstSteps.title': 'Primi passi',
   'story.firstSteps.cue': 'A letto o sul bordo, prima del primo passo. Piano e con calma.',
-  'story.firstSteps.why': 'Tre movimenti sul bordo del letto: lo stretching della fascia plantare, il sollevamento dell’alluce e il piede corto. 2 minuti a letto, prima del tuo primo passo della giornata.',
   'story.notify.title': 'Prima del tuo primo passo',
   'story.notify.body': 'La tua routine del primo passo è pronta: 2 minuti a letto.',
 };

@@ -10,7 +10,7 @@ import { useT } from '@/shared/lib/i18n';
 import { ReplayMask } from '@/shared/ui/replay-mask';
 import { CircleButton, sheet, Wash } from '@/shared/ui/workout';
 
-import { saveZones, useZones } from '../model/last-zones';
+import { saveZones, useZones } from '@/features/selected-zones';
 
 export function ReliefWherePage() {
   const t = useT();

@@ -23,8 +23,8 @@ export const BLOCK_PLANS: Readonly<Record<number, BlockPlan>> = {
   1: {
     strength: ['fascia_stretch', 'calf_stretch_straight', 'big_toe_lift'],
     mobility: ['calf_stretch_straight', 'calf_stretch_bent', 'ankle_rocks'],
-    balance: ['eyes_closed_stand', 'ankle_rocks'],
-    recovery: ['foot_roll', 'breathing_reset'],
+    balance: ['single_leg_hold', 'ankle_rocks'],
+    recovery: ['foot_roll', 'big_toe_lift'],
   },
   // Strengthen — the loaded heel raise and the short foot both start here.
   2: {
@@ -44,7 +44,7 @@ export const BLOCK_PLANS: Readonly<Record<number, BlockPlan>> = {
   4: {
     strength: ['heel_raise_towel', 'band_inversion'],
     mobility: ['calf_stretch_straight', 'short_foot_single'],
-    balance: ['short_foot_single', 'heel_toe_walk'],
+    balance: ['short_foot_single', 'single_leg_hold'],
     recovery: ['foot_roll', 'ankle_rocks'],
   },
   // Control — the hip joins in, because a hip that gives way lands the load
@@ -52,16 +52,14 @@ export const BLOCK_PLANS: Readonly<Record<number, BlockPlan>> = {
   5: {
     strength: ['heel_raise_towel', 'hip_abduction'],
     mobility: ['calf_stretch_bent', 'ankle_rocks'],
-    balance: ['eyes_closed_stand', 'heel_toe_walk'],
-    recovery: ['foot_roll', 'breathing_reset'],
+    balance: ['single_leg_hold', 'ankle_rocks'],
+    recovery: ['foot_roll', 'big_toe_lift'],
   },
-  // Sustain — the towel comes off and the habit goes in, which is what the
-  // user is left holding when the program ends.
   6: {
     strength: ['heel_raise_plain', 'band_inversion', 'hip_abduction'],
-    mobility: ['calf_stretch_straight', 'barefoot_home'],
-    balance: ['single_leg_hold', 'barefoot_home'],
-    recovery: ['foot_roll', 'barefoot_home'],
+    mobility: ['calf_stretch_straight', 'ankle_rocks'],
+    balance: ['single_leg_hold', 'short_foot_single'],
+    recovery: ['foot_roll', 'big_toe_lift'],
   },
 };
 

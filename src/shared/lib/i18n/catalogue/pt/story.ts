@@ -134,7 +134,6 @@ export const STORY_PT = {
   'story.paywall.ready': 'Sua rotina do primeiro passo está pronta',
   'story.firstSteps.title': 'Primeiros passos',
   'story.firstSteps.cue': 'Na cama ou na beirada dela, antes do primeiro passo. Devagar e com calma.',
-  'story.firstSteps.why': 'Três movimentos na beirada da cama: o alongamento da fáscia plantar, a elevação do dedão e o pé curto. 2 minutos na cama, antes do primeiro passo do dia.',
   'story.notify.title': 'Antes do seu primeiro passo',
   'story.notify.body': 'Sua rotina do primeiro passo está pronta: 2 minutos na cama.',
 };

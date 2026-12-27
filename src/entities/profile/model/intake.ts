@@ -42,6 +42,7 @@ export type Intake = {
   morningPain?: number | null;
   /** The safety answers that change the plan, `none` when none applied. */
   safety?: readonly string[];
+  doctorChecked?: boolean;
   /** What they have already tried for it. */
   tried?: readonly string[];
   /** The everyday moment the session is tied to (`wake`, `coffee`, `shift`, `bed`). */
@@ -78,6 +79,10 @@ export function saveIntake(next: Intake): void {
   intake = next;
   kv.set(KEY, JSON.stringify(next));
   for (const listener of subscribers) listener();
+}
+
+export function acknowledgeDoctorCheck(): void {
+  if (intake && intake.doctorChecked !== true) saveIntake({ ...intake, doctorChecked: true });
 }
 
 /** The answers, or null for someone who installed before they were kept. */

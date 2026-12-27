@@ -24,12 +24,14 @@ export const EXERCISES_PT = {
   'exercises.fasciaStretch.cue': 'Puxe os dedos para trás até sentir o arco, não a panturrilha.',
 
   'exercises.calfStretchStraight.title': 'Alongamento de panturrilha',
-  'exercises.calfStretchStraight.rationale': 'Uma panturrilha mais solta tira um pouco da tensão do calcanhar.',
-  'exercises.calfStretchStraight.cue': 'Perna de trás esticada, calcanhar no chão, quadril para a frente.',
+  'exercises.calfStretchStraight.rationale':
+    'Com a perna de trás esticada, você alonga a parte de cima da panturrilha.',
+  'exercises.calfStretchStraight.cue':
+    'Vire o pé de trás para a frente. Mantenha a perna esticada e o calcanhar no chão.',
 
   'exercises.calfStretchBent.title': 'Alongamento de sóleo',
   'exercises.calfStretchBent.rationale':
-    'O músculo mais profundo da panturrilha só solta com o joelho dobrado.',
+    'Dobrar os dois joelhos concentra o alongamento no sóleo, o músculo mais profundo da panturrilha.',
   'exercises.calfStretchBent.cue':
     'Dobre um pouco os dois joelhos. Mantenha os dois calcanhares no chão.',
 
@@ -40,14 +42,13 @@ export const EXERCISES_PT = {
   // ── The loaded work ──────────────────────────────────────────────────────
   'exercises.heelRaiseTowel.title': 'Elevação de calcanhar',
   'exercises.heelRaiseTowel.rationale':
-    'Em um estudo clínico, elevações lentas e pesadas aliviaram a dor mais cedo do que só alongar.',
-  'exercises.heelRaiseTowel.cue':
-    'Toalha embaixo dos dedos. Sem ela, você só está treinando panturrilha.',
+    'A toalha eleva os dedos e tensiona a fáscia plantar. Evite se os dedos doerem. Pare com 1 ou 2 repetições de reserva. Quando fizer 15 com facilidade, use uma mochila.',
+  'exercises.heelRaiseTowel.cue': 'Deixe a toalha enrolada sob os dedos, não sob a parte da frente do pé.',
 
   'exercises.heelRaisePlain.title': 'Elevação com uma perna',
-  'exercises.heelRaisePlain.rationale': 'A versão simples, que mantém a força que você construiu.',
-  'exercises.heelRaisePlain.cue':
-    'Três segundos para subir, três para descer. Velocidade é o que faz o exercício perder o sentido.',
+  'exercises.heelRaisePlain.rationale':
+    'Você trabalha uma panturrilha de cada vez. Pare com 1 ou 2 repetições de reserva. Quando fizer 15 com facilidade, use uma mochila.',
+  'exercises.heelRaisePlain.cue': 'Suba em 3 segundos, segure por 2 e desça em 3. Use a parede para se equilibrar.',
 
   // ── Intrinsic foot work ──────────────────────────────────────────────────
   'exercises.shortFootSeated.title': 'Pé curto',
@@ -114,9 +115,8 @@ export const EXERCISES_PT = {
   'exercises.heelRaiseDouble.cue': 'Suba reto sobre os dedões e desça devagar.',
 
   'exercises.heelRaiseSeated.title': 'Elevação de calcanhar sentado',
-  'exercises.heelRaiseSeated.rationale': 'Trabalho de panturrilha quase sem carga no calcanhar.',
-  'exercises.heelRaiseSeated.cue':
-    'Empurre com a parte da frente dos pés. As mãos nos joelhos dão mais resistência.',
+  'exercises.heelRaiseSeated.rationale': 'Na cadeira, você trabalha as panturrilhas sem levantar o peso do corpo.',
+  'exercises.heelRaiseSeated.cue': 'Joelhos sobre os pés. Eleve os dois calcanhares sem encolher os dedos.',
 
   'exercises.heelRaiseHold.title': 'Elevação de calcanhar sustentada',
   'exercises.heelRaiseHold.rationale': 'Segurar no alto carrega o tendão sem o quique.',
@@ -131,9 +131,9 @@ export const EXERCISES_PT = {
   'exercises.towelScrunch.cue': 'Puxe a toalha com os dedos. O calcanhar fica no chão.',
 
   'exercises.kneeToWall.title': 'Joelho na parede',
-  'exercises.kneeToWall.rationale': 'Solta o tornozelo para o calcanhar não levar a tensão.',
+  'exercises.kneeToWall.rationale': 'Você pratica dobrar o tornozelo sem tirar o calcanhar do chão.',
   'exercises.kneeToWall.cue':
-    'O calcanhar fica apoiado. Leve o joelho para a frente, sobre o segundo dedo.',
+    'Leve o joelho na direção do segundo dedo do pé. Se não alcançar a parede, chegue mais perto.',
 
   'exercises.balancePillow.title': 'Equilíbrio no travesseiro',
   'exercises.balancePillow.rationale': 'Uma superfície macia faz o tornozelo trabalhar a cada balanço.',
@@ -156,21 +156,55 @@ export const EXERCISES_PT = {
 
   'exercises.soleMassage.title': 'Massagem na sola',
   'exercises.soleMassage.rationale': 'Pode aliviar a sola cansada depois de um dia longo.',
-  'exercises.soleMassage.cue':
-    'Passadas firmes com o polegar, do calcanhar aos dedos. Se sentir dor aguda, alivie a pressão.',
+  'exercises.soleMassage.cue': 'Deslize os polegares do calcanhar até a base dos dedos. Alivie a pressão se doer.',
 
   'exercises.pogoHops.title': 'Saltinhos pogo',
   'exercises.pogoHops.rationale': 'Ensina o pé a impulsionar de novo, só quando a dor já passou.',
   'exercises.pogoHops.cue': 'Saltinhos pequenos e rápidos, tornozelos firmes. Pare se o calcanhar doer.',
+
+  'exercises.heelRaiseStep.title': 'Elevação no degrau',
+  'exercises.heelRaiseStep.rationale':
+    'No degrau, o calcanhar desce mais. Faça no chão se doer atrás do calcanhar ou faltar controle na descida. Pare com 1 ou 2 repetições de reserva. Quando fizer 15 com facilidade, use uma mochila.',
+  'exercises.heelRaiseStep.cue': 'Segure no corrimão. Apoie a parte da frente de um pé e deixe o outro no ar.',
+
+  'exercises.bigToePress.title': 'Pressão do dedão',
+  'exercises.bigToePress.rationale':
+    'Trabalha os músculos que abaixam os dedões dos pés. Evite se faltar equilíbrio ou se doer embaixo de um dos dedões.',
+  'exercises.bigToePress.cue': 'Mantenha os calcanhares e a parte da frente dos pés no chão. Não encolha os dedos.',
+
+  'exercises.marchHeelRaise.title': 'Marcha com joelho alto',
+  'exercises.marchHeelRaise.rationale':
+    'Aquece as panturrilhas e os quadris. Evite se faltar equilíbrio ou se sentir dor no calcanhar, no tendão de Aquiles ou na parte da frente do pé.',
+  'exercises.marchHeelRaise.cue':
+    'Puxe a ponta do pé que está no ar para cima. Perna de apoio esticada, sem pular.',
+
+  'exercises.splitSquat.title': 'Afundo parado',
+  'exercises.splitSquat.rationale':
+    'Trabalha as coxas e os glúteos. Evite se estiver mancando ou com dor no calcanhar ou no dedão do pé de trás. Se o joelho doer, desça menos. Se continuar doendo, pare.',
+  'exercises.splitSquat.cue': 'Deixe o calcanhar da frente no chão e o joelho alinhado com os dedos do pé.',
+
+  'exercises.sideHopHold.title': 'Salto lateral com pausa',
+  'exercises.sideHopHold.rationale':
+    'Depois de aquecer, treine a aterrissagem em um pé só. Evite em caso de dor, inchaço, entorse recente ou desequilíbrio ao cair.',
+  'exercises.sideHopHold.cue': 'Pouse na parte da frente do pé e depois abaixe o calcanhar. Joelho sobre os dedos.',
+
+  'exercises.starReach.title': 'Toques em estrela',
+  'exercises.starReach.rationale':
+    'Treina o equilíbrio. Use um apoio se precisar. Evite se o tornozelo falsear ou em caso de dor, inchaço ou entorse recente.',
+  'exercises.starReach.cue': 'Peso na perna de apoio, joelho levemente dobrado e calcanhar no chão.',
+
+  'exercises.splitStep.title': 'Split step',
+  'exercises.splitStep.rationale':
+    'Depois de aquecer, treine a saída lateral rápida. Evite se doer ao saltar, o piso escorregar, o tornozelo estiver inchado ou instável ou se teve uma entorse recente.',
+  'exercises.splitStep.cue': 'Mantenha o corpo baixo. Pegue impulso assim que tocar o chão.',
 
   // ── The morning stretch ──────────────────────────────────────────────────
   'exercises.morningStretch.copy':
     'Antes de levantar: puxe os dedos para trás, 10 segundos, 10 vezes.',
 
   // ── Load notes ───────────────────────────────────────────────────────────
-  'exercises.loadNote.backpack':
-    'Coloque uma mochila. Pesada o bastante para a última repetição ser mesmo a última.',
-  'exercises.loadNote.heavier': 'Coloque mais peso. Oito repetições devem ser tudo o que você aguenta.',
+  'exercises.loadNote.backpack': 'Quando fizer 15 repetições com facilidade, coloque uma mochila nas costas.',
+  'exercises.loadNote.heavier': 'Pare enquanto ainda conseguir fazer mais uma ou duas repetições.',
   'exercises.loadNote.towelOff':
     'Sem toalha. Só o peso do corpo. Esta é a versão que você vai continuar fazendo.',
 
@@ -200,6 +234,9 @@ export const EXERCISES_PT = {
   },
   'exercises.dose.inSets': '{sets} × {amount}',
   'exercises.dose.eachFoot': '{dose} · por pé',
+  'exercises.dose.landings': '{sets} × {each} aterrissagens por lado',
+  'exercises.dose.starts': '{sets} × {reps} arrancadas',
+  'exercises.dose.starRounds': '{rounds} rodadas',
   'exercises.dose.eachLeg': '{dose} · por perna',
   'exercises.dose.eachSide': '{dose} · de cada lado',
   // BEGIN step cues (generated from the photo manifest; see scripts/exercise-photos.mjs)
@@ -234,9 +271,9 @@ export const EXERCISES_PT = {
   'exercises.heelRaiseHold.step1': 'Fique em pé, com os pés apoiados no chão.',
   'exercises.heelRaiseHold.step2': 'Suba devagar.',
   'exercises.heelRaiseHold.step3': 'Segure no alto. Não desça.',
-  'exercises.heelRaiseTowel.step1': 'Dedos sobre uma toalha enrolada, calcanhar para baixo.',
-  'exercises.heelRaiseTowel.step2': 'Levante o calcanhar.',
-  'exercises.heelRaiseTowel.step3': 'Calcanhar no alto. Desça devagar.',
+  'exercises.heelRaiseTowel.step1': 'Apoie a mão na parede. Fique em um pé só, dedos sobre a toalha enrolada.',
+  'exercises.heelRaiseTowel.step2': 'Mantenha a parte da frente do pé no chão. Suba em 3 segundos.',
+  'exercises.heelRaiseTowel.step3': 'Segure por 2 segundos. Desça em 3.',
   'exercises.hipAbduction.step1': 'Deite-se de lado, com as pernas juntas.',
   'exercises.hipAbduction.step2': 'Levante a perna de cima, com os dedos para a frente.',
   'exercises.hipAbduction.step3': 'Perna de cima no alto. Desça devagar.',
@@ -253,12 +290,12 @@ export const EXERCISES_PT = {
   'exercises.heelDropStraight.step2': 'Transfira o peso para um só pé.',
   'exercises.heelDropStraight.step3': 'Desça o calcanhar abaixo do degrau.',
   'exercises.heelRaisePlain.step1': 'Fique sobre um pé, com a mão na parede.',
-  'exercises.heelRaisePlain.step2': 'Suba até a metade. Três segundos para subir.',
-  'exercises.heelRaisePlain.step3': 'No alto. Desça devagar por três segundos.',
+  'exercises.heelRaisePlain.step2': 'Eleve o calcanhar em 3 segundos.',
+  'exercises.heelRaisePlain.step3': 'Segure por 2 segundos. Desça em 3.',
   'exercises.retestCalfRaise.step1': 'Um só pé, com as pontas dos dedos na parede.',
   'exercises.retestCalfRaise.step2': 'Suba.',
   'exercises.retestCalfRaise.step3': 'No alto, com o calcanhar o mais alto possível.',
-  'exercises.kneeToWall.step1': 'Ajoelhe-se de frente para a parede, com as mãos apoiadas nela.',
+  'exercises.kneeToWall.step1': 'Apoie um joelho no chão e as duas mãos na parede.',
   'exercises.kneeToWall.step2': 'O joelho avança em direção à parede.',
   'exercises.kneeToWall.step3': 'Joelho à frente, calcanhar no chão.',
   'exercises.shortFootSeated.step1': 'Pé apoiado, dedos esticados e relaxados.',
@@ -274,7 +311,7 @@ export const EXERCISES_PT = {
   'exercises.calfStretchBent.step2': 'Comece a dobrar os dois joelhos.',
   'exercises.calfStretchBent.step3': 'Joelhos dobrados, calcanhares no chão.',
   'exercises.heelRaiseSeated.step1': 'Sente-se com a coluna reta, os pés apoiados e as mãos nos joelhos.',
-  'exercises.heelRaiseSeated.step2': 'Comece a levantar os calcanhares.',
+  'exercises.heelRaiseSeated.step2': 'Eleve os dois calcanhares sem encolher os dedos.',
   'exercises.heelRaiseSeated.step3': 'Empurre para cima até ficar na ponta dos pés.',
   'exercises.towelScrunch.step1': 'Pé apoiado na toalha, com os dedos esticados.',
   'exercises.towelScrunch.step2': 'Comece a flexionar os dedos.',
@@ -297,5 +334,28 @@ export const EXERCISES_PT = {
   'exercises.breathingReset.step1': 'Sente-se com a coluna reta, com as mãos sobre as coxas.',
   'exercises.breathingReset.step2': 'Inspire. Mão na barriga.',
   'exercises.breathingReset.step3': 'Solte o ar devagar. Ombros relaxados.',
+  'exercises.heelRaiseStep.step1':
+    'Segure no corrimão. Apoie a frente de um pé na borda, calcanhar abaixo do degrau.',
+  'exercises.heelRaiseStep.step2': 'Suba o máximo que puder sem dobrar o joelho.',
+  'exercises.heelRaiseStep.step3': 'Pare no alto. Desça devagar até o calcanhar ficar abaixo do degrau.',
+  'exercises.bigToePress.step1': 'Dedos das mãos na parede. Incline o corpo para a frente, calcanhares no chão.',
+  'exercises.bigToePress.step2': 'Pressione o chão com os dois dedões dos pés sem dobrá-los.',
+  'exercises.bigToePress.step3': 'Levante os outros dedos. Mantenha a pressão por 3 segundos e relaxe.',
+  'exercises.marchHeelRaise.step1': 'Fique em pé, com os pés na largura do quadril.',
+  'exercises.marchHeelRaise.step2': 'Eleve um joelho até o quadril e levante o calcanhar do outro pé.',
+  'exercises.marchHeelRaise.step3': 'Pise de leve. Troque de lado sem pular.',
+  'exercises.splitSquat.step1': 'Dê um passo longo para trás. Mantenha o calcanhar de trás no ar.',
+  'exercises.splitSquat.step2': 'Dobre os dois joelhos. Desça na vertical sem mover os pés.',
+  'exercises.splitSquat.step3': 'Antes de encostar o joelho de trás no chão, empurre o chão e suba.',
+  'exercises.sideHopHold.step1': 'Em piso que não escorregue, fique em um pé só ao lado de uma linha.',
+  'exercises.sideHopHold.step2': 'Salte de lado sobre a linha e pouse no outro pé.',
+  'exercises.sideHopHold.step3': 'Dobre o joelho. Fique 2 segundos sem se mexer e salte de volta.',
+  'exercises.starReach.step1': 'Fique em um pé só. Tire o outro pé um pouco do chão.',
+  'exercises.starReach.step2': 'Toque o chão com a ponta do pé à frente, ao lado e atrás.',
+  'exercises.starReach.step3': 'Volte o pé ao centro depois de cada toque.',
+  'exercises.splitStep.step1': 'Prepare-se com os joelhos levemente dobrados.',
+  'exercises.splitStep.step2':
+    'Salte pouco antes do golpe do adversário. Pouse na parte da frente dos pés, pernas afastadas.',
+  'exercises.splitStep.step3': 'Pegue impulso e dê um passo para o lado. Volte e troque de lado.',
   // END step cues
 };

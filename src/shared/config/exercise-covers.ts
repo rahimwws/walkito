@@ -32,4 +32,11 @@ export const exerciseCovers: Readonly<Record<string, ImageSourcePropType>> = {
   tibialis_raise: require('@assets/exercise-photos/tibialis_raise-3.webp'),
   toe_spread: require('@assets/exercise-photos/toe_spread-2.webp'),
   towel_scrunch: require('@assets/exercise-photos/towel_scrunch-2.webp'),
+  heel_raise_step: require('@assets/exercise-guides/heel_raise_step.webp'),
+  big_toe_press: require('@assets/exercise-guides/big_toe_press.webp'),
+  march_heel_raise: require('@assets/exercise-guides/march_heel_raise.webp'),
+  split_squat: require('@assets/exercise-guides/split_squat.webp'),
+  side_hop_hold: require('@assets/exercise-guides/side_hop_hold.webp'),
+  star_reach: require('@assets/exercise-guides/star_reach.webp'),
+  split_step: require('@assets/exercise-guides/split_step.webp'),
 };

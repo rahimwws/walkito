@@ -1,10 +1,12 @@
 export {
   FLARE_RULES,
   FIRST_STEPS,
+  ONBOARDING_STARTER,
   FREE_PROTOCOL,
   PROTOCOLS,
   PROTOCOLS_ADVANCE_PROGRAM,
   PROTOCOLS_BY_ID,
+  adaptProtocol,
   protocolById,
   protocolForSide,
   protocolSeconds,

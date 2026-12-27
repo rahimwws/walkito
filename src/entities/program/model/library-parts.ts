@@ -9,15 +9,22 @@ const MOVES: Record<LibraryPart, readonly string[]> = {
   calf: [
     'calf_stretch_straight', 'calf_stretch_bent', 'heel_raise_towel', 'heel_raise_plain', 'heel_raise_double',
     'heel_raise_seated', 'heel_raise_hold', 'heel_drop_straight', 'pogo_hops',
+    'heel_raise_step', 'march_heel_raise',
   ],
-  ankle: ['ankle_rocks', 'single_leg_hold', 'eyes_closed_stand', 'balance_pillow', 'knee_to_wall'],
-  toes: ['big_toe_lift', 'toe_spread', 'towel_scrunch'],
+  ankle: ['ankle_rocks', 'single_leg_hold', 'eyes_closed_stand', 'balance_pillow', 'knee_to_wall', 'side_hop_hold', 'star_reach', 'split_step'],
+  toes: ['big_toe_lift', 'toe_spread', 'towel_scrunch', 'big_toe_press'],
   shin: ['tibialis_raise'],
-  knee: ['step_down'],
+  knee: ['step_down', 'split_squat'],
   hip: ['hip_abduction'],
 };
 
 export const PARTS = Object.keys(MOVES) as LibraryPart[];
+
+const RETIRED = new Set(['breathing_reset', 'towel_scrunch', 'heel_toe_walk', 'eyes_closed_stand', 'barefoot_home']);
+
+export function inLibrary(id: string): boolean {
+  return !RETIRED.has(id) && libraryPartOf(id) != null;
+}
 
 export function libraryPartOf(id: string): LibraryPart | null {
   return PARTS.find((part) => MOVES[part].includes(id)) ?? null;

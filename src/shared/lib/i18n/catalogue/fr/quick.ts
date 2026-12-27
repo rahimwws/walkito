@@ -23,9 +23,9 @@ export const QUICK_FR = {
   'quick.morning.title': 'Avant ton premier pas',
 
   'quick.flare.cue': 'En douceur. C’est pour soulager, pas pour s’entraîner.',
-  'quick.preRun.cue': 'Réveille le pied. Ne l’étire pas longtemps.',
+  'quick.preRun.cue': 'Commencez doucement. Accélérez peu à peu.',
   'quick.postRun.cue': 'Tiens chaque étirement. Sans à-coups.',
-  'quick.atWork.cue': 'Personne ne le remarquera. Garde tes chaussures.',
+  'quick.atWork.cue': 'Gardez vos chaussures.',
   'quick.morning.cue': 'Avant que ton pied touche le sol. Tiens 10 secondes, relâche, 10 fois par pied.',
 
   // Position names, gender-neutral rather than «assis/debout».
@@ -59,13 +59,11 @@ export const QUICK_FR = {
   'quick.kicker': 'Routine',
   'quick.whyTitle': 'Pourquoi ça aide',
   'quick.flare.why':
-    'Trois mouvements en position assise qui ne demandent presque rien à la zone douloureuse. Rouler et étirer en douceur relâchent la tension sans mettre de poids sur le pied.',
-  'quick.preRun.why':
-    'Deux minutes pour réveiller la cheville et les petits muscles sous la voûte, pour que ton pied soit prêt dès la première foulée.',
+    'En position assise, vous pouvez étirer doucement la plante du pied sans prendre appui dessus.',
+  'quick.preRun.why': 'Échauffez chevilles, genoux et hanches avant de courir.',
   'quick.postRun.why':
     'Après une course, mollets et voûtes se tendent. Des étirements lents et tenus, tant que le corps est encore chaud, les aident à se relâcher.',
-  'quick.atWork.why':
-    'Des heures debout fatiguent les pieds. Quelques mouvements discrets gardent la voûte active et la cheville mobile, sans bouger de ta place.',
+  'quick.atWork.why': 'Bougez les pieds et les chevilles sans vous déchausser.',
   'quick.morning.why':
     'Les premiers pas de la journée sont souvent les plus durs. Étirer la voûte avant de te lever lui donne un départ en douceur.',
   'quick.moves': { one: '{count} exercice', other: '{count} exercices' },

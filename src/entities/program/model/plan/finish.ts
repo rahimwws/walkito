@@ -1,4 +1,5 @@
 import { track } from '@/shared/lib/analytics';
+import { moveKeys } from '@/shared/lib/exercise-dose';
 import { kv } from '@/shared/lib/storage';
 
 import { RETESTS, RETEST_MINUTES, recordRetest, retestResults, type Retest, type RetestMeasurements } from '../program';
@@ -62,13 +63,14 @@ export type CompletePlanSessionInput = {
 export function completePlanSession(input: CompletePlanSessionInput): SessionRecord | null {
   if (input.source === 'plan' && planSessionDone(input.date)) return null;
   // Every move passed over: nothing was done, so no session and no streak day.
-  if (input.exerciseIds.length > 0 && input.exerciseIds.every((id) => input.skippedIds?.includes(id) === true)) return null;
+  const keys = moveKeys(input.exerciseIds);
+  if (keys.length > 0 && keys.every((key) => input.skippedIds?.includes(key) === true)) return null;
   const saved = recordSession({
     date: input.date,
     source: input.source,
     minutes: input.minutes,
-    exercises: input.exerciseIds.map((id): ExerciseOutcome =>
-      input.skippedIds?.includes(id) === true ? { id, status: 'skipped', skippedForToday: true } : { id, status: 'done' },
+    exercises: input.exerciseIds.map((id, i): ExerciseOutcome =>
+      input.skippedIds?.includes(keys[i]) === true ? { id, status: 'skipped', skippedForToday: true } : { id, status: 'done' },
     ),
     feedback: null,
     inSessionPain: null,

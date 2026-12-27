@@ -52,7 +52,7 @@ type Props = {
 };
 
 function clock(seconds: number): string {
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 }
 
 export function Coach({ run, active, hideArt, reduced, width, available, floor, onInfo, onPain, onClose, onMenu }: Props) {
@@ -77,7 +77,7 @@ export function Coach({ run, active, hideArt, reduced, width, available, floor, 
   const phaseLabel = !playing && !finished
     ? t('restCare.paused')
     : counting ? t('player.countIn.getReady')
-      : switching && !phase ? t('player.coach.switch') : recovery ? null : run.pill?.label;
+      : switching && !phase ? t('player.coach.switch') : recovery || exercise?.id === 'march_heel_raise' ? null : run.pill?.label;
   const lastTick = useRef<string | null>(null);
   useEffect(() => {
     if (!running || !canPlay() || reading == null || breakSegment == null || reading.secondsLeft < 1 || reading.secondsLeft > COUNT_IN_FROM) return;
@@ -116,7 +116,8 @@ export function Coach({ run, active, hideArt, reduced, width, available, floor, 
   };
   const guide = guideFor(exercise?.id ?? '');
   const paper = guide?.timing.background ?? EXERCISE_PAPER[exercise?.id ?? ''] ?? DEFAULT_PAPER;
-  const stepCue = steps[frame.index]?.cueKey;
+  const stepCue = exercise?.id === 'march_heel_raise' || exercise?.id === 'star_reach' || exercise?.id === 'split_squat'
+    ? steps[1]?.cueKey : steps[frame.index]?.cueKey;
   const cue = rest || counting || stepCue == null ? null : t(stepCue);
   const skip = () => {
     if (finished) return;
