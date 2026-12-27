@@ -402,7 +402,7 @@ function RootLayoutInner() {
                   <Stack.Screen
                     name="move/[id]"
                     options={{
-                      presentation: 'formSheet',
+                      presentation: Platform.OS === 'ios' ? 'modal' : 'formSheet',
                       headerShown: false,
                       sheetAllowedDetents: [1],
                       sheetGrabberVisible: true,

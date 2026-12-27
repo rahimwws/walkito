@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { getIntake, useIntake } from '@/entities/profile';
@@ -19,7 +19,11 @@ import { RoutinePlayer, type PlayableRoutine } from '@/widgets/routine-player';
 
 import { exerciseAccess } from '../model/exercise-access';
 
-export function ExerciseStart({ exercise, dose }: { exercise: Exercise; dose: PlanDose }) {
+export function ExerciseStart({ exercise, dose, children }: {
+  exercise: Exercise;
+  dose: PlanDose;
+  children: (canStart: boolean) => ReactNode;
+}) {
   const t = useT();
   const router = useRouter();
   const entitled = useEntitled();
@@ -66,7 +70,7 @@ export function ExerciseStart({ exercise, dose }: { exercise: Exercise; dose: Pl
     router.back();
   };
   const duration = formatProtocolDuration(t, seconds);
-  return (
+  const actions = (
     <View style={styles.actions} {...REPLAY_MASK}>
       {availability === 'stop' ? (
         <>
@@ -89,6 +93,7 @@ export function ExerciseStart({ exercise, dose }: { exercise: Exercise; dose: Pl
       {routine && <RoutinePlayer routine={routine} onClose={() => setRoutine(null)} onFinished={finish} />}
     </View>
   );
+  return <>{children(availability === 'play' && !locked)}{actions}</>;
 }
 
 const styles = StyleSheet.create({

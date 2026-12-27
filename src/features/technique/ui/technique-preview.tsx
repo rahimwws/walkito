@@ -13,6 +13,7 @@ import { HEEL_RAISE_TEMPO } from '@/entities/program';
 import { colors, fonts, stepsFor } from '@/shared/config';
 import type { ExerciseSide } from '@/shared/lib/exercise-side';
 import { useT } from '@/shared/lib/i18n';
+import { Button } from '@/shared/ui/button';
 import { ExerciseGuide, guideFor, useGuideMotion, type Guide } from '@/shared/ui/exercise-guide';
 import { MotionStage } from '@/shared/ui/motion-stage';
 import { sheet, tones } from '@/shared/ui/workout';
@@ -21,7 +22,7 @@ import { exampleFor, isPilot, sampleAt } from '../model/example';
 import type { Id } from '../model/motion';
 import { PilotArt, registeredPilot } from './pilot-art';
 
-type PreviewProps = { id: string; width: number; active?: boolean; side?: ExerciseSide };
+type PreviewProps = { id: string; width: number; active?: boolean; side?: ExerciseSide; canStart?: boolean };
 
 export function TechniquePreview(props: PreviewProps) {
   const guide = guideFor(props.id);
@@ -29,14 +30,14 @@ export function TechniquePreview(props: PreviewProps) {
   return isPilot(props.id) ? <PilotPreview {...props} id={props.id} /> : null;
 }
 
-function GuidePreview({ id, width, active, side, guide }: PreviewProps & { guide: Guide }) {
+function GuidePreview({ id, width, active, side, guide, canStart }: PreviewProps & { guide: Guide }) {
   const t = useT();
   const reduced = useGuideMotion();
   const [playing, setPlaying] = useState(true);
   const [selected, setSelected] = useState<number | null>(null);
   const [index, setIndex] = useState(0);
   return (
-    <ExampleCard id={id} width={width} index={selected ?? index} playing={playing}
+    <ExampleCard id={id} width={width} index={selected ?? index} playing={playing} canStart={canStart}
       label={reduced ? null : t(playing ? 'player.cta.pause' : 'player.cta.resume')}
       toggle={() => { setSelected(null); setPlaying(!playing); }}
       select={i => { setPlaying(false); setSelected(i); }}>
@@ -46,7 +47,7 @@ function GuidePreview({ id, width, active, side, guide }: PreviewProps & { guide
   );
 }
 
-function PilotPreview({ id, width, active = true }: PreviewProps & { id: Id }) {
+function PilotPreview({ id, width, active = true, canStart }: PreviewProps & { id: Id }) {
   const t = useT();
   const focused = useIsFocused();
   const steps = stepsFor(id) ?? [];
@@ -115,7 +116,7 @@ function PilotPreview({ id, width, active = true }: PreviewProps & { id: Id }) {
       phase="pose" active={false} reducedMotion />
   );
   return (
-    <ExampleCard id={id} width={width} index={index} playing={playing}
+    <ExampleCard id={id} width={width} index={index} playing={playing} canStart={canStart}
       label={!ready || reduced ? null : t(playing ? 'player.cta.pause' : selected == null && !ended
         ? 'player.cta.resume' : 'relief.show')}
       toggle={toggle} select={i => { setPlaying(false); setSelected(i); }}>
@@ -127,7 +128,7 @@ function PilotPreview({ id, width, active = true }: PreviewProps & { id: Id }) {
   );
 }
 
-function ExampleCard({ id, width, index, playing, toggle, select, label, children }: PreviewProps & {
+function ExampleCard({ id, width, index, playing, toggle, select, label, children, canStart }: PreviewProps & {
   index: number; playing: boolean; toggle: () => void; select: (i: number) => void; label: string | null; children: ReactNode;
 }) {
   const t = useT();
@@ -136,13 +137,15 @@ function ExampleCard({ id, width, index, playing, toggle, select, label, childre
     <View style={{ width }}>
       {children}
       <View style={s.details}>
-        <Text style={sheet.muted}>{t('relief.example')}</Text>
-        {label != null && (
+        {!canStart && <Text style={sheet.muted}>{t('relief.example')}</Text>}
+        {label != null && (canStart ? (
+          <Button variant="secondary" label={label} onPress={toggle} icon={playing ? PauseIcon : PlayIcon} iconPosition="leading" />
+        ) : (
           <Pressable accessibilityRole="button" onPress={toggle} style={({ pressed }) => [sheet.button, pressed && sheet.press]}>
             <HugeiconsIcon icon={playing ? PauseIcon : PlayIcon} size={19} color={colors.bg} strokeWidth={2} />
             <Text style={sheet.buttonText}>{label}</Text>
           </Pressable>
-        )}
+        ))}
         {steps.map((item, i) => (
           <Pressable key={item.cueKey} accessibilityRole="button" accessibilityState={{ selected: index === i }}
             style={[s.row, i === index && s.highlight]} onPress={() => select(i)}>
