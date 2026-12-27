@@ -4,6 +4,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { PROGRAM, TODAY_INDEX, playlistOf, recordSession, todayKey } from '@/entities/program';
 import type { ProtocolStep } from '@/entities/protocols';
+import { noteRoutineFinished } from '@/features/next-session';
 import { colors } from '@/shared/config';
 import { moveKeys } from '@/shared/lib/exercise-dose';
 import { SessionView, type PlaylistStep } from '@/widgets/session-player';
@@ -62,6 +63,9 @@ export function RoutinePlayer({ routine, onClose, onFinished }: Props) {
           free={routine.free}
           everyone={routine.everyone}
           onBack={onClose}
+          onComplete={({ skipped, early }) => {
+            if (!early && !skipped.length) noteRoutineFinished(routine.routineId, date);
+          }}
           onFinish={({ skipped, early }) => {
             const keys = moveKeys(routine.steps.map(step => step.exerciseId));
             const completed = routine.steps.filter((_, i) => !skipped.includes(keys[i]));

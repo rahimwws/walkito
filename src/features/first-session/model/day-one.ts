@@ -79,6 +79,7 @@ export function dayOneIds(hasBall: boolean): string[] {
 export type DayOneStep = { exerciseId: string; seconds: number; perSide: boolean; fixedSide?: 'left' | 'right'; dose?: PlanDose };
 
 export type DayOneRun = {
+  routineId?: string;
   /** The plan day the run opened on, `YYYY-MM-DD`: what it is filed under,
    * so a run that crosses midnight is still the day it began. */
   date?: string;
@@ -156,6 +157,7 @@ export function finishDayOne(run: DayOneRun, skipped: readonly string[] = [], no
     completePlanSession({
       date: today,
       source: 'plan',
+      routineId: run.routineId,
       minutes: completed.length === run.steps.length
         ? run.minutes
         : Math.max(1, Math.round(completed.reduce((sum, step) => sum + step.seconds, 0) / 60)),

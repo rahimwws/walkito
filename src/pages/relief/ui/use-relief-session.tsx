@@ -3,12 +3,13 @@ import { useState } from 'react';
 
 import { useIntake } from '@/entities/profile';
 import { gentleDayToday, useLogsVersion, usePlanVersion } from '@/entities/program';
-import { PROTOCOLS_BY_ID } from '@/entities/protocols';
+import { formatProtocolDuration, PROTOCOLS_BY_ID } from '@/entities/protocols';
 import { askForPlans, browsingLapsed, clearBrowsingLapsed, useEntitled, useLookingAround } from '@/entities/purchase';
 import { urgentStop } from '@/entities/relief/safety';
 import { dayOneDone, startFirstSession, type DayOneRun } from '@/features/first-session';
-import { HOW_KEY, useZones } from '@/features/selected-zones';
-import { sessionLimits } from '@/features/session-limits';
+import { RELIEF_HOWS, homeChoice, momentLabel, reliefFor, sessionLocked, sessionOf, useHomeMoment, type ReliefHow } from '@/features/next-session';
+import { sessionLimits } from '@/features/next-session/limits';
+import { HOW_KEY, useZones } from '@/features/next-session/zones';
 import { track } from '@/shared/lib/analytics';
 import { sideRole } from '@/shared/lib/exercise-motion';
 import { useT } from '@/shared/lib/i18n';
@@ -17,14 +18,11 @@ import { DayOneSession } from '@/widgets/day-one-session';
 import { RoutinePlayer, timedPlaylist, type PlayableRoutine } from '@/widgets/routine-player';
 import { acknowledgePainRule, sideAt } from '@/widgets/session-player';
 
-import { RELIEF_HOWS, reliefFor, type ReliefHow } from '../model/pick';
-import { homeChoice, sessionLocked, sessionOf } from '../model/session';
-
 function isHow(value: unknown): value is ReliefHow {
   return typeof value === 'string' && (RELIEF_HOWS as readonly string[]).includes(value);
 }
 
-export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: string) {
+export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: string, reminder = false) {
   const t = useT();
   const router = useRouter();
   const intake = useIntake();
@@ -43,19 +41,20 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
   const [dayOne, setDayOne] = useState<DayOneRun | null>(null);
   const [routine, setRoutine] = useState<PlayableRoutine | null>(null);
 
+  const scheduled = useHomeMoment(mode === 'home');
   const morningReminder = mode === 'card' && requested === 'first_steps_reminder';
   const choices = RELIEF_HOWS.map((key) => ({
     key,
-    session: sessionOf(reliefFor({ how: key, zones, seatedOnly, gentle, avoidLoad, morningReminder }), limits),
+    session: sessionOf(reliefFor({ how: key, zones, seatedOnly, gentle, avoidLoad, morningReminder: morningReminder || scheduled === 'first_steps' }), limits),
   }));
   const firstDone = dayOneDone();
   const access = { entitled, looking, firstDone };
   const saved = kv.getString(HOW_KEY);
   const preferred = gentle || seatedOnly ? 'flare' : isHow(saved) ? saved : zones.length ? 'aching' : 'first_steps';
-  const how = mode === 'home' ? homeChoice(choices, preferred, access)
+  const how = mode === 'home' ? scheduled ?? homeChoice(choices, preferred, access)
     : mode === 'stack' ? choice : morningReminder || requested === 'starter' ? 'first_steps' : isHow(requested) ? requested : 'aching';
   const selected = choices.find((entry) => entry.key === how)!.session;
-  const starter = !firstDone && !zones.length && how === 'first_steps'
+  const starter = !scheduled && !firstDone && !zones.length && how === 'first_steps'
     && (requested === 'starter' || (mode === 'home' && !isHow(saved)));
   const session = starter ? sessionOf(selected.pick, { ...limits, starter }) : selected;
   const target = starter ? 'starter' as const : how;
@@ -65,9 +64,15 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
   const direction = initialSide ? t(`player.side.${sideRole(first.exerciseId)}.${initialSide}`) : null;
   const minutes = Math.max(1, Math.round(session.seconds / 60));
   const protocol = session.pick.kind === 'protocol' ? PROTOCOLS_BY_ID[session.pick.id] : null;
+  const routineId = protocol?.id ?? 'aching';
   const title = protocol != null ? t(protocol.titleKey) : t('relief.card.zonesTitle');
-  const meta =
-    session.position === 'in_bed'
+  const homeTitle = scheduled && !protocol && zones.length === 1 ? momentLabel(t, scheduled, zones) : title;
+  const duration = scheduled || reminder ? formatProtocolDuration(t, session.seconds) : null;
+  const meta = duration != null
+    ? session.position == null ? duration : t('nextSession.detail', {
+        duration, position: t(session.position === 'in_bed' ? 'quick.inBed' : `quick.${session.position}`),
+      })
+    : session.position === 'in_bed'
       ? t('relief.card.metaIn_bed', { minutes })
       : session.position === 'seated'
         ? t('relief.card.metaSeated', { minutes })
@@ -83,18 +88,18 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
       else router.push('/offer');
       return;
     }
-    if (mode !== 'home' && !morningReminder && !starter) kv.set(HOW_KEY, how);
+    if (mode !== 'home' && !morningReminder && !starter && !reminder) kv.set(HOW_KEY, how);
     if (mode === 'card') acknowledgePainRule();
     if (morningReminder && protocol?.id === 'first_steps') track('first_step_session_started', { from: 'notification' });
     const steps = timedPlaylist(session.steps);
     if (!dayOneDone()) {
-      setDayOne(startFirstSession(steps, minutes, looking));
+      setDayOne({ ...startFirstSession(steps, minutes, looking), routineId });
       track('relief_started', { free_once: true });
       return;
     }
     track('relief_started', { free_once: false });
     setRoutine({
-      routineId: protocol?.id,
+      routineId,
       title,
       cue: protocol != null && !(limits.achilles && protocol.id === 'post_run') ? t(protocol.cueKey) : undefined,
       minutes,
@@ -118,5 +123,5 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
       {routine != null && <RoutinePlayer routine={routine} onClose={() => setRoutine(null)} onFinished={finished} />}
     </>
   );
-  return { session, zones, how, target, meta, direction, choices, choice, choose, start, urgent, locked, firstDone, finished, player };
+  return { session, zones, how, target, meta, direction, choices, choice, choose, start, urgent, locked, firstDone, finished, player, scheduled, title: homeTitle };
 }

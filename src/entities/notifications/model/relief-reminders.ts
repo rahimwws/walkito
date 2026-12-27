@@ -6,11 +6,11 @@ export const PLAN_KIND = 'plan-notification';
 export const STEP_CHECK_KIND = 'steps-check';
 export const ON_FEET_KIND = 'on-feet-check';
 
-export type ReminderTarget = 'first_steps_reminder' | 'at_work' | 'flare' | 'hurts' | 'open' | 'progress' | { exerciseId: string };
+export type ReminderTarget = 'first_steps_reminder' | 'at_work' | 'flare' | 'hurts' | 'open' | 'progress' | { exerciseId: string } | { moment: string };
 
 type MoveLookup = (id: unknown) => { id: string; name: string; minutes: number } | null;
 
-export function reminderTarget(data: Readonly<Record<string, unknown>> | null | undefined, lookup: MoveLookup): ReminderTarget | null {
+export function reminderTarget(data: Readonly<Record<string, unknown>> | null | undefined, lookup: MoveLookup, isMoment?: (value: string) => boolean): ReminderTarget | null {
   if (data?.kind === FIRST_STEP_KIND) return 'first_steps_reminder';
   if (data?.kind === ON_FEET_KIND) return 'at_work';
   if (data?.kind === STEP_CHECK_KIND) return 'hurts';
@@ -18,6 +18,7 @@ export function reminderTarget(data: Readonly<Record<string, unknown>> | null | 
   if (data?.kind !== PLAN_KIND) return null;
   if (data.open === 'morning-score') return 'first_steps_reminder';
   switch (data.notification) {
+    case 'session': return typeof data.moment === 'string' && isMoment?.(data.moment) ? { moment: data.moment } : null;
     case 'flare': return 'flare';
     case 'gait':
     case 'checkin':

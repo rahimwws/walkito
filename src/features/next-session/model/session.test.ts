@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 
 import { PAIN_ZONES } from '@/entities/leg-zone/relief';
 import { EQUIPMENT, exerciseById, gentleDayToday, libraryDose, todayKey } from '@/entities/program';
-import { PROTOCOLS_BY_ID } from '@/entities/protocols/routines';
+import { openToEveryone, PROTOCOLS_BY_ID } from '@/entities/protocols/routines';
 import { seatedOnlyFor, urgentStop } from '@/entities/relief/safety';
 import { kv } from '@/shared/lib/storage';
 import { doseTimeline, moveKeys } from '@/shared/lib/exercise-dose';
@@ -139,7 +139,11 @@ test('Home keeps a chosen session until it locks and never bypasses a safety ove
   expect(homeChoice(options(false), 'at_work', returning)).toBe('first_steps');
   expect(homeChoice(options(false), 'at_work', { ...returning, entitled: true })).toBe('at_work');
   expect(homeChoice(options(true), 'flare', returning)).toBe('flare');
-  expect(options(true).every(({ session }) => sessionLocked(session, returning))).toBe(true);
+  expect(homeChoice(options(false), 'aching', returning)).toBe(openToEveryone('aching') ? 'aching' : 'first_steps');
+  for (const { session } of options(true)) {
+    expect(session.pick).toEqual({ kind: 'protocol', id: 'flare' });
+    expect(sessionLocked(session, returning)).toBe(!openToEveryone('flare'));
+  }
 });
 
 test('a first-week session without kit stays playable at each spot and shows the time it actually runs', () => {

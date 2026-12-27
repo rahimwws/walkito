@@ -18,8 +18,8 @@ import {
   type ProtocolId,
 } from '@/entities/protocols';
 import { useBrowsingLapsed, useEntitled, useLookingAround } from '@/entities/purchase';
-import { useZones } from '@/features/selected-zones';
-import { sessionLimits } from '@/features/session-limits';
+import { useZones } from '@/features/next-session/zones';
+import { sessionLimits } from '@/features/next-session/limits';
 import { WorkoutOverview } from '@/features/workout-overview';
 import { fonts } from '@/shared/config';
 import { sideRole } from '@/shared/lib/exercise-motion';

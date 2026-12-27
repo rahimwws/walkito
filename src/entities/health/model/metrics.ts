@@ -380,7 +380,7 @@ function settledRun(days: readonly DailyMetric[], baseline: number, n: number): 
 }
 
 /** The middle value. Robust to the one outlier a mean cannot survive. */
-function medianOf(xs: readonly number[]): number | null {
+export function medianOf(xs: readonly number[]): number | null {
   if (xs.length === 0) return null;
   const sorted = [...xs].sort((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);

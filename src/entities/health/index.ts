@@ -13,6 +13,7 @@ export {
   type HealthOutcome,
   type HealthSummary,
 } from './model/health';
+export { suggestedWorkoutTime } from './model/workout-time';
 export {
   WRITE_TYPES,
   resetHealthWrites,

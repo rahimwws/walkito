@@ -4,6 +4,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { markDayOneOpen } from '@/entities/session';
 import { finishDayOne, leaveDayOneEarly, type DayOneRun } from '@/features/first-session';
+import { noteRoutineFinished } from '@/features/next-session';
 import { palette } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
@@ -93,6 +94,7 @@ export function DayOneSession({ run, onClose }: DayOneSessionProps) {
             onComplete={(outcome) => {
               completed.current = !outcome.early;
               skipped.current = outcome.skipped;
+              if (!outcome.early && !outcome.skipped.length && run.date) noteRoutineFinished(run.routineId, run.date);
             }}
             onFinish={finish}
           />

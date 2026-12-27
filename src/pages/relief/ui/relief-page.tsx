@@ -20,9 +20,8 @@ import { useColorScheme } from '@/shared/lib/theme';
 import { ReplayMask } from '@/shared/ui/replay-mask';
 import { Cover, MovementCover, sheet, tones, Wash } from '@/shared/ui/workout';
 
-import { RELIEF_HOWS, type ReliefHow } from '../model/pick';
+import { RELIEF_HOWS, situationIcon, type ReliefHow } from '@/features/next-session';
 import { recordWidgetFine } from '../model/widget-checkin';
-import { situationIcon } from './situations';
 import { useReliefSession } from './use-relief-session';
 
 export function ReliefPage() {
@@ -35,15 +34,17 @@ export function ReliefPage() {
   const intake = useIntake();
   const consumed = useRef(false);
   const requested = useDayOneStartRequested();
-  const { session, zones, how, target: homeTarget, meta, locked, urgent, start, direction, player } = useReliefSession('home');
+  const { session, zones, how, target: homeTarget, meta, locked, urgent, start, direction, player, scheduled, title } = useReliefSession('home');
   const first = useProfileName().trim().split(/\s+/)[0];
   const hour = new Date().getHours();
   const greeting = first && !first.includes('@') && first.length <= 24
     ? t(hour < 12 ? 'relief.home.am' : hour < 18 ? 'relief.home.pm' : 'relief.home.eve', { name: first })
     : t(hour < 12 ? 'home.greeting.morning' : hour < 18 ? 'home.greeting.afternoon' : 'home.greeting.evening');
   const spot = zones.map((zone) => t(ZONE_LABEL_KEYS[zone])).join(', ') || t('relief.home.pick');
-  const exercise = t(exerciseById(session.steps[0].exerciseId).titleKey);
-  const open = (value: ReliefHow | 'starter') => router.push({ pathname: '/relief/session', params: { how: value } });
+  const exercise = scheduled ? title : t(exerciseById(session.steps[0].exerciseId).titleKey);
+  const hero = scheduled === 'first_steps' ? 'first_steps_reminder' : homeTarget;
+  const open = (value: ReliefHow | 'starter' | 'first_steps_reminder', reminder = false) =>
+    router.push({ pathname: '/relief/session', params: { how: value, ...(reminder ? { reminder: '1' } : {}) } });
   const edit = () => router.push({ pathname: '/relief/where', params: { edit: '1' } });
   const more = () => router.push('/relief/how');
 
@@ -58,9 +59,9 @@ export function ReliefPage() {
     if (playerOpen()) return;
     if (checkin === 'fine' && recordWidgetFine(intake)) void Haptics.selectionAsync();
     const target = morningScore === '1' ? 'first_steps_reminder' : checkin === 'hurts' ? 'aching'
-      : checkin === 'fine' || checkin === 'open' ? homeTarget : null;
+      : checkin === 'fine' || checkin === 'open' ? hero : null;
     if (target != null) router.push({ pathname: '/relief/session', params: { how: target } });
-  }, [checkin, focused, homeTarget, intake, morningScore, router]);
+  }, [checkin, focused, hero, intake, morningScore, router]);
   useEffect(() => {
     if (requested && focused) takeDayOneStart();
   }, [requested, focused]);
@@ -82,10 +83,11 @@ export function ReliefPage() {
         ) : (
           <>
             <View style={s.hero}>
-              <Pressable accessibilityRole="button" onPress={() => open(homeTarget)}
+              <Pressable accessibilityRole="button" onPress={() => open(hero, scheduled != null)}
                 style={({ pressed }) => [s.heroBody, pressed && sheet.press]}>
                 <MovementCover id={session.steps[0].exerciseId} />
                 <View style={s.copy}>
+                  {scheduled && <HugeiconsIcon icon={situationIcon[scheduled]} size={23} color="#171719" />}
                   <Text style={s.move}>{exercise}</Text>
                   <Text style={s.meta}>{meta}</Text>
                   {direction && <Text style={s.meta}>{direction}</Text>}

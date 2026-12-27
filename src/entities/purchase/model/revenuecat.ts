@@ -110,6 +110,7 @@ let lastEnd: Date | null = null;
 /** Mirrors `storeUntilOf` from the last customer info, for
  * `storeAccessOutlasts`. Null until the store has answered. */
 let storeUntil: number | null = null;
+let confirmedUntil: number | null = null;
 /** The last customer info, so `subscription()` has an answer when the store
  * cannot be reached. */
 let lastInfo: CustomerInfo | null = null;
@@ -144,8 +145,10 @@ function announce(info: CustomerInfo) {
   // (`storeAccessOutlasts`). For a subscriber the first answer of a launch is
   // news here too: until it came, nothing said their access outlasts a pass.
   const until = storeUntilOf(info);
-  const untilMoved = until !== storeUntil;
+  const confirmed = storeUntilOf(info, true);
+  const untilMoved = until !== storeUntil || confirmed !== confirmedUntil;
   storeUntil = until;
+  confirmedUntil = confirmed;
   const next = entitledIn(info);
   const nextHad = hadAccessOf(info);
   // Written on every answer, including one that agrees with the cache: the
@@ -247,23 +250,24 @@ function entitledIn(info: CustomerInfo): boolean {
  * with no entitlement and no record of its own) is taken to go on: the
  * reminder this guards would otherwise tell a subscriber their access ends.
  */
-function storeUntilOf(info: CustomerInfo): number | null {
+function storeUntilOf(info: CustomerInfo, confirmedOnly = false): number | null {
   const { reason } = decideAccess(info, Date.now());
   if (reason !== 'subscription' && reason !== 'entitlement' && reason !== 'other-entitlement') return null;
   const ends: number[] = [];
   for (const ent of Object.values(info.entitlements.active)) {
     if (isPassProduct(ent.productIdentifier)) continue;
-    if (ent.willRenew || ent.expirationDateMillis == null) return Infinity;
+    if ((!confirmedOnly && ent.willRenew) || ent.expirationDateMillis == null) return Infinity;
     ends.push(ent.expirationDateMillis);
   }
   for (const id of info.activeSubscriptions) {
     if (isPassProduct(id)) continue;
     const held = info.subscriptionsByProductIdentifier?.[id];
     const ms = held?.expiresDate == null ? Number.NaN : Date.parse(held.expiresDate);
-    if (held == null || held.willRenew || !Number.isFinite(ms)) return Infinity;
+    if (confirmedOnly && !Number.isFinite(ms)) continue;
+    if (held == null || (!confirmedOnly && held.willRenew) || !Number.isFinite(ms)) return Infinity;
     ends.push(ms);
   }
-  return ends.length > 0 ? Math.max(...ends) : Infinity;
+  return ends.length > 0 ? Math.max(...ends) : confirmedOnly ? null : Infinity;
 }
 
 /**
@@ -276,8 +280,9 @@ function storeUntilOf(info: CustomerInfo): number | null {
  * Read by `withPass` in `store.ts`: the 7-day pass expiry reminder is not laid
  * for somebody whose access does not end with the pass.
  */
-export function storeAccessOutlasts(end: Date): boolean {
-  return storeUntil != null && storeUntil > end.getTime();
+export function storeAccessOutlasts(end: Date, confirmedOnly = false): boolean {
+  const until = confirmedOnly ? confirmedUntil : storeUntil;
+  return until != null && until > end.getTime();
 }
 
 /**

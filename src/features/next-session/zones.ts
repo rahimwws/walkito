@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import { PAIN_ZONES, type LegZone } from '@/entities/leg-zone/relief';
-import { useIntake } from '@/entities/profile';
+import { getIntake, useIntake } from '@/entities/profile';
 import { kv } from '@/shared/lib/storage';
 
 const KEY = 'relief/last-zones';
@@ -36,8 +36,10 @@ export function saveZones(zones: readonly LegZone[]): void {
   for (const listener of listeners) listener();
 }
 
-export function useZones(): LegZone[] {
-  const raw = useSyncExternalStore(subscribe, snapshot);
-  const intake = useIntake();
+export function currentZones(intake = getIntake(), raw = snapshot()): LegZone[] {
   return lastZones(raw) ?? (intake?.pain ?? []).filter((zone): zone is LegZone => (PAIN_ZONES as readonly string[]).includes(zone));
+}
+
+export function useZones(): LegZone[] {
+  return currentZones(useIntake(), useSyncExternalStore(subscribe, snapshot));
 }

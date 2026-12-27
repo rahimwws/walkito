@@ -6,7 +6,7 @@ import {
   type Exercise,
 } from '@/entities/program';
 import { urgentStop } from '@/entities/relief/safety';
-import { sessionLimits } from '@/features/session-limits';
+import { sessionLimits } from '@/features/next-session/limits';
 import { IMPACT_MOVES } from '@/shared/lib/exercise-dose';
 
 type SafetyIntake = Pick<Intake, 'safety' | 'doctorChecked' | 'completedAt' | 'pain' | 'morningPain'>;

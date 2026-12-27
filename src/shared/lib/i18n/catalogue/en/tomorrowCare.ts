@@ -1,6 +1,16 @@
 import type { SourceEntry } from '../entry';
 
 export const tomorrowCare = {
+  'nextSession.same': '{spot}, same as today',
+  'nextSession.summary': '{days} · {time} · {detail}',
+  'nextSession.detail': '{duration} · {position}',
+  'nextSession.question': 'When’s the next one?',
+  'nextSession.days': 'Days',
+  'nextSession.start': 'Start time',
+  'nextSession.save': 'Remind me',
+  'nextSession.before': 'Remind me {minutes} min before',
+  'nextSession.remove': 'Turn off reminder',
+  'nextSession.quiet': 'Choose a reminder before {time}.',
   'tomorrowCare.summary': '{date} · {minutes} min',
   'tomorrowCare.nextKind': 'Day {day} · {kind}',
   'tomorrowCare.title': 'Tomorrow, when you sit on the edge of the bed',

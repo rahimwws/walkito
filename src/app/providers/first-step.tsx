@@ -13,6 +13,7 @@ import {
 import { playableMove } from '@/entities/program';
 import { accessLapsed, closePlans, openFreeMorning, purchases, startBrowsingLapsed } from '@/entities/purchase';
 import { playerOpen } from '@/entities/session';
+import { isMoment, sessionTarget } from '@/features/next-session';
 import { kv } from '@/shared/lib/storage';
 import { useSplashRevealed } from '@/shared/ui/splash';
 
@@ -32,7 +33,7 @@ export function useReminderTaps(onboarded: boolean, tabsReachable: boolean): voi
       const now = Date.now();
       const active = AppState.currentState === 'active';
       const running = playerOpen();
-      if (!running && active && onboarded && revealed && route.wantsMorning() && !purchases.entitled()) {
+      if (!running && active && onboarded && revealed && (route.wantsMorning() || route.wantsSession()) && !purchases.entitled()) {
         closePlans();
         if (!tabsReachable) {
           if (accessLapsed()) startBrowsingLapsed();
@@ -44,8 +45,10 @@ export function useReminderTaps(onboarded: boolean, tabsReachable: boolean): voi
       if (next == null) return;
       if (next.tap?.key != null) kv.set(LAST_TAP, next.tap.key);
       if (!next.open) return;
-      const target = next.tap?.target;
-      if (target == null || target === 'first_steps_reminder') {
+      const raw = next.tap?.target;
+      const personal = raw != null && typeof raw === 'object' && 'moment' in raw;
+      const target = personal ? sessionTarget(raw.moment) : raw;
+      if (!personal && (target == null || target === 'first_steps_reminder')) {
         if (due || answersMorning(firstStepDueAt(), next.tap?.deliveredAt, now)) markFirstStepHandled();
       }
       if (target == null) router.navigate('/');
@@ -54,7 +57,7 @@ export function useReminderTaps(onboarded: boolean, tabsReachable: boolean): voi
       else if (target === 'fine' || target === 'open' || target === 'hurts') {
         router.navigate({ pathname: '/', params: { checkin: target } });
       } else {
-        router.navigate({ pathname: '/relief/session', params: { how: target } });
+        router.navigate({ pathname: '/relief/session', params: { how: target, ...(personal ? { reminder: '1' } : {}) } });
       }
     };
 
@@ -64,7 +67,7 @@ export function useReminderTaps(onboarded: boolean, tabsReachable: boolean): voi
     });
     const receive = (response: Notifications.NotificationResponse) => {
       const { request, date } = response.notification;
-      const target = reminderTarget(request.content.data, playableMove);
+      const target = reminderTarget(request.content.data, playableMove, isMoment);
       const deliveredAt = Math.round(notificationTimeMs(date));
       route.receive({
         key: `${request.identifier}:${deliveredAt}`,

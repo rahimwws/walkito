@@ -7,7 +7,7 @@ import { ZONE_LABEL_KEYS } from '@/entities/leg-zone';
 import { colors, fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 
-import { useZones } from '@/features/selected-zones';
+import { useZones } from '@/features/next-session/zones';
 
 export function SelectedArea() {
   const router = useRouter();
