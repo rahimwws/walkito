@@ -10,6 +10,7 @@ import {
   notificationTimeMs,
   reminderTarget,
 } from '@/entities/notifications';
+import { playableMove } from '@/entities/program';
 import { accessLapsed, closePlans, openFreeMorning, purchases, startBrowsingLapsed } from '@/entities/purchase';
 import { playerOpen } from '@/entities/session';
 import { kv } from '@/shared/lib/storage';
@@ -63,7 +64,7 @@ export function useReminderTaps(onboarded: boolean, tabsReachable: boolean): voi
     });
     const receive = (response: Notifications.NotificationResponse) => {
       const { request, date } = response.notification;
-      const target = reminderTarget(request.content.data);
+      const target = reminderTarget(request.content.data, playableMove);
       const deliveredAt = Math.round(notificationTimeMs(date));
       route.receive({
         key: `${request.identifier}:${deliveredAt}`,

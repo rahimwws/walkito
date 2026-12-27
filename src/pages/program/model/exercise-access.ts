@@ -26,7 +26,7 @@ export function exerciseAccess(exercise: Exercise, intake: SafetyIntake | null, 
   const settings = planSettings();
   const seated = seatedOnlyFor(intake?.safety) || (settings.seatedStart && settling);
   const loads = exercise.loadsFascia || planMeta(exercise.id)?.fascia;
-  if (seated && (exercise.position !== 'seated' || loads)) return 'relief';
+  if (seated && (exercise.position === 'standing' || exercise.position === 'wall' || loads)) return 'relief';
   const protectedFeet = settings.protectFeet || intake?.safety?.some(answer => answer === 'numb' || answer === 'diabetes');
   if (protectedFeet && PROTECTED_FEET_EXCLUDE.has(exercise.id)) return 'relief';
 

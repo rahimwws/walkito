@@ -1,15 +1,17 @@
 import { expect, test } from 'bun:test';
 
-import { doseSeconds, exerciseById, libraryDose } from '@/entities/program';
+import { doseSeconds, exerciseById, libraryDose, playableMove } from '@/entities/program';
 import { LANGUAGES, translatorFor } from '@/shared/lib/i18n';
 
 import { trialMessage } from './copy';
-import { PLAN_KIND, inReliefWindow, reliefTrialPush, reminderTarget, windowIds } from './relief-reminders';
+import { PLAN_KIND, inReliefWindow, reliefTrialPush as selectPush, reminderTarget as targetFor, windowIds } from './relief-reminders';
 import type { TrialPush, TrialReason } from './trial-week';
 
 const offers = ['offer-winback', 'next-day', 'trial-ending', 'program-expiry', 'referral-redeemed', 'dev-preview'];
 const trial = { kind: PLAN_KIND, notification: 'trial' };
 const done = { sessions: 2, minutes: 7 };
+const reliefTrialPush = (candidate: TrialPush) => selectPush(candidate, playableMove);
+const reminderTarget = (data: Record<string, unknown>) => targetFor(data, playableMove);
 
 function push(reason: TrialReason, newMoveId?: string): TrialPush {
   return {

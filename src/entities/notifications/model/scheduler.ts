@@ -14,7 +14,7 @@
 import * as Notifications from 'expo-notifications';
 
 import { STEP_CHECK_MARK, healthSignals } from '@/entities/health';
-import { currentDay, painEntriesOn, toDateKey } from '@/entities/program';
+import { currentDay, painEntriesOn, playableMove, toDateKey } from '@/entities/program';
 import { SUPPORT_EMAIL } from '@/shared/config';
 import { getLanguage } from '@/shared/lib/i18n';
 import { kv } from '@/shared/lib/storage';
@@ -236,7 +236,7 @@ export function planWindow(now: number = Date.now(), options: PlanOptions = {}):
   // ladder reads: three unopened pushes laid a week ahead are not three missed
   // days, and counting them was what made the week run dry by Day 5.
   const trial = options.trialWeek === true
-    ? trialWeekFor(now, today, busy).map(reliefTrialPush).filter((push) => push != null)
+    ? trialWeekFor(now, today, busy).map(push => reliefTrialPush(push, playableMove)).filter((push) => push != null)
     : [];
   const done = doneSoFar();
   const trialByDate = new Map(trial.map((push) => [push.dateKey, {

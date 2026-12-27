@@ -377,6 +377,7 @@ export function useSessionRun({
   moves: override,
   playlist,
   library = false,
+  dayOne = false,
   cue,
   onComplete,
   resumeKey,
@@ -1089,7 +1090,8 @@ export function useSessionRun({
       // already out of the picture, and the rest of the plan follows.
       markCantDo(id, reason);
       track('exercise_cant_do', { exercise: id, reason });
-      const replacement = swapFor(id);
+      const pickedDose = (dayOne || library) && current.timeline != null;
+      const replacement = pickedDose ? null : swapFor(id);
       if (replacement == null) {
         // The slot's planned id, which is what the record names (a move swapped
         // in earlier stands under it).
@@ -1105,7 +1107,7 @@ export function useSessionRun({
       countIn();
       setPlaying(true);
     },
-    [current, step, t, passOver, resumeAfterQuestion, stopForRest, progress, deadline, countIn, setPlaying],
+    [current, dayOne, library, step, t, passOver, resumeAfterQuestion, stopForRest, progress, deadline, countIn, setPlaying],
   );
 
   const closeRule = useCallback(() => {

@@ -47,6 +47,7 @@ test('urgent, seated and protected feet checks precede access', () => {
   }
   kv.set('plan/settings', JSON.stringify({ seatedStart: true }));
   expect(exerciseAccess(exerciseById('tibialis_raise'), null, at(3))).toBe('relief');
+  expect(exerciseAccess(exerciseById('hip_abduction'), null, at(3))).toBe('play');
   expect(exerciseAccess(exerciseById('tibialis_raise'), null, at(8))).toBe('play');
 });
 

@@ -70,7 +70,7 @@ export function ExerciseStart({ exercise, dose }: { exercise: Exercise; dose: Pl
         <>
           {availability === 'relief' && <Text style={styles.note}>{t('quick.paused')}</Text>}
           <Pressable accessibilityRole="button" onPress={start} style={({ pressed }) => [styles.start, pressed && sheet.press]}>
-            <Text style={styles.label}>{availability === 'relief' ? t('relief.card.zonesTitle')
+            <Text style={styles.label}>{availability === 'relief' ? t('quick.flare.title')
               : locked ? t('yourPlanCare.options') : t('quick.startDuration', { duration })}</Text>
           </Pressable>
         </>

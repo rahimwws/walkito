@@ -1,5 +1,5 @@
 export { intakeScore, morningCopy, morningHistory, type MorningHistory } from './model/morning-history';
-export { libraryDose, playlistOf } from './model/library-dose';
+export { libraryDose, playableMove, playlistOf } from './model/library-dose';
 export {
   BLOCKS,
   BLOCK_LENGTH,
