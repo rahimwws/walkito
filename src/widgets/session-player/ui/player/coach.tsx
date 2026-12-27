@@ -202,7 +202,7 @@ export function Coach({ run, active, hideArt, reduced, width, available, floor, 
   );
   const prior = run.plan.slice(0, step).reduce((n, item) => n + item.seconds, 0);
   const total = run.plan.reduce((n, item) => n + item.seconds, 0);
-  const mins = Math.ceil(Math.max(0, total - prior - elapsed) / 60);
+  const mins = finished ? 0 : Math.max(1, Math.round((total - prior - elapsed) / 60));
   const bar = useAnimatedStyle(() => ({ width: `${Math.max(0, Math.min(1, progress.value)) * 100}%` }));
   const unmute = () => setSoundPrefs({ tempo: !sound.tempo });
   const openOverview = () => {
@@ -218,7 +218,7 @@ export function Coach({ run, active, hideArt, reduced, width, available, floor, 
         <View pointerEvents="none" style={[s.wash, { height: top + 145 }]} />
         <View pointerEvents="none" style={s.base} />
         <View style={[s.stage, { top: top + 64, bottom: collapsed + 86 }]}>
-          {exercise != null && !finished && (
+          {exercise != null && (
             <Animated.View style={[artwork, fit]}>
               {guide ? (
                 <ExerciseGuide key={`${step}:${exercise.id}`} id={exercise.id} guide={guide} side={frame.side}

@@ -1548,7 +1548,7 @@ export function useSessionRun({
   const sideNow = finished ? null : (pillSide ?? namedSide ?? null);
   const artworkSide = reading != null
     ? sideNow
-    : sideNow ?? (preferredSide === 'left' || preferredSide === 'right' ? preferredSide : null);
+    : namedSide ?? (preferredSide === 'left' || preferredSide === 'right' ? preferredSide : null);
 
   /** Back a move, or to the start of the first one, through a fresh count. */
   const stepBack = useCallback(() => {

@@ -13,8 +13,12 @@ type Props = {
   resizeMode?: 'contain' | 'cover';
 };
 
+export function guideArtwork(id: string) {
+  return Object.hasOwn(guides, id) ? guides[id] : undefined;
+}
+
 export function GuideStill({ id, side, style, fallback = 'first', resizeMode = 'contain' }: Props) {
-  const guide = Object.hasOwn(guides, id) ? guides[id] : undefined;
+  const guide = guideArtwork(id);
   const steps = guide ? null : stepsFor(id);
   const step = fallback === 'last' ? steps?.at(-1) : steps?.find(pose => pose.image != null);
   const source = guide?.poster ?? step?.image;
