@@ -6,9 +6,10 @@ import { Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'r
 import Animated, { Easing, FadeIn, FadeInDown, FadeOut, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { setLastSessionFeedback } from '@/entities/program';
+import { setLastSessionFeedback, todayKey } from '@/entities/program';
 import { markFirstSession } from '@/entities/session';
 import { DAY_ONE_MINUTES, dayOneRun, finishDayOne, type DayOneRun } from '@/features/first-session';
+import { noteRoutineFinished } from '@/features/next-session';
 import { classicFonts as fonts, classicMeterColors as meterColors, classicPalette as palette } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
@@ -77,14 +78,12 @@ export function FirstSession({ name, onDone }: FirstSessionProps) {
   const { height, width } = useWindowDimensions();
 
   /** Fixed as the screen opens, so the clip shown is the first move played. */
-  const [run] = useState<DayOneRun>(() => dayOneRun());
+  const [run, setRun] = useState<DayOneRun>(() => dayOneRun());
   const [playing, setPlaying] = useState(false);
   const [stage, setStage] = useState<'invite' | 'felt'>('invite');
   const [felt, setFelt] = useState<Feedback | null>(null);
   /** The last move ran out: a sheet swiped away after that still counts. */
-  const completed = useRef(false);
-  /** The moves passed over with Skip, filed as skipped rather than done. */
-  const skipped = useRef<readonly string[]>([]);
+  const completed = useRef<boolean | null>(null);
 
   useEffect(() => {
     track('first_session_offered');
@@ -92,23 +91,23 @@ export function FirstSession({ name, onDone }: FirstSessionProps) {
 
   const start = () => {
     track('first_session_started');
-    completed.current = false;
-    skipped.current = [];
+    completed.current = null;
+    setRun({ ...run, date: todayKey() });
     setPlaying(true);
   };
   const finish = () => {
-    const filed = finishDayOne(run, skipped.current);
+    const filed = completed.current;
+    if (filed == null) return;
+    completed.current = null;
     setPlaying(false);
     if (!filed) {
-      markFirstSession('declined');
       onDone();
       return;
     }
-    markFirstSession('done');
     setStage('felt');
   };
   const dismiss = () => {
-    if (completed.current) finish();
+    if (completed.current != null) finish();
     else setPlaying(false);
   };
   const decline = () => {
@@ -223,9 +222,11 @@ export function FirstSession({ name, onDone }: FirstSessionProps) {
               free
               feedback={false}
               onBack={dismiss}
-              onComplete={(outcome) => {
-                completed.current = true;
-                skipped.current = outcome.skipped;
+              onComplete={({ skipped }) => {
+                if (completed.current != null) return;
+                completed.current = finishDayOne(run, skipped);
+                markFirstSession(completed.current ? 'done' : 'declined');
+                if (completed.current && !skipped.length && run.date) noteRoutineFinished(undefined, run.date);
               }}
               onFinish={finish}
             />

@@ -6,7 +6,7 @@ import { translatorFor } from '@/shared/lib/i18n';
 import { RELIEF_HOWS } from './pick';
 import { momentLabel, resolveMoment } from './resolve';
 import {
-  askAfter, completedOn, inHomeWindow, leadMinutes, momentTiles, MOMENTS, occurrences, readTimetable, scheduledMoments, type Timetable,
+  askAfter, completedOn, inHomeWindow, initialMinutes, leadMinutes, momentTiles, MOMENTS, occurrences, readTimetable, scheduledMoments, type Timetable,
 } from './timetable';
 
 const monday = (hour: number, minutes = 0) => new Date(2026, 11, 28, hour, minutes).getTime();
@@ -72,12 +72,31 @@ test('only a complete saved local schedule can drive Home or a notification', ()
 });
 
 test('the first refusal allows only a third full finish, never a partial session or a test', () => {
-  expect(askAfter([partial, { ...record, source: 'test' }], undefined)).toBe(1);
+  expect(askAfter([partial, { ...record, source: 'test' }], undefined)).toBeNull();
+  expect(askAfter([partial, { ...record, source: 'test' }, record], undefined)).toBe(1);
   expect(askAfter([record], 1)).toBeNull();
-  expect(askAfter([record, partial, record], 1)).toBe(3);
+  expect(askAfter([record, partial, record], 1)).toBeNull();
+  expect(askAfter([record, partial, record, record], 1)).toBe(3);
   expect(askAfter([record, record], 3)).toBeNull();
-  expect(askAfter([record, record, record], 1)).toBeNull();
+  expect(askAfter([record, record, record], 3)).toBeNull();
+  expect(askAfter([record, record, record, record], 1)).toBeNull();
   expect(askAfter([], 3)).toBeNull();
+});
+
+test('upgrading with existing sessions still gets a first ask; a second is due only at three', () => {
+  for (const count of [2, 3, 4, 20]) {
+    const history = Array(count).fill(record);
+    expect(askAfter(history, undefined)).toBe(1);
+    expect(askAfter(history, 1)).toBe(count === 3 ? 3 : null);
+  }
+});
+
+test('only the unset first-steps wheel outside the morning opens at seven', () => {
+  for (const [hour, minute, expected] of [[3, 59, 420], [4, 0, 240], [10, 59, 659], [11, 0, 420], [16, 22, 420]]) {
+    const now = new Date(monday(hour, minute));
+    expect(initialMinutes('first_steps', now)).toBe(expected);
+    for (const moment of MOMENTS) if (moment !== 'first_steps') expect(initialMinutes(moment, now)).toBe(hour * 60 + minute);
+  }
 });
 
 test('already finished matches the intended or substituted routine, not just any activity', () => {

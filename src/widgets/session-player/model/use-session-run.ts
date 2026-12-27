@@ -331,8 +331,7 @@ export type SessionViewProps = {
    * programme's own data the wrong shape for the sake of one caller.
    */
   moves?: readonly string[];
-  /** The last move ran out. Fires once, and not on the way back — leaving early
-   * is not finishing. */
+  /** The closing sheet was dismissed. */
   onFinish?: (outcome: SessionOutcome) => void;
   /**
    * The last move ran out, at that instant: before the closing sheet, so a
@@ -976,6 +975,7 @@ export function useSessionRun({
     completed.current = true;
     const nothingDone = moveIdsRef.current.every((id) => id === '' || skippedRef.current.includes(id));
     if (resumeId != null) clearResume(resumeId);
+    onCompleteRef.current?.({ skipped: skippedRef.current, early: false });
     // Nothing after the last move. The clock holds at zero instead of wrapping:
     // a session that quietly restarts is a session you can never finish.
     progress.value = 1;
@@ -1017,7 +1017,6 @@ export function useSessionRun({
     // it fires, and doing that at the instant the clock hits zero would take
     // the celebration off screen before it was drawn. The sheet calls it on the
     // way out instead.
-    onCompleteRef.current?.({ skipped: skippedRef.current, early: false });
   }, [progress, deadline, endActivity, activitySnapshot, day, moves, resumeId, setPlaying]);
 
   /** On to the next move, or the end. No haptic of its own: the count-in's

@@ -63,6 +63,7 @@ import { formatProtocolDuration, protocolById, protocolSeconds, recommendProtoco
 import { askForPlans, lookingAround, useEntitled, useLookingAround } from '@/entities/purchase';
 import { requestDayOneStart } from '@/entities/session';
 import { DAY_ONE_MINUTES, answerLockedPlanTap, dayOneDone, dayOneRun, usePlanSessionsLocked } from '@/features/first-session';
+import { noteRoutineFinished } from '@/features/next-session';
 import { GentleDay, gentleDayToday, useGentleDay } from '@/features/gentle-day';
 import { track } from '@/shared/lib/analytics';
 import { colors as tokens, fonts } from '@/shared/config';
@@ -738,12 +739,12 @@ export function ProgramPage() {
             // still hers.
             resumeKey={`plan:${session.date}`}
             onBack={() => program?.closeDetail()}
-            onFinish={({ skipped }) => {
+            onComplete={({ skipped }) => {
               // The one way a plan session ends: the session list, the day
               // log and the sync, together. It never re-plans today — this
               // page used to rebuild the week here, and that is what turned a
               // finished test into "Recovery · Done".
-              completePlanSession({
+              const saved = completePlanSession({
                 date: session.date,
                 source: 'plan',
                 minutes: skipped.length === 0
@@ -752,8 +753,9 @@ export function ProgramPage() {
                 exerciseIds: session.exerciseIds,
                 skippedIds: skipped,
               });
-              program?.closeDetail();
+              if (saved && !skipped.length) noteRoutineFinished(undefined, session.date);
             }}
+            onFinish={() => program?.closeDetail()}
           />
         )}
         {!blocked && session?.kind === 'test' && (

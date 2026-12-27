@@ -64,8 +64,8 @@ export function ExerciseStart({ exercise, dose, children }: {
     if (first) setDayOne(startFirstSession(steps, minutes, looking));
     else setRoutine({ title: exercise.title, steps, minutes, free: false, feedback: true });
   };
+  const completed = () => track('exercise_completed', { exercise: exercise.id });
   const finish = () => {
-    track('exercise_completed', { exercise: exercise.id });
     setRoutine(null);
     router.back();
   };
@@ -86,11 +86,11 @@ export function ExerciseStart({ exercise, dose, children }: {
           </Pressable>
         </>
       )}
-      <DayOneSession run={dayOne} onClose={({ finished }) => {
+      <DayOneSession run={dayOne} onCompleted={completed} onClose={({ finished }) => {
         setDayOne(null);
         if (finished) finish();
       }} />
-      {routine && <RoutinePlayer routine={routine} onClose={() => setRoutine(null)} onFinished={finish} />}
+      {routine && <RoutinePlayer routine={routine} onCompleted={completed} onClose={() => setRoutine(null)} onFinished={finish} />}
     </View>
   );
   return <>{children(availability === 'play' && !locked)}{actions}</>;

@@ -352,6 +352,7 @@ export function setLastSessionFeedback(feedback: 'easy' | 'ok' | 'hard'): void {
   const last = all[all.length - 1];
   if (last == null) return;
   write(SESSIONS_KEY, [...all.slice(0, -1), { ...last, feedback }]);
+  requestPlanPush();
 }
 
 export function stepDownOwed(): number {
