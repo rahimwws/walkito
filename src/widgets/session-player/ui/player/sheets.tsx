@@ -28,6 +28,7 @@ import { isPilot, TechniquePreview } from '@/features/technique';
 import { colors, fonts, stepsFor, themed } from '@/shared/config';
 import { useT, type Key } from '@/shared/lib/i18n';
 import { Action } from '@/shared/ui/dawn';
+import { guideFor } from '@/shared/ui/exercise-guide';
 import { MotionStage, type Target } from '@/shared/ui/motion-stage';
 import { SIDE, SlabButton } from '@/shared/ui/ref-kit';
 import { REPLAY_MASK } from '@/shared/ui/replay-mask';
@@ -396,7 +397,8 @@ export function InfoSheet({ visible, active, reduced, exerciseId, width, side, o
   const [{ demo, position }, setReplay] = useState<{ demo: number | null; position: number }>({ demo: null, position: 0 });
   const steps = stepsFor(exerciseId ?? '');
   const count = steps?.length ?? 0;
-  const illustrated = steps != null && steps.some((step) => step.image != null) && !isPilot(exerciseId ?? '');
+  const technique = !!guideFor(exerciseId ?? '') || isPilot(exerciseId ?? '');
+  const illustrated = steps != null && steps.some((step) => step.image != null) && !technique;
   const index = Math.max(0, Math.min(position, count - 1));
   const replaying = visible && demo != null && !reduced;
   const replay = () => {
@@ -431,12 +433,12 @@ export function InfoSheet({ visible, active, reduced, exerciseId, width, side, o
   );
   if (exerciseId == null || EXERCISES_BY_ID[exerciseId] == null) return <Sheet visible={false} onClose={onClose}>{null}</Sheet>;
   const exercise = exerciseById(exerciseId);
-  if (isPilot(exerciseId)) {
+  if (technique) {
     return (
       <Sheet visible={visible} onClose={onClose} bleed>
         <Text style={styles.techniqueTitle} accessibilityRole="header">{t(exercise.titleKey)}</Text>
         <View style={styles.technique}>
-          {visible && <TechniquePreview key={exerciseId} id={exerciseId} width={width} active={active} />}
+          {visible && <TechniquePreview key={exerciseId} id={exerciseId} width={width} active={active} side={side} />}
         </View>
         <Pressable accessibilityRole="button" onPress={onClose} style={({ pressed }) => [styles.dismiss, pressed && styles.pressed]}>
           <Text style={styles.dismissLabel}>{t('common.close')}</Text>

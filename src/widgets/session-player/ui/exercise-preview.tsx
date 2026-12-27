@@ -8,6 +8,7 @@ import { useIntake } from '@/entities/profile';
 import { colors, fonts, stepsFor } from '@/shared/config';
 import type { ExerciseSide } from '@/shared/lib/exercise-side';
 import { useT } from '@/shared/lib/i18n';
+import { ExerciseGuide, guideFor } from '@/shared/ui/exercise-guide';
 import { CLIP_BACKDROP, StepArtwork, StepDots, StepPhotosModal, useStepCycle } from '@/shared/ui/step-photos';
 
 /** What a host can ask of a preview: open it large, as a tap would. For a host
@@ -16,6 +17,7 @@ export type ExercisePreviewHandle = { expand: () => void };
 
 export type ExercisePreviewProps = {
   exerciseId: string;
+  guided?: boolean;
   style?: StyleProp<ViewStyle>;
   /** A tap opens its steps large, with a small expand chip in the corner. */
   expandable?: boolean;
@@ -50,6 +52,7 @@ export type ExercisePreviewProps = {
  */
 export function ExercisePreview({
   exerciseId,
+  guided,
   style,
   expandable = false,
   aspectRatio = 4 / 3,
@@ -67,7 +70,8 @@ export function ExercisePreview({
   const intake = useIntake();
   const side = sideProp === undefined ? intake?.side : sideProp;
   const steps = stepsFor(exerciseId);
-  const { index, select } = useStepCycle(steps?.length ?? 0, { running: playing && !open, resetKey: exerciseId });
+  const guide = guided ? guideFor(exerciseId) : undefined;
+  const { index, select } = useStepCycle(steps?.length ?? 0, { running: !guide && playing && !open, resetKey: exerciseId });
 
   const firstFrame = useRef(onFirstFrame);
   firstFrame.current = onFirstFrame;
@@ -100,7 +104,9 @@ export function ExercisePreview({
 
   const card = (
     <View style={[styles.frame, { aspectRatio }, style]} onLayout={onLayout}>
-      {size != null && steps != null && (
+      {size != null && guide ? (
+        <ExerciseGuide key={exerciseId} id={exerciseId} guide={guide} {...size} side={side} active={playing && !open} />
+      ) : size != null && steps != null && (
         <StepArtwork steps={steps} index={index} width={size.width} height={size.height} side={side} />
       )}
       {size != null && step != null && step.image == null && size.width >= 210 && size.height >= 130 && (
@@ -108,7 +114,7 @@ export function ExercisePreview({
           <Text style={styles.cue}>{t(step.cueKey)}</Text>
         </View>
       )}
-      {steps != null && steps.length > 1 && (
+      {!guide && steps != null && steps.length > 1 && (
         <View style={styles.dots} pointerEvents={expandable ? 'none' : 'box-none'}>
           <StepDots count={steps.length} index={index} onSelect={select} style={styles.dotsPill} />
         </View>
@@ -135,7 +141,7 @@ export function ExercisePreview({
         }}>
         {card}
       </Pressable>
-      <StepPhotosModal exerciseId={exerciseId} side={side} visible={open} onClose={() => setViewer(false)} />
+      <StepPhotosModal guided={guided} exerciseId={exerciseId} side={side} visible={open} onClose={() => setViewer(false)} />
     </>
   );
 }

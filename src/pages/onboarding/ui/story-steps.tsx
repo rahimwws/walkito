@@ -18,6 +18,7 @@ import { Button3D } from '@/shared/ui/button-3d';
 import { FluentIcon } from '@/shared/ui/fluent-icon';
 import { OptionCard3D } from '@/shared/ui/option-card-3d';
 import { TimePicker } from '@/shared/ui/time-picker';
+import { ExerciseGuide, guideFor } from '@/shared/ui/exercise-guide';
 import { CLIP_BACKDROP, ExercisePreview, SessionView, posterFor, thumbFor, type PlaylistStep } from '@/widgets/session-player';
 import type { ProgramDay } from '@/entities/program';
 
@@ -57,6 +58,7 @@ export function StoryCard({ card, runner }: { card: (typeof CARDS)[number]; runn
   const t = useT();
   const { width } = useWindowDimensions();
   const poster = posterFor(CARD_POSTER[card]);
+  const guide = guideFor(CARD_POSTER[card]);
   const title =
     card === 'fault'
       ? t(runner ? 'story.fault.titleRunner' : 'story.fault.title')
@@ -67,7 +69,8 @@ export function StoryCard({ card, runner }: { card: (typeof CARDS)[number]; runn
   return (
     <ScrollView style={styles.fill} contentContainerStyle={styles.cardContent} showsVerticalScrollIndicator={false}>
       <Animated.View entering={FadeIn.duration(320).reduceMotion(ReduceMotion.System)} style={[styles.still, { height: imageHeight, backgroundColor: CLIP_BACKDROP }]}>
-        {poster != null && <Image source={poster} style={StyleSheet.absoluteFill} resizeMode="cover" />}
+        {guide ? <ExerciseGuide key={card} id={CARD_POSTER[card]} guide={guide} width={Math.min(width - 48, 360)} height={imageHeight} />
+          : poster != null && <Image source={poster} style={StyleSheet.absoluteFill} resizeMode="cover" />}
       </Animated.View>
       <Text accessibilityRole="header" style={[styles.cardTitle, { color: colors.foreground }]} maxFontSizeMultiplier={1.3}>
         {title}
@@ -266,7 +269,7 @@ export function FirstMoveStep({
           {t(exercise.titleKey)}
         </Text>
         <View style={[styles.clip, clip, { backgroundColor: CLIP_BACKDROP }]}>
-          <ExercisePreview exerciseId={id} style={clip} aspectRatio={shape} playing={focused && !playing} />
+          <ExercisePreview guided exerciseId={id} style={clip} aspectRatio={shape} playing={focused && !playing} />
         </View>
         <View style={[styles.cue, { backgroundColor: colors.card }]}>
           <Text style={[styles.cueText, { color: colors.foreground }]} maxFontSizeMultiplier={1.4}>

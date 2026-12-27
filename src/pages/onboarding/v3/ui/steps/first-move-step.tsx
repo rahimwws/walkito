@@ -193,7 +193,8 @@ function GuidedMove({ answers, next, back, position, busy }: V3StepProps) {
             </View>
           )}
           <View style={{ marginTop: compact ? 16 : ready ? 26 : 32, marginBottom: compact ? 16 : ready ? 23 : 27 }}>
-            <StretchArt width={artWidth} height={artHeight} clock={display} holding={holding} animate={!ready && !reduced && focused} />
+            <StretchArt width={artWidth} height={artHeight} clock={display} holding={holding} animate={!ready && !reduced && focused}
+              ready={ready} playing={!paused} side={side === 'left' || side === 'right' ? side : null} />
           </View>
           {ready ? (
             <View style={{ gap: compact ? 12 : 17 }}>

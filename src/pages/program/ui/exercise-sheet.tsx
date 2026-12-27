@@ -24,6 +24,7 @@ import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { CantDoReasons, StepList, stepsOf } from '@/widgets/session-player';
 import { useIntake } from '@/entities/profile';
+import { guideFor } from '@/shared/ui/exercise-guide';
 import { StepStrip } from '@/shared/ui/step-photos';
 
 const TITLE_SCALE = 2;
@@ -43,6 +44,7 @@ export function ExerciseSheetPage() {
 
   if (id == null || !Object.hasOwn(EXERCISES_BY_ID, id)) return null;
   const exercise = exerciseById(id);
+  const technique = isPilot(id) || !!guideFor(id);
   const meta = planMeta(id);
   const equipment: readonly Equipment[] = meta?.equipment ?? (id === 'towel_scrunch' ? ['towel'] : []);
   const dose = libraryDose(exercise);
@@ -85,11 +87,11 @@ export function ExerciseSheetPage() {
         {facts.length > 0 && <Text style={styles.facts}>{facts}</Text>}
       </View>
 
-      {isPilot(id) ? <TechniquePreview key={id} id={id} width={width} />
+      {technique ? <TechniquePreview key={id} id={id} width={width} side={side} />
         : <StepStrip exerciseId={id} side={side} gutter={SIDE} style={styles.strip} />}
 
       <View style={styles.body}>
-        {!isPilot(id) && <>
+        {!technique && <>
           <Text accessibilityRole="header" style={styles.section}>{t('player.sheet.stepsTitle')}</Text>
           <StepList steps={stepsOf(exercise.cue)} />
         </>}

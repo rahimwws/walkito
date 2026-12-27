@@ -8,9 +8,11 @@ import Svg, { Circle } from 'react-native-svg';
 
 import { SoftArt } from '@/features/onboarding-offer';
 import { fonts } from '@/shared/config';
+import type { ExerciseSide } from '@/shared/lib/exercise-side';
 import { useT } from '@/shared/lib/i18n';
+import { ExerciseGuide, guideFor } from '@/shared/ui/exercise-guide';
 
-import { PHASES, TOTAL_MS, ringAt, type MovePhase } from '../../model/hold-sequence';
+import { HOLD_MS, PHASES, REST_MS, TOTAL_MS, ringAt, type MovePhase } from '../../model/hold-sequence';
 import { RELEASE_MS, stretchProgress, type stretchFrame } from './first-move';
 
 export const mint = '#85E6DD';
@@ -20,13 +22,21 @@ const circumference = 2 * Math.PI * 42;
 type Clock = Pick<SharedValue<number>, 'value'>;
 type Frame = ReturnType<typeof stretchFrame>;
 
-export function StretchArt({ width, height, clock, holding, animate }: {
+export function StretchArt({ width, height, clock, holding, animate, ready, playing, side }: {
   width: number;
   height: number;
   clock: Clock;
   holding: boolean;
   animate: boolean;
+  ready: boolean;
+  playing: boolean;
+  side: ExerciseSide;
 }) {
+  const guide = guideFor('fascia_stretch');
+  const playhead = useDerivedValue(() => {
+    if (clock.value < TOTAL_MS) return clock.value;
+    return withTiming(TOTAL_MS + REST_MS - 1, { duration: REST_MS, easing: Easing.linear });
+  });
   const progress = useDerivedValue(() => {
     if (!animate) return holding ? 1 : 0;
     if (clock.value >= TOTAL_MS) return withTiming(0, { duration: RELEASE_MS, easing: Easing.inOut(Easing.sin) });
@@ -34,7 +44,11 @@ export function StretchArt({ width, height, clock, holding, animate }: {
   });
   return (
     <View pointerEvents="none" style={[s.art, { width, height }]}>
-      <SoftArt name="stretch" width={width} height={height} fit="cover" progress={progress} trace={holding} />
+      {guide ? <ExerciseGuide id="fascia_stretch" guide={guide} side={side} width={width} height={height} fit="cover"
+        playing={ready || playing} clock={ready ? undefined : {
+          progress: playhead, seconds: 0.001, pace: { hold: HOLD_MS / 1000, period: (HOLD_MS + REST_MS) / 1000, skipOpening: true },
+        }} />
+        : <SoftArt name="stretch" width={width} height={height} fit="cover" progress={progress} trace={holding} />}
     </View>
   );
 }

@@ -37,7 +37,7 @@ export function StepImage({ step, width, height, side, style }: StepImageProps) 
 export function ExerciseThumbnail({ exerciseId, width }: { exerciseId: string; width: number }) {
   const step = stepsFor(exerciseId)?.find((pose) => pose.image != null);
   const height = Math.round(width * 0.75);
-  const frame = thumbnailFrame(width, height, width <= SMALL_THUMBNAIL ? thumbnailFocus(exerciseId) : null);
+  const frame = thumbnailFrame(width, height, width <= SMALL_THUMBNAIL ? thumbnailFocus(exerciseId, step?.sha256) : null);
   return (
     <View
       accessibilityElementsHidden
