@@ -5,8 +5,8 @@ export const guides: Readonly<Record<string, Guide>> = {
     video: require('@assets/exercise-guides/ankle_rocks.mp4'),
     first: require('@assets/exercise-guides/ankle_rocks-start.webp'),
     poster: require('@assets/exercise-guides/ankle_rocks.webp'),
-    edge: 'left',
-    timing: {"fps":30,"frames":96,"background":"#F8F3ED","side":"right","opening":null,"loop":[0,95],"top":[43,52],"after":"back","stay":false,"steps":[0,6,43]},
+    edge: 'right',
+    timing: {"fps":30,"frames":75,"background":"#F8F3ED","side":"right","opening":null,"loop":[0,74],"top":[45,45],"after":"cycle","stay":false,"steps":[0,5,45]},
   },
   balance_pillow: {
     video: require('@assets/exercise-guides/balance_pillow.mp4'),
@@ -209,7 +209,7 @@ export const guides: Readonly<Record<string, Guide>> = {
     first: require('@assets/exercise-guides/toe_spread-start.webp'),
     poster: require('@assets/exercise-guides/toe_spread.webp'),
     edge: 'neither',
-    timing: {"fps":30,"frames":150,"background":"#F8F3ED","side":"right","opening":null,"loop":[0,149],"top":[45,104],"after":"back","stay":true,"steps":[0,10,45]},
+    timing: {"fps":30,"frames":192,"background":"#F8F3ED","side":"right","opening":null,"loop":[0,191],"top":[86,145],"after":"back","stay":true,"steps":[0,32,50]},
   },
   towel_scrunch: {
     video: require('@assets/exercise-guides/towel_scrunch.mp4'),

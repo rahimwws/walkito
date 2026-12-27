@@ -1,2 +1,2 @@
 export { ExerciseGuide, guideFor, useGuideMotion } from './exercise-guide';
-export type { Guide } from './timing';
+export { guideFrame, stepAt, type Guide } from './timing';

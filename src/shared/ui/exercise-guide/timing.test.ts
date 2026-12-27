@@ -12,6 +12,7 @@ test('counted moves advance once per drawn rep, including both landings or start
   for (const [id, sets, reps, sides, perLoop] of [
     ['heel_raise_step', 3, 8, 2, 1],
     ['big_toe_press', 2, 10, 1, 1],
+    ['ankle_rocks', 2, 10, 2, 1],
     ['split_squat', 2, 8, 2, 1],
     ['side_hop_hold', 2, 6, 1, 2],
     ['star_reach', 1, 2, 2, 1],
@@ -37,6 +38,19 @@ test('counted moves advance once per drawn rep, including both landings or start
     }
   }
   expect(selectedDose('march_heel_raise')).toEqual({ sets: 1, holdSec: 60, perSide: false });
+});
+
+test('toe spread reaches both outer toes before holding, without lifting them during the hold', () => {
+  const source = readFileSync(join(import.meta.dir, 'sources.ts'), 'utf8');
+  const timing: Timing = JSON.parse(source.match(/toe_spread: \{[^}]+timing: (\{.+\}),/)![1]);
+  const pace = { tempo: { up: 86 / 30, hold: 5, down: 46 / 30 } };
+  expect(timing.steps).toEqual([0, 32, 50]);
+  expect(timing.top).toEqual([86, 145]);
+  for (let frame = 0; frame < 282; frame++) {
+    const expected = frame < 86 ? frame : frame < 236 ? 86 : frame - 90;
+    expect(guideFrame(timing, frame / 30, pace)).toBe(expected);
+  }
+  expect(guideFrame(timing, 9.4, pace)).toBe(0);
 });
 
 const stretch: Timing = {
