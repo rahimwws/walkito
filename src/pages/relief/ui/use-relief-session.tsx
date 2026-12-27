@@ -112,8 +112,10 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
     });
   };
 
-  const finished = ({ finished: completed } = { finished: true }) => {
-    if (completed && morningReminder && protocol?.id === 'first_steps') track('first_step_session_completed');
+  const completed = () => {
+    if (morningReminder && protocol?.id === 'first_steps') track('first_step_session_completed');
+  };
+  const finished = () => {
     setDayOne(null);
     setRoutine(null);
     if (mode !== 'home') router.dismissTo('/');
@@ -121,8 +123,8 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
 
   const player = (
     <>
-      <DayOneSession run={dayOne} onClose={finished} />
-      {routine != null && <RoutinePlayer routine={routine} onClose={() => setRoutine(null)} onFinished={finished} />}
+      <DayOneSession run={dayOne} onCompleted={completed} onClose={finished} />
+      {routine != null && <RoutinePlayer routine={routine} onCompleted={completed} onClose={() => setRoutine(null)} onFinished={finished} />}
     </>
   );
   return { session, zones, how, target, meta, direction, choices, choice, choose, start, urgent, locked, firstDone, finished, player, scheduled, title: homeTitle };

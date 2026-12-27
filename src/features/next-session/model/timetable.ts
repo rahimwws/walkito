@@ -42,6 +42,11 @@ export function leadMinutes(moment: string): number {
   }
 }
 
+export function initialMinutes(moment: Moment, now: Date) {
+  const minutes = now.getHours() * 60 + now.getMinutes();
+  return moment === 'first_steps' && (minutes < 4 * 60 || minutes >= 11 * 60) ? 7 * 60 : minutes;
+}
+
 export function occurrences(schedule: Timetable, now: number, days: number) {
   const slots: { start: number; fire: number }[] = [];
   const today = new Date(now);
@@ -73,7 +78,7 @@ export function completedOn(records: readonly (RecordSummary & { date: string; r
 }
 
 export function askAfter(records: readonly RecordSummary[], last: number | undefined): 1 | 3 | null {
-  const count = records.filter(finished).length + 1;
+  const count = records.filter(finished).length;
   if (count === 1 && last == null) return 1;
   return count === 3 && last === 1 ? 3 : null;
 }

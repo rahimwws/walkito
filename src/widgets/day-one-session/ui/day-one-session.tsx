@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Modal, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { todayKey } from '@/entities/program';
 import { markDayOneOpen } from '@/entities/session';
 import { finishDayOne, leaveDayOneEarly, type DayOneRun } from '@/features/first-session';
 import { noteRoutineFinished } from '@/features/next-session';
@@ -14,6 +15,7 @@ import { SessionView, type SessionLeft } from '@/widgets/session-player';
 export type DayOneSessionProps = {
   /** The run to play, or null while it is not playing. */
   run: DayOneRun | null;
+  onCompleted?: () => void;
   /** Closed, finished or not: the host drops the run. `finished` is whether it was filed as Day 1. */
   onClose: (result: { finished: boolean }) => void;
 };
@@ -32,22 +34,17 @@ export type DayOneSessionProps = {
  * The page colour is on the sheet itself, not on the player, so the sheet
  * keeps it while it slides away with the player already gone.
  */
-export function DayOneSession({ run, onClose }: DayOneSessionProps) {
+export function DayOneSession({ run, onClose, onCompleted }: DayOneSessionProps) {
   const scheme = useColorScheme();
   const t = useT();
   const visible = run != null;
   useLayoutEffect(() => (visible ? markDayOneOpen() : undefined), [visible]);
-  /** The last move ran out. A sheet swiped away over the closing sheet after
-   * that still files the session: the two minutes were done. */
-  const completed = useRef(false);
-  /** The moves passed over with Skip, filed as skipped rather than done. */
-  const skipped = useRef<readonly string[]>([]);
+  const completed = useRef<{ filed: boolean; full: boolean } | null>(null);
   const dismissed = useRef(false);
   const openedAt = useRef(Date.now());
   useEffect(() => {
-    completed.current = false;
+    completed.current = null;
     dismissed.current = false;
-    skipped.current = [];
     openedAt.current = Date.now();
   }, [run]);
   const closed = (finished: boolean, via: SessionLeft['via'] | 'swipe' | 'finish', move: number) => {
@@ -61,10 +58,8 @@ export function DayOneSession({ run, onClose }: DayOneSessionProps) {
   const finish = () => {
     if (run == null || dismissed.current || !completed.current) return;
     dismissed.current = true;
-    const finished = finishDayOne(run, skipped.current);
-    if (!finished) leaveDayOneEarly();
-    closed(finished && skipped.current.length === 0, 'finish', run.steps.length);
-    onClose({ finished });
+    closed(completed.current.full, 'finish', run.steps.length);
+    onClose({ finished: completed.current.filed });
   };
   const dismiss = (left?: SessionLeft) => {
     if (run == null || dismissed.current) return;
@@ -91,10 +86,16 @@ export function DayOneSession({ run, onClose }: DayOneSessionProps) {
             dayOne
             feedback
             onBack={dismiss}
-            onComplete={(outcome) => {
-              completed.current = !outcome.early;
-              skipped.current = outcome.skipped;
-              if (!outcome.early && !outcome.skipped.length && run.date) noteRoutineFinished(run.routineId, run.date);
+            onComplete={({ early, skipped }) => {
+              if (early || dismissed.current || completed.current) return;
+              const date = run.date ?? todayKey(openedAt.current);
+              const filed = finishDayOne({ ...run, date }, skipped);
+              const full = filed && skipped.length === 0;
+              completed.current = { filed, full };
+              if (full) {
+                noteRoutineFinished(run.routineId, date);
+                onCompleted?.();
+              }
             }}
             onFinish={finish}
           />

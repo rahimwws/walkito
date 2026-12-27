@@ -487,7 +487,7 @@ export type AnalyticsEvents = {
 
   // ── Program ──────────────────────────────────────────────────────────────
   session_started: SessionProps;
-  session_completed: SessionProps;
+  session_completed: SessionProps & { source?: 'library' };
   retest_completed: { day: number; block: number };
   /** "Test tomorrow" on the test day's intro: the test moved a day. The plan
    * day it was due on, never the check-in score that prompted it. */

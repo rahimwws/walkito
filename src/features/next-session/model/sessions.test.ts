@@ -23,7 +23,7 @@ mock.module('./access', () => ({
   }),
 }));
 const { sessionWindow, sessionTarget, noteRoutineFinished, finishedMoment, scheduledSession } = await import('./sessions');
-const { saveTimetable } = await import('./store');
+const { nextAsk, noteAsk, saveTimetable } = await import('./store');
 const first = { moment: 'first_steps', days: [1], minutes: 420 } as const;
 const run = { moment: 'pre_run' as const, days: [1, 3], minutes: 420 };
 
@@ -36,6 +36,35 @@ afterEach(() => {
   side = null;
   kv.remove('notifications/next-session');
   kv.remove('notifications/next-ask');
+  kv.remove('notifications/next-ask-pending');
+});
+
+test('an interrupted first or third question survives the next finish, but a real answer consumes it', () => {
+  const key = 'plan/sessions';
+  const previous = kv.getString(key);
+  const record = { source: 'library', exercises: [{ status: 'done' }] };
+  const finish = (n: number) => {
+    kv.set(key, JSON.stringify(Array(n).fill(record)));
+    noteRoutineFinished('pre_run', date);
+    return nextAsk();
+  };
+  try {
+    expect(finish(1)).toBe(1);
+    expect(kv.getNumber('notifications/next-ask')).toBeUndefined();
+    expect(finish(2)).toBe(1);
+    noteAsk(1);
+    expect(nextAsk()).toBeNull();
+    expect(finish(3)).toBe(3);
+    saveTimetable(run);
+    expect(nextAsk()).toBeNull();
+    saveTimetable(null);
+    expect(finish(4)).toBe(3);
+    noteAsk(3);
+    expect(finish(5)).toBeNull();
+  } finally {
+    if (previous == null) kv.remove(key);
+    else kv.set(key, previous);
+  }
 });
 
 test('a spot reminder follows the current selection and stands down on the last rep or removal', () => {

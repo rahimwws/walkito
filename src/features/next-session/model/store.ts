@@ -7,14 +7,23 @@ import { askAfter, readTimetable, type Timetable } from './timetable';
 
 const KEY = 'notifications/next-session';
 const ASK = 'notifications/next-ask';
+const PENDING = 'notifications/next-ask-pending';
 const listeners = new Set<() => void>();
 
-export function nextAsk() {
-  return askAfter(sessions(), kv.getNumber(ASK));
+export function prepareNextAsk() {
+  const due = askAfter(sessions(), kv.getNumber(ASK));
+  if (due) kv.set(PENDING, due);
+}
+
+export function nextAsk(): 1 | 3 | null {
+  const due = kv.getNumber(PENDING);
+  if (timetable() || (due !== 1 && due !== 3)) return null;
+  return due;
 }
 
 export function noteAsk(count: 1 | 3) {
   kv.set(ASK, count);
+  kv.remove(PENDING);
 }
 
 export function timetable() {
@@ -24,7 +33,6 @@ export function timetable() {
 export function saveTimetable(value: Timetable | null) {
   if (value == null) kv.remove(KEY);
   else kv.set(KEY, JSON.stringify(value));
-  kv.set(ASK, 3);
   for (const listener of listeners) listener();
 }
 

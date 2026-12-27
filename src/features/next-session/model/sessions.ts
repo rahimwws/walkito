@@ -7,7 +7,7 @@ import { getLanguage, translatorFor } from '@/shared/lib/i18n';
 import { sessionLimits } from '../limits';
 import { reminderAccess } from './access';
 import { resolveMoment } from './resolve';
-import { timetable } from './store';
+import { prepareNextAsk, timetable } from './store';
 import { completedOn, isMoment, occurrences, type Moment } from './timetable';
 
 export function stopped() {
@@ -26,7 +26,8 @@ let justFinished: { date: string; id: string } | null = null;
 
 export function noteRoutineFinished(id: string | undefined, date: string) {
   justFinished = id ? { date, id } : null;
-  if (id && timetable()) void refresh();
+  if (!timetable()) prepareNextAsk();
+  else if (id) void refresh();
 }
 
 export function finishedMoment() {

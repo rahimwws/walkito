@@ -25,7 +25,7 @@ import { useReminderAccess } from '../model/access';
 import { momentLabel } from '../model/resolve';
 import { finishedMoment, scheduledSession, stopped } from '../model/sessions';
 import { noteAsk, saveTimetable, timetable } from '../model/store';
-import { leadMinutes, momentTiles, type Moment } from '../model/timetable';
+import { initialMinutes, leadMinutes, momentTiles, type Moment } from '../model/timetable';
 import { situationIcon } from './situations';
 
 const DAYS = [1, 2, 3, 4, 5, 6, 0];
@@ -61,7 +61,6 @@ export function NextQuestion({ after, onDone }: Props) {
   useEffect(() => {
     if (shown.current) return;
     shown.current = true;
-    if (after !== 'settings') noteAsk(after);
     track('next_session_seen', { after });
     if (after === 1) void notificationsAskable().then(askable => {
       if (askable) track('notif_ask_day1_shown');
@@ -75,6 +74,7 @@ export function NextQuestion({ after, onDone }: Props) {
     else router.push('/offer');
   };
   const decline = () => {
+    if (after !== 'settings') noteAsk(after);
     track('next_session_declined', { after });
     onDone();
   };
@@ -109,6 +109,7 @@ export function NextQuestion({ after, onDone }: Props) {
       {settings && saved && (
         <Pressable accessibilityRole="button" style={s.link} onPress={() => {
           saveTimetable(null);
+          noteAsk(3);
           void refresh();
           onDone();
         }}>
@@ -188,6 +189,7 @@ function Schedule({ moment, title, seconds, after, onDone, plans, busy, setBusy 
       if (after === 1 && askable) track('notif_ask_day1_answered', { granted: allowed });
       if (!allowed && !askable) return setBlocked(true);
       if (!allowed) {
+        if (after !== 'settings') noteAsk(after);
         track('next_session_declined', { after });
         return onDone();
       }
@@ -202,6 +204,7 @@ function Schedule({ moment, title, seconds, after, onDone, plans, busy, setBusy 
         setFailed(true);
         return;
       }
+      noteAsk(after === 'settings' ? 3 : after);
       if (!live.current) return;
       track('next_session_answered', { after, moment });
       onDone();
@@ -249,8 +252,7 @@ function Schedule({ moment, title, seconds, after, onDone, plans, busy, setBusy 
         {minutes == null ? (
           <Pressable accessibilityRole="button" style={s.clock} onPress={() => {
             edited.current = true;
-            const now = new Date();
-            setMinutes(now.getHours() * 60 + now.getMinutes());
+            setMinutes(initialMinutes(moment, new Date()));
           }}>
             <Text style={s.linkText}>{t('tomorrowCare.choose')}</Text>
           </Pressable>

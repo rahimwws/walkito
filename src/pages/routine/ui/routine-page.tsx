@@ -122,8 +122,10 @@ function Routine({ protocol, from }: { protocol: Protocol; from?: string }) {
             stop();
             if (from === 'home') leave();
           }}
-          onFinished={() => {
+          onCompleted={() => {
             if (firstSteps) track('first_step_session_completed');
+          }}
+          onFinished={() => {
             stop();
             leave();
           }}
