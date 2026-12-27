@@ -1,9 +1,13 @@
 import { expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { mirroredFor } from '@/shared/lib/exercise-side';
 
 import { guideFrame, stepAt, type Timing } from './timing';
 
 const stretch: Timing = {
-  fps: 30, background: '#F8F3ED', frames: 293, opening: [0, 106], loop: [107, 292],
+  fps: 30, background: '#F8F3ED', side: 'left', frames: 293, opening: [0, 106], loop: [107, 292],
   top: [165, 224], stay: true, after: 'back', steps: [0, 66, 107],
 };
 
@@ -45,4 +49,31 @@ test('a tempo controls lift, hold and lowering, and a rolling move does not stop
   expect([0, 1.5, 3, 5, 6.5, 8].map(pose)).toEqual([0, 30, 60, 90, 120, 0]);
   expect(guideFrame(move, 4, { hold: 30 })).toBe(120);
   expect(guideFrame(move, 1, { period: 2 })).toBe(75);
+});
+
+test('every drawn guide has a complete loop, three poses and its own working side', () => {
+  const source = readFileSync(join(import.meta.dir, 'sources.ts'), 'utf8');
+  const entries = [...source.matchAll(/^  (\w+): \{[^}]+timing: (\{.+\}),$/gm)];
+  const catalogue = readFileSync(join(import.meta.dir, '../../config/exercise-photos.ts'), 'utf8');
+  const ids = [...catalogue.matchAll(/^  (\w+): \[$/gm)].map(match => match[1]);
+  expect(ids).toHaveLength(31);
+  expect(entries.map(match => match[1]).sort()).toEqual(ids.sort());
+  for (const [, id, json] of entries) {
+    const timing: Timing = JSON.parse(json);
+    const { side, steps, loop, fps, frames, top } = timing;
+    expect(source).toContain(`@assets/exercise-guides/${id}.mp4`);
+    expect(steps).toHaveLength(3);
+    expect(steps.map(frame => stepAt(timing, frame!))).toEqual([0, 1, 2]);
+    expect(mirroredFor('left', side)).toBe(side === 'right');
+    expect(mirroredFor('right', side)).toBe(side === 'left');
+    expect(guideFrame(timing, frames / fps)).toBe(loop[0]);
+    expect(guideFrame(timing, (frames - 1) / fps)).toBe(loop[1]);
+    if (timing.stay) {
+      for (const hold of [5, 10, 20, 30]) {
+        expect(guideFrame(timing, top[0] / fps, { hold })).toBe(top[0]);
+        expect(guideFrame(timing, top[0] / fps + hold - 1 / fps, { hold })).toBeWithin(top[0] - 4, top[0] + 1);
+        expect(guideFrame(timing, top[0] / fps + hold, { hold })).toBe(top[1] + 1);
+      }
+    }
+  }
 });

@@ -1,12 +1,13 @@
 import source from './exercise-motion.json';
 
 type SideRole = 'support' | 'leg' | 'foot';
-type Entry = { thumbnail: number[]; sideRole: string };
+type Entry = { thumbnail: number[]; sideRole: string; steps: { sha256: string }[] };
 
 const entries: Record<string, Entry> = source.exercises;
 
-export function thumbnailFocus(exerciseId: string) {
+export function thumbnailFocus(exerciseId: string, sha256?: string) {
   if (!Object.hasOwn(entries, exerciseId)) return null;
+  if (sha256 && entries[exerciseId].steps[0].sha256 !== sha256) return null;
   const [x, y, zoom] = entries[exerciseId].thumbnail;
   return { x, y, zoom };
 }

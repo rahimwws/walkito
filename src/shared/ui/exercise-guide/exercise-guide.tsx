@@ -6,7 +6,6 @@ import { AccessibilityInfo, AppState, Image, Platform, StyleSheet, View } from '
 import { useFrameCallback, useReducedMotion, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
-import { stepsFor } from '@/shared/config';
 import { mirroredFor, type ExerciseSide } from '@/shared/lib/exercise-side';
 
 import { guideLayout, type GuideFit } from './framing';
@@ -75,15 +74,14 @@ function useDecoder(active: boolean) {
 }
 
 export function ExerciseGuide(props: Props) {
-  const { id, guide, width, height = Math.round(width * 0.75), fit = 'contain', side, active = true, onStep } = props;
+  const { guide, width, height = Math.round(width * 0.75), fit = 'contain', side, active = true, onStep } = props;
   const focused = useIsFocused();
   const reduced = useGuideMotion();
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
   const elapsed = useSharedValue(0);
   const frame = useSharedValue<SkImage | null>(null);
   const owned = useDecoder(active && focused && foreground && !reduced);
-  const drawn = stepsFor(id)?.findLast(step => step.drawnSide === 'left' || step.drawnSide === 'right');
-  const flip = drawn && mirroredFor(side, drawn.drawnSide);
+  const flip = mirroredFor(side, guide.timing.side);
   const { left, width: pictureWidth, mode, scaleX } = guideLayout(width, height, fit, guide.edge, flip);
   useEffect(() => {
     const sub = AppState.addEventListener('change', state => setForeground(state === 'active'));

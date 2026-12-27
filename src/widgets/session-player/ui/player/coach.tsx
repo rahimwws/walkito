@@ -169,7 +169,7 @@ export function Coach({ run, active, hideArt, reduced, width, available, floor, 
   const id = exercise?.id;
   const pilot = id != null && isPilot(id);
   const seconds = current?.seconds ?? 0;
-  const tempo = work?.tempo ?? current?.cadence?.tempo;
+  const tempo = work?.tempo ?? current?.cadence?.tempo ?? exercise?.tempo;
   const start = reading?.segment.start ?? (side?.last ? sideSwitchAt(seconds, tempo) : 0);
   const hold = work ? work.holdSec ?? undefined : exercise?.defaultHoldSec;
   const priorSegment = reading && current?.timeline?.[reading.index - 1];

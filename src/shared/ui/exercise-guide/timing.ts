@@ -6,6 +6,7 @@ export type Timing = {
   fps: number;
   frames: number;
   background: string;
+  side: 'left' | 'right' | 'both' | 'none';
   opening: Span | null;
   loop: Span;
   top: Span;
