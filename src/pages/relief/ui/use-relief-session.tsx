@@ -86,7 +86,7 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
     if (urgent || dayOne || routine) return;
     if (locked) {
       if (browsingLapsed()) clearBrowsingLapsed();
-      else if (looking) askForPlans('routine');
+      else if (looking) askForPlans('routine', { routine: how, title: t(`relief.how.${how}`) });
       else router.push('/offer');
       return;
     }

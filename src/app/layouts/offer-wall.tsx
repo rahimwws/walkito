@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useIsFocused } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Modal, StyleSheet } from 'react-native';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { plansAskedFrom } from '@/entities/purchase';
+import { plansAsked } from '@/entities/purchase';
 import { PaywallWall } from '@/pages/offer';
 import { palette } from '@/shared/config';
 import { useColorScheme } from '@/shared/lib/theme';
@@ -30,43 +31,29 @@ const PRESENT_AFTER_MS = 360;
  * rendering this and Home is theirs. A modal rather than a route, so Home
  * stays mounted under it and is there the moment the purchase lands.
  */
-export function OfferWall({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+export function OfferWall({ onClose }: { onClose: () => void }) {
+  return useIsFocused() ? <PlansModal onClose={onClose} /> : null;
+}
+
+function PlansModal({ onClose }: { onClose: () => void }) {
   const scheme = useColorScheme();
-  const [mounted, setMounted] = useState(visible);
+  const [mounted, setMounted] = useState(() => !plansAsked());
   const progress = useSharedValue(0);
-  /** Up from the first frame: a launch onto the wall, not the tour's end. */
-  const atLaunch = useRef(visible);
 
   useEffect(() => {
-    if (!visible) {
-      atLaunch.current = false;
-      setMounted(false);
-      progress.value = 0;
-      return undefined;
+    if (!mounted) {
+      const timer = setTimeout(() => setMounted(true), PRESENT_AFTER_MS);
+      return () => clearTimeout(timer);
     }
-    let frame = 0;
-    const present = () => {
-      setMounted(true);
-      frame = requestAnimationFrame(() => {
-        progress.value = withTiming(1, {
-          duration: IN_MS,
-          easing: Easing.out(Easing.cubic),
-          reduceMotion: ReduceMotion.System,
-        });
+    const frame = requestAnimationFrame(() => {
+      progress.value = withTiming(1, {
+        duration: IN_MS,
+        easing: Easing.out(Easing.cubic),
+        reduceMotion: ReduceMotion.System,
       });
-    };
-    const wait = atLaunch.current ? 0 : PRESENT_AFTER_MS;
-    atLaunch.current = false;
-    if (wait === 0) {
-      present();
-      return () => cancelAnimationFrame(frame);
-    }
-    const timer = setTimeout(present, wait);
-    return () => {
-      clearTimeout(timer);
-      cancelAnimationFrame(frame);
-    };
-  }, [visible, progress]);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [mounted, progress]);
 
   const fade = useAnimatedStyle(() => ({ opacity: progress.value }));
 
@@ -75,7 +62,7 @@ export function OfferWall({ visible, onClose }: { visible: boolean; onClose: () 
   return (
     <Modal transparent animationType="none" visible statusBarTranslucent onRequestClose={onClose}>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: palette[scheme].background }, fade]}>
-        <PaywallWall onClose={onClose} afterDayOne={plansAskedFrom() === 'after_day1'} />
+        <PaywallWall onClose={onClose} />
       </Animated.View>
     </Modal>
   );

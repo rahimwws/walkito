@@ -89,7 +89,7 @@ export {
   closePlans,
   lookingAround,
   plansAsked,
-  plansAskedFrom,
+  plansRequest,
   useLookingAround,
   usePlansAsked,
   type PlansAskedFrom,

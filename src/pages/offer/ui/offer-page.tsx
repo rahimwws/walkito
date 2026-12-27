@@ -8,7 +8,6 @@ import {
   cancelWinback,
   notificationsAllowed,
   planReminderMinutes,
-  scheduleNextDayPush,
   scheduleWinback,
   trialReminderAt,
   wakeLabel,
@@ -31,7 +30,7 @@ import {
   useTrialOnFirstPaywall,
   type PaywallPeriod,
   markWelcomeOwed,
-  plansAskedFrom,
+  plansRequest,
 } from '@/entities/purchase';
 import { firstSession, firstSessionAgain, firstSessionOfferedAgain, useFirstSessionAgain } from '@/entities/session';
 import { dayOneDone } from '@/features/first-session';
@@ -131,19 +130,20 @@ function HoldDark() {
  * down again; there is no other way past. Whatever was offered before is what
  * is offered here.
  */
-export function PaywallWall({ onClose, afterDayOne = false }: { onClose: () => void; afterDayOne?: boolean }) {
-  return <Paywall wall onClose={onClose} afterDayOne={afterDayOne} />;
+export function PaywallWall({ onClose }: { onClose: () => void }) {
+  return <Paywall wall onClose={onClose} />;
 }
 
 
-function Paywall({ wall = false, onClose, afterDayOne = false, onboarding = false }: {
-  wall?: boolean; onClose?: () => void; afterDayOne?: boolean; onboarding?: boolean;
+function Paywall({ wall = false, onClose, onboarding = false }: {
+  wall?: boolean; onClose?: () => void; onboarding?: boolean;
 }) {
   const router = useRouter();
   const t = useT();
   const reminder = useRenewalAlert();
-  const [firstLight] = useState(onboarding);
-  const review = useResultReview(firstLight);
+  const [firstLightOnboarding] = useState(onboarding);
+  const firstLight = firstLightOnboarding || wall;
+  const review = useResultReview(firstLightOnboarding);
   const [reviewing, setReviewing] = useState(false);
   const [details, setDetails] = useState(firstLight);
   const [alternative, setAlternative] = useState<FirstYearOffer | null>(null);
@@ -185,13 +185,13 @@ function Paywall({ wall = false, onClose, afterDayOne = false, onboarding = fals
     ? appleLineup(boosted)
     : lineupFor(paywallVariant(), { comeback: boosted, trialAudience }));
   const offeringId = OFFERINGS[lineup.offering];
-  const plansFor = (stock: Shelves) => firstLight
+  const plansFor = (stock: Shelves) => firstLightOnboarding
     ? checkoutPlans(stock, lineup, Platform.OS === 'ios' ? PRODUCTS : undefined)
     : plansOf(stock, lineup);
   /** Where this view opened, for analytics: settled as it opens. */
-  const [placement] = useState<PaywallPlacement>(() =>
-    !wall ? 'onboarding' : plansAskedFrom() === 'week' ? 'week' : afterDayOne ? 'after_day1' : 'locked',
-  );
+  const [origin] = useState(() => wall ? plansRequest() : null);
+  const placement: PaywallPlacement = !wall ? 'onboarding'
+    : origin?.from === 'week' || origin?.from === 'after_day1' ? origin.from : 'locked';
 
   /** Which plan is selected: the lineup's, until she picks another. */
   const [tier, setTier] = useState<PaywallPeriod>(lineup.chosen);
@@ -354,13 +354,13 @@ function Paywall({ wall = false, onClose, afterDayOne = false, onboarding = fals
   };
 
   useEffect(() => {
-    if (wall || firstLight || !details || alternative) return;
+    if (firstLight || !details || alternative) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       back();
       return true;
     });
     return () => sub.remove();
-  }, [wall, firstLight, details, back, alternative]);
+  }, [firstLight, details, back, alternative]);
 
   /**
    * The win-back's promise: the comeback annual's first year against the
@@ -522,23 +522,6 @@ function Paywall({ wall = false, onClose, afterDayOne = false, onboarding = fals
     });
     return () => subscription.remove();
   }, [boosted, name, alternative]);
-
-  /**
-   * The morning after: "Day 2 is ready", for somebody who did the first
-   * session and left this screen without buying, at the time of her
-   * reminder (or the hour she wakes).
-   */
-  useEffect(() => {
-    if (!afterSession || wall) return undefined;
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state !== 'background' || converted.current || paywallSkipped()) return;
-      const next = nextDay();
-      if (next == null || next.ahead === 0) return;
-      const minutes = planReminderMinutes(planSettings().reminderMinutes, usualStartMinute(), wakeMinutes(next.at));
-      void scheduleNextDayPush({ at: next.at + minutes * 60_000, day: next.day, name });
-    });
-    return () => subscription.remove();
-  }, [afterSession, name, wall]);
 
   const close = () => {
     if (!wall && router.canGoBack()) router.back();
@@ -760,6 +743,8 @@ function Paywall({ wall = false, onClose, afterDayOne = false, onboarding = fals
       <>
         <Checkout
           key={alternative ? 'discount' : 'checkout'}
+          inModal={wall}
+          sessionTitle={origin?.title}
           now={now}
           rows={rows}
           selected={tier}
@@ -775,7 +760,7 @@ function Paywall({ wall = false, onClose, afterDayOne = false, onboarding = fals
           onBack={review && !alternative ? () => setReviewing(true) : undefined}
           onSkip={skip}
         />
-        <CancelQuestion visible={asking != null} onAnswer={answered} />
+        <CancelQuestion visible={asking != null} onAnswer={answered} inModal={wall} />
       </>
     );
   }
@@ -802,7 +787,7 @@ function Paywall({ wall = false, onClose, afterDayOne = false, onboarding = fals
       // Apple's own offer-code sheet, never a field of ours (Guideline 3.1.1).
       onRedeemCode={onRedeemCode}
       onSkip={skip}>
-      <CancelQuestion visible={asking != null} onAnswer={answered} inModal={wall} />
+      <CancelQuestion visible={asking != null} onAnswer={answered} />
     </PlansStepDawn>
   );
 }

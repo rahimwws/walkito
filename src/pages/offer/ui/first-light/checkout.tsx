@@ -31,12 +31,19 @@ type Props = Pick<PlansStepProps, 'rows' | 'selected' | 'onSelect' | 'busy' | 'n
   onRetry: () => void;
   onSkip: () => void;
   onBack?: () => void;
+  inModal: boolean;
+  sessionTitle?: string;
 };
 
+function CheckoutScreen() {
+  useHoldLight();
+  return <Stack.Screen options={{ statusBarStyle: 'dark' }} />;
+}
+
 export function Checkout({
+  inModal, sessionTitle,
   now, rows, selected, alternative, busy, notice, storeState, onSelect, onBuy, onRetry, onSkip, onBack, onRestore, onRedeemCode,
 }: Props) {
-  useHoldLight();
   const t = useT();
   const language = useLanguage();
   const reduce = useReducedMotion();
@@ -44,6 +51,8 @@ export function Checkout({
   const { width, height, fontScale } = useWindowDimensions();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [other, setOther] = useState(false);
+  const [viewport, setViewport] = useState(0);
+  const [body, setBody] = useState(0);
   const redeem = useRef(false);
   const [late, setLate] = useState(false);
   const intake = useIntake();
@@ -61,12 +70,15 @@ export function Checkout({
   const title = paused ? t('paymentCare.ready') : receipt?.title ?? fallback;
   const highlight = !paused && receipt?.highlight;
   const at = highlight ? title.indexOf(highlight) : -1;
-  const subtitle = paused ? t('paymentCare.pause') : receipt ? t(discount ? 'paymentCare.guided' : 'paymentCare.all')
-    : loading ? null : t('offer3.state.unreachableBody');
+  const subtitle = paused ? t('paymentCare.pause')
+    : !receipt ? loading ? null : t('offer3.state.unreachableBody')
+    : sessionTitle ? t('paymentCare.session', { title: sessionTitle })
+    : t(discount ? 'paymentCare.guided' : 'paymentCare.all');
   const action = busy ? t('offer3.cta.busy') : receipt?.action ?? t(loading ? 'offer3.state.loading' : 'offer3.state.retry');
   const terms = discount && receipt ? t('paymentCare.firstYearTerms', { intro: receipt.due, price: receipt.price }) : receipt?.terms;
   const showPlans = options.length > 1 ? () => setOther(true) : undefined;
-  const inlineFooter = height < 560 || fontScale > 1.3;
+  const inlineFooter = inModal ? height < 740 || fontScale > 1.15 : height < 560 || fontScale > 1.3;
+  const fitHero = inModal && !inlineFooter;
   const gutter = width < 375 ? 16 : 23;
 
   useEffect(() => {
@@ -117,22 +129,26 @@ export function Checkout({
   return (
     <ReplayMask style={[s.page, { paddingTop: top + 1, paddingLeft: left, paddingRight: right }]}>
       <View pointerEvents="none" style={[s.sky, { height: top + 62 }]} />
-      <Stack.Screen options={{ statusBarStyle: 'dark' }} />
+      {!inModal && <CheckoutScreen />}
       <StatusBar style="dark" />
       <View style={s.frame}>
         <View style={[s.nav, { paddingHorizontal: gutter }]}>
-          <View style={s.side}>
-            {onBack && !discount && (
-              <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} disabled={busy}
-                onPress={onBack} style={({ pressed }) => [s.back, dim({ pressed })]}>
-                <HugeiconsIcon icon={ArrowLeft02Icon} size={25} color={c.ink} strokeWidth={1.8} />
-              </Pressable>
-            )}
-          </View>
-          {!discount && (
-            <View accessible accessibilityLabel={t('paymentCare.page')} style={s.dots}>
-              <View style={s.dot} /><View style={s.step} />
-            </View>
+          {!inModal && (
+            <>
+              <View style={s.side}>
+                {onBack && !discount && (
+                  <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} disabled={busy}
+                    onPress={onBack} style={({ pressed }) => [s.back, dim({ pressed })]}>
+                    <HugeiconsIcon icon={ArrowLeft02Icon} size={25} color={c.ink} strokeWidth={1.8} />
+                  </Pressable>
+                )}
+              </View>
+              {!discount && (
+                <View accessible accessibilityLabel={t('paymentCare.page')} style={s.dots}>
+                  <View style={s.dot} /><View style={s.step} />
+                </View>
+              )}
+            </>
           )}
           <View style={s.side}>
             <Pressable accessibilityRole="button" disabled={busy} onPress={onSkip}
@@ -142,9 +158,11 @@ export function Checkout({
           </View>
         </View>
         <ScrollView ref={scroll} style={s.scroll} contentContainerStyle={s.content} contentInsetAdjustmentBehavior="never"
+          onLayout={fitHero ? e => setViewport(e.nativeEvent.layout.height) : undefined}
           showsVerticalScrollIndicator={false}>
-          <CheckoutHero paused={paused} discount={discount} active={!other} />
-          <View style={{ paddingHorizontal: gutter }}>
+          <CheckoutHero paused={paused} discount={discount} active={!other}
+            availableHeight={fitHero && viewport && body ? viewport - body : undefined} />
+          <View style={{ paddingHorizontal: gutter }} onLayout={fitHero ? e => setBody(e.nativeEvent.layout.height) : undefined}>
             <Animated.Text key={title} entering={reduce ? undefined : FadeIn.duration(160)}
               exiting={reduce ? undefined : FadeOut.duration(160)} accessibilityRole="header" accessibilityLabel={title}
               style={[s.title, discount && s.giftTitle]}>

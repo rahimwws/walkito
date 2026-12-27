@@ -147,10 +147,6 @@ export const NOTIFICATIONS_RU = {
   'notifications.offerWaitNamed': '{name}, подождите - скидка {percent}% на первый год',
   'notifications.offerWait': 'Подождите - скидка {percent}% на первый год',
   'notifications.offerWaitBody': 'Годовая подписка ждёт вас по сниженной цене. Нажмите, чтобы посмотреть.',
-  // The morning after the first session, for somebody who left the paywall.
-  'notifications.nextDay': 'День {day} готов',
-  'notifications.nextDayNamed': '{name}, День {day} готов',
-  'notifications.nextDayBody': 'День 1 позади. Следующий займёт несколько минут.',
   // The Day 1 reminder, for somebody who left the paywall. See `en`.
   'notifications.dayOneReady': 'Как сегодня ваши стопы?',
   'notifications.dayOneReadyNamed': '{name}, как сегодня ваши стопы?',

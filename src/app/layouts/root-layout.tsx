@@ -287,7 +287,12 @@ function RootLayoutInner() {
         <IntroRevealProvider value>
           <NavThemeProvider>
             <PaywallRoot>
-              <Stack>
+              <Stack screenLayout={({ children }) => (
+                <>
+                  {children}
+                  {offerWall && <OfferWall onClose={closeWall} />}
+                </>
+              )}>
                 {/* The two halves of the app are mutually exclusive stacks,
                     not a route pushed over another. Finishing the
                     questionnaire flips the guard, expo-router unmounts the
@@ -470,9 +475,6 @@ function RootLayoutInner() {
                   than this whole layout. */}
               <HomeWidgetSync enabled={onboarded} />
               {<AppUpdateHost enabled={onboarded} canOffer={homeIsTheirs} />}
-              {/* The plans over Home, raised by a locked tap while looking
-                  around without buying. */}
-              {<OfferWall visible={offerWall} onClose={closeWall} />}
               {/* Development only: the end-of-session sheet without finishing a
                   session (`?previewDone`, `?previewDone=stopped`). */}
               {__DEV__ && <SessionDonePreview />}

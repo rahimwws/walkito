@@ -55,7 +55,7 @@ export function ExerciseStart({ exercise, dose, children }: {
       if (browsingLapsed()) clearBrowsingLapsed();
       else if (looking) {
         router.back();
-        askForPlans('routine');
+        askForPlans('routine', { exercise: exercise.id, title: exercise.title });
       } else router.push('/offer');
       return;
     }

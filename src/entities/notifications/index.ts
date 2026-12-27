@@ -103,16 +103,13 @@ export {
 export { PREVIEW_KIND, previewNotification, type PreviewOptions } from './model/preview';
 export {
   DAY_ONE_KIND,
-  NEXT_DAY_KIND,
   TRIAL_ENDING_KIND,
   cancelComebackPushes,
   cancelDayOneReminders,
   cancelNextDayPush,
-  nextDayMessage,
   notificationsPossible,
   onDayOneTap,
   scheduleDayOneReminders,
-  scheduleNextDayPush,
   layTrialReminder,
   scheduleTrialReminder,
   takeDayOneTap,

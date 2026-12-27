@@ -39,7 +39,7 @@ export function QuickPage() {
   const openProtocol = (protocol: Protocol) => {
     if (routineLocked(protocol, { entitled, looking })) {
       if (browsingLapsed()) clearBrowsingLapsed();
-      else if (looking) askForPlans('routine');
+      else if (looking) askForPlans('routine', { routine: protocol.id, title: t(protocol.titleKey) });
       else router.push('/offer');
       return;
     }

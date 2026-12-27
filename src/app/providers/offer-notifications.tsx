@@ -3,7 +3,6 @@ import { useEffect, useRef } from 'react';
 
 import { Notifications, WINBACK_KIND, cancelComebackPushes, cancelNextDayPush } from '@/entities/notifications';
 import { unlockBoost } from '@/entities/offer';
-import { useEntitled } from '@/entities/purchase';
 
 /**
  * Whether the launch-time response has already been dealt with.
@@ -88,17 +87,8 @@ export function useOfferNotifications(): void {
     };
   }, [router]);
 
-  // The timed comeback price is gone: whatever an earlier build scheduled
-  // for it is taken back at every launch.
   useEffect(() => {
     void cancelComebackPushes();
+    void cancelNextDayPush();
   }, []);
-
-  // Bought (anywhere: the paywall, the plans over Home, a restore): the
-  // morning after the first session is no longer theirs to hear about, the
-  // plan's own reminders speak now.
-  const entitled = useEntitled();
-  useEffect(() => {
-    if (entitled) void cancelNextDayPush();
-  }, [entitled]);
 }

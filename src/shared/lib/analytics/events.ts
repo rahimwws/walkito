@@ -192,10 +192,7 @@ export type AnalyticsEvents = {
      * something locked, over Home). */
     placement?: PaywallPlacement;
   };
-  /** A step of the first paywall: the screen before it, then the plans.
-   * `story` is which it is: the free week, or how the plan starts. Step 2
-   * (the reminder, or how a day works) is no longer shown since the paywall
-   * became two pages; the plans stay step 3, so the series reads across. */
+  /** Step 1 is the classic introduction; Checkout opens directly on step 2. */
   paywall_step_viewed: { step: 1 | 2 | 3; story: 'trial' | 'plan' };
   /** The plans, once the store had answered. `trial` is whether the annual
    * they showed started with a free trial for this customer, which the
@@ -483,7 +480,11 @@ export type AnalyticsEvents = {
   /** How the first steps feel against the first morning's number, on the
    * progress screen: only which of the five states it showed, never a score. */
   progress_trend_viewed: { state: 'empty' | 'baseline' | 'same' | 'better' | 'worse' };
-  locked_plans_opened: { from: 'session' | 'task' | 'test' | 'routine' | 'relief' | 'player' | 'first_step' | 'after_day1' | 'week' | 'settings' };
+  locked_plans_opened: {
+    from: 'session' | 'task' | 'test' | 'routine' | 'relief' | 'player' | 'first_step' | 'after_day1' | 'week' | 'settings';
+    routine?: string;
+    exercise?: string;
+  };
 
   // ── Program ──────────────────────────────────────────────────────────────
   session_started: SessionProps;
