@@ -41,6 +41,7 @@ export const QUICK_RU = {
   'quick.positionLabel': 'Положение',
 
   'quick.start': 'Начать',
+  'quick.paused': 'Пока отложите это упражнение. Попробуйте занятие сидя.',
   'quick.switch': 'Смените ногу',
   'quick.done.title': 'Готово.',
   'quick.done.body': {

@@ -3,7 +3,8 @@ import { afterAll, beforeEach, describe, expect, mock, test } from 'bun:test';
 import { kv } from '@/shared/lib/storage';
 
 let asked = false;
-mock.module('@/entities/purchase', () => ({ askForPlans: () => {}, useLookingAround: () => false }));
+const finishFreeStart = mock(() => true);
+mock.module('@/entities/purchase', () => ({ askForPlans: () => {}, useLookingAround: () => false, finishFreeStart }));
 mock.module('@/entities/session', () => ({
   dropDayOneAsk: () => {
     asked = false;
@@ -13,8 +14,8 @@ mock.module('@/entities/session', () => ({
   },
 }));
 
-const { logFor, writeLog, programState, recordSession, sessions, setProgramState, startProgram, todayKey } = await import('@/entities/program');
-const { answerLockedPlanTap, dayOneDone, dayOneRun, dayOneWentWell, finishDayOne, planSessionsLocked } = await import('./day-one');
+const { doseFor, logFor, playlistOf, writeLog, programState, recordSession, sessions, setProgramState, startProgram, todayKey } = await import('@/entities/program');
+const { answerLockedPlanTap, dayOneDone, dayOneRun, dayOneWentWell, finishDayOne, planSessionsLocked, startFirstSession } = await import('./day-one');
 
 const KEYS = ['plan/settings', 'plan/weeks', 'plan/sessions', 'plan/goals', 'plan/prefs', 'plan/outcome', 'plan/step-down', 'plan/test-not-before'];
 const saved = { state: programState(), kv: new Map(KEYS.map((key) => [key, kv.getString(key)])) };
@@ -38,6 +39,18 @@ afterAll(() => {
 });
 
 describe('finishDayOne files only what was done', () => {
+  test('a chosen dose is the free first session, with its own time, tempo and progress record', () => {
+    const steps = playlistOf([{ id: 'heel_raise_plain', dose: doseFor('heel_raise_plain') }]);
+    const run = startFirstSession(steps, Math.round(steps[0].seconds / 60), true);
+    expect(finishFreeStart).toHaveBeenCalledTimes(1);
+    expect(run.steps).toEqual(steps);
+    expect(run.day.minutes).toBe(5);
+    expect(finishDayOne(run, [steps[0].exerciseId])).toBe(false);
+    expect(dayOneDone()).toBe(false);
+    expect(finishDayOne(run)).toBe(true);
+    expect(dayOneDone()).toBe(true);
+    expect(sessions()[0]).toMatchObject({ minutes: 5, exercises: [{ id: 'heel_raise_plain', status: 'done' }] });
+  });
   test('both moves done: one plan session, on record', () => {
     const run = dayOneRun();
     expect(finishDayOne(run, [])).toBe(true);

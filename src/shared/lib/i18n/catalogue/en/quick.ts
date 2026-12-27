@@ -52,6 +52,7 @@ export const QUICK_EN = {
   'quick.positionLabel': 'Position',
 
   'quick.start': 'Start',
+  'quick.paused': 'This exercise is on pause. Try a seated session instead.',
   'quick.switch': 'Switch legs',
   'quick.done.title': 'Done.',
   'quick.done.body': {

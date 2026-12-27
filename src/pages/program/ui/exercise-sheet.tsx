@@ -27,6 +27,8 @@ import { useIntake } from '@/entities/profile';
 import { guideFor } from '@/shared/ui/exercise-guide';
 import { StepStrip } from '@/shared/ui/step-photos';
 
+import { ExerciseStart } from './exercise-start';
+
 const TITLE_SCALE = 2;
 
 const SIDE = 24;
@@ -62,90 +64,92 @@ export function ExerciseSheetPage() {
   };
 
   return (
-    <ScrollView
-      style={styles.root}
-      contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 20) + 16 }}
-      showsVerticalScrollIndicator={false}>
-      <View style={styles.bar}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('common.close')}
-          hitSlop={4}
-          onPress={() => {
-            void Haptics.selectionAsync();
-            router.back();
-          }}
-          style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
-          <HugeiconsIcon icon={Cancel01Icon} size={24} color={colors.text} strokeWidth={2} />
-        </Pressable>
-      </View>
-
-      <View style={styles.top}>
-        <Text maxFontSizeMultiplier={TITLE_SCALE} accessibilityRole="header" style={styles.title}>
-          {exercise.title}
-        </Text>
-        {facts.length > 0 && <Text style={styles.facts}>{facts}</Text>}
-      </View>
-
-      {technique ? <TechniquePreview key={id} id={id} width={width} side={side} />
-        : <StepStrip exerciseId={id} side={side} gutter={SIDE} style={styles.strip} />}
-
-      <View style={styles.body}>
-        {!technique && <>
-          <Text accessibilityRole="header" style={styles.section}>{t('player.sheet.stepsTitle')}</Text>
-          <StepList steps={stepsOf(exercise.cue)} />
-        </>}
-
-        {exercise.rationale.length > 0 && (
-          <>
-            <View style={styles.rule} />
-            <Text accessibilityRole="header" style={styles.section}>
-              {t('quick.whyTitle')}
-            </Text>
-            <Text style={styles.why}>{exercise.rationale}</Text>
-          </>
-        )}
-
-        <View style={styles.rule} />
-        {saved ? (
-          <View style={styles.ask} accessibilityLiveRegion="polite">
-            <Text style={styles.saved}>{t('player.sheet.saved')}</Text>
-            {alternative != null && (
-              <Text style={styles.why}>{t('quick.alternative', { move: exerciseById(alternative).title })}</Text>
-            )}
-          </View>
-        ) : asking ? (
-          <View style={styles.ask}>
-            <Text accessibilityRole="header" style={styles.section}>
-              {t('player.sheet.cantDoTitle')}
-            </Text>
-            <CantDoReasons equipment={equipment} onPick={pick} />
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setAsking(false)}
-              style={({ pressed }) => [styles.text, pressed && styles.pressed]}>
-              <Text style={styles.textQuiet}>{t('common.cancel')}</Text>
-            </Pressable>
-          </View>
-        ) : (
+    <View style={[styles.root, { paddingBottom: Math.max(insets.bottom, 20) }]}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 16 }}
+        showsVerticalScrollIndicator={false}>
+        <View style={styles.bar}>
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel={t('common.close')}
+            hitSlop={4}
             onPress={() => {
               void Haptics.selectionAsync();
-              setAsking(true);
+              router.back();
             }}
-            style={({ pressed }) => [styles.cantDo, pressed && styles.pressed]}>
-            <Text style={styles.textLabel}>{t(meta == null ? 'player.cantDo.button' : 'quick.findSwap')}</Text>
-            <HugeiconsIcon icon={ArrowRight01Icon} size={20} color={colors.accent} strokeWidth={2} />
+            style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
+            <HugeiconsIcon icon={Cancel01Icon} size={24} color={colors.text} strokeWidth={2} />
           </Pressable>
-        )}
-      </View>
-    </ScrollView>
+        </View>
+
+        <View style={styles.top}>
+          <Text maxFontSizeMultiplier={TITLE_SCALE} accessibilityRole="header" style={styles.title}>
+            {exercise.title}
+          </Text>
+          {facts.length > 0 && <Text style={styles.facts}>{facts}</Text>}
+        </View>
+
+        {technique ? <TechniquePreview key={id} id={id} width={width} side={side} />
+          : <StepStrip exerciseId={id} side={side} gutter={SIDE} style={styles.strip} />}
+
+        <View style={styles.body}>
+          {!technique && <>
+            <Text accessibilityRole="header" style={styles.section}>{t('player.sheet.stepsTitle')}</Text>
+            <StepList steps={stepsOf(exercise.cue)} />
+          </>}
+
+          {exercise.rationale.length > 0 && (
+            <>
+              <View style={styles.rule} />
+              <Text accessibilityRole="header" style={styles.section}>
+                {t('quick.whyTitle')}
+              </Text>
+              <Text style={styles.why}>{exercise.rationale}</Text>
+            </>
+          )}
+
+          <View style={styles.rule} />
+          {saved ? (
+            <View style={styles.ask} accessibilityLiveRegion="polite">
+              <Text style={styles.saved}>{t('player.sheet.saved')}</Text>
+              {alternative != null && (
+                <Text style={styles.why}>{t('quick.alternative', { move: exerciseById(alternative).title })}</Text>
+              )}
+            </View>
+          ) : asking ? (
+            <View style={styles.ask}>
+              <Text accessibilityRole="header" style={styles.section}>
+                {t('player.sheet.cantDoTitle')}
+              </Text>
+              <CantDoReasons equipment={equipment} onPick={pick} />
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setAsking(false)}
+                style={({ pressed }) => [styles.text, pressed && styles.pressed]}>
+                <Text style={styles.textQuiet}>{t('common.cancel')}</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                void Haptics.selectionAsync();
+                setAsking(true);
+              }}
+              style={({ pressed }) => [styles.cantDo, pressed && styles.pressed]}>
+              <Text style={styles.textLabel}>{t(meta == null ? 'player.cantDo.button' : 'quick.findSwap')}</Text>
+              <HugeiconsIcon icon={ArrowRight01Icon} size={20} color={colors.accent} strokeWidth={2} />
+            </Pressable>
+          )}
+        </View>
+      </ScrollView>
+      {dose && <ExerciseStart key={id} exercise={exercise} dose={dose} />}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { backgroundColor: colors.bg },
+  root: { flex: 1, backgroundColor: colors.bg },
   bar: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: SIDE - 10, paddingTop: 14 },
   top: { paddingHorizontal: SIDE },
   strip: { flexGrow: 0, marginTop: 16 },

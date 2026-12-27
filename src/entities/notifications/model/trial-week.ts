@@ -59,6 +59,7 @@ export type TrialDayFacts = {
   moveName: string | null;
   /** A move on that day she has not done yet, by name. */
   newMove: string | null;
+  newMoveId?: string;
   /** Days from this one to the first Foot Check (0 on the day itself), or
    * null when none is planned. */
   checkInDays: number | null;

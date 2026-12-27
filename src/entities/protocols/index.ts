@@ -6,6 +6,7 @@ export {
   PROTOCOLS_ADVANCE_PROGRAM,
   PROTOCOLS_BY_ID,
   protocolById,
+  protocolForSide,
   protocolSeconds,
   routineLocked,
   type Protocol,

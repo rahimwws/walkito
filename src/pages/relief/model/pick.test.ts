@@ -21,6 +21,12 @@ describe('reliefFor', () => {
     });
   });
 
+  test('the morning reminder opens the promised routine even for a calf, unless safety overrides it', () => {
+    const reminder = { ...base, zones: ['calf'] as const, how: 'first_steps' as const, morningReminder: true };
+    expect(reliefFor(reminder)).toEqual({ kind: 'protocol', id: 'first_steps' });
+    expect(reliefFor({ ...reminder, gentle: true })).toEqual({ kind: 'protocol', id: 'flare' });
+  });
+
   test('a gentle day turns every chip into the flare session', () => {
     for (const how of RELIEF_HOWS) expect(reliefFor({ ...base, how, gentle: true })).toEqual({ kind: 'protocol', id: 'flare' });
   });

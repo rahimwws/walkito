@@ -507,6 +507,8 @@ export type AnalyticsEvents = {
   library_routine_completed: { routine: string };
   /** A session started from the relief flow. No spot, protocol or answer. */
   relief_started: { free_once: boolean };
+  exercise_started: { exercise: string };
+  exercise_completed: { exercise: string };
   /** "How does your foot feel now?" was answered. The answer is health data
    * and stays on the phone. */
   relief_rated: Record<string, never>;

@@ -121,6 +121,7 @@ export {
 } from './model/offer-pushes';
 export { DAY_ONE_REMINDERS, dayOneMessage } from './model/day-one';
 export { notificationOpenOf, notificationTimeMs, type NotificationOpen } from './model/tapped';
+export { reminderTarget, type ReminderTarget } from './model/relief-reminders';
 export { offerPushesAllowed, setOfferPushes, useOfferPushes, withholdOfferPushes } from './model/offer-prefs';
 export { reminderEnabled, useReminderEnabled, type Reminder } from './model/reminder-prefs';
 export { trialReminderAt, TRIAL_REMINDER_DAYS } from './model/renewal-alert';

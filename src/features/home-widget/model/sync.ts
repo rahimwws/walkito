@@ -141,14 +141,8 @@ function nextMidnight(now: number): number {
 export async function refreshWidget(now: number = Date.now()): Promise<void> {
   const module = widgetModule();
   if (module == null || module.widgetsDirectory == null) return;
-  const url = Linking.createURL('/');
-  // Home reads `checkin` and does the rest: records "no pain" and says so, or
-  // opens the check-in sheet for the scale and the leg map.
-  const links = {
-    fine: Linking.createURL('/', { queryParams: { checkin: 'fine' } }),
-    hurts: Linking.createURL('/', { queryParams: { checkin: 'hurts' } }),
-    checkin: Linking.createURL('/', { queryParams: { checkin: 'open' } }),
-  };
+  const links = widgetLinks();
+  const url = links.checkin;
   // Once, with the real clock. Forecasts only read it; see `forecastGoal`.
   const plan = weekPlan(now).days;
 
@@ -253,14 +247,18 @@ export function resetWidget(): Promise<void> {
  * what was saved, and the app refreshes it on every foreground.
  */
 async function refreshAndroidWidget(now: number = Date.now()): Promise<void> {
-  const links = {
-    fine: Linking.createURL('/', { queryParams: { checkin: 'fine' } }),
-    hurts: Linking.createURL('/', { queryParams: { checkin: 'hurts' } }),
-    checkin: Linking.createURL('/', { queryParams: { checkin: 'open' } }),
-  };
-  const props = compact(buildWidgetProps(now, Linking.createURL('/'), links, weekPlan(now).days));
+  const links = widgetLinks();
+  const props = compact(buildWidgetProps(now, links.checkin, links, weekPlan(now).days));
   const fingerprint = JSON.stringify(props);
   if (kv.getString(WRITTEN_KEY) === fingerprint) return;
   await pushAndroidWidget(props, translatorFor(getLanguage())('widget.tapToCheckIn'));
   kv.set(WRITTEN_KEY, fingerprint);
+}
+
+function widgetLinks() {
+  return {
+    fine: Linking.createURL('/', { queryParams: { checkin: 'fine' } }),
+    hurts: Linking.createURL('/', { queryParams: { checkin: 'hurts' } }),
+    checkin: Linking.createURL('/', { queryParams: { checkin: 'open' } }),
+  };
 }

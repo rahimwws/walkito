@@ -39,6 +39,7 @@ export const QUICK_DE = {
   'quick.positionLabel': 'Position',
 
   'quick.start': 'Starten',
+  'quick.paused': 'Lass diese Übung vorerst aus. Probiere eine Einheit im Sitzen.',
   'quick.switch': 'Bein wechseln',
   'quick.done.title': 'Fertig.',
   'quick.done.body': {

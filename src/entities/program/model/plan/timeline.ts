@@ -170,7 +170,7 @@ function repAt(segment: Extract<Segment, { kind: 'work' }>, into: number): RepRe
     if (inRep < segment.holdSec) return { rep, reps, phase: 'hold', secondsLeft: left(index * per + segment.holdSec) };
     return { rep, reps, phase: 'relax', secondsLeft: left((index + 1) * per) };
   }
-  const index = Math.min(reps - 1, Math.floor(into / segment.repSec));
+  const index = Math.min(reps - 1, Math.floor(into / segment.repSec + 1e-8));
   return { rep: index + 1, reps, phase: 'rep', secondsLeft: left(segment.seconds) };
 }
 

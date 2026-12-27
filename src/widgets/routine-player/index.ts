@@ -1,1 +1,1 @@
-export { RoutinePlayer, type PlayableRoutine } from './ui/routine-player';
+export { RoutinePlayer, timedPlaylist, type PlayableRoutine } from './ui/routine-player';

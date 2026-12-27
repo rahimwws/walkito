@@ -32,6 +32,7 @@ import {
   plannedTest,
   planSessionDone,
   planSettings,
+  playlistOf,
   programState,
   dayNumberFor,
   planWeekOf,
@@ -81,7 +82,7 @@ import {
   upcomingTitle,
   weekPath,
 } from '../model/plan-view';
-import { asProgramDay, playlistOf } from '../model/week-view';
+import { asProgramDay } from '../model/week-view';
 import { HelpsCard } from './helps-card';
 import { PlanPath } from './plan-path';
 import { SessionDetail, detailMoves, type SessionDetailProps } from './session-detail';

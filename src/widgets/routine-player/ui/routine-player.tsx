@@ -3,6 +3,7 @@ import { Modal, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { PROGRAM, TODAY_INDEX, recordSession, todayKey } from '@/entities/program';
+import type { ProtocolStep } from '@/entities/protocols';
 import { colors } from '@/shared/config';
 import { SessionView, type PlaylistStep } from '@/widgets/session-player';
 
@@ -13,12 +14,18 @@ export type PlayableRoutine = {
   readonly title: string;
   readonly cue?: string;
   readonly minutes: number;
-  readonly steps: readonly { readonly exerciseId: string; readonly seconds: number; readonly switchAtHalf?: boolean }[];
+  readonly steps: readonly PlaylistStep[];
   readonly free: boolean;
   readonly everyone?: boolean;
   /** Ask how the foot feels at the end. */
   readonly feedback?: boolean;
 };
+
+export function timedPlaylist(steps: readonly ProtocolStep[]) {
+  return steps.map(({ exerciseId, seconds, switchAtHalf, fixedSide }) => ({
+    exerciseId, seconds, perSide: switchAtHalf === true, fixedSide,
+  }));
+}
 
 type Props = {
   routine: PlayableRoutine;
@@ -39,16 +46,6 @@ export function RoutinePlayer({ routine, onClose, onFinished }: Props) {
     [routine.minutes],
   );
 
-  const playlist: readonly PlaylistStep[] = useMemo(
-    () =>
-      routine.steps.map((step) => ({
-        exerciseId: step.exerciseId,
-        seconds: step.seconds,
-        perSide: step.switchAtHalf === true,
-      })),
-    [routine],
-  );
-
   return (
     <Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
       {/* The modal is its own root view, outside the navigator, so nothing
@@ -56,7 +53,7 @@ export function RoutinePlayer({ routine, onClose, onFinished }: Props) {
       <GestureHandlerRootView style={[styles.player, { backgroundColor: colors.bg }]}>
         <SessionView
           day={day}
-          playlist={playlist}
+          playlist={routine.steps}
           library
           feedback={routine.feedback}
           cue={routine.cue}

@@ -1,5 +1,6 @@
 import type { AccentName } from '@/shared/config';
 import { hasPhotos } from '@/shared/config/photos';
+import { dosePerSide } from '@/shared/lib/exercise-side';
 import type { Key } from '@/shared/lib/i18n';
 
 /**
@@ -40,11 +41,11 @@ export type ProtocolStep = {
    * different length in the plan.
    */
   readonly switchAtHalf?: boolean;
+  readonly fixedSide?: 'left' | 'right';
 };
 
 export type Protocol = {
   readonly id: ProtocolId;
-  /** What the card claims. Not derived from the steps — see `morning`. */
   readonly minutes: number;
   readonly position: ProtocolPosition;
   /** An existing accent, matched to the day type that means the same thing. */
@@ -104,10 +105,9 @@ export const PROTOCOLS_ADVANCE_PROGRAM = false;
 const FLARE_FORBIDS = { loadsFascia: true, standing: true } as const;
 export const FLARE_RULES = FLARE_FORBIDS;
 
-const WRITTEN: readonly Protocol[] = [
+const WRITTEN: readonly Omit<Protocol, 'minutes'>[] = [
   {
     id: 'flare',
-    minutes: 3,
     position: 'seated',
     // The same red the leg map marks a painful zone with. It means the same
     // thing here, which is the only reason to reuse it.
@@ -116,14 +116,13 @@ const WRITTEN: readonly Protocol[] = [
     cueKey: 'quick.flare.cue',
     free: true,
     steps: [
-      { exerciseId: 'foot_roll', seconds: 60 },
-      { exerciseId: 'fascia_stretch', seconds: 60 },
-      { exerciseId: 'big_toe_lift', seconds: 60 },
+      timedStep('foot_roll', 60),
+      timedStep('fascia_stretch', 60),
+      timedStep('big_toe_lift', 60),
     ],
   },
   {
     id: 'pre_run',
-    minutes: 2,
     position: 'standing',
     // Strength violet: this is activation, not stretching.
     accent: 'violet',
@@ -131,14 +130,13 @@ const WRITTEN: readonly Protocol[] = [
     cueKey: 'quick.preRun.cue',
     free: false,
     steps: [
-      { exerciseId: 'ankle_rocks', seconds: 45 },
-      { exerciseId: 'short_foot_double', seconds: 30 },
-      { exerciseId: 'single_leg_hold', seconds: 45, switchAtHalf: true },
+      timedStep('ankle_rocks', 45),
+      timedStep('short_foot_double', 30),
+      timedStep('single_leg_hold', 45),
     ],
   },
   {
     id: 'post_run',
-    minutes: 3,
     position: 'standing',
     // Mobility teal: three held stretches and nothing else.
     accent: 'teal',
@@ -146,14 +144,13 @@ const WRITTEN: readonly Protocol[] = [
     cueKey: 'quick.postRun.cue',
     free: false,
     steps: [
-      { exerciseId: 'calf_stretch_straight', seconds: 60 },
-      { exerciseId: 'calf_stretch_bent', seconds: 60 },
-      { exerciseId: 'fascia_stretch', seconds: 60 },
+      timedStep('calf_stretch_straight', 60),
+      timedStep('calf_stretch_bent', 60),
+      timedStep('fascia_stretch', 60),
     ],
   },
   {
     id: 'at_work',
-    minutes: 2,
     position: 'standing',
     // Balance blue: standing control, done without anyone noticing.
     accent: 'blue',
@@ -161,20 +158,13 @@ const WRITTEN: readonly Protocol[] = [
     cueKey: 'quick.atWork.cue',
     free: false,
     steps: [
-      { exerciseId: 'ankle_rocks', seconds: 45 },
-      { exerciseId: 'single_leg_hold', seconds: 45, switchAtHalf: true },
-      { exerciseId: 'short_foot_double', seconds: 30 },
+      timedStep('ankle_rocks', 45),
+      timedStep('single_leg_hold', 45),
+      timedStep('short_foot_double', 30),
     ],
   },
   {
     id: 'morning',
-    // The version that works is ten ten-second holds per foot, the dose the
-    // stretch is studied at and the one `exercises.morningStretch.copy` and the
-    // cue say. It ran as one minute per foot, which is six holds' worth, while
-    // the copy said ten. A hundred seconds a foot, with the cue counting the
-    // holds, is the studied dose; the card says three, 3:20 rounded as every
-    // card is.
-    minutes: 3,
     position: 'in_bed',
     // Retest amber: sunrise, and this is the single highest-value instruction
     // in the whole programme.
@@ -188,7 +178,7 @@ const WRITTEN: readonly Protocol[] = [
     // first session promise the free morning, and this is the same morning
     // in the Library, under the same name.
     everyone: true,
-    steps: [{ exerciseId: 'fascia_stretch', seconds: 200, switchAtHalf: true }],
+    steps: [timedStep('fascia_stretch', 2 * 10 * (2 + 10 + 2))],
   },
 ];
 
@@ -204,9 +194,8 @@ const WRITTEN: readonly Protocol[] = [
  * everybody, bought or not: the first session promises this morning, and the
  * plan's sessions are what a subscription adds.
  */
-const FIRST_STEPS_WRITTEN: Protocol = {
+const FIRST_STEPS_WRITTEN: Omit<Protocol, 'minutes'> = {
   id: 'first_steps',
-  minutes: 2,
   position: 'in_bed',
   accent: 'amber',
   titleKey: 'story.firstSteps.title',
@@ -214,16 +203,17 @@ const FIRST_STEPS_WRITTEN: Protocol = {
   free: true,
   everyone: true,
   steps: [
-    { exerciseId: 'fascia_stretch', seconds: 40 },
-    { exerciseId: 'big_toe_lift', seconds: 40 },
-    { exerciseId: 'short_foot_seated', seconds: 40 },
+    timedStep('fascia_stretch', 40),
+    timedStep('big_toe_lift', 40),
+    timedStep('short_foot_seated', 40),
   ],
 };
 
 /** A protocol as it is offered: only the moves that have step photographs, so a
  * routine never names a move that would show nothing. */
-function withPhotos(protocol: Protocol): Protocol {
-  return { ...protocol, steps: protocol.steps.filter((step) => hasPhotos(step.exerciseId)) };
+function withPhotos(protocol: Omit<Protocol, 'minutes'>): Protocol {
+  const steps = protocol.steps.filter((step) => hasPhotos(step.exerciseId));
+  return { ...protocol, steps, minutes: Math.round(protocolSeconds({ steps }) / 60) };
 }
 
 /** The moves a routine is written with and cannot show, for the test that
@@ -244,8 +234,21 @@ export function protocolById(id: ProtocolId): Protocol {
   return PROTOCOLS_BY_ID[id];
 }
 
-/** How long a protocol actually runs, from its steps. Distinct from `minutes`,
- * which is what the card claims — see `morning`. */
-export function protocolSeconds(protocol: Protocol): number {
+export function timedStep(exerciseId: string, seconds: number): ProtocolStep {
+  const switchAtHalf = dosePerSide(exerciseId);
+  const minimum = exerciseId === 'single_leg_hold' ? 35 : exerciseId === 'calf_stretch_straight' ? 36 : 0;
+  return { exerciseId, seconds: Math.max(seconds, minimum * (switchAtHalf ? 2 : 1)), switchAtHalf };
+}
+
+export function protocolForSide(protocol: Protocol, side?: 'left' | 'right' | 'both' | null): Protocol {
+  if (side !== 'left' && side !== 'right') return protocol;
+  if (protocol.id !== 'flare' && protocol.id !== 'first_steps' && protocol.id !== 'morning') return protocol;
+  const steps = protocol.steps.map(step => step.switchAtHalf
+    ? { exerciseId: step.exerciseId, fixedSide: side, seconds: protocol.id === 'morning' ? step.seconds / 2 : step.seconds }
+    : step);
+  return { ...protocol, steps, minutes: Math.round(protocolSeconds({ steps }) / 60) };
+}
+
+export function protocolSeconds(protocol: Pick<Protocol, 'steps'>): number {
   return protocol.steps.reduce((total, step) => total + step.seconds, 0);
 }

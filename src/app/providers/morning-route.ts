@@ -1,14 +1,21 @@
-type Tap = { key: string; morning: boolean; deliveredAt: number };
+import type { ReminderTarget } from '@/entities/notifications';
+import type { WidgetIntent } from './widget-intent';
 
-export function morningRoute(lastTap: string | undefined) {
+type Tap = { key: string | null; morning: boolean; deliveredAt: number; target?: ReminderTarget | WidgetIntent | null };
+
+export function morningRoute(lastTap: string | undefined, fallback: 'session' | 'home' = 'session') {
+  const seen = new Set([lastTap]);
   let pending: Tap | null = null;
   let appOpen = true;
   let openedByFallback = false;
 
   return {
-    receive(tap: Tap) {
-      if (tap.key === lastTap || tap.key === pending?.key) return;
-      pending = tap;
+    receive(tap: Tap, running = false) {
+      if (tap.key != null) {
+        if (seen.has(tap.key)) return;
+        seen.add(tap.key);
+      }
+      pending = running ? { ...tap, morning: false, target: null } : tap;
     },
     background() {
       appOpen = true;
@@ -17,20 +24,20 @@ export function morningRoute(lastTap: string | undefined) {
     wantsMorning() {
       return pending?.morning === true;
     },
-    take(active: boolean, reachable: boolean, due: boolean) {
+    take(active: boolean, reachable: boolean, due: boolean, running = false) {
       if (!active) return null;
       if (pending != null) {
-        if (pending.morning && !reachable) return null;
+        const opens = pending.morning || pending.target != null;
+        if (opens && !reachable && !running) return null;
         const tap = pending;
-        lastTap = tap.key;
         pending = null;
         appOpen = false;
-        return { tap, open: tap.morning && !openedByFallback };
+        return { tap, open: opens && !running && !(tap.morning && openedByFallback) };
       }
       if (!reachable || !appOpen || !due) return null;
       appOpen = false;
-      openedByFallback = true;
-      return { tap: null, open: true };
+      openedByFallback = fallback === 'session';
+      return { tap: null, open: !running };
     },
   };
 }

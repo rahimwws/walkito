@@ -134,6 +134,7 @@ type MovePlan = {
    * twice as long as prescribed or splitting it by eye.
    */
   perSide: boolean;
+  fixedSide?: Side;
   /** Heel raises at the top of the calf chain: load with a backpack. */
   addWeight?: boolean;
   /**
@@ -262,6 +263,7 @@ export type PlaylistStep = {
   exerciseId: string;
   seconds: number;
   perSide?: boolean;
+  fixedSide?: Side;
   /**
    * Counted reps at a tempo, for the weekly plan's doses. A protocol leaves it
    * out — held time, not counted reps.
@@ -375,6 +377,7 @@ export function useSessionRun({
   moves: override,
   playlist,
   library = false,
+  dayOne = false,
   cue,
   onComplete,
   resumeKey,
@@ -449,6 +452,7 @@ export function useSessionRun({
         // inventing a dose; the weekly plan's heel raises do bring theirs.
         cadence: step.cadence ?? null,
         perSide: step.perSide === true,
+        fixedSide: step.fixedSide,
         addWeight: step.addWeight === true,
       };
       })
@@ -465,7 +469,7 @@ export function useSessionRun({
   const resumeId =
     resumeKey ??
     (playlist != null
-      ? playlistResumeId(playlist.map((step) => step.exerciseId))
+      ? playlistResumeId(playlist.map((step) => step.dose ? `${step.exerciseId}:${step.seconds}` : step.exerciseId))
       : override != null
         ? `moves:${day.day}:${override.join('|')}`
         : `day:${day.day}`);
@@ -652,6 +656,8 @@ export function useSessionRun({
    * second. With a video decoding underneath it, that was a large part of why
    * the phone warmed up during a session. The arithmetic is the same.
    */
+  const fastReps = current?.timeline?.some(segment => segment.kind === 'work' && segment.repSec < 1) === true;
+  const tickMs = fastReps ? 50 : TICK_MS;
   useEffect(() => {
     if (!running) {
       // Invalidated on the way down. A deadline that sat still through a pause
@@ -674,9 +680,9 @@ export function useSessionRun({
       );
     };
     read();
-    const id = setInterval(read, TICK_MS);
+    const id = setInterval(read, tickMs);
     return () => clearInterval(id);
-  }, [running, deadline, moveMs, progress, canPlay]);
+  }, [running, deadline, moveMs, progress, canPlay, tickMs]);
 
   /**
    * Whole seconds only. The playhead moves every frame; the readout must not,
@@ -688,7 +694,10 @@ export function useSessionRun({
    * the move — and the length of it — changes underneath.
    */
   useAnimatedReaction(
-    () => Math.floor(Math.min(Math.max(progress.value, 0), 1) * (moveMs.value / 1000)),
+    () => {
+      const seconds = Math.min(Math.max(progress.value, 0), 1) * (moveMs.value / 1000);
+      return fastReps ? Math.floor(seconds * 10 + 1e-8) / 10 : Math.floor(seconds);
+    },
     (seconds, previous) => {
       if (seconds !== previous) runOnJS(setElapsed)(seconds);
     },
@@ -745,7 +754,8 @@ export function useSessionRun({
    * gates Continue. */
   const moveLeft = Math.max(0, moveSeconds - elapsed);
   const role = sideRole(current?.exercise?.id ?? '');
-  const sideText = side == null ? null : t(`player.side.${role}.${side.side}`);
+  const namedSide = current?.fixedSide ?? side?.side;
+  const sideText = namedSide == null ? null : t(`player.side.${role}.${namedSide}`);
 
   /**
    * The handover, announced.
@@ -1080,7 +1090,8 @@ export function useSessionRun({
       // already out of the picture, and the rest of the plan follows.
       markCantDo(id, reason);
       track('exercise_cant_do', { exercise: id, reason });
-      const replacement = swapFor(id);
+      const pickedDose = (dayOne || library) && current.timeline != null;
+      const replacement = pickedDose ? null : swapFor(id);
       if (replacement == null) {
         // The slot's planned id, which is what the record names (a move swapped
         // in earlier stands under it).
@@ -1096,7 +1107,7 @@ export function useSessionRun({
       countIn();
       setPlaying(true);
     },
-    [current, step, t, passOver, resumeAfterQuestion, stopForRest, progress, deadline, countIn, setPlaying],
+    [current, dayOne, library, step, t, passOver, resumeAfterQuestion, stopForRest, progress, deadline, countIn, setPlaying],
   );
 
   const closeRule = useCallback(() => {
@@ -1496,7 +1507,7 @@ export function useSessionRun({
     setPlaying(true);
   }, [countIn, setPlaying]);
 
-  const sideNow = finished ? null : (pillSide ?? side?.side ?? null);
+  const sideNow = finished ? null : (pillSide ?? namedSide ?? null);
   const artworkSide = reading != null
     ? sideNow
     : sideNow ?? (preferredSide === 'left' || preferredSide === 'right' ? preferredSide : null);
@@ -1625,7 +1636,8 @@ export function useSessionRun({
     progress,
     moveMs,
     steps,
-    elapsed,
+    elapsed: Math.floor(elapsed),
+    tickMs,
     phase,
     completedPlan,
     nextMove,

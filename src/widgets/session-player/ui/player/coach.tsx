@@ -33,7 +33,7 @@ import { coachStepIndex, sidePrompt } from '../../model/coach';
 import { COUNT_IN_FROM } from '../../model/count-in';
 import { playCountInCue } from '../../model/count-in-sound';
 import { sideSwitchAt } from '../../model/tempo';
-import { TICK_MS, type useSessionRun } from '../../model/use-session-run';
+import type { useSessionRun } from '../../model/use-session-run';
 import { useLeadIn } from './use-lead-in';
 
 type Props = {
@@ -216,7 +216,7 @@ export function Coach({ run, active, hideArt, reduced, width, available, floor, 
               {guide ? (
                 <ExerciseGuide key={`${step}:${exercise.id}`} id={exercise.id} guide={guide} side={frame.side}
                   width={artWidth} active={active && !overview} playing={running && (!breakSegment || releasing)}
-                  clock={{ progress, seconds, start, tickMs: TICK_MS, pace: { hold, tempo, period, releasing } }} />
+                  clock={{ progress, seconds, start, tickMs: run.tickMs, pace: { hold, tempo, period, releasing } }} />
               ) : timedRaise
                 ? <PilotArt id="heel_raise_plain" steps={steps} target={frame.side} width={artWidth} progress={fraction} phase={raisePhase}>{art}</PilotArt>
                 : art}

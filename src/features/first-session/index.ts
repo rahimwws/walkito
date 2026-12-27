@@ -15,6 +15,7 @@ export {
   finishDayOne,
   leaveDayOneEarly,
   planSessionsLocked,
+  startFirstSession,
   usePlanSessionsLocked,
   type DayOneRun,
   type DayOneStep,

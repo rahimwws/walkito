@@ -1,9 +1,10 @@
 import { expect, test } from 'bun:test';
 
 import { EXERCISE_LIST, exerciseById } from './exercises';
-import { libraryDose } from './library-dose';
+import { libraryDose, playlistOf } from './library-dose';
 import { planMeta } from './plan/catalogue-meta';
 import { doseFor } from './plan/dose';
+import { doseTimeline, timelineAt, timelineSeconds } from './plan/timeline';
 
 test('the library uses the plan’s own reference dose for plan moves', () => {
   for (const exercise of EXERCISE_LIST) {
@@ -16,4 +17,43 @@ test('library-only moves keep their catalogue defaults, not generic per-foot rep
   expect(libraryDose(exerciseById('towel_scrunch'))).toMatchObject({ sets: 3, reps: 8, holdSec: 5, perSide: true });
   expect(libraryDose(exerciseById('tibialis_raise'))?.perSide).toBe(false);
   expect(libraryDose(exerciseById('barefoot_home'))).toBeNull();
+});
+
+test('all 29 timed library exercises keep their own dose, sides and full duration in one playlist', () => {
+  const moves = EXERCISE_LIST.flatMap(exercise => {
+    const dose = libraryDose(exercise);
+    return dose ? [{ id: exercise.id, dose }] : [];
+  });
+  const steps = playlistOf(moves);
+  expect(steps).toHaveLength(29);
+  for (const [index, step] of steps.entries()) {
+    expect(step.exerciseId).toBe(moves[index].id);
+    expect(step.dose).toEqual(moves[index].dose);
+    expect(step.perSide).toBe(exerciseById(step.exerciseId).perSide);
+    const timeline = doseTimeline(step.dose);
+    expect(step.seconds).toBe(timelineSeconds(timeline));
+    const work = timeline.filter(segment => segment.kind === 'work');
+    expect(work).toHaveLength(step.dose.sets * (step.perSide ? 2 : 1));
+    for (const [i, set] of work.entries()) {
+      expect(set.side).toBe(step.perSide ? i % 2 === 0 ? 'right' : 'left' : null);
+      expect(timelineAt(timeline, set.start + set.seconds - 0.01)?.rep?.rep).toBe(step.dose.reps ?? null);
+    }
+  }
+  const raise = steps.find(step => step.exerciseId === 'heel_raise_plain')!;
+  expect(raise.cadence).toEqual({ reps: 8, sets: 2, tempo: { up: 3, hold: 2, down: 3 } });
+  expect(raise.seconds).toBe(281);
+  expect(doseTimeline(raise.dose).map(part => part.kind)).toEqual(['work', 'switch', 'work', 'rest', 'work', 'switch', 'work']);
+  for (const id of ['big_toe_lift', 'calf_stretch_bent', 'eyes_closed_stand']) expect(doseFor(id).perSide).toBe(false);
+  expect(doseFor('foot_roll').perSide).toBe(true);
+});
+
+test('pogo counts advance every 400 ms on both sides of a real rest', () => {
+  const segments = doseTimeline(libraryDose(exerciseById('pogo_hops'))!);
+  expect(segments.map(({ kind, seconds }) => [kind, seconds])).toEqual([['work', 4], ['rest', 15], ['work', 4]]);
+  for (const start of [0, 19]) {
+    for (let n = 0; n < 10; n++) {
+      expect(timelineAt(segments, start + n * 0.4)?.rep?.rep).toBe(n + 1);
+      expect(timelineAt(segments, start + n * 0.4 + 0.399)?.rep?.rep).toBe(n + 1);
+    }
+  }
 });

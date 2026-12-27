@@ -146,7 +146,7 @@ export const guides: Readonly<Record<string, Guide>> = {
     first: require('@assets/exercise-guides/pogo_hops-start.webp'),
     poster: require('@assets/exercise-guides/pogo_hops.webp'),
     edge: 'neither',
-    timing: {"fps":30,"frames":81,"background":"#F8F3ED","side":"both","opening":[0,14],"loop":[15,80],"top":[21,21],"after":"cycle","stay":false,"steps":[0,8,18]},
+    timing: {"fps":30,"frames":81,"background":"#F8F3ED","side":"both","opening":[0,14],"loop":[15,80],"repsPerLoop":6,"top":[21,21],"after":"cycle","stay":false,"steps":[0,8,18]},
   },
   retest_calf_raise: {
     video: require('@assets/exercise-guides/retest_calf_raise.mp4'),
