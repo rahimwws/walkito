@@ -238,6 +238,7 @@ export function Coach({ run, active, hideArt, reduced, width, available, floor, 
             <View style={s.prompt}>
               <Text style={s.message}>{t(counting ? 'player.countIn.getReady' : 'restCare.paused')}</Text>
               {sideLine && <Text style={s.promptSide}>{sideLine}</Text>}
+              {current?.dose?.addWeight && <Text style={s.promptSide}>{t(current.dose.moreWeight ? 'exercises.strength.heavier' : 'exercises.strength.backpack')}</Text>}
             </View>
           </Pressable>
         )}
@@ -309,7 +310,7 @@ export function Coach({ run, active, hideArt, reduced, width, available, floor, 
           </GestureDetector>
         </Animated.View>
         <WorkoutOverview visible={overview} current={step}
-          steps={run.plan.flatMap((p) => p.exercise ? [{ exerciseId: p.exercise.id, seconds: p.seconds }] : [])}
+          steps={run.plan.flatMap((p) => p.exercise ? [{ exerciseId: p.exercise.id, seconds: p.seconds, dose: p.dose, restAfter: p.restAfter, fixedSide: p.fixedSide }] : [])}
           onClose={() => { setOverview(false); run.resumeAfterQuestion(); }} />
       </View>
     </GestureDetector>

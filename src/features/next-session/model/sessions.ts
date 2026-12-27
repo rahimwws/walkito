@@ -25,9 +25,13 @@ export function scheduledSession(moment: Moment, at: number, { intake, zones, en
 let justFinished: { date: string; id: string } | null = null;
 
 export function noteRoutineFinished(id: string | undefined, date: string) {
-  if (!id) return;
-  justFinished = { date, id };
-  if (timetable()) void refresh();
+  justFinished = id ? { date, id } : null;
+  if (id && timetable()) void refresh();
+}
+
+export function finishedMoment() {
+  const id = justFinished?.id;
+  return isMoment(id) ? id : null;
 }
 
 export function alreadyFinished(moment: Moment, id: string, date: string) {
@@ -52,7 +56,7 @@ export function sessionWindow(now: number, days: number) {
     const date = new Date(fire);
     items.push({
       kind: 'session', moment, dateKey: todayKey(fire), at: date.getHours() * 60 + date.getMinutes(),
-      title: t(PROTOCOLS_BY_ID[selected.id].titleKey),
+      title: t(selected.id === 'aching' ? 'relief.card.zonesTitle' : PROTOCOLS_BY_ID[selected.id].titleKey),
       body: t('quick.startDuration', { duration: formatProtocolDuration(t, selected.session.seconds) }),
     });
   }

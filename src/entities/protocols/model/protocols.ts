@@ -2,6 +2,7 @@ import type { AccentName } from '@/shared/config';
 import { hasPhotos } from '@/shared/config/photos';
 import { ACHILLES_RELIEF, IMPACT_MOVES, doseSeconds, selectedDose, type CountedMove, type PlanDose } from '@/shared/lib/exercise-dose';
 import { dosePerSide } from '@/shared/lib/exercise-side';
+import { strengthDose } from '@/shared/lib/strength';
 import type { Key } from '@/shared/lib/i18n';
 
 export const PICKED_SETS = ['at_work', 'pre_gym', 'pre_run', 'pre_football', 'pre_tennis', 'strength'] as const;
@@ -21,6 +22,7 @@ export type ProtocolStep = {
    * protocol cannot name a move the catalogue has no photographs of. */
   readonly exerciseId: string;
   readonly dose?: PlanDose;
+  readonly restAfter?: number;
   readonly seconds: number;
   /**
    * Halfway through, change feet.
@@ -231,7 +233,10 @@ const STARTER_WRITTEN: Omit<Protocol, 'minutes'> = {
 /** A protocol as it is offered: only the moves that have step photographs, so a
  * routine never names a move that would show nothing. */
 function withPhotos(protocol: Omit<Protocol, 'minutes'>): Protocol {
-  const steps = protocol.steps.filter((step) => hasPhotos(step.exerciseId));
+  const available = protocol.steps.filter((step) => hasPhotos(step.exerciseId));
+  const steps = protocol.id === 'strength' ? available.map((step, index) =>
+    index === available.length - 1 ? step : { ...step, restAfter: 20, seconds: step.seconds + 20 },
+  ) : available;
   return { ...protocol, everyone: openToEveryone(protocol.id), steps, minutes: Math.round(protocolSeconds({ steps }) / 60) };
 }
 
@@ -265,10 +270,14 @@ export function adaptProtocol(protocol: Protocol, { achilles, avoidImpact, prote
   const steps = achilles && protocol.id === 'post_run'
     ? ACHILLES_RELIEF.map(id => timedStep(id, 60))
     : protocol.steps.flatMap(step => {
-      if (achilles && step.exerciseId === 'heel_raise_step') return counted('heel_raise_plain');
+      if (achilles && step.exerciseId === 'heel_raise_step') step = { ...step, ...counted('heel_raise_plain') };
       if (protectedFeet && step.exerciseId === 'star_reach') return [];
       if ((avoidImpact || protectedFeet) && IMPACT_MOVES.has(step.exerciseId)) {
         return timedStep('heel_raise_double', Math.max(20, Math.round(step.seconds)));
+      }
+      if (protocol.id === 'strength' && step.dose) {
+        const dose = strengthDose(step.exerciseId, step.dose);
+        return { ...step, dose, seconds: doseSeconds(dose) + (step.restAfter ?? 0) };
       }
       return step;
     });

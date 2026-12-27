@@ -7,13 +7,14 @@ import { formatProtocolDuration, PROTOCOLS_BY_ID } from '@/entities/protocols';
 import { askForPlans, browsingLapsed, clearBrowsingLapsed, useEntitled, useLookingAround } from '@/entities/purchase';
 import { urgentStop } from '@/entities/relief/safety';
 import { dayOneDone, startFirstSession, type DayOneRun } from '@/features/first-session';
-import { RELIEF_HOWS, homeChoice, reliefFor, sessionLocked, sessionOf, useHomeMoment, type ReliefHow } from '@/features/next-session';
+import { RELIEF_HOWS, homeChoice, momentLabel, reliefFor, sessionLocked, sessionOf, useHomeMoment, type ReliefHow } from '@/features/next-session';
 import { sessionLimits } from '@/features/next-session/limits';
 import { HOW_KEY, useZones } from '@/features/next-session/zones';
 import { track } from '@/shared/lib/analytics';
 import { sideRole } from '@/shared/lib/exercise-motion';
 import { useT } from '@/shared/lib/i18n';
 import { kv } from '@/shared/lib/storage';
+import { useStrengthVersion } from '@/shared/lib/strength';
 import { DayOneSession } from '@/widgets/day-one-session';
 import { RoutinePlayer, timedPlaylist, type PlayableRoutine } from '@/widgets/routine-player';
 import { acknowledgePainRule, sideAt } from '@/widgets/session-player';
@@ -28,6 +29,7 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
   const intake = useIntake();
   usePlanVersion();
   useLogsVersion();
+  useStrengthVersion();
   const urgent = urgentStop(intake);
   const zones = useZones();
   const limits = { ...sessionLimits(intake), side: intake?.side, achilles: zones.includes('achilles') };
@@ -64,11 +66,13 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
   const direction = initialSide ? t(`player.side.${sideRole(first.exerciseId)}.${initialSide}`) : null;
   const minutes = Math.max(1, Math.round(session.seconds / 60));
   const protocol = session.pick.kind === 'protocol' ? PROTOCOLS_BY_ID[session.pick.id] : null;
+  const routineId = protocol?.id ?? 'aching';
   const title = protocol != null ? t(protocol.titleKey) : t('relief.card.zonesTitle');
-  const meta = (scheduled || reminder) && session.position
-    ? t('nextSession.detail', {
-        duration: formatProtocolDuration(t, session.seconds),
-        position: t(session.position === 'in_bed' ? 'quick.inBed' : `quick.${session.position}`),
+  const homeTitle = scheduled && !protocol && zones.length === 1 ? momentLabel(t, scheduled, zones) : title;
+  const duration = scheduled || reminder ? formatProtocolDuration(t, session.seconds) : null;
+  const meta = duration != null
+    ? session.position == null ? duration : t('nextSession.detail', {
+        duration, position: t(session.position === 'in_bed' ? 'quick.inBed' : `quick.${session.position}`),
       })
     : session.position === 'in_bed'
       ? t('relief.card.metaIn_bed', { minutes })
@@ -91,13 +95,13 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
     if (morningReminder && protocol?.id === 'first_steps') track('first_step_session_started', { from: 'notification' });
     const steps = timedPlaylist(session.steps);
     if (!dayOneDone()) {
-      setDayOne({ ...startFirstSession(steps, minutes, looking), routineId: protocol?.id });
+      setDayOne({ ...startFirstSession(steps, minutes, looking), routineId });
       track('relief_started', { free_once: true });
       return;
     }
     track('relief_started', { free_once: false });
     setRoutine({
-      routineId: protocol?.id,
+      routineId,
       title,
       cue: protocol != null && !(limits.achilles && protocol.id === 'post_run') ? t(protocol.cueKey) : undefined,
       minutes,
@@ -121,5 +125,5 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
       {routine != null && <RoutinePlayer routine={routine} onClose={() => setRoutine(null)} onFinished={finished} />}
     </>
   );
-  return { session, zones, how, target, meta, direction, choices, choice, choose, start, urgent, locked, firstDone, finished, player, scheduled, title };
+  return { session, zones, how, target, meta, direction, choices, choice, choose, start, urgent, locked, firstDone, finished, player, scheduled, title: homeTitle };
 }

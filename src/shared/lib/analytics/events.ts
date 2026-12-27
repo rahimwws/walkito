@@ -509,6 +509,8 @@ export type AnalyticsEvents = {
   relief_started: { free_once: boolean };
   exercise_started: { exercise: string };
   exercise_completed: { exercise: string };
+  strength_answered: { exercise: string; feedback: 'easy' | 'ok' | 'hard'; feel?: SessionFeel };
+  strength_changed: { exercise: string };
   /** "How does your foot feel now?" was answered. The answer is health data
    * and stays on the phone. */
   relief_rated: Record<string, never>;

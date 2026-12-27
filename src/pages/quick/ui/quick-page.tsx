@@ -20,6 +20,7 @@ import { askForPlans, browsingLapsed, clearBrowsingLapsed, useEntitled, useLooki
 import { clearProtocolRequest, protocolById, routineLocked, useProtocolRequest, type Protocol } from '@/entities/protocols';
 import { exerciseCovers, fonts, hasPhotos } from '@/shared/config';
 import { useT, type Translate } from '@/shared/lib/i18n';
+import { useStrengthVersion } from '@/shared/lib/strength';
 import { CircleButton, sheet, tones, Wash } from '@/shared/ui/workout';
 
 
@@ -55,13 +56,14 @@ export function QuickPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [asked]);
 
+  const strength = useStrengthVersion();
   const moves = useMemo<Move[]>(
     () =>
       EXERCISE_LIST.filter((e) => hasPhotos(e.id) && inLibrary(e.id)).map((exercise) => {
         const dose = libraryDose(exercise);
         return { exercise, part: libraryPartOf(exercise.id), seconds: dose == null ? null : doseSeconds(dose) };
       }),
-    [],
+    [strength],
   );
   const shown = part == null ? moves : moves.filter((m) => m.part === part);
   const openMove = (id: string) => router.push({ pathname: '/move/[id]', params: { id } });

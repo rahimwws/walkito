@@ -27,9 +27,10 @@ import {
 } from '@/entities/notifications';
 import { formatProtocolDuration } from '@/entities/protocols/routines';
 import { useTrialWindow } from '@/entities/purchase';
-import { NextQuestion, scheduledSession, situationIcon, stopped, useReminderAccess, useTimetable, weekday } from '@/features/next-session';
+import { momentLabel, NextQuestion, scheduledSession, situationIcon, stopped, useReminderAccess, useTimetable, weekday } from '@/features/next-session';
 import { colors, fonts } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
+import { ReplayMask } from '@/shared/ui/replay-mask';
 import { TimePicker } from '@/shared/ui/time-picker';
 
 import { Row, Section, SwitchRow } from './dawn-list';
@@ -82,17 +83,19 @@ export function NotificationSettings() {
           void notificationsAllowed().then(setAllowed);
         }} />
       ) : (
-        <Row
-          icon={schedule ? situationIcon[schedule.moment] : Notification01Icon}
-          trailingIcon={schedule && !selected ? LockKeyIcon : undefined}
-          label={schedule ? t(`relief.how.${schedule.moment}`) : t('nextSession.question')}
-          hint={schedule ? t('nextSession.summary', {
-            days: schedule.days.map(day => weekday(day, language, 'short')).join(', '),
-            time: wakeLabel(schedule.minutes, language),
-            detail: selected ? formatProtocolDuration(t, selected.session.seconds) : t('quick.locked'),
-          }) : undefined}
-          onPress={() => setEditing(true)}
-        />
+        <ReplayMask>
+          <Row
+            icon={schedule ? situationIcon[schedule.moment] : Notification01Icon}
+            trailingIcon={schedule && !selected ? LockKeyIcon : undefined}
+            label={schedule ? momentLabel(t, schedule.moment, access.zones) : t('nextSession.question')}
+            hint={schedule ? t('nextSession.summary', {
+              days: schedule.days.map(day => weekday(day, language, 'short')).join(', '),
+              time: wakeLabel(schedule.minutes, language),
+              detail: selected ? formatProtocolDuration(t, selected.session.seconds) : t('quick.locked'),
+            }) : undefined}
+            onPress={() => setEditing(true)}
+          />
+        </ReplayMask>
       ))}
       {allowed === false && (
         <Row

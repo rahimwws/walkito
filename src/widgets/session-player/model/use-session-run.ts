@@ -32,12 +32,13 @@ import {
   type Tempo,
   type TimelineReading,
 } from '@/entities/program';
-import { useIntake } from '@/entities/profile';
+import { getIntake, useIntake } from '@/entities/profile';
 import { chooseRest } from '@/features/gentle-day';
 import { stepsFor } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useLanguage, useT, type Key } from '@/shared/lib/i18n';
 import { useSoundPrefs } from '@/shared/lib/sound';
+import { strengthWork, type Work } from '@/shared/lib/strength';
 import { kv } from '@/shared/lib/storage';
 import { sideRole } from '@/shared/lib/exercise-motion';
 
@@ -45,8 +46,10 @@ import { thumbFor } from '../config/exercise-posters';
 import { SessionTimerActivity, type SessionActivityProps } from '../ui/session-activity';
 import { playCountInCue, stopCountInSounds } from './count-in-sound';
 import { hasInstruction, instructionSpeaking, playInstruction, stopInstruction } from './exercise-voice';
+import type { Feel } from './feel';
 import { completedBeforeResume, keepStoppedWork } from './rest-care';
 import { clearResume, playlistResumeId, readResume, writeResume } from './session-resume';
+import { latestPain, strengthRun } from './strength';
 import { playTempoCue, preloadTempoSounds, stopTempoSounds } from './tempo-sound';
 import {
   doseSeconds,
@@ -118,6 +121,8 @@ const PHASE_KEY = {
 type Cadence = { tempo: Tempo; reps: number; sets: number };
 
 type MovePlan = {
+  dose?: PlanDose;
+  restAfter?: number;
   /** The catalogue entry behind the title, where the title is one. */
   exercise: Exercise | null;
   /** The whole move, in seconds. Always positive. */
@@ -261,6 +266,7 @@ function workPill(
  * catalogue.
  */
 export type PlaylistStep = {
+  restAfter?: number;
   exerciseId: string;
   seconds: number;
   perSide?: boolean;
@@ -440,9 +446,11 @@ export function useSessionRun({
 
   const basePlan: readonly MovePlan[] = playlist != null
     ? playlist.map((step) => {
-        const timeline = step.dose != null ? doseTimeline(step.dose) : null;
+        const timeline = step.dose != null ? doseTimeline(step.dose, step.restAfter) : null;
         return {
         exercise: exerciseById(step.exerciseId) ?? null,
+        dose: library || dayOne ? step.dose : undefined,
+        restAfter: step.restAfter,
         // The playlist's own length, clamped for the same reason `planMove`
         // clamps its own: the frame callback divides by this. A planned dose
         // is timed by its timeline, which is what the plan fitted it with.
@@ -458,13 +466,6 @@ export function useSessionRun({
       };
       })
     : moves.map((title) => planMove(title, day.block, progressionOffset));
-
-  const plan: readonly MovePlan[] = basePlan.map((entry, index) => {
-    const swapped = swaps[index];
-    if (swapped == null) return entry;
-    const exercise = exerciseById(swapped) ?? null;
-    return { exercise, seconds: entry.seconds, cadence: null, perSide: exercise?.perSide === true };
-  });
 
   /** What this session is called for the purpose of coming back to it. */
   const resumeId =
@@ -483,6 +484,18 @@ export function useSessionRun({
   /** Read once, at mount. The player is keyed per run by its hosts, so this is
    * the place the run starts from, not something to follow afterwards. */
   const [resume] = useState(() => readResume(resumeId, moveIds));
+  const plan: readonly MovePlan[] = basePlan.map((entry, index) => {
+    const swapped = swaps[index];
+    if (swapped != null) {
+      const exercise = exerciseById(swapped) ?? null;
+      return { exercise, seconds: entry.seconds, cadence: null, perSide: exercise?.perSide === true };
+    }
+    const work = resume?.strength?.find(answer => answer.work.id === entry.exercise?.id)?.work;
+    if (!work || !entry.dose) return entry;
+    const dose = { ...entry.dose, reps: work.reps, addWeight: work.pack !== 'none', moreWeight: work.pack === 'more' };
+    const timeline = doseTimeline(dose, entry.restAfter);
+    return { ...entry, dose, timeline, seconds: timelineSeconds(timeline), addWeight: dose.addWeight };
+  });
   const doneMoves = useRef(completedBeforeResume(resume, moveIds));
   /** Moves passed over with Skip, by exercise id. See `skipMove`. */
   const [skipped, setSkipped] = useState<readonly string[]>(() => resume?.skipped ?? []);
@@ -575,6 +588,7 @@ export function useSessionRun({
   const current: MovePlan | null = plan[step] ?? null;
   /** How long the move playing now runs for. */
   const moveSeconds = current?.seconds ?? SECONDS_PER_MOVE;
+  const workSeconds = moveSeconds - (current?.restAfter ?? 0);
 
   /**
    * The plan, reachable from a callback that must not be rebuilt when it
@@ -592,6 +606,13 @@ export function useSessionRun({
    * is about the transport: the clock can be at zero while the sheet has been
    * dismissed, and re-showing it every render would trap the user behind it. */
   const [celebrating, setCelebrating] = useState(false);
+  const [strength] = useState(() => strengthRun(() => latestPain(getIntake()), resume?.strength));
+  const [question, setQuestion] = useState<Work | null>(null);
+  const answer = (feel: Feel) => {
+    if (!question) return;
+    strength.answer(question, feel);
+    if (celebrating) setQuestion(null);
+  };
   /** The celebration has been closed, and the host told. See its `onClose`. */
   const closedDone = useRef(false);
   /** The session's length for the closing sheet: the dose the player timed,
@@ -717,6 +738,14 @@ export function useSessionRun({
    */
   const reading: TimelineReading | null =
     current?.timeline != null ? timelineAt(current.timeline, elapsed) : null;
+  const betweenMoves = reading?.segment.kind === 'rest' && reading.segment.betweenMoves === true;
+  const cutShort = useRef(resume?.cutShort ?? false);
+  useEffect(() => {
+    if (!betweenMoves || counting || finished) return;
+    const move = planRef.current[step];
+    const work = strengthWork(move.exercise?.id ?? '', move.dose);
+    setQuestion(strength.advance(work, false, cutShort.current));
+  }, [betweenMoves, counting, finished, step, strength]);
 
   const phase: PhaseReading | null =
     reading != null
@@ -829,6 +858,7 @@ export function useSessionRun({
     const total = moveMs.value / 1000;
     if (total <= 0) return;
     const end = Math.min(total, reading.segment.start + reading.segment.seconds);
+    if (reading.segment.kind === 'work') cutShort.current = true;
     void Haptics.selectionAsync();
     progress.value = Math.min(1, end / total);
     deadline.value = 0;
@@ -913,6 +943,7 @@ export function useSessionRun({
     (index: number) => {
       const next = planRef.current[index];
       if (next == null) return false;
+      cutShort.current = false;
       setStep(index);
       // Stepping back out of the end un-finishes the session, or the readout
       // would keep saying Done over a move that is running again.
@@ -991,13 +1022,17 @@ export function useSessionRun({
 
   /** On to the next move, or the end. No haptic of its own: the count-in's
    * first tick lands on the same instant and says the same thing. */
-  const advance = useCallback((skipping = false) => {
+  const advance = useCallback((skipping = false, timed = false) => {
     if (completed.current || !canPlay()) return;
-    const id = planRef.current[step]?.exercise?.id;
+    const move = planRef.current[step];
+    const id = move?.exercise?.id;
     if (!skipping && id != null) doneMoves.current.add(id);
+    const lastMove = step + 1 === planRef.current.length;
+    const work = lastMove && timed && id ? strengthWork(id, move.dose) : null;
+    setQuestion(strength.advance(work, lastMove, cutShort.current || skipping || !timed));
     if (goTo(step + 1)) return;
     complete();
-  }, [canPlay, goTo, step, complete]);
+  }, [canPlay, goTo, step, complete, strength]);
 
   const [resting, setResting] = useState(false);
   const wasPlaying = useRef(false);
@@ -1014,6 +1049,7 @@ export function useSessionRun({
   const stopForRest = useCallback(() => {
     if (endedRef.current || completed.current) return;
     endedRef.current = true;
+    strength.finish(true);
     wasPlaying.current = false;
     setPlaying(false);
     deadline.value = 0;
@@ -1024,7 +1060,7 @@ export function useSessionRun({
     setResting(true);
     abandonSession(sessionToken);
     keepStoppedWork(resumeId, doneMoves.current, startedAt.current.getTime(), library);
-  }, [setPlaying, deadline, endActivity, sessionToken, resumeId, library]);
+  }, [setPlaying, deadline, endActivity, sessionToken, resumeId, library, strength]);
 
   const finishRest = useCallback(() => {
     if (!endedRef.current || closedDone.current) return;
@@ -1061,6 +1097,7 @@ export function useSessionRun({
       const lastMove = step + 1 >= planRef.current.length;
       if (lastMove && moveIdsRef.current.every((move) => next.includes(move))) {
         endedRef.current = true;
+        strength.finish();
         clearResume(resumeId);
         setPlaying(false);
         setCountFrom(null);
@@ -1072,7 +1109,7 @@ export function useSessionRun({
       setPlaying(true);
       advance(true);
     },
-    [step, resumeId, endActivity, onBack, advance, setPlaying],
+    [step, resumeId, endActivity, onBack, advance, setPlaying, strength],
   );
 
   const reportCantDo = useCallback(
@@ -1156,7 +1193,7 @@ export function useSessionRun({
   const repeatedFor = useRef<string | null>(null);
   const exerciseId = current?.exercise?.id ?? null;
   useEffect(() => {
-    if (!sound.tempo) {
+    if (!sound.tempo || betweenMoves) {
       stopInstruction();
       return;
     }
@@ -1165,17 +1202,17 @@ export function useSessionRun({
     if (spokenFor.current === key) return;
     spokenFor.current = key;
     // A move picked up past its middle has already had its second telling.
-    if (elapsed >= Math.floor(moveSeconds / 2)) repeatedFor.current = key;
+    if (elapsed >= Math.floor(workSeconds / 2)) repeatedFor.current = key;
     playInstruction(exerciseId, language);
-  }, [sound.tempo, running, step, exerciseId, language, canPlay]);
+  }, [sound.tempo, running, step, exerciseId, language, canPlay, betweenMoves]);
   useEffect(() => {
-    if (!sound.tempo || !running || !canPlay() || exerciseId == null || current?.cadence != null) return;
-    if (moveSeconds < REPEAT_FROM_SECONDS || elapsed < Math.floor(moveSeconds / 2)) return;
+    if (!sound.tempo || !running || betweenMoves || !canPlay() || exerciseId == null || current?.cadence != null) return;
+    if (workSeconds < REPEAT_FROM_SECONDS || elapsed < Math.floor(workSeconds / 2)) return;
     const key = `${step}:${exerciseId}`;
     if (repeatedFor.current === key) return;
     repeatedFor.current = key;
     playInstruction(exerciseId, language);
-  }, [sound.tempo, running, exerciseId, current?.cadence, moveSeconds, elapsed, step, language, canPlay]);
+  }, [sound.tempo, running, betweenMoves, exerciseId, current?.cadence, workSeconds, elapsed, step, language, canPlay]);
   const canReplay = sound.tempo && exerciseId != null && hasInstruction(exerciseId, language) && !finished;
   const replayInstruction = useCallback(() => {
     if (exerciseId == null || endedRef.current) return;
@@ -1213,7 +1250,7 @@ export function useSessionRun({
   useAnimatedReaction(
     () => running && progress.value >= 1,
     (done, was) => {
-      if (done && !was) runOnJS(advance)();
+      if (done && !was) runOnJS(advance)(false, true);
     },
     [advance, running],
   );
@@ -1235,8 +1272,10 @@ export function useSessionRun({
       fraction: progress.value,
       skipped: skippedRef.current,
       completed: [...doneMoves.current],
+      strength: strength.checkpoint(),
+      cutShort: cutShort.current || undefined,
     });
-  }, [resumeId, progress]);
+  }, [resumeId, progress, strength]);
 
   // On every move change, and whenever the app goes to the background — the
   // process may not come back, and a force-quit gives no warning.
@@ -1515,6 +1554,9 @@ export function useSessionRun({
   /** Back a move, or to the start of the first one, through a fresh count. */
   const stepBack = useCallback(() => {
     if (endedRef.current) return;
+    strength.dismiss();
+    cutShort.current = false;
+    setQuestion(null);
     void Haptics.selectionAsync();
     setSwapNote(null);
     setPlaying(true);
@@ -1530,7 +1572,7 @@ export function useSessionRun({
     deadline.value = 0;
     setElapsed(0);
     countIn();
-  }, [goTo, step, progress, deadline, countIn, setPlaying]);
+  }, [goTo, step, progress, deadline, countIn, setPlaying, strength]);
 
   /** The move is done before its clock: on to the next one; past the last
    * one the session is over. Filed as done, like a move that ran out. */
@@ -1590,6 +1632,7 @@ export function useSessionRun({
           onPress: () => {
             setAskingClose(false);
             endedRef.current = true;
+            strength.finish();
             clearResume(resumeId);
             leave('end');
           },
@@ -1597,7 +1640,7 @@ export function useSessionRun({
       ],
       { cancelable: true, onDismiss: cancel },
     );
-  }, [finished, leave, pauseForQuestion, resumeAfterQuestion, resumeId, t]);
+  }, [finished, leave, pauseForQuestion, resumeAfterQuestion, resumeId, t, strength]);
 
   /** VoiceOver hears each move as it starts: its name, the time on it, and what is next. */
   const announcedFor = useRef<string | null>(null);
@@ -1678,6 +1721,9 @@ export function useSessionRun({
     setCelebrating,
     closedDone,
     doseMinutes,
+    question,
+    answer,
+    changes: strength.changes,
     startedAt,
     pauseByHand,
     resumeByHand,

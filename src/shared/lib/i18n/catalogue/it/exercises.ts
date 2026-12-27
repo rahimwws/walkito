@@ -11,6 +11,15 @@
  * and the qualifier after it.
  */
 export const EXERCISES_IT = {
+  'exercises.strength.question': '{move}: com’è andata?',
+  'exercises.strength.amount': '{sets} × {reps}',
+  'exercises.strength.perLeg': '{sets} × {reps} per gamba',
+  'exercises.strength.previous': '{amount}, prima {last}',
+  'exercises.strength.wear': '{dose} · con lo zaino',
+  'exercises.strength.more': '{dose} · aggiungi peso allo zaino',
+  'exercises.strength.next': '{move}: {from} → {to} la prossima volta',
+  'exercises.strength.backpack': 'Con lo zaino',
+  'exercises.strength.heavier': 'Aggiungi peso allo zaino',
   // ── Mobility ─────────────────────────────────────────────────────────────
   'exercises.fasciaStretch.title': 'Allungamento plantare',
   'exercises.fasciaStretch.rationale': 'Fai la prima serie prima di appoggiare il piede a terra.',
@@ -32,12 +41,12 @@ export const EXERCISES_IT = {
   // ── The loaded work ──────────────────────────────────────────────────────
   'exercises.heelRaiseTowel.title': 'Sollevamenti dei talloni',
   'exercises.heelRaiseTowel.rationale':
-    'L’asciugamano solleva le dita e mette in tensione la fascia plantare. Evita se ti fanno male le dita. Fermati quando puoi fare ancora 1 o 2 ripetizioni. Se 15 sono facili, metti uno zaino.',
+    'L’asciugamano solleva le dita e mette in tensione la fascia plantare. Evita se ti fanno male le dita. Fermati quando puoi fare ancora 1 o 2 ripetizioni. Se 12 sono facili, metti uno zaino.',
   'exercises.heelRaiseTowel.cue': 'Metti il rotolo sotto le dita, non sotto l’avampiede.',
 
   'exercises.heelRaisePlain.title': 'Sollevamenti su una gamba',
   'exercises.heelRaisePlain.rationale':
-    'Alleni un polpaccio alla volta. Fermati quando puoi fare ancora 1 o 2 ripetizioni. Se 15 sono facili, metti uno zaino.',
+    'Alleni un polpaccio alla volta. Fermati quando puoi fare ancora 1 o 2 ripetizioni. Se 12 sono facili, metti uno zaino.',
   'exercises.heelRaisePlain.cue':
     'Sali in 3 secondi, tieni per 2 e scendi in 3. Usa il muro per tenerti in equilibrio.',
 
@@ -145,7 +154,7 @@ export const EXERCISES_IT = {
 
   'exercises.heelRaiseStep.title': 'Polpacci sul gradino',
   'exercises.heelRaiseStep.rationale':
-    'Qui il tallone scende di più. Resta in piano se senti dolore dietro il tallone o non controlli la discesa. Fermati quando puoi fare ancora 1 o 2 ripetizioni. Se 15 sono facili, metti uno zaino.',
+    'Qui il tallone scende di più. Resta in piano se senti dolore dietro il tallone o non controlli la discesa. Fermati quando puoi fare ancora 1 o 2 ripetizioni. Se 12 sono facili, metti uno zaino.',
   'exercises.heelRaiseStep.cue':
     'Tieniti al corrimano. Appoggia un avampiede sul gradino e tieni l’altro piede sollevato.',
 
@@ -186,7 +195,7 @@ export const EXERCISES_IT = {
     'Prima di alzarti: tira le dita verso di te, 10 secondi, 10 volte.',
 
   // ── Load notes ───────────────────────────────────────────────────────────
-  'exercises.loadNote.backpack': 'Quando fai 15 ripetizioni con facilità, metti uno zaino sulle spalle.',
+  'exercises.loadNote.backpack': 'Quando fai 12 ripetizioni con facilità, metti uno zaino sulle spalle.',
   'exercises.loadNote.heavier': 'Fermati quando potresti ancora fare una o due ripetizioni.',
   'exercises.loadNote.towelOff': 'Via l’asciugamano. Solo il tuo peso. Questa è la versione che continui a fare.',
 

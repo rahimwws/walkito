@@ -4,6 +4,7 @@ export { situationCover, situationIcon } from './ui/situations';
 export { useHomeMoment } from './model/home';
 export { isMoment } from './model/timetable';
 export { useReminderAccess } from './model/access';
+export { momentLabel } from './model/resolve';
 export { noteRoutineFinished, scheduledSession, sessionTarget, sessionWindow, stopped } from './model/sessions';
 export { nextAsk, saveTimetable, useTimetable } from './model/store';
 export { NextQuestion, weekday } from './ui/question';

@@ -1,4 +1,5 @@
 import { selectedDose } from '@/shared/lib/exercise-dose';
+import { strengthDose } from '@/shared/lib/strength';
 
 import { EXERCISES_BY_ID, type Exercise } from './exercises';
 import { inLibrary } from './library-parts';
@@ -7,7 +8,9 @@ import { doseFor, doseSeconds, type PlanDose } from './plan/dose';
 import { prescriptionFor } from './prescription';
 
 export function libraryDose(exercise: Exercise): PlanDose | null {
-  return selectedDose(exercise.id) ?? (planMeta(exercise.id) != null ? doseFor(exercise.id) : prescriptionFor(exercise, 0));
+  const dose = selectedDose(exercise.id);
+  if (dose) return strengthDose(exercise.id, dose);
+  return planMeta(exercise.id) != null ? doseFor(exercise.id) : prescriptionFor(exercise, 0);
 }
 
 export function exerciseEquipment(id: string): readonly Equipment[] {

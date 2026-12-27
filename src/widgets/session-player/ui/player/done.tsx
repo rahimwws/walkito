@@ -2,18 +2,20 @@ import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
+import { useIntake } from '@/entities/profile';
 import { todayKey } from '@/entities/program';
 import { rateRelief, type Feeling } from '@/entities/relief';
 import { NextQuestion, nextAsk, stopped } from '@/features/next-session';
-import { colors, fonts, stepsFor } from '@/shared/config';
+import { colors, fonts } from '@/shared/config';
 import { useT, type Key } from '@/shared/lib/i18n';
 import { holdReview } from '@/shared/lib/review';
 import { useTokens } from '@/shared/lib/theme';
+import { GuideStill } from '@/shared/ui/exercise-guide';
 import { MascotStill, celebrateRig } from '@/shared/ui/mascot';
 import { SIDE, SkipLink, SlabButton, Wash } from '@/shared/ui/ref-kit';
 
@@ -21,8 +23,10 @@ import type { Feel } from '../../model/feel';
 import { rememberFeedback } from '../../model/session-done';
 import { showFinishCare } from '../../model/tomorrow-care';
 import { TITLE_SCALE } from './kit';
+import { StrengthSummary, type StrengthFeedback } from './strength';
 
 export type DoneProps = {
+  strength?: StrengthFeedback;
   visible: boolean;
   moves: number;
   /** Every set of every move, a hold counted as one. */
@@ -62,7 +66,7 @@ type Phase = 'did' | 'rate' | 1 | 3;
  * The end of a session, as Alan ends one: "You did it" over the mascot, then
  * how the foot feels now on a three-stop line, then the next session.
  */
-export function Done({ visible, moves, minutes, exerciseIds = [], preview = false, early = false, partial = false, feedback = false, startedAt, onClose }: DoneProps) {
+export function Done({ visible, moves, minutes, exerciseIds = [], preview = false, early = false, partial = false, feedback = false, startedAt, onClose, strength }: DoneProps) {
   const t = useT();
   const insets = useSafeAreaInsets();
   const care = showFinishCare({ moves, early, preview });
@@ -92,6 +96,7 @@ export function Done({ visible, moves, minutes, exerciseIds = [], preview = fals
   if (!mounted) return null;
 
   const rates = feedback && !early && moves > 0;
+  const summary = strength && (strength.question || strength.changes.length) ? strength : null;
   const afterRate = () => {
     const ask = care && feedback && !partial && !stopped() ? nextAsk() : null;
     if (ask) setPhase(ask);
@@ -110,16 +115,19 @@ export function Done({ visible, moves, minutes, exerciseIds = [], preview = fals
     <Animated.View style={[styles.host, hostStyle]}>
       {phase === 'did' && (
         <View style={[styles.fill, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) }]}>
-          <View style={styles.hero}>
-            <Glow />
-            <MascotStill rig={celebrateRig} size={230} />
-          </View>
-          <View style={styles.didText}>
-            <Text style={styles.didTitle} accessibilityRole="header" maxFontSizeMultiplier={TITLE_SCALE}>
-              {early ? t('widgets.sessionStoppedTitle') : t('relief.done.title')}
-            </Text>
-            <Text style={styles.didLine}>{early ? t('widgets.sessionStoppedBlurb') : t('relief.done.minutes', { minutes })}</Text>
-          </View>
+          <ScrollView style={styles.did} contentContainerStyle={summary && styles.compact}>
+            <View style={summary ? styles.smallHero : styles.hero}>
+              <Glow />
+              <MascotStill rig={celebrateRig} size={summary ? 160 : 230} />
+            </View>
+            <View style={styles.didText}>
+              <Text style={styles.didTitle} accessibilityRole="header" maxFontSizeMultiplier={TITLE_SCALE}>
+                {early ? t('widgets.sessionStoppedTitle') : t('relief.done.title')}
+              </Text>
+              <Text style={styles.didLine}>{early ? t('widgets.sessionStoppedBlurb') : t('relief.done.minutes', { minutes })}</Text>
+            </View>
+            {summary && <StrengthSummary {...summary} />}
+          </ScrollView>
           <SlabButton label={t('onboarding.cta.next')} onPress={afterDid} style={styles.bottomButton} />
         </View>
       )}
@@ -171,15 +179,15 @@ function Glow() {
 
 /** The moves just done down a dashed line, each ticked, the first named. */
 function Path({ ids, title }: { ids: readonly string[]; title: string }) {
+  const side = useIntake()?.side;
   const shown = ids.slice(0, 2);
   return (
     <View style={styles.path} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {shown.map((id, index) => {
-        const still = stepsFor(id)?.find((pose) => pose.image != null)?.image;
         return (
           <View key={`${id}-${index}`} style={styles.pathRow}>
             {index > 0 && <View style={styles.dash} />}
-            <View style={styles.thumb}>{still != null && <Image source={still} resizeMode="cover" style={styles.thumbImage} fadeDuration={0} />}</View>
+            <View style={styles.thumb}><GuideStill id={id} side={side} resizeMode="cover" style={styles.thumbImage} /></View>
             <View style={styles.tick}>
               <HugeiconsIcon icon={Tick02Icon} size={18} color={colors.onTone} strokeWidth={3} />
             </View>
@@ -227,6 +235,9 @@ const STOP_HIT = 44;
 const styles = StyleSheet.create({
   host: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 100, backgroundColor: colors.surface },
   fill: { flex: 1 },
+  did: { marginBottom: 92 },
+  compact: { flexGrow: 1, justifyContent: 'center', gap: 16, paddingBottom: 12 },
+  smallHero: { height: 190, alignItems: 'center', justifyContent: 'center' },
   hero: { marginTop: 50, height: 385, alignItems: 'center', justifyContent: 'center', marginHorizontal: -8 },
   didText: { paddingHorizontal: 28, gap: 12, alignItems: 'center' },
   didTitle: { ...fonts.semibold(24), color: colors.text, textAlign: 'center' },

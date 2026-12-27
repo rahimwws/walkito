@@ -14,6 +14,7 @@ import {
 } from '@/entities/notifications';
 import { useIntake } from '@/entities/profile';
 import { todayKey, useLogsVersion, usePlanVersion } from '@/entities/program';
+import { useStrengthVersion } from '@/shared/lib/strength';
 import { purchases } from '@/entities/purchase';
 import { useCareStreakVisible } from '@/features/care-week';
 import { useGentleDay } from '@/features/gentle-day';
@@ -59,14 +60,15 @@ export function useNotificationScheduler(): void {
   // (23.5 hours on) and the reasons they name depend on what was done.
   const logs = useLogsVersion();
   const plan = usePlanVersion();
-  const achilles = useZones().includes('achilles');
-  const previous = useRef({ logs, plan, showStreak, restOn, achilles });
+  const zones = useZones().join(',');
+  const strength = useStrengthVersion();
+  const previous = useRef({ logs, plan, showStreak, restOn, zones, strength });
   useEffect(() => {
     const before = previous.current;
-    if (before.logs === logs && before.plan === plan && before.showStreak === showStreak && before.restOn === restOn && before.achilles === achilles) return;
-    previous.current = { logs, plan, showStreak, restOn, achilles };
+    if (before.logs === logs && before.plan === plan && before.showStreak === showStreak && before.restOn === restOn && before.zones === zones && before.strength === strength) return;
+    previous.current = { logs, plan, showStreak, restOn, zones, strength };
     if (AppState.currentState === 'active') void refresh();
-  }, [logs, plan, showStreak, restOn, achilles]);
+  }, [logs, plan, showStreak, restOn, zones, strength]);
 
   useEffect(() => purchases.subscribe(() => { void refresh(); }), []);
 

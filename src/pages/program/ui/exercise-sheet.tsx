@@ -23,6 +23,7 @@ import { colors, fonts } from '@/shared/config';
 import { isPilot, TechniquePreview } from '@/features/technique';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
+import { strengthLabel, useStrengthVersion } from '@/shared/lib/strength';
 import { CantDoReasons, StepList, stepsOf } from '@/widgets/session-player';
 import { useIntake } from '@/entities/profile';
 import { guideFor } from '@/shared/ui/exercise-guide';
@@ -44,6 +45,7 @@ export function ExerciseSheetPage() {
   const [asking, setAsking] = useState(false);
   const [saved, setSaved] = useState(false);
   const [alternative, setAlternative] = useState<string | null>(null);
+  useStrengthVersion();
 
   if (id == null || !Object.hasOwn(EXERCISES_BY_ID, id)) return null;
   const exercise = exerciseById(id);
@@ -52,7 +54,7 @@ export function ExerciseSheetPage() {
   const equipment = exerciseEquipment(id);
   const dose = libraryDose(exercise);
   const facts = [
-    dose == null ? null : t('quick.exampleDose', { dose: formatExerciseDose(t, id, dose) }),
+    dose == null ? null : strengthLabel(t, id, dose) ?? t('quick.exampleDose', { dose: formatExerciseDose(t, id, dose) }),
     ...equipment.map((item) => t(`settings.equipment.${item}`)),
   ].filter(Boolean).join(' · ');
 

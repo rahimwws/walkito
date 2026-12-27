@@ -29,6 +29,15 @@
 import type { SourceEntry } from '../entry';
 
 export const EXERCISES_EN = {
+  'exercises.strength.question': '{move}: how did it feel?',
+  'exercises.strength.amount': '{sets} × {reps}',
+  'exercises.strength.perLeg': '{sets} × {reps} per leg',
+  'exercises.strength.previous': '{amount}, was {last}',
+  'exercises.strength.wear': '{dose} · with a backpack',
+  'exercises.strength.more': '{dose} · add weight to your backpack',
+  'exercises.strength.next': '{move}: {from} → {to} next time',
+  'exercises.strength.backpack': 'With a backpack',
+  'exercises.strength.heavier': 'Add weight to your backpack',
   // ── Mobility ─────────────────────────────────────────────────────────────
   'exercises.fasciaStretch.title': 'Plantar stretch',
   'exercises.fasciaStretch.rationale': 'Do the first one before your foot touches the floor.',
@@ -49,12 +58,12 @@ export const EXERCISES_EN = {
   // ── The loaded work ──────────────────────────────────────────────────────
   'exercises.heelRaiseTowel.title': 'Heel raises',
   'exercises.heelRaiseTowel.rationale':
-    'The towel lifts your toes to stretch the plantar fascia. Skip if your toes hurt. Stop with 1 or 2 reps to spare. When 15 feel easy, wear a backpack.',
+    'The towel lifts your toes to stretch the plantar fascia. Skip if your toes hurt. Stop with 1 or 2 reps to spare. When 12 feel easy, wear a backpack.',
   'exercises.heelRaiseTowel.cue': 'Roll up a towel. Put it under your toes, not the ball of your foot.',
 
   'exercises.heelRaisePlain.title': 'Single-leg raises',
   'exercises.heelRaisePlain.rationale':
-    'Each calf works on its own. Stop with 1 or 2 reps to spare. When 15 feel easy, wear a backpack.',
+    'Each calf works on its own. Stop with 1 or 2 reps to spare. When 12 feel easy, wear a backpack.',
   'exercises.heelRaisePlain.cue': 'Take 3 seconds to rise, hold for 2, then lower for 3. Use the wall for balance.',
 
   // ── Intrinsic foot work ──────────────────────────────────────────────────
@@ -161,7 +170,7 @@ export const EXERCISES_EN = {
 
   'exercises.heelRaiseStep.title': 'Heel raise on a step',
   'exercises.heelRaiseStep.rationale':
-    'The heel dips lower here. Stick to the floor if the back of your heel hurts or you can’t lower slowly. Stop with 1 or 2 reps to spare. When 15 feel easy, wear a backpack.',
+    'The heel dips lower here. Stick to the floor if the back of your heel hurts or you can’t lower slowly. Stop with 1 or 2 reps to spare. When 12 feel easy, wear a backpack.',
   'exercises.heelRaiseStep.cue': 'Hold the rail. Keep the ball of your foot on the step and the other foot off it.',
 
   'exercises.bigToePress.title': 'Big toe press',
@@ -206,7 +215,7 @@ export const EXERCISES_EN = {
   // Said once, on the first Strength day of a block whose heel-raise load
   // actually changed. Named for what they ask rather than for the block, so
   // renumbering the plan cannot leave a key pointing at the wrong instruction.
-  'exercises.loadNote.backpack': 'When 15 reps feel easy, wear a backpack.',
+  'exercises.loadNote.backpack': 'When 12 reps feel easy, wear a backpack.',
   'exercises.loadNote.heavier': 'Stop when you could still do one or two more reps.',
   'exercises.loadNote.towelOff': 'Towel off. Bodyweight. This is the version you keep doing.',
 

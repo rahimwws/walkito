@@ -25,6 +25,7 @@ import { fonts } from '@/shared/config';
 import { sideRole } from '@/shared/lib/exercise-motion';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
+import { useStrengthVersion } from '@/shared/lib/strength';
 import { CircleButton, MovementCover, sheet } from '@/shared/ui/workout';
 import { RoutinePlayer, timedPlaylist } from '@/widgets/routine-player';
 import { readPlaylistResume, sideAt } from '@/widgets/session-player';
@@ -40,6 +41,7 @@ export function RoutinePage() {
   const zones = useZones();
   usePlanVersion();
   useLogsVersion();
+  useStrengthVersion();
   const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
   const protocol: Protocol | null =
     id != null && Object.hasOwn(PROTOCOLS_BY_ID, id) ? PROTOCOLS_BY_ID[id as ProtocolId] : null;

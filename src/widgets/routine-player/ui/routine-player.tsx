@@ -24,8 +24,8 @@ export type PlayableRoutine = {
 };
 
 export function timedPlaylist(steps: readonly ProtocolStep[]) {
-  return steps.map(({ exerciseId, seconds, switchAtHalf, fixedSide, dose }) => dose
-    ? playlistOf([{ id: exerciseId, dose }])[0]
+  return steps.map(({ exerciseId, seconds, switchAtHalf, fixedSide, dose, restAfter }) => dose
+    ? { ...playlistOf([{ id: exerciseId, dose }])[0], seconds, restAfter }
     : { exerciseId, seconds, perSide: switchAtHalf === true, fixedSide });
 }
 
@@ -35,7 +35,8 @@ type Props = {
   onFinished: () => void;
 };
 
-export function RoutinePlayer({ routine, onClose, onFinished }: Props) {
+export function RoutinePlayer({ routine: initial, onClose, onFinished }: Props) {
+  const [routine] = useState(initial);
   const [date] = useState(() => todayKey());
 
   const day = useMemo(

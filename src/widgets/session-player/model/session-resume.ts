@@ -1,5 +1,7 @@
 import { kv } from '@/shared/lib/storage';
 import { moveKeys } from '@/shared/lib/exercise-dose';
+import { validWork } from '@/shared/lib/strength';
+import type { SavedStrength } from './strength';
 import type { PlaylistStep } from './use-session-run';
 
 /**
@@ -34,6 +36,8 @@ export type ResumePoint = {
    * skipped when it is picked up again, so the record of the session says so. */
   skipped: readonly string[];
   completed?: readonly string[];
+  strength?: readonly SavedStrength[];
+  cutShort?: boolean;
 };
 
 type Stored = {
@@ -44,6 +48,8 @@ type Stored = {
   fraction: number;
   skipped?: string[];
   completed?: string[];
+  strength?: readonly SavedStrength[];
+  cutShort?: boolean;
 };
 
 const PREFIX = 'session/resume/';
@@ -100,14 +106,20 @@ export function readResume(id: string, ids: readonly string[], now: Date = new D
   try {
     const stored = JSON.parse(raw) as Partial<Stored>;
     if (stored.date !== today(now) || !Array.isArray(stored.ids)) return null;
-    const place = placeIn({ ids: stored.ids, step: Number(stored.step), fraction: Number(stored.fraction) }, ids);
+    const step = Number(stored.step);
+    const strength = Array.isArray(stored.strength) ? stored.strength.filter(entry =>
+      validWork(entry?.work) && validWork(entry?.load) && ids.includes(entry.work.id)
+      && entry.work.id === entry.load.id && entry.work.reps === entry.load.lastReps
+      && typeof entry.increased === 'boolean') : [];
+    const place = placeIn({ ids: stored.ids, step, fraction: Number(stored.fraction) }, ids)
+      ?? (step === 0 && strength.length > 0 ? { step: 0, fraction: 0 } : null);
     if (place == null) return null;
     const skipped = (stored.skipped ?? []).filter((skip) => ids.includes(skip));
-    if (Array.isArray(stored.completed)) {
-      const completed = stored.completed.filter((id) => typeof id === 'string' && id.length > 0);
-      return { ...place, skipped, completed };
-    }
-    return { ...place, skipped };
+    const point: ResumePoint = { ...place, skipped };
+    if (Array.isArray(stored.completed)) point.completed = stored.completed.filter(id => typeof id === 'string' && id.length > 0);
+    if (stored.cutShort && ids[place.step] === stored.ids[step]) point.cutShort = true;
+    if (strength.length) point.strength = strength;
+    return point;
   } catch {
     return null;
   }
@@ -116,8 +128,10 @@ export function readResume(id: string, ids: readonly string[], now: Date = new D
 /** The key a playlist run keeps its place under (`useSessionRun`), so a host
  * that can see only the moves can read where it was left. */
 export function playlistResumeId(steps: readonly PlaylistStep[]): string {
+  if (steps.some(step => step.restAfter)) return `strength:${steps.map(step => step.exerciseId).join(',')}`;
   const ids = steps.map(step => {
     if (steps.length === 1 && !step.dose) return `${step.exerciseId}:${step.seconds}:${step.fixedSide ?? 'both'}`;
+    if (step.dose?.addWeight) return `${step.exerciseId}:${step.seconds}:${step.dose.moreWeight ? 'more' : 'pack'}`;
     return step.dose ? `${step.exerciseId}:${step.seconds}` : step.exerciseId;
   });
   return `playlist:${ids.join(',')}`;
@@ -132,6 +146,8 @@ export function writeResume(id: string, ids: readonly string[], point: ResumePoi
   const stored: Stored = {
     date: today(now), ids: [...ids], step: point.step, fraction: point.fraction, skipped: [...point.skipped],
     completed: point.completed && [...point.completed],
+    strength: point.strength,
+    cutShort: point.cutShort,
   };
   kv.set(keyFor(id), JSON.stringify(stored));
 }
