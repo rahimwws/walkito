@@ -2,11 +2,10 @@ import { useMemo, useRef, useState } from 'react';
 import { Modal, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { PROGRAM, TODAY_INDEX, blockFor, dayNumberFor, playlistOf, programState, recordSession, todayKey } from '@/entities/program';
+import { PROGRAM, TODAY_INDEX, playlistOf, recordSession, todayKey } from '@/entities/program';
 import type { ProtocolStep } from '@/entities/protocols';
 import { noteRoutineFinished } from '@/features/next-session';
 import { colors } from '@/shared/config';
-import { track } from '@/shared/lib/analytics';
 import { moveKeys } from '@/shared/lib/exercise-dose';
 import { SessionView, type PlaylistStep } from '@/widgets/session-player';
 
@@ -96,11 +95,6 @@ export function RoutinePlayer({ routine: initial, onClose, onCompleted, onFinish
             });
             if (early || skipped.length > 0) return;
             status.current = 'finished';
-            const state = programState();
-            const number = dayNumberFor(state, date);
-            track('session_completed', {
-              source: 'library', day: number, block: blockFor(number, state.planLength)?.index ?? 0, kind: day.kind, checkpoint: false,
-            });
             noteRoutineFinished(routine.routineId, date);
             onCompleted?.();
           }}

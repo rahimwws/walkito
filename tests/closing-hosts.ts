@@ -66,7 +66,7 @@ for (const dayOne of [true, false, false, false]) {
   assert.equal(closes, 0);
   assert.equal(first.dayOneDone(), true);
   assert.equal(program.sessions().length, total);
-  assert.equal(count('session_completed'), total);
+  assert.equal(count('session_completed'), 1);
   assert.equal(count('day1_session_completed'), 1);
   assert.equal(count('library_routine_completed'), total - 1);
   assert.equal(program.sessions().at(-1)?.date, program.todayKey(started));
@@ -83,11 +83,13 @@ for (const dayOne of [true, false, false, false]) {
   swipe!();
   assert.equal(closes, 1);
   assert.equal(program.sessions().length, total);
-  assert.equal(count('session_completed'), total);
+  assert.equal(count('session_completed'), 1);
+  assert.equal(count('library_routine_completed'), total - 1);
 }
 const partial = open(false, () => {});
 view!.onComplete!({ early: false, skipped: [partial.steps[0].exerciseId] });
 assert.deepEqual(program.sessions().at(-1)?.exercises.map(move => move.status), ['skipped', 'done']);
-assert.equal(count('session_completed'), 4);
+assert.equal(count('session_completed'), 1);
+assert.equal(count('library_routine_completed'), 4);
 swipe!();
 assert.equal(program.sessions().length, 5);

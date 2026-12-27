@@ -79,6 +79,6 @@ export function completedOn(records: readonly (RecordSummary & { date: string; r
 
 export function askAfter(records: readonly RecordSummary[], last: number | undefined): 1 | 3 | null {
   const count = records.filter(finished).length;
-  if (count === 1 && last == null) return 1;
+  if (count >= 1 && last == null) return 1;
   return count === 3 && last === 1 ? 3 : null;
 }

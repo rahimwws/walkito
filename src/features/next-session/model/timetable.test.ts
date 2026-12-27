@@ -83,6 +83,14 @@ test('the first refusal allows only a third full finish, never a partial session
   expect(askAfter([], 3)).toBeNull();
 });
 
+test('upgrading with existing sessions still gets a first ask; a second is due only at three', () => {
+  for (const count of [2, 3, 4, 20]) {
+    const history = Array(count).fill(record);
+    expect(askAfter(history, undefined)).toBe(1);
+    expect(askAfter(history, 1)).toBe(count === 3 ? 3 : null);
+  }
+});
+
 test('only the unset first-steps wheel outside the morning opens at seven', () => {
   for (const [hour, minute, expected] of [[3, 59, 420], [4, 0, 240], [10, 59, 659], [11, 0, 420], [16, 22, 420]]) {
     const now = new Date(monday(hour, minute));
