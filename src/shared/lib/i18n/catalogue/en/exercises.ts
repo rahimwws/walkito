@@ -35,11 +35,11 @@ export const EXERCISES_EN = {
   'exercises.fasciaStretch.cue': 'Pull the toes back until you feel the arch, not the calf.',
 
   'exercises.calfStretchStraight.title': 'Calf stretch',
-  'exercises.calfStretchStraight.rationale': 'A looser calf takes some strain off the heel.',
-  'exercises.calfStretchStraight.cue': 'Back leg straight, heel down, hips forward.',
+  'exercises.calfStretchStraight.rationale': 'Keeping your back knee straight stretches the upper calf.',
+  'exercises.calfStretchStraight.cue': 'Point your back foot forward. Keep that leg straight and the heel down.',
 
   'exercises.calfStretchBent.title': 'Soleus stretch',
-  'exercises.calfStretchBent.rationale': 'The deeper calf muscle only lets go with the knee bent.',
+  'exercises.calfStretchBent.rationale': 'Bending both knees shifts the stretch to the soleus, deep in the calf.',
   'exercises.calfStretchBent.cue': 'Bend both knees a little. Keep both heels flat on the floor.',
 
   'exercises.ankleRocks.title': 'Ankle rocks',
@@ -48,12 +48,14 @@ export const EXERCISES_EN = {
 
   // ── The loaded work ──────────────────────────────────────────────────────
   'exercises.heelRaiseTowel.title': 'Heel raises',
-  'exercises.heelRaiseTowel.rationale': 'In one trial, slow heavy raises eased pain sooner than stretching alone.',
-  'exercises.heelRaiseTowel.cue': 'Towel under the toes. Without it you’re just training calves.',
+  'exercises.heelRaiseTowel.rationale':
+    'The towel lifts your toes to stretch the plantar fascia. Skip if your toes hurt. Stop with 1 or 2 reps to spare. When 15 feel easy, wear a backpack.',
+  'exercises.heelRaiseTowel.cue': 'Roll up a towel. Put it under your toes, not the ball of your foot.',
 
   'exercises.heelRaisePlain.title': 'Single-leg raises',
-  'exercises.heelRaisePlain.rationale': 'The simple version that keeps the strength you have built.',
-  'exercises.heelRaisePlain.cue': 'Three seconds up, three down. Speed is what makes it useless.',
+  'exercises.heelRaisePlain.rationale':
+    'Each calf works on its own. Stop with 1 or 2 reps to spare. When 15 feel easy, wear a backpack.',
+  'exercises.heelRaisePlain.cue': 'Take 3 seconds to rise, hold for 2, then lower for 3. Use the wall for balance.',
 
   // ── Intrinsic foot work ──────────────────────────────────────────────────
   'exercises.shortFootSeated.title': 'Short foot',
@@ -114,8 +116,8 @@ export const EXERCISES_EN = {
   'exercises.heelRaiseDouble.cue': 'Rise straight up over the big toes, then lower slowly.',
 
   'exercises.heelRaiseSeated.title': 'Seated heel raises',
-  'exercises.heelRaiseSeated.rationale': 'Calf work with almost no load on the heel.',
-  'exercises.heelRaiseSeated.cue': 'Press up through the balls of the feet. Hands on the knees add resistance.',
+  'exercises.heelRaiseSeated.rationale': 'Sitting lets you work your calves without lifting your body weight.',
+  'exercises.heelRaiseSeated.cue': 'Keep your knees over your feet. Lift both heels without curling your toes.',
 
   'exercises.heelRaiseHold.title': 'Heel raise hold',
   'exercises.heelRaiseHold.rationale': 'Holding at the top loads the tendon without the bounce.',
@@ -130,8 +132,8 @@ export const EXERCISES_EN = {
   'exercises.towelScrunch.cue': 'Pull the towel in with your toes. The heel stays down.',
 
   'exercises.kneeToWall.title': 'Knee to wall',
-  'exercises.kneeToWall.rationale': 'Frees the ankle so the heel doesn’t take the strain.',
-  'exercises.kneeToWall.cue': 'Heel stays flat. Drive the knee forward over the second toe.',
+  'exercises.kneeToWall.rationale': 'Practice bending your ankle without lifting your heel.',
+  'exercises.kneeToWall.cue': 'Guide your knee over your second toe. If you can’t reach the wall, move closer.',
 
   'exercises.balancePillow.title': 'Balance on a pillow',
   'exercises.balancePillow.rationale': 'A soft surface makes the ankle work on every wobble.',
@@ -151,11 +153,47 @@ export const EXERCISES_EN = {
 
   'exercises.soleMassage.title': 'Sole massage',
   'exercises.soleMassage.rationale': 'Can ease a sore sole after a long day.',
-  'exercises.soleMassage.cue': 'Firm thumb strokes from heel to toes. Ease off anything sharp.',
+  'exercises.soleMassage.cue': 'Glide your thumbs from heel to ball. Ease off if it hurts.',
 
   'exercises.pogoHops.title': 'Pogo hops',
   'exercises.pogoHops.rationale': 'Teaches the foot to spring again - only once pain is gone.',
   'exercises.pogoHops.cue': 'Small, quick hops on stiff ankles. Stop if the heel hurts.',
+
+  'exercises.heelRaiseStep.title': 'Heel raise on a step',
+  'exercises.heelRaiseStep.rationale':
+    'The heel dips lower here. Stick to the floor if the back of your heel hurts or you can’t lower slowly. Stop with 1 or 2 reps to spare. When 15 feel easy, wear a backpack.',
+  'exercises.heelRaiseStep.cue': 'Hold the rail. Keep the ball of your foot on the step and the other foot off it.',
+
+  'exercises.bigToePress.title': 'Big toe press',
+  'exercises.bigToePress.rationale':
+    'Works the muscles that press your big toes down. Skip if you feel unsteady or it hurts under either big toe.',
+  'exercises.bigToePress.cue': 'Keep your heels and the balls of your feet down. Don’t curl your toes.',
+
+  'exercises.marchHeelRaise.title': 'High-knee march',
+  'exercises.marchHeelRaise.rationale':
+    'Warms up your calves and hips. Skip if you’re unsteady or your heel, Achilles or forefoot hurts.',
+  'exercises.marchHeelRaise.cue':
+    'Pull your toes up as you lift your knee. Keep the standing leg straight. No hopping.',
+
+  'exercises.splitSquat.title': 'Split squat',
+  'exercises.splitSquat.rationale':
+    'Works your thighs and glutes. Skip if you limp or your heel or the big toe of your back foot hurts. Sore knee? Don’t go as low. Stop if it still hurts.',
+  'exercises.splitSquat.cue': 'Keep your front heel down and your knee in line with your toes.',
+
+  'exercises.sideHopHold.title': 'Side hop and hold',
+  'exercises.sideHopHold.rationale':
+    'Practice landing on one leg after warming up. Skip with pain, swelling, a recent sprain or an unsteady landing.',
+  'exercises.sideHopHold.cue': 'Land on the ball of your foot, then lower the heel. Keep your knee over your toes.',
+
+  'exercises.starReach.title': 'Star reach',
+  'exercises.starReach.rationale':
+    'Trains balance as you reach. Hold on if needed. Skip with pain, swelling, a recent sprain or an ankle that gives way.',
+  'exercises.starReach.cue': 'Keep your weight on the standing leg, knee slightly bent and heel down.',
+
+  'exercises.splitStep.title': 'Split step',
+  'exercises.splitStep.rationale':
+    'Practice a quick start after warming up. Skip on slippery ground, if hops hurt or if your ankle is swollen, unstable or recently sprained.',
+  'exercises.splitStep.cue': 'Stay low. Push off as you land, without pausing.',
 
   // ── The morning stretch ──────────────────────────────────────────────────
   // Said twice — in the check-in and in the notification that fires at wake
@@ -168,8 +206,8 @@ export const EXERCISES_EN = {
   // Said once, on the first Strength day of a block whose heel-raise load
   // actually changed. Named for what they ask rather than for the block, so
   // renumbering the plan cannot leave a key pointing at the wrong instruction.
-  'exercises.loadNote.backpack': 'Add a backpack. Heavy enough that the last rep is the last rep.',
-  'exercises.loadNote.heavier': 'Add more. Eight reps should be all you have.',
+  'exercises.loadNote.backpack': 'When 15 reps feel easy, wear a backpack.',
+  'exercises.loadNote.heavier': 'Stop when you could still do one or two more reps.',
   'exercises.loadNote.towelOff': 'Towel off. Bodyweight. This is the version you keep doing.',
 
   // ── Categories ───────────────────────────────────────────────────────────
@@ -201,6 +239,9 @@ export const EXERCISES_EN = {
   },
   'exercises.dose.inSets': '{sets} × {amount}',
   'exercises.dose.eachFoot': '{dose} · each foot',
+  'exercises.dose.landings': '{sets} × {each} landings each way',
+  'exercises.dose.starts': '{sets} × {reps} starts',
+  'exercises.dose.starRounds': '{rounds} rounds',
   'exercises.dose.eachLeg': '{dose} · each leg',
   'exercises.dose.eachSide': '{dose} · each side',
   // BEGIN step cues (generated from the photo manifest; see scripts/exercise-photos.mjs)
@@ -235,9 +276,9 @@ export const EXERCISES_EN = {
   'exercises.heelRaiseHold.step1': 'Stand tall, feet flat.',
   'exercises.heelRaiseHold.step2': 'Rise up slowly.',
   'exercises.heelRaiseHold.step3': 'Hold at the top. Don’t sink.',
-  'exercises.heelRaiseTowel.step1': 'Toes on a rolled towel, heel down.',
-  'exercises.heelRaiseTowel.step2': 'Lift the heel.',
-  'exercises.heelRaiseTowel.step3': 'Heel high. Lower slowly.',
+  'exercises.heelRaiseTowel.step1': 'Hand on the wall. Stand on one foot, toes on a rolled towel.',
+  'exercises.heelRaiseTowel.step2': 'Keep the ball of your foot on the floor. Rise over 3 seconds.',
+  'exercises.heelRaiseTowel.step3': 'Hold for 2 seconds. Lower over 3.',
   'exercises.hipAbduction.step1': 'Lie on your side, legs together.',
   'exercises.hipAbduction.step2': 'Lift the top leg, toes forward.',
   'exercises.hipAbduction.step3': 'Top leg up. Lower slowly.',
@@ -254,12 +295,12 @@ export const EXERCISES_EN = {
   'exercises.heelDropStraight.step2': 'Shift onto one foot.',
   'exercises.heelDropStraight.step3': 'Lower the heel below the step.',
   'exercises.heelRaisePlain.step1': 'Stand on one foot, hand on the wall.',
-  'exercises.heelRaisePlain.step2': 'Rise halfway. Three seconds up.',
-  'exercises.heelRaisePlain.step3': 'Top. Lower slowly for three seconds.',
+  'exercises.heelRaisePlain.step2': 'Raise your heel over 3 seconds.',
+  'exercises.heelRaisePlain.step3': 'Hold for 2 seconds. Lower over 3.',
   'exercises.retestCalfRaise.step1': 'One foot, fingertips on the wall.',
   'exercises.retestCalfRaise.step2': 'Rise up.',
   'exercises.retestCalfRaise.step3': 'At the top, heel as high as possible.',
-  'exercises.kneeToWall.step1': 'Kneel facing the wall, hands on it.',
+  'exercises.kneeToWall.step1': 'Facing the wall, put one knee down and both hands on the wall.',
   'exercises.kneeToWall.step2': 'Knee travels toward the wall.',
   'exercises.kneeToWall.step3': 'Knee forward, heel stays flat.',
   'exercises.shortFootSeated.step1': 'Foot flat, toes long and relaxed.',
@@ -275,7 +316,7 @@ export const EXERCISES_EN = {
   'exercises.calfStretchBent.step2': 'Start bending both knees.',
   'exercises.calfStretchBent.step3': 'Knees bent, heels stay down.',
   'exercises.heelRaiseSeated.step1': 'Sit tall, feet flat, hands on knees.',
-  'exercises.heelRaiseSeated.step2': 'Start lifting the heels.',
+  'exercises.heelRaiseSeated.step2': 'Lift both heels. Keep your toes long.',
   'exercises.heelRaiseSeated.step3': 'Press up onto the balls of your feet.',
   'exercises.towelScrunch.step1': 'Foot flat on the towel, toes long.',
   'exercises.towelScrunch.step2': 'Start curling your toes.',
@@ -298,5 +339,26 @@ export const EXERCISES_EN = {
   'exercises.breathingReset.step1': 'Sit tall, hands on your thighs.',
   'exercises.breathingReset.step2': 'Breathe in. Hand on your belly.',
   'exercises.breathingReset.step3': 'Breathe out slowly. Shoulders soft.',
+  'exercises.heelRaiseStep.step1': 'Hold the rail. Ball of one foot on the edge, heel below the step.',
+  'exercises.heelRaiseStep.step2': 'Rise as high as you can. Keep your knee straight.',
+  'exercises.heelRaiseStep.step3': 'Pause at the top. Lower slowly below the step.',
+  'exercises.bigToePress.step1': 'Fingertips on the wall. Lean forward from the ankles, heels down.',
+  'exercises.bigToePress.step2': 'Press both big toes into the floor without curling them.',
+  'exercises.bigToePress.step3': 'Lift the other toes. Keep pressing for 3 seconds, then relax.',
+  'exercises.marchHeelRaise.step1': 'Stand tall, feet hip-width apart.',
+  'exercises.marchHeelRaise.step2': 'Lift one knee to hip height as you raise the opposite heel.',
+  'exercises.marchHeelRaise.step3': 'Step down softly. Switch sides without hopping.',
+  'exercises.splitSquat.step1': 'Take a long step back. Keep the back heel up.',
+  'exercises.splitSquat.step2': 'Bend both knees. Lower straight down, feet in place.',
+  'exercises.splitSquat.step3': 'Stop just before your back knee touches the floor. Push up.',
+  'exercises.sideHopHold.step1': 'Balance on one foot beside a line on a non-slip floor.',
+  'exercises.sideHopHold.step2': 'Hop sideways across the line onto the other foot.',
+  'exercises.sideHopHold.step3': 'Bend your knee. Hold still for 2 seconds, then hop back.',
+  'exercises.starReach.step1': 'Stand on one foot. Lift the other just off the floor.',
+  'exercises.starReach.step2': 'Tap your toes in front, to the side, then behind.',
+  'exercises.starReach.step3': 'Bring your foot back to the middle after each tap.',
+  'exercises.splitStep.step1': 'Stand ready with your knees slightly bent.',
+  'exercises.splitStep.step2': 'Hop just before your opponent hits. Land wide on the balls of your feet.',
+  'exercises.splitStep.step3': 'Push off and step sideways. Return, then switch sides.',
   // END step cues
 } as const satisfies Record<string, SourceEntry>;

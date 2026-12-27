@@ -17,12 +17,13 @@ export const EXERCISES_FR = {
   'exercises.fasciaStretch.cue': 'Tire les orteils vers toi jusqu’à sentir la voûte, pas le mollet.',
 
   'exercises.calfStretchStraight.title': 'Étirement du mollet',
-  'exercises.calfStretchStraight.rationale': 'Un mollet plus souple soulage un peu le talon.',
-  'exercises.calfStretchStraight.cue': 'Jambe arrière tendue, talon au sol, hanches vers l’avant.',
+  'exercises.calfStretchStraight.rationale': 'Garder la jambe arrière tendue étire le haut du mollet.',
+  'exercises.calfStretchStraight.cue':
+    'Oriente le pied arrière vers l’avant. Garde la jambe tendue et le talon au sol.',
 
   'exercises.calfStretchBent.title': 'Étirement du soléaire',
   'exercises.calfStretchBent.rationale':
-    'Le muscle profond du mollet ne se relâche que genou fléchi.',
+    'En pliant les deux genoux, tu cibles le soléaire, le muscle profond du mollet.',
   'exercises.calfStretchBent.cue':
     'Fléchis un peu les deux genoux. Garde les deux talons bien à plat au sol.',
 
@@ -33,14 +34,14 @@ export const EXERCISES_FR = {
   // ── The loaded work ──────────────────────────────────────────────────────
   'exercises.heelRaiseTowel.title': 'Montées sur pointes',
   'exercises.heelRaiseTowel.rationale':
-    'Dans une étude, des montées lentes et chargées ont soulagé la douleur plus vite que les étirements seuls.',
-  'exercises.heelRaiseTowel.cue':
-    'Serviette sous les orteils. Sans elle, tu ne travailles que le mollet.',
+    'La serviette relève les orteils et tend l’aponévrose plantaire. Arrête si les orteils te font mal. Garde 1 ou 2 répétitions en réserve. Quand tu en fais 15 facilement, mets un sac à dos.',
+  'exercises.heelRaiseTowel.cue': 'Place le rouleau sous les orteils, pas sous l’avant-pied.',
 
   'exercises.heelRaisePlain.title': 'Montées sur une jambe',
-  'exercises.heelRaisePlain.rationale': 'La version simple qui garde la force que tu as construite.',
+  'exercises.heelRaisePlain.rationale':
+    'Chaque mollet travaille à son tour. Garde 1 ou 2 répétitions en réserve. Quand tu en fais 15 facilement, mets un sac à dos.',
   'exercises.heelRaisePlain.cue':
-    'Trois secondes pour monter, trois pour descendre. Si tu vas vite, ça ne sert à rien.',
+    'Monte en 3 secondes, tiens 2 secondes et redescends en 3. Aide-toi du mur pour garder l’équilibre.',
 
   // ── Intrinsic foot work ──────────────────────────────────────────────────
   'exercises.shortFootSeated.title': 'Pied court',
@@ -108,9 +109,9 @@ export const EXERCISES_FR = {
   'exercises.heelRaiseDouble.cue': 'Monte bien droit au-dessus des gros orteils, puis redescends lentement.',
 
   'exercises.heelRaiseSeated.title': 'Montées sur pointes assises',
-  'exercises.heelRaiseSeated.rationale': 'Du travail de mollet presque sans charge sur le talon.',
-  'exercises.heelRaiseSeated.cue':
-    'Pousse sur l’avant des pieds. Les mains sur les genoux ajoutent de la résistance.',
+  'exercises.heelRaiseSeated.rationale':
+    'Sur une chaise, tu travailles les mollets sans soulever le poids de ton corps.',
+  'exercises.heelRaiseSeated.cue': 'Genoux au-dessus des pieds. Lève les deux talons sans crisper les orteils.',
 
   'exercises.heelRaiseHold.title': 'Montée sur pointes tenue',
   'exercises.heelRaiseHold.rationale': 'Tenir en haut charge le tendon sans rebond.',
@@ -125,8 +126,9 @@ export const EXERCISES_FR = {
   'exercises.towelScrunch.cue': 'Ramène la serviette avec tes orteils. Le talon reste au sol.',
 
   'exercises.kneeToWall.title': 'Genou au mur',
-  'exercises.kneeToWall.rationale': 'Libère la cheville pour que le talon n’encaisse pas la tension.',
-  'exercises.kneeToWall.cue': 'Le talon reste à plat. Pousse le genou vers l’avant, au-dessus du deuxième orteil.',
+  'exercises.kneeToWall.rationale': 'Tu apprends à fléchir la cheville en gardant le talon au sol.',
+  'exercises.kneeToWall.cue':
+    'Avance le genou dans l’axe du deuxième orteil. Si tu n’atteins pas le mur, rapproche-toi.',
 
   'exercises.balancePillow.title': 'Équilibre sur un coussin',
   'exercises.balancePillow.rationale': 'Une surface molle fait travailler la cheville à chaque vacillement.',
@@ -147,21 +149,55 @@ export const EXERCISES_FR = {
 
   'exercises.soleMassage.title': 'Massage de la plante',
   'exercises.soleMassage.rationale': 'Peut soulager une plante fatiguée après une longue journée.',
-  'exercises.soleMassage.cue':
-    'Passages fermes du pouce, du talon vers les orteils. Relâche la pression dès que ça fait mal.',
+  'exercises.soleMassage.cue': 'Glisse les pouces du talon à la base des orteils. Appuie moins si tu as mal.',
 
   'exercises.pogoHops.title': 'Sauts pogo',
   'exercises.pogoHops.rationale': 'Réapprend au pied à rebondir - seulement une fois la douleur partie.',
   'exercises.pogoHops.cue': 'Petits sauts rapides, chevilles toniques. Arrête si le talon fait mal.',
+
+  'exercises.heelRaiseStep.title': 'Mollets sur une marche',
+  'exercises.heelRaiseStep.rationale':
+    'Le talon descend plus bas. Reste au sol si tu as mal derrière le talon ou si tu contrôles mal la descente. Garde 1 ou 2 répétitions en réserve. Quand tu en fais 15 facilement, mets un sac à dos.',
+  'exercises.heelRaiseStep.cue': 'Tiens la rampe. Pose un seul avant-pied sur la marche, l’autre pied en l’air.',
+
+  'exercises.bigToePress.title': 'Appui du gros orteil',
+  'exercises.bigToePress.rationale':
+    'Tu travailles les muscles qui abaissent les gros orteils. Évite si tu manques d’équilibre ou si tu as mal sous un gros orteil.',
+  'exercises.bigToePress.cue': 'Garde les talons et l’avant des pieds au sol, sans replier les orteils.',
+
+  'exercises.marchHeelRaise.title': 'Marche genoux hauts',
+  'exercises.marchHeelRaise.rationale':
+    'Échauffe les mollets et les hanches. Évite si tu manques d’équilibre ou si tu as mal au talon, au tendon d’Achille ou à l’avant-pied.',
+  'exercises.marchHeelRaise.cue': 'Relève la pointe du pied en l’air. Garde la jambe d’appui tendue, sans sauter.',
+
+  'exercises.splitSquat.title': 'Fente sur place',
+  'exercises.splitSquat.rationale':
+    'Travaille cuisses et fessiers. Évite si tu boites ou as mal au talon ou au gros orteil du pied arrière. Si le genou fait mal, descends moins bas. Arrête si ça persiste.',
+  'exercises.splitSquat.cue': 'Garde le talon avant au sol et le genou dans l’axe des orteils.',
+
+  'exercises.sideHopHold.title': 'Saut latéral et arrêt',
+  'exercises.sideHopHold.rationale':
+    'Après l’échauffement, entraîne-toi à atterrir sur un pied. Évite en cas de douleur, de gonflement, d’entorse récente ou de réception instable.',
+  'exercises.sideHopHold.cue':
+    'Atterris sur l’avant-pied, puis pose le talon. Garde le genou dans l’axe des orteils.',
+
+  'exercises.starReach.title': 'Étoile sur un pied',
+  'exercises.starReach.rationale':
+    'Travaille ton équilibre. Prends appui si besoin. Évite si ta cheville se dérobe ou en cas de douleur, de gonflement ou d’entorse récente.',
+  'exercises.starReach.cue': 'Poids sur la jambe d’appui, genou légèrement fléchi et talon au sol.',
+
+  'exercises.splitStep.title': 'Reprise d’appuis',
+  'exercises.splitStep.rationale':
+    'Après l’échauffement, travaille le départ de côté. Évite si sauter te fait mal, si le sol glisse, si ta cheville est gonflée ou instable ou après une entorse récente.',
+  'exercises.splitStep.cue': 'Garde les genoux fléchis. Repousse le sol dès la réception.',
 
   // ── The morning stretch ──────────────────────────────────────────────────
   'exercises.morningStretch.copy':
     'Avant de te lever : tire tes orteils vers toi, 10 secondes, 10 fois.',
 
   // ── Load notes ───────────────────────────────────────────────────────────
-  'exercises.loadNote.backpack':
-    'Ajoute un sac à dos. Assez lourd pour que la dernière répétition soit vraiment la dernière.',
-  'exercises.loadNote.heavier': 'Ajoute du poids. Tu ne dois pas pouvoir en faire plus de huit.',
+  'exercises.loadNote.backpack': 'Quand tu fais facilement 15 répétitions, mets un sac à dos.',
+  'exercises.loadNote.heavier': 'Arrête-toi quand tu pourrais encore faire une ou deux répétitions.',
   'exercises.loadNote.towelOff':
     'Sans serviette. Au poids du corps. C’est la version que tu vas garder.',
 
@@ -191,6 +227,9 @@ export const EXERCISES_FR = {
   },
   'exercises.dose.inSets': '{sets} × {amount}',
   'exercises.dose.eachFoot': '{dose} · par pied',
+  'exercises.dose.landings': '{sets} × {each} réceptions de chaque côté',
+  'exercises.dose.starts': '{sets} × {reps} départs',
+  'exercises.dose.starRounds': '{rounds} tours',
   'exercises.dose.eachLeg': '{dose} · par jambe',
   'exercises.dose.eachSide': '{dose} · de chaque côté',
   // BEGIN step cues (generated from the photo manifest; see scripts/exercise-photos.mjs)
@@ -225,9 +264,9 @@ export const EXERCISES_FR = {
   'exercises.heelRaiseHold.step1': 'Tiens-toi droit, pieds à plat.',
   'exercises.heelRaiseHold.step2': 'Monte lentement.',
   'exercises.heelRaiseHold.step3': 'Maintiens en haut. Ne redescends pas.',
-  'exercises.heelRaiseTowel.step1': 'Orteils sur une serviette roulée, talon posé.',
-  'exercises.heelRaiseTowel.step2': 'Monte le talon.',
-  'exercises.heelRaiseTowel.step3': 'Talon bien haut. Redescends lentement.',
+  'exercises.heelRaiseTowel.step1': 'Appuie-toi au mur. Sur un pied, pose les orteils sur la serviette roulée.',
+  'exercises.heelRaiseTowel.step2': 'Garde l’avant-pied au sol. Monte en 3 secondes.',
+  'exercises.heelRaiseTowel.step3': 'Tiens 2 secondes. Redescends en 3.',
   'exercises.hipAbduction.step1': 'Allonge-toi sur le côté, jambes jointes.',
   'exercises.hipAbduction.step2': 'Lève la jambe du dessus, orteils vers l’avant.',
   'exercises.hipAbduction.step3': 'Jambe du dessus en haut. Redescends lentement.',
@@ -244,12 +283,12 @@ export const EXERCISES_FR = {
   'exercises.heelDropStraight.step2': 'Transfère ton poids sur un seul pied.',
   'exercises.heelDropStraight.step3': 'Descends le talon sous le niveau de la marche.',
   'exercises.heelRaisePlain.step1': 'Tiens-toi sur un pied, une main sur le mur.',
-  'exercises.heelRaisePlain.step2': 'Monte à mi-hauteur. Trois secondes pour monter.',
-  'exercises.heelRaisePlain.step3': 'En haut. Redescends lentement pendant trois secondes.',
+  'exercises.heelRaisePlain.step2': 'Lève le talon en 3 secondes.',
+  'exercises.heelRaisePlain.step3': 'Tiens 2 secondes. Redescends en 3.',
   'exercises.retestCalfRaise.step1': 'Un seul pied, le bout des doigts sur le mur.',
   'exercises.retestCalfRaise.step2': 'Monte.',
   'exercises.retestCalfRaise.step3': 'En haut, le talon le plus haut possible.',
-  'exercises.kneeToWall.step1': 'Mets un genou à terre face au mur, les mains dessus.',
+  'exercises.kneeToWall.step1': 'Pose un genou au sol et les deux mains au mur.',
   'exercises.kneeToWall.step2': 'Le genou avance vers le mur.',
   'exercises.kneeToWall.step3': 'Genou en avant, le talon reste à plat.',
   'exercises.shortFootSeated.step1': 'Pied à plat, orteils allongés et détendus.',
@@ -265,7 +304,7 @@ export const EXERCISES_FR = {
   'exercises.calfStretchBent.step2': 'Commence à fléchir les deux genoux.',
   'exercises.calfStretchBent.step3': 'Genoux fléchis, les talons restent au sol.',
   'exercises.heelRaiseSeated.step1': 'Assieds-toi bien droit, pieds à plat, mains sur les genoux.',
-  'exercises.heelRaiseSeated.step2': 'Commence à lever les talons.',
+  'exercises.heelRaiseSeated.step2': 'Lève les deux talons sans crisper les orteils.',
   'exercises.heelRaiseSeated.step3': 'Pousse vers le haut jusqu’à être sur l’avant des pieds.',
   'exercises.towelScrunch.step1': 'Pied à plat sur la serviette, orteils allongés.',
   'exercises.towelScrunch.step2': 'Commence à replier les orteils.',
@@ -288,5 +327,26 @@ export const EXERCISES_FR = {
   'exercises.breathingReset.step1': 'Assieds-toi bien droit, les mains sur les cuisses.',
   'exercises.breathingReset.step2': 'Inspire. Main sur le ventre.',
   'exercises.breathingReset.step3': 'Expire lentement. Épaules relâchées.',
+  'exercises.heelRaiseStep.step1': 'Tiens la rampe. Un avant-pied sur le bord, talon plus bas que la marche.',
+  'exercises.heelRaiseStep.step2': 'Monte le plus haut possible, genou tendu.',
+  'exercises.heelRaiseStep.step3': 'Marque une pause. Descends lentement le talon plus bas que la marche.',
+  'exercises.bigToePress.step1': 'Doigts au mur, penche tout le corps en avant sans lever les talons.',
+  'exercises.bigToePress.step2': 'Presse les deux gros orteils au sol sans les replier.',
+  'exercises.bigToePress.step3': 'Lève les autres orteils. Maintiens la pression 3 secondes, puis relâche.',
+  'exercises.marchHeelRaise.step1': 'Tiens-toi debout, pieds écartés à la largeur du bassin.',
+  'exercises.marchHeelRaise.step2': 'Monte un genou à hauteur de hanche et lève le talon opposé.',
+  'exercises.marchHeelRaise.step3': 'Repose le pied en douceur. Change de côté sans sauter.',
+  'exercises.splitSquat.step1': 'Fais un grand pas en arrière. Garde le talon arrière levé.',
+  'exercises.splitSquat.step2': 'Plie les deux genoux. Descends à la verticale, pieds fixes.',
+  'exercises.splitSquat.step3': 'Juste avant que le genou arrière touche le sol, pousse pour remonter.',
+  'exercises.sideHopHold.step1': 'Sur un sol qui ne glisse pas, tiens-toi sur un pied à côté d’une ligne.',
+  'exercises.sideHopHold.step2': 'Saute de côté par-dessus la ligne et atterris sur l’autre pied.',
+  'exercises.sideHopHold.step3': 'Plie le genou. Tiens 2 secondes sans bouger, puis saute en sens inverse.',
+  'exercises.starReach.step1': 'Tiens-toi sur un pied. Décolle à peine l’autre du sol.',
+  'exercises.starReach.step2': 'Touche le sol du bout du pied devant, sur le côté, puis derrière.',
+  'exercises.starReach.step3': 'Ramène le pied au centre après chaque contact.',
+  'exercises.splitStep.step1': 'Prépare-toi, genoux légèrement fléchis.',
+  'exercises.splitStep.step2': 'Saute juste avant la frappe adverse. Atterris sur les avant-pieds, pieds écartés.',
+  'exercises.splitStep.step3': 'Pousse et fais un pas de côté. Reviens, puis change de côté.',
   // END step cues
 };

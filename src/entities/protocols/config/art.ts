@@ -8,6 +8,10 @@ import type { ProtocolId } from '../model/protocols';
 export const PROTOCOL_ART: Readonly<Record<ProtocolId, ImageSourcePropType>> = {
   flare: ROUTINE_STILLS.flare,
   pre_run: ROUTINE_STILLS.pre_run,
+  pre_gym: ROUTINE_STILLS.pre_gym,
+  pre_football: ROUTINE_STILLS.pre_football,
+  pre_tennis: ROUTINE_STILLS.pre_tennis,
+  strength: ROUTINE_STILLS.strength,
   post_run: ROUTINE_STILLS.post_run,
   at_work: ROUTINE_STILLS.at_work,
   morning: ROUTINE_STILLS.morning,
@@ -26,6 +30,10 @@ export const PROTOCOL_ART: Readonly<Record<ProtocolId, ImageSourcePropType>> = {
 export const PROTOCOL_ICONS: Readonly<Record<ProtocolId, FluentName>> = {
   flare: 'relief',
   pre_run: 'bolt',
+  pre_gym: 'strength',
+  pre_football: 'shoe',
+  pre_tennis: 'target',
+  strength: 'strength',
   post_run: 'shoe',
   at_work: 'briefcase',
   morning: 'morning',

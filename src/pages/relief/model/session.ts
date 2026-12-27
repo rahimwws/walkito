@@ -1,5 +1,9 @@
 import { planMeta, type Equipment } from '@/entities/program';
-import { PROTOCOLS_BY_ID, protocolForSide, routineLocked, timedStep, type ProtocolPosition, type ProtocolStep } from '@/entities/protocols/routines';
+import {
+  PROTOCOLS_BY_ID, PICKED_SETS, adaptProtocol, openToEveryone, protocolForSide, routineLocked, timedStep,
+  type MovementLimits, type ProtocolPosition, type ProtocolStep,
+} from '@/entities/protocols/routines';
+import { ACHILLES_RELIEF } from '@/shared/lib/exercise-dose';
 import type { ReliefHow, ReliefPick } from './pick';
 
 /** A list by spot runs each move for a minute: three or four minutes in all. */
@@ -14,7 +18,7 @@ export type ReliefSession = {
   readonly everyone: boolean;
 };
 
-type Limits = { equipmentMissing: readonly Equipment[]; settling: boolean; side?: 'left' | 'right' | 'both' | null };
+type Limits = MovementLimits & { equipmentMissing: readonly Equipment[]; settling: boolean; side?: 'left' | 'right' | 'both' | null };
 
 export function sessionOf(pick: ReliefPick, limits?: Limits): ReliefSession {
   const available = (id: string) => {
@@ -24,8 +28,9 @@ export function sessionOf(pick: ReliefPick, limits?: Limits): ReliefSession {
       && !(limits.settling && (meta.fascia || meta.level > 2));
   };
   if (pick.kind === 'protocol') {
-    const protocol = protocolForSide(PROTOCOLS_BY_ID[pick.id], limits?.side);
-    const steps = protocol.steps.filter((step) => available(step.exerciseId));
+    const protocol = adaptProtocol(protocolForSide(PROTOCOLS_BY_ID[pick.id], limits?.side), limits ?? {});
+    const keepWhole = PICKED_SETS.some(id => id === pick.id) || (pick.id === 'post_run' && limits?.achilles);
+    const steps = keepWhole ? protocol.steps : protocol.steps.filter((step) => available(step.exerciseId));
     return {
       pick,
       steps,
@@ -35,8 +40,9 @@ export function sessionOf(pick: ReliefPick, limits?: Limits): ReliefSession {
       everyone: protocol.everyone === true,
     };
   }
-  const steps = pick.ids.filter(available).map((id) => timedStep(id, ZONE_MOVE_SECONDS));
-  return { pick, steps, seconds: steps.reduce((sum, step) => sum + step.seconds, 0), position: null, free: false, everyone: false };
+  const ids = limits?.achilles || pick.ids.includes('heel_raise_seated') ? ACHILLES_RELIEF : pick.ids.filter(available);
+  const steps = ids.map((id) => timedStep(id, ZONE_MOVE_SECONDS));
+  return { pick, steps, seconds: steps.reduce((sum, step) => sum + step.seconds, 0), position: null, free: false, everyone: openToEveryone('aching') };
 }
 
 /**

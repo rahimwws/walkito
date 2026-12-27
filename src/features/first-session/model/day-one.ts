@@ -15,6 +15,7 @@ import {
 import { askForPlans, finishFreeStart, useLookingAround, type PlansAskedFrom } from '@/entities/purchase';
 import { dropDayOneAsk, requestDayOneStart } from '@/entities/session';
 import { track } from '@/shared/lib/analytics';
+import { moveKeys } from '@/shared/lib/exercise-dose';
 import { dosePerSide } from '@/shared/lib/exercise-side';
 
 
@@ -137,7 +138,9 @@ export function startFirstSession(steps: readonly DayOneStep[], minutes: number,
  */
 export function finishDayOne(run: DayOneRun, skipped: readonly string[] = [], now: number = Date.now()): boolean {
   const today = run.date ?? todayKey(now);
-  const completed = run.steps.filter((step) => !skipped.includes(step.exerciseId));
+  const exerciseIds = run.steps.map(step => step.exerciseId);
+  const keys = moveKeys(exerciseIds);
+  const completed = run.steps.filter((_, i) => !skipped.includes(keys[i]));
   // Every move passed over, or the session stopped before the first was
   // done: nothing was done, so nothing is filed. Day 1 stays ahead.
   if (completed.length === 0) {
@@ -156,7 +159,7 @@ export function finishDayOne(run: DayOneRun, skipped: readonly string[] = [], no
       minutes: completed.length === run.steps.length
         ? run.minutes
         : Math.max(1, Math.round(completed.reduce((sum, step) => sum + step.seconds, 0) / 60)),
-      exerciseIds: run.steps.map((step) => step.exerciseId),
+      exerciseIds,
       skippedIds: skipped,
       now,
     });

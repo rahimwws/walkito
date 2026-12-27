@@ -3,11 +3,75 @@ import { expect, test } from 'bun:test';
 import { PAIN_ZONES } from '@/entities/leg-zone/relief';
 import { EQUIPMENT, exerciseById, gentleDayToday, libraryDose, todayKey } from '@/entities/program';
 import { PROTOCOLS_BY_ID } from '@/entities/protocols/routines';
-import { urgentToday } from '@/entities/relief/safety';
+import { seatedOnlyFor, urgentStop } from '@/entities/relief/safety';
 import { kv } from '@/shared/lib/storage';
+import { doseTimeline, moveKeys } from '@/shared/lib/exercise-dose';
 
 import { RELIEF_HOWS, reliefFor } from './pick';
 import { homeChoice, sessionLocked, sessionOf } from './session';
+
+const sets = {
+  pre_gym: ['march_heel_raise', 'ankle_rocks', 'split_squat', 'heel_raise_double'],
+  pre_run: ['march_heel_raise', 'ankle_rocks', 'split_squat', 'pogo_hops'],
+  pre_football: ['march_heel_raise', 'ankle_rocks', 'split_squat', 'side_hop_hold', 'star_reach', 'pogo_hops'],
+  pre_tennis: ['march_heel_raise', 'ankle_rocks', 'split_step', 'side_hop_hold', 'star_reach'],
+  at_work: ['heel_raise_double', 'big_toe_press', 'ankle_rocks'],
+  strength: ['heel_raise_step', 'big_toe_press', 'split_squat', 'tibialis_raise'],
+};
+const firstWeek = { settling: true, equipmentMissing: EQUIPMENT, side: 'left' as const };
+
+test('explicit sets keep their order and full doses in week one, including rests and changes of leg', () => {
+  const seconds = { pre_gym: 172.6, pre_run: 144, pre_football: 176, pre_tennis: 165.2, at_work: 130, strength: 865.2 };
+  for (const how of Object.keys(sets) as (keyof typeof sets)[]) {
+    expect(RELIEF_HOWS).toContain(how);
+    const facts = { how, zones: [], seatedOnly: false, gentle: false };
+    const session = sessionOf(reliefFor(facts), firstWeek);
+    expect(session.steps.map(step => step.exerciseId)).toEqual(sets[how]);
+    expect(session.seconds).toBeCloseTo(seconds[how]);
+    expect(session.steps.every(step => !step.fixedSide)).toBe(true);
+    for (const override of [{ avoidLoad: true }, { gentle: true }, { seatedOnly: true }]) {
+      expect(reliefFor({ ...facts, ...override })).toEqual({ kind: 'protocol', id: 'flare' });
+    }
+    if (how === 'strength') {
+      for (const step of session.steps) expect(step.dose).toEqual(libraryDose(exerciseById(step.exerciseId))!);
+    }
+  }
+  const run = sessionOf({ kind: 'protocol', id: 'pre_run' }, firstWeek);
+  expect(run.steps[2].dose).toMatchObject({ sets: 1, reps: 5, perSide: true });
+  expect(doseTimeline(run.steps[3].dose!).map(part => [part.kind, part.seconds])).toEqual([['work', 4], ['rest', 15], ['work', 4]]);
+});
+
+test('pain replaces every impact bout; numb feet also omit the one-leg reach', () => {
+  for (const id of ['pre_run', 'pre_football', 'pre_tennis'] as const) {
+    for (const protectedFeet of [false, true]) {
+      const session = sessionOf({ kind: 'protocol', id }, { ...firstWeek, avoidImpact: !protectedFeet, protectedFeet });
+      const ids = session.steps.map(step => step.exerciseId);
+      expect(ids).toEqual(sets[id].filter(move => !protectedFeet || move !== 'star_reach')
+        .map(move => ['side_hop_hold', 'pogo_hops', 'split_step'].includes(move) ? 'heel_raise_double' : move));
+      expect(new Set(moveKeys(ids)).size).toBe(ids.length);
+      for (const step of session.steps.filter(step => step.exerciseId === 'heel_raise_double')) {
+        expect(step.switchAtHalf).toBe(false);
+        expect(step.dose).toBeUndefined();
+      }
+    }
+  }
+});
+
+test('a marked Achilles overrides mixed zones, the cool-down and the step in strength', () => {
+  for (const how of RELIEF_HOWS) {
+    const pick = reliefFor({ how, zones: ['calf', 'achilles'], seatedOnly: false, gentle: false });
+    const session = sessionOf(pick, { ...firstWeek, achilles: true });
+    const ids = session.steps.map(step => step.exerciseId);
+    for (const id of ['calf_stretch_straight', 'calf_stretch_bent', 'heel_raise_step']) expect(ids).not.toContain(id);
+    if (how === 'strength') {
+      expect(ids[0]).toBe('heel_raise_plain');
+      expect(session.steps[0].dose).toEqual(libraryDose(exerciseById('heel_raise_plain'))!);
+    }
+    if (how === 'aching' || how === 'first_steps' || how === 'post_run') {
+      expect(ids).toEqual(['heel_raise_seated', 'heel_raise_double', 'heel_raise_hold']);
+    }
+  }
+});
 
 test('protocols respect dose sides, using the named foot only for targeted relief', () => {
   for (const side of ['left', 'right', 'both', null] as const) {
@@ -66,10 +130,14 @@ test('a first-week session without kit stays playable at each spot and shows the
 
 test('a current red flag takes precedence over every session, not a saved rest preference', () => {
   for (const flag of ['calf', 'pop', 'diabetes']) {
-    expect(urgentToday([flag], '2026-12-16', '2026-12-16')).toBe(true);
-    expect(urgentToday([flag], '2026-12-15', '2026-12-16')).toBe(false);
+    const intake = { safety: [flag, 'numb'], completedAt: Date.parse('2026-12-15') };
+    expect(urgentStop(intake)).toBe(true);
+    const checked = { ...intake, doctorChecked: true };
+    expect(urgentStop(checked)).toBe(false);
+    expect(seatedOnlyFor(checked.safety)).toBe(true);
   }
-  expect(urgentToday(['fall'], '2026-12-16', '2026-12-16')).toBe(false);
+  expect(urgentStop({ safety: ['fall', 'numb'] })).toBe(false);
+  expect(urgentStop(null)).toBe(false);
 });
 
 test('a saved 1.1.6 rest day leaves a chosen paid session open for the one free credit', () => {

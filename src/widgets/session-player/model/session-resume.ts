@@ -1,4 +1,5 @@
 import { kv } from '@/shared/lib/storage';
+import { moveKeys } from '@/shared/lib/exercise-dose';
 
 /**
  * Where a session was left, so opening it again carries on from there.
@@ -118,8 +119,8 @@ export function playlistResumeId(ids: readonly string[]): string {
 }
 
 /** Where a run of these moves was left today, or null when it was not. */
-export function readPlaylistResume(ids: readonly string[]): ResumePoint | null {
-  return readResume(playlistResumeId(ids), ids);
+export function readPlaylistResume(ids: readonly string[], exercises = ids): ResumePoint | null {
+  return readResume(playlistResumeId(ids), moveKeys(exercises));
 }
 
 export function writeResume(id: string, ids: readonly string[], point: ResumePoint, now: Date = new Date()): void {

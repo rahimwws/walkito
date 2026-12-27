@@ -171,6 +171,41 @@ export const EXERCISE_PHOTOS: Readonly<Record<string, readonly ExerciseStep[]>> 
     { image: require('@assets/exercise-art/towel_scrunch-2.webp'), sha256: '6c046ee4c41573c0f3924aafca26913ccace86078aff0dd96ed6cf492ef352c8', drawnSide: 'left', sideConfidence: 'medium', role: 'move', cueKey: 'exercises.towelScrunch.step2' },
     { image: require('@assets/exercise-art/towel_scrunch-3.webp'), sha256: 'd149f503ac448a470e9dfc8a8861e997bf73726dd70cf6842d24b32252d1f3ac', drawnSide: 'left', sideConfidence: 'medium', role: 'end', cueKey: 'exercises.towelScrunch.step3' },
   ],
+  heel_raise_step: [
+    { image: require('@assets/exercise-guides/heel_raise_step-start.webp'), sha256: 'e36d3003b5f2db3f4df6c280e9bea30906167d74dcf3dafe4e8efe5fc9eaf9b2', drawnSide: 'left', sideConfidence: 'high', role: 'start', cueKey: 'exercises.heelRaiseStep.step1' },
+    { image: require('@assets/exercise-guides/heel_raise_step-middle.webp'), sha256: 'c3ed847cf8add2f3206e8aebd60d5541bff139667aea37d29a931686b09b6ee9', drawnSide: 'left', sideConfidence: 'high', role: 'move', cueKey: 'exercises.heelRaiseStep.step2' },
+    { image: require('@assets/exercise-guides/heel_raise_step.webp'), sha256: 'b161de82615c69c53d98250c08e280c6d2bac63e0ee721b0b1af02302a158405', drawnSide: 'left', sideConfidence: 'high', role: 'end', cueKey: 'exercises.heelRaiseStep.step3' },
+  ],
+  big_toe_press: [
+    { image: require('@assets/exercise-guides/big_toe_press-start.webp'), sha256: '2487c56437fe299e4ea05b9d665e410d2c807116817f25d60772cf097d1055a3', drawnSide: 'both', sideConfidence: 'high', role: 'start', cueKey: 'exercises.bigToePress.step1' },
+    { image: require('@assets/exercise-guides/big_toe_press-middle.webp'), sha256: '21a936f467437b5ee0a035eea040c4d96cb09e1bae977cc6abb97d08d1808d25', drawnSide: 'both', sideConfidence: 'high', role: 'move', cueKey: 'exercises.bigToePress.step2' },
+    { image: require('@assets/exercise-guides/big_toe_press.webp'), sha256: '1e2414a4a126ee7c81e22ae61c953b22bc9cf2d68b0a8fe3d4e9d7b1e7fea7eb', drawnSide: 'both', sideConfidence: 'high', role: 'hold', cueKey: 'exercises.bigToePress.step3' },
+  ],
+  march_heel_raise: [
+    { image: require('@assets/exercise-guides/march_heel_raise-start.webp'), sha256: '469b169f4a2991a8cf97dc395e8b027746b5095709696373cd52733baec1dde4', drawnSide: 'both', sideConfidence: 'high', role: 'start', cueKey: 'exercises.marchHeelRaise.step1' },
+    { image: require('@assets/exercise-guides/march_heel_raise-middle.webp'), sha256: '5b52042044b8a07f5574f7495f5a771b3b89e3ef6a3ac1d97d1c1eb3dc8db6c1', drawnSide: 'both', sideConfidence: 'high', role: 'move', cueKey: 'exercises.marchHeelRaise.step2' },
+    { image: require('@assets/exercise-guides/march_heel_raise.webp'), sha256: 'fea2829f85eb3efe2928f0846231dbd56a6ace668caa388afd8623130ae73f39', drawnSide: 'both', sideConfidence: 'high', role: 'end', cueKey: 'exercises.marchHeelRaise.step3' },
+  ],
+  split_squat: [
+    { image: require('@assets/exercise-guides/split_squat-start.webp'), sha256: '8319f52571596b1eb2fe0ff1d0822f3282207c793cc92bf4ef126a24b83a3762', drawnSide: 'right', sideConfidence: 'high', role: 'start', cueKey: 'exercises.splitSquat.step1' },
+    { image: require('@assets/exercise-guides/split_squat-middle.webp'), sha256: 'af344a883a87725efd35cf4977e61aa915f1a91c7ab5703ec8c072319a1e72f5', drawnSide: 'right', sideConfidence: 'high', role: 'move', cueKey: 'exercises.splitSquat.step2' },
+    { image: require('@assets/exercise-guides/split_squat.webp'), sha256: '3c6e1f2defe2170ad6b3177bca36b29a0b66e6294a0cff06ced5ba2b87b45fe9', drawnSide: 'right', sideConfidence: 'high', role: 'end', cueKey: 'exercises.splitSquat.step3' },
+  ],
+  side_hop_hold: [
+    { image: require('@assets/exercise-guides/side_hop_hold-start.webp'), sha256: '1c6f5d8941e7225a419e1fcd65be93047d6721ffbaa6469f40f3af58fbe6f81a', drawnSide: 'both', sideConfidence: 'high', role: 'start', cueKey: 'exercises.sideHopHold.step1' },
+    { image: require('@assets/exercise-guides/side_hop_hold-middle.webp'), sha256: '1b4569cefb0a66b049f9281abc224e29563190eefe37922f3771568f3d797a26', drawnSide: 'both', sideConfidence: 'high', role: 'move', cueKey: 'exercises.sideHopHold.step2' },
+    { image: require('@assets/exercise-guides/side_hop_hold.webp'), sha256: 'ddd2d9166e7ff1717986315467a34e3bcb8dd7852dadbc97791c0d603d8d65e2', drawnSide: 'both', sideConfidence: 'high', role: 'end', cueKey: 'exercises.sideHopHold.step3' },
+  ],
+  star_reach: [
+    { image: require('@assets/exercise-guides/star_reach-start.webp'), sha256: '7d60ddc204b14f176ee68511dc9b4c05867ae04f5fd8f24accef0cda01887f1b', drawnSide: 'left', sideConfidence: 'high', role: 'start', cueKey: 'exercises.starReach.step1' },
+    { image: require('@assets/exercise-guides/star_reach-middle.webp'), sha256: '481143bb0eaaa5925003c207bf50769a8ccc7f7f5e54e5c53d78833eeee234cf', drawnSide: 'left', sideConfidence: 'high', role: 'move', cueKey: 'exercises.starReach.step2' },
+    { image: require('@assets/exercise-guides/star_reach.webp'), sha256: 'b6dc781d8b826ed0d1decfdc855d168827755df4e82437d62d3e2681b9062690', drawnSide: 'left', sideConfidence: 'high', role: 'end', cueKey: 'exercises.starReach.step3' },
+  ],
+  split_step: [
+    { image: require('@assets/exercise-guides/split_step-start.webp'), sha256: '7f173d45e989b59349970a520baf76a9a949ff0e65767f4647197b7a69e312a4', drawnSide: 'both', sideConfidence: 'high', role: 'start', cueKey: 'exercises.splitStep.step1' },
+    { image: require('@assets/exercise-guides/split_step-middle.webp'), sha256: '96ce8f49ba8f63a0b38a185bf3a544c2d32e987e030aa3c80907727eb8208e45', drawnSide: 'both', sideConfidence: 'high', role: 'move', cueKey: 'exercises.splitStep.step2' },
+    { image: require('@assets/exercise-guides/split_step.webp'), sha256: '1052e149bedca00e12a929cc1ee6d184290e1c77639612c2e5c7ed68e54649a0', drawnSide: 'both', sideConfidence: 'high', role: 'end', cueKey: 'exercises.splitStep.step3' },
+  ],
 };
 
 export function stepsFor(exerciseId: string): readonly ExerciseStep[] | null {
@@ -178,6 +213,10 @@ export function stepsFor(exerciseId: string): readonly ExerciseStep[] | null {
 }
 
 export const ROUTINE_STILLS: Readonly<Record<string, ImageSourcePropType>> = {
+  pre_gym: require('@assets/quick/pre_gym.jpg'),
+  pre_football: require('@assets/quick/pre_football.jpg'),
+  pre_tennis: require('@assets/quick/pre_tennis.jpg'),
+  strength: require('@assets/quick/strength.jpg'),
   at_work: require('@assets/quick/at_work.webp'),
   first_steps: require('@assets/quick/first_steps.webp'),
   flare: require('@assets/quick/flare.webp'),

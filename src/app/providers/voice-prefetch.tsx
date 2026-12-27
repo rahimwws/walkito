@@ -10,8 +10,8 @@ import { prefetchVoice, surveyVoice } from '@/widgets/session-player';
 /**
  * Has the spoken instructions on the device before anybody asks for one.
  *
- * They are not in the app bundle (about 4.6 MB across the languages), they come
- * from Supabase Storage, and the point of fetching them here, at launch, is that
+ * They come from Supabase Storage rather than the app bundle.
+ * The point of fetching them here, at launch, is that
  * by the time somebody reaches a session the file is already local: an
  * instruction that buffers with the phone propped against a wall and one foot
  * off the floor is the one moment this app cannot afford to be slow in.

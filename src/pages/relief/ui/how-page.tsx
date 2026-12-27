@@ -3,10 +3,12 @@ import { useRouter } from 'expo-router';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { DoctorCheckButton } from '@/features/safety-check';
 import { useT } from '@/shared/lib/i18n';
 import { ReplayMask } from '@/shared/ui/replay-mask';
 import { CircleButton, sheet, tones } from '@/shared/ui/workout';
 
+import { situationGroup } from '../model/pick';
 import { SelectedArea } from './selected-area';
 import { situationCover } from './situations';
 import { useReliefSession } from './use-relief-session';
@@ -28,20 +30,27 @@ export function ReliefHowPage() {
         <SelectedArea />
       </View>
       <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.content, { paddingBottom: bottom + 36 }]}>
-        <Text style={sheet.section}>{t(urgent ? 'restCare.stop' : 'relief.how.title')}</Text>
-        <Text style={s.intro}>{t(urgent ? 'safety.resultA' : 'relief.how.subtitle')}</Text>
-        {!urgent && (
-          <View style={sheet.grid}>
-            {choices.map(({ key, session }) => (
-              <Pressable key={key} accessibilityRole="button" style={({ pressed }) => [sheet.item, pressed && sheet.press]}
-                onPress={() => router.push({ pathname: '/relief/session', params: { how: key } })}>
-                <Image style={sheet.photo} source={situationCover(key)} />
-                <Text style={sheet.body}>{t(`relief.how.${key}`)}</Text>
-                <Text style={sheet.muted}>{t('quick.minutes', { count: Math.max(1, Math.round(session.seconds / 60)) })}</Text>
-              </Pressable>
-            ))}
+        {urgent ? (
+          <View style={s.group}>
+            <Text style={sheet.section}>{t('restCare.stop')}</Text>
+            <Text style={sheet.muted}>{t('safety.resultA')}</Text>
+            <DoctorCheckButton />
           </View>
-        )}
+        ) : (['pain', 'before', 'stronger'] as const).map(group => (
+          <View key={group} style={s.group}>
+            <Text accessibilityRole="header" style={sheet.section}>{t(`relief.group.${group}`)}</Text>
+            <View style={sheet.grid}>
+              {choices.filter(({ key }) => situationGroup(key) === group).map(({ key, session }) => (
+                <Pressable key={key} accessibilityRole="button" style={({ pressed }) => [sheet.item, pressed && sheet.press]}
+                  onPress={() => router.push({ pathname: '/relief/session', params: { how: key } })}>
+                  <Image style={sheet.photo} source={situationCover(key)} />
+                  <Text style={sheet.body}>{t(`relief.how.${key}`)}</Text>
+                  <Text style={sheet.muted}>{t('quick.minutes', { count: Math.max(1, Math.round(session.seconds / 60)) })}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        ))}
       </ScrollView>
     </ReplayMask>
   );
@@ -49,6 +58,6 @@ export function ReliefHowPage() {
 
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: tones.mist },
-  content: { paddingHorizontal: 16, paddingTop: 24 },
-  intro: { ...sheet.muted, marginTop: 4, marginBottom: 17 },
+  content: { paddingHorizontal: 16, paddingTop: 24, gap: 28 },
+  group: { gap: 14 },
 });

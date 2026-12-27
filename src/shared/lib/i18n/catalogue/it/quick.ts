@@ -23,9 +23,9 @@ export const QUICK_IT = {
   'quick.morning.title': 'Prima del primo passo',
 
   'quick.flare.cue': 'Con delicatezza. Questo è sollievo, non allenamento.',
-  'quick.preRun.cue': 'Sveglia il piede. Non tenere gli allungamenti a lungo.',
+  'quick.preRun.cue': 'Inizia piano. Aumenta il ritmo poco a poco.',
   'quick.postRun.cue': 'Tieni ogni allungamento. Niente molleggi.',
-  'quick.atWork.cue': 'Nessuno se ne accorgerà. Tieni pure le scarpe.',
+  'quick.atWork.cue': 'Tieni le scarpe.',
   'quick.morning.cue': 'Prima che il piede tocchi il pavimento. Tieni 10 secondi, rilascia, 10 volte per piede.',
 
   // Invariable where Italian allows: «da seduti» would pick a number, so the
@@ -61,12 +61,10 @@ export const QUICK_IT = {
   'quick.whyTitle': 'Perché aiuta',
   'quick.flare.why':
     'Tre esercizi in posizione seduta che non chiedono quasi nulla alla zona che fa male. Rullare e allungare con delicatezza sciolgono la tensione senza caricare il piede.',
-  'quick.preRun.why':
-    'Due minuti per svegliare la caviglia e i piccoli muscoli sotto l’arco, così il piede è pronto dal primo passo.',
+  'quick.preRun.why': 'Riscalda caviglie, ginocchia e anche prima della corsa.',
   'quick.postRun.why':
     'Dopo la corsa polpacci e piante si irrigidiscono. Allungamenti lenti e tenuti, finché il corpo è ancora caldo, li aiutano a sciogliersi.',
-  'quick.atWork.why':
-    'Ore in piedi stancano i piedi. Qualche movimento discreto tiene l’arco attivo e la caviglia in movimento, senza spostarti.',
+  'quick.atWork.why': 'Muovi piedi e caviglie senza togliere le scarpe.',
   'quick.morning.why':
     'I primi passi della giornata sono spesso i più duri. Allungare la pianta prima di alzarti le dà un inizio delicato.',
   'quick.moves': { one: '{count} esercizio', other: '{count} esercizi' },

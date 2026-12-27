@@ -9,6 +9,7 @@ import {
   EXERCISE_LIST,
   doseSeconds,
   exerciseCategoryLabel,
+  inLibrary,
   libraryDose,
   libraryPartOf,
   partLabel,
@@ -56,7 +57,7 @@ export function QuickPage() {
 
   const moves = useMemo<Move[]>(
     () =>
-      EXERCISE_LIST.filter((e) => hasPhotos(e.id)).map((exercise) => {
+      EXERCISE_LIST.filter((e) => hasPhotos(e.id) && inLibrary(e.id)).map((exercise) => {
         const dose = libraryDose(exercise);
         return { exercise, part: libraryPartOf(exercise.id), seconds: dose == null ? null : doseSeconds(dose) };
       }),

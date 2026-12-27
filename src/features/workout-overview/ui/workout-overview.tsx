@@ -27,7 +27,7 @@ export function WorkoutOverview({ visible, current, steps, onClose }: {
               <Image source={exerciseCovers[exerciseId]} style={s.photo} />
               <View style={s.content}>
                 <Text style={s.title}>{t(exerciseById(exerciseId).titleKey)}</Text>
-                <Text style={sheet.muted}>{t('quick.seconds', { count: seconds })}</Text>
+                <Text style={sheet.muted}>{t('quick.seconds', { count: Math.round(seconds) })}</Text>
               </View>
             </View>
           ))}

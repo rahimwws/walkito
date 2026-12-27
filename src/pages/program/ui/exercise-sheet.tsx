@@ -10,13 +10,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   EXERCISES_BY_ID,
   exerciseById,
+  exerciseEquipment,
   formatExerciseDose,
   libraryDose,
+  inLibrary,
   markCantDo,
   planMeta,
   swapFor,
   type CantDoReason,
-  type Equipment,
 } from '@/entities/program';
 import { colors, fonts } from '@/shared/config';
 import { isPilot, TechniquePreview } from '@/features/technique';
@@ -48,7 +49,7 @@ export function ExerciseSheetPage() {
   const exercise = exerciseById(id);
   const technique = isPilot(id) || !!guideFor(id);
   const meta = planMeta(id);
-  const equipment: readonly Equipment[] = meta?.equipment ?? (id === 'towel_scrunch' ? ['towel'] : []);
+  const equipment = exerciseEquipment(id);
   const dose = libraryDose(exercise);
   const facts = [
     dose == null ? null : t('quick.exampleDose', { dose: formatExerciseDose(t, id, dose) }),
@@ -143,7 +144,7 @@ export function ExerciseSheetPage() {
           )}
         </View>
       </ScrollView>
-      {dose && <ExerciseStart key={id} exercise={exercise} dose={dose} />}
+      {dose && inLibrary(id) && <ExerciseStart key={id} exercise={exercise} dose={dose} />}
     </View>
   );
 }

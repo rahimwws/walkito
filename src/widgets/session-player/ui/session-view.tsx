@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 
 import { AccessibilityInfo, AppState, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { planMeta } from '@/entities/program';
+import { exerciseEquipment } from '@/entities/program';
 import { askForPlans, clearBrowsingLapsed, useLookingAround, useSessionsLocked } from '@/entities/purchase';
 import { markPlayerOpen } from '@/entities/session';
 import { colors, fonts } from '@/shared/config';
@@ -184,7 +184,7 @@ function SessionRun(props: SessionViewProps) {
 
       <CantDoSheet
         visible={run.askingCantDo}
-        equipment={planMeta(exerciseId ?? '')?.equipment ?? []}
+        equipment={exerciseEquipment(exerciseId ?? '')}
         onPick={run.reportCantDo}
         onCancel={() => {
           run.setAskingCantDo(false);

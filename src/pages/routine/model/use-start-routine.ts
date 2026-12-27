@@ -5,8 +5,9 @@ import { useEffect, useState } from 'react';
 import { askForPlans, browsingLapsed, clearBrowsingLapsed, useEntitled, useLookingAround } from '@/entities/purchase';
 import { routineLocked, type Protocol } from '@/entities/protocols';
 import { getIntake } from '@/entities/profile';
-import { gentleDayToday, planSettings, todayDayNumber, todayKey, useLogsVersion, usePlanVersion } from '@/entities/program';
-import { urgentToday } from '@/entities/relief/safety';
+import { gentleDayToday, useLogsVersion, usePlanVersion } from '@/entities/program';
+import { urgentStop } from '@/entities/relief/safety';
+import { sessionLimits } from '@/features/session-limits';
 
 /**
  * Whether today's score (6/10 or more) pauses this routine. The flare routine
@@ -15,8 +16,11 @@ import { urgentToday } from '@/entities/relief/safety';
  */
 function pausedToday(protocol: Protocol | null): boolean {
   const intake = getIntake();
-  if (urgentToday(intake?.safety, intake == null ? null : todayKey(intake.completedAt), todayKey())) return true;
-  if (protocol?.position === 'standing' && planSettings().seatedStart && todayDayNumber() <= 7) return true;
+  if (urgentStop(intake)) return true;
+  if (protocol?.position === 'standing') {
+    const { seatedOnly, avoidLoad } = sessionLimits(intake);
+    if (seatedOnly || (avoidLoad && (protocol.id !== 'post_run' || protocol.steps[0].exerciseId === 'heel_raise_seated'))) return true;
+  }
   return protocol != null && protocol.id !== 'flare' && gentleDayToday(Date.now(), intake);
 }
 

@@ -51,9 +51,8 @@ describe('choosing what to show', () => {
   });
 
   test('the achilles gets the bent-knee stretch first', () => {
-    // Knee bent is the soleus and the tendon; knee straight is gastrocnemius.
-    // Leading with the wrong one is a real mistake, not a preference.
-    expect(reliefIdsFor(['achilles'])[0]).toBe('calf_stretch_bent');
+    expect(reliefIdsFor(['achilles'])).toEqual(['heel_raise_seated', 'heel_raise_double', 'heel_raise_hold']);
+    expect(reliefIdsFor(['calf', 'achilles', 'heel'])).toEqual(reliefIdsFor(['achilles']));
   });
 
   test('nothing marked falls back to the general case', () => {

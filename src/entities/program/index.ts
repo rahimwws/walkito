@@ -1,5 +1,5 @@
 export { intakeScore, morningCopy, morningHistory, type MorningHistory } from './model/morning-history';
-export { libraryDose, playableMove, playlistOf } from './model/library-dose';
+export { exerciseEquipment, libraryDose, playableMove, playlistOf } from './model/library-dose';
 export {
   BLOCKS,
   BLOCK_LENGTH,
@@ -384,4 +384,4 @@ export {
   milestoneOwed,
   milestoneSeen,
 } from './model/streak';
-export { PARTS, libraryPartOf, partLabel, type LibraryPart } from './model/library-parts';
+export { PARTS, inLibrary, libraryPartOf, partLabel, type LibraryPart } from './model/library-parts';

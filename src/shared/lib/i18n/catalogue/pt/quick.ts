@@ -23,9 +23,9 @@ export const QUICK_PT = {
   'quick.morning.title': 'Antes do primeiro passo',
 
   'quick.flare.cue': 'Com calma. Isto é alívio, não treino.',
-  'quick.preRun.cue': 'Acorde o pé. Não alongue por muito tempo.',
+  'quick.preRun.cue': 'Comece devagar. Aumente o ritmo aos poucos.',
   'quick.postRun.cue': 'Segure cada alongamento. Sem balançar.',
-  'quick.atWork.cue': 'Ninguém vai perceber. Pode ficar de sapato.',
+  'quick.atWork.cue': 'Não tire os sapatos.',
   'quick.morning.cue': 'Antes de o pé tocar o chão. Segure 10 segundos, solte, 10 vezes em cada pé.',
 
   'quick.seated': 'na cadeira',
@@ -59,12 +59,10 @@ export const QUICK_PT = {
   'quick.whyTitle': 'Por que ajuda',
   'quick.flare.why':
     'Três exercícios sentados que quase não exigem nada da região dolorida. Rolar e alongar com calma aliviam a tensão sem colocar peso no pé.',
-  'quick.preRun.why':
-    'Dois minutos para acordar o tornozelo e os músculos pequenos sob o arco, para o pé estar pronto desde a primeira passada.',
+  'quick.preRun.why': 'Aqueça tornozelos, joelhos e quadris antes de correr.',
   'quick.postRun.why':
     'Depois da corrida, panturrilhas e solas ficam tensas. Alongamentos lentos e sustentados, ainda com o corpo aquecido, ajudam a soltar.',
-  'quick.atWork.why':
-    'Horas em pé cansam os pés. Alguns movimentos discretos mantêm o arco ativo e o tornozelo em movimento, sem sair do lugar.',
+  'quick.atWork.why': 'Mexa os pés e tornozelos sem tirar os sapatos.',
   'quick.morning.why':
     'Os primeiros passos do dia costumam ser os mais difíceis. Alongar a sola antes de levantar dá a ela um começo suave.',
   'quick.moves': { one: '{count} exercício', other: '{count} exercícios' },

@@ -1,5 +1,6 @@
 import { reliefIdsFor, type LegZone } from '@/entities/leg-zone/relief';
 import type { ProtocolId } from '@/entities/protocols';
+import { PICKED_SETS } from '@/entities/protocols/routines';
 
 /**
  * The relief flow's one decision: from where it hurts and how, which existing
@@ -10,8 +11,13 @@ import type { ProtocolId } from '@/entities/protocols';
  */
 
 /** The answers to "How does it hurt?", in the order they are shown. */
-export const RELIEF_HOWS = ['first_steps', 'flare', 'at_work', 'pre_run', 'post_run', 'aching'] as const;
+export const RELIEF_HOWS = ['first_steps', 'flare', 'aching', 'post_run', ...PICKED_SETS] as const;
 export type ReliefHow = (typeof RELIEF_HOWS)[number];
+
+export function situationGroup(how: ReliefHow) {
+  if (how.startsWith('pre_')) return 'before';
+  return how === 'strength' || how === 'at_work' ? 'stronger' : 'pain';
+}
 
 export type ReliefPick =
   | { readonly kind: 'protocol'; readonly id: ProtocolId }
@@ -25,6 +31,7 @@ export type ReliefFacts = {
   readonly seatedOnly: boolean;
   /** 6/10 or more today (a check-in, or day one's onboarding number). */
   readonly gentle: boolean;
+  readonly avoidLoad?: boolean;
   readonly morningReminder?: boolean;
 };
 
@@ -37,14 +44,16 @@ const SEATED: ReadonlySet<ProtocolId> = new Set<ProtocolId>(['flare', 'first_ste
 
 const FLARE: ReliefPick = { kind: 'protocol', id: 'flare' };
 
-export function reliefFor({ how, zones, seatedOnly, gentle, morningReminder }: ReliefFacts): ReliefPick {
+export function reliefFor({ how, zones, seatedOnly, gentle, avoidLoad, morningReminder }: ReliefFacts): ReliefPick {
   // A bad day and the flare chip both get the session that loads nothing.
   if (gentle || how === 'flare') return FLARE;
+  if (avoidLoad && PICKED_SETS.some(id => id === how)) return FLARE;
   const legOnly = zones.length > 0 && zones.every((zone) => LEG_ZONES.has(zone));
   let pick: ReliefPick;
   if (how === 'first_steps') pick = legOnly && !morningReminder ? { kind: 'zones', ids: reliefIdsFor(zones) } : { kind: 'protocol', id: 'first_steps' };
   else if (how === 'aching') pick = { kind: 'zones', ids: reliefIdsFor(zones) };
   else pick = { kind: 'protocol', id: how };
+  if (avoidLoad && zones.includes('achilles') && (pick.kind === 'zones' || pick.id === 'post_run')) return FLARE;
   // Seated only: anything with standing in it gives way to the flare session.
   if (seatedOnly && (pick.kind === 'zones' || !SEATED.has(pick.id))) return FLARE;
   return pick;

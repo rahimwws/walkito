@@ -2,11 +2,13 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { useIntake } from '@/entities/profile';
-import { gentleDayToday, planSettings, todayDayNumber, todayKey, useLogsVersion, usePlanVersion } from '@/entities/program';
+import { gentleDayToday, useLogsVersion, usePlanVersion } from '@/entities/program';
 import { PROTOCOLS_BY_ID } from '@/entities/protocols';
 import { askForPlans, browsingLapsed, clearBrowsingLapsed, useEntitled, useLookingAround } from '@/entities/purchase';
-import { urgentToday } from '@/entities/relief/safety';
+import { urgentStop } from '@/entities/relief/safety';
 import { dayOneDone, startFirstSession, type DayOneRun } from '@/features/first-session';
+import { HOW_KEY, useZones } from '@/features/selected-zones';
+import { sessionLimits } from '@/features/session-limits';
 import { track } from '@/shared/lib/analytics';
 import { sideRole } from '@/shared/lib/exercise-motion';
 import { useT } from '@/shared/lib/i18n';
@@ -15,8 +17,7 @@ import { DayOneSession } from '@/widgets/day-one-session';
 import { RoutinePlayer, timedPlaylist, type PlayableRoutine } from '@/widgets/routine-player';
 import { acknowledgePainRule, sideAt } from '@/widgets/session-player';
 
-import { HOW_KEY, useZones } from '../model/last-zones';
-import { RELIEF_HOWS, reliefFor, seatedOnlyFor, type ReliefHow } from '../model/pick';
+import { RELIEF_HOWS, reliefFor, type ReliefHow } from '../model/pick';
 import { homeChoice, sessionLocked, sessionOf } from '../model/session';
 
 function isHow(value: unknown): value is ReliefHow {
@@ -29,9 +30,10 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
   const intake = useIntake();
   usePlanVersion();
   useLogsVersion();
-  const urgent = urgentToday(intake?.safety, intake == null ? null : todayKey(intake.completedAt), todayKey());
-  const settling = todayDayNumber() <= 7;
-  const seatedOnly = seatedOnlyFor(intake?.safety) || (planSettings().seatedStart === true && settling);
+  const urgent = urgentStop(intake);
+  const zones = useZones();
+  const limits = { ...sessionLimits(intake), side: intake?.side, achilles: zones.includes('achilles') };
+  const { seatedOnly, avoidLoad } = limits;
   const gentle = gentleDayToday(Date.now(), intake);
   const entitled = useEntitled();
   const looking = useLookingAround();
@@ -41,12 +43,10 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
   const [dayOne, setDayOne] = useState<DayOneRun | null>(null);
   const [routine, setRoutine] = useState<PlayableRoutine | null>(null);
 
-  const zones = useZones();
   const morningReminder = mode === 'card' && requested === 'first_steps_reminder';
-  const limits = { equipmentMissing: planSettings().equipmentMissing, settling, side: intake?.side };
   const choices = RELIEF_HOWS.map((key) => ({
     key,
-    session: sessionOf(reliefFor({ how: key, zones, seatedOnly, gentle, morningReminder }), limits),
+    session: sessionOf(reliefFor({ how: key, zones, seatedOnly, gentle, avoidLoad, morningReminder }), limits),
   }));
   const firstDone = dayOneDone();
   const access = { entitled, looking, firstDone };
@@ -92,7 +92,7 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
     setRoutine({
       routineId: protocol?.id,
       title,
-      cue: protocol != null ? t(protocol.cueKey) : undefined,
+      cue: protocol != null && !(limits.achilles && protocol.id === 'post_run') ? t(protocol.cueKey) : undefined,
       minutes,
       steps,
       free: session.free,

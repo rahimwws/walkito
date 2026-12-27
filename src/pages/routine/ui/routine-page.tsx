@@ -6,10 +6,11 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { libraryPartOf, partLabel } from '@/entities/program';
+import { libraryPartOf, partLabel, useLogsVersion, usePlanVersion } from '@/entities/program';
 import { useIntake } from '@/entities/profile';
 import {
   PROTOCOLS_BY_ID,
+  adaptProtocol,
   formatProtocolDuration,
   protocolForSide,
   protocolSeconds,
@@ -17,6 +18,8 @@ import {
   type ProtocolId,
 } from '@/entities/protocols';
 import { useBrowsingLapsed, useEntitled, useLookingAround } from '@/entities/purchase';
+import { useZones } from '@/features/selected-zones';
+import { sessionLimits } from '@/features/session-limits';
 import { WorkoutOverview } from '@/features/workout-overview';
 import { fonts } from '@/shared/config';
 import { sideRole } from '@/shared/lib/exercise-motion';
@@ -33,7 +36,10 @@ export function RoutinePage() {
   const entitled = useEntitled();
   const trying = useLookingAround();
   const browsing = useBrowsingLapsed();
-  const side = useIntake()?.side;
+  const intake = useIntake();
+  const zones = useZones();
+  usePlanVersion();
+  useLogsVersion();
   const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
   const protocol: Protocol | null =
     id != null && Object.hasOwn(PROTOCOLS_BY_ID, id) ? PROTOCOLS_BY_ID[id as ProtocolId] : null;
@@ -41,7 +47,9 @@ export function RoutinePage() {
   // A link to a routine that does not exist lands on the list of the ones
   // that do, rather than on a blank page.
   if (protocol == null || (!entitled && !trying && !browsing && !protocol.everyone)) return <Redirect href="/" />;
-  return <Routine key={protocol.id} protocol={protocolForSide(protocol, side)} from={from} />;
+  const limits = { ...sessionLimits(intake), achilles: zones.includes('achilles') };
+  const adapted = adaptProtocol(protocolForSide(protocol, intake?.side), limits);
+  return <Routine key={protocol.id} protocol={adapted} from={from} />;
 }
 
 function Routine({ protocol, from }: { protocol: Protocol; from?: string }) {
@@ -51,7 +59,10 @@ function Routine({ protocol, from }: { protocol: Protocol; from?: string }) {
   const t = useT();
 
   const { gentle, locked, running, start, stop } = useStartRoutine(protocol, from === 'home');
-  const resume = !gentle && !running && readPlaylistResume(protocol.steps.map((step) => step.exerciseId)) != null;
+  const resume = !gentle && !running && readPlaylistResume(
+    protocol.steps.map(step => step.dose ? `${step.exerciseId}:${step.seconds}` : step.exerciseId),
+    protocol.steps.map(step => step.exerciseId),
+  ) != null;
   // The first-step routine, opened from its morning: counted from start to end.
   const firstSteps = protocol?.id === 'first_steps';
   useEffect(() => {
@@ -102,7 +113,7 @@ function Routine({ protocol, from }: { protocol: Protocol; from?: string }) {
           routine={{
             routineId: protocol.id,
             title: t(protocol.titleKey),
-            cue: t(protocol.cueKey),
+            cue: first.exerciseId === 'heel_raise_seated' ? undefined : t(protocol.cueKey),
             minutes: protocol.minutes,
             steps: timedPlaylist(protocol.steps),
             free: protocol.free,

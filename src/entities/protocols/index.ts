@@ -5,6 +5,7 @@ export {
   PROTOCOLS,
   PROTOCOLS_ADVANCE_PROGRAM,
   PROTOCOLS_BY_ID,
+  adaptProtocol,
   protocolById,
   protocolForSide,
   protocolSeconds,

@@ -32,6 +32,7 @@ export {
 export { clearStory, saveStory, storyOf, toggleStoryGoal, useStory, type Story } from './model/story-store';
 export { GOAL_LABEL, GoalChips } from './ui/goal-chips';
 export {
+  acknowledgeDoctorCheck,
   getIntake,
   resetIntake,
   saveIntake,

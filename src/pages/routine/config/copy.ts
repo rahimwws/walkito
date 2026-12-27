@@ -10,6 +10,10 @@ import type { Key } from '@/shared/lib/i18n';
 export const WHY_KEYS: Readonly<Record<ProtocolId, Key>> = {
   flare: 'quick.flare.why',
   pre_run: 'quick.preRun.why',
+  pre_gym: 'relief.warmUp',
+  pre_football: 'relief.warmUp',
+  pre_tennis: 'relief.warmUp',
+  strength: 'relief.strengthCue',
   post_run: 'quick.postRun.why',
   at_work: 'quick.atWork.why',
   morning: 'quick.morning.why',

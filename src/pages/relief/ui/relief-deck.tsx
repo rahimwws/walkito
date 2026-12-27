@@ -14,7 +14,7 @@ import { exerciseById } from '@/entities/program';
 import { colors, fonts, stepsFor } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 
-import { useZones } from '../model/last-zones';
+import { useZones } from '@/features/selected-zones';
 import type { ReliefHow } from '../model/pick';
 import type { ReliefSession } from '../model/session';
 
@@ -34,6 +34,10 @@ const cards = {
   flare: '#17151C',
   at_work: '#7450EC',
   pre_run: '#F0509D',
+  pre_gym: '#89D5FC',
+  pre_football: '#BDF453',
+  pre_tennis: '#FF672C',
+  strength: '#89D5FC',
   post_run: '#BDF453',
   aching: '#89D5FC',
 };

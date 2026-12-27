@@ -60,6 +60,15 @@ describe('finishDayOne files only what was done', () => {
     expect(all[0].exercises.map((e) => e.status)).toEqual(['done', 'done']);
   });
 
+  test('a skipped low-impact replacement does not erase a later completed one', () => {
+    const step = { exerciseId: 'heel_raise_double', seconds: 20, perSide: false };
+    const run = startFirstSession([step, step], 1, true);
+    expect(finishDayOne(run, ['heel_raise_double'])).toBe(true);
+    expect(sessions()[0].exercises.map(({ id, status }) => [id, status])).toEqual([
+      ['heel_raise_double', 'skipped'], ['heel_raise_double', 'done'],
+    ]);
+  });
+
   test('one move skipped: filed, the skipped one as skipped', () => {
     const run = dayOneRun();
     expect(finishDayOne(run, [run.steps[1].exerciseId])).toBe(true);

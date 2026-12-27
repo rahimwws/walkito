@@ -30,12 +30,12 @@ export const EXERCISES_RU = {
     'Тяните пальцы на себя, пока не почувствуете свод стопы, а не икру.',
 
   'exercises.calfStretchStraight.title': 'Растяжка икры',
-  'exercises.calfStretchStraight.rationale': 'Расслабленная икра снимает часть нагрузки с пятки.',
-  'exercises.calfStretchStraight.cue': 'Задняя нога прямая, пятка на полу, таз вперёд.',
+  'exercises.calfStretchStraight.rationale': 'Когда задняя нога прямая, тянется верхняя часть икры.',
+  'exercises.calfStretchStraight.cue': 'Направьте носок задней ноги вперёд. Колено прямое, пятка на полу.',
 
   'exercises.calfStretchBent.title': 'Растяжка камбаловидной мышцы',
   'exercises.calfStretchBent.rationale':
-    'Камбаловидная мышца лежит глубже и отпускает только при согнутом колене.',
+    'Если согнуть оба колена, лучше тянется камбаловидная мышца в глубине икры.',
   'exercises.calfStretchBent.cue':
     'Слегка согните оба колена. Не отрывайте пятки от пола.',
 
@@ -45,13 +45,14 @@ export const EXERCISES_RU = {
 
   // ── The loaded work ──────────────────────────────────────────────────────
   'exercises.heelRaiseTowel.title': 'Подъёмы на носки',
-  'exercises.heelRaiseTowel.rationale': 'В одном исследовании медленные подъёмы с весом облегчали боль быстрее, чем одна растяжка.',
-  'exercises.heelRaiseTowel.cue': 'Полотенце под пальцами. Без него вы просто качаете икры.',
+  'exercises.heelRaiseTowel.rationale':
+    'Полотенце приподнимает пальцы и натягивает подошвенную фасцию. Если пальцам больно, остановитесь. Оставляйте 1–2 повтора в запасе. Когда 15 даются легко, наденьте рюкзак.',
+  'exercises.heelRaiseTowel.cue': 'Валик под пальцами, а не под подушечкой стопы.',
 
   'exercises.heelRaisePlain.title': 'Подъёмы на одной ноге',
-  'exercises.heelRaisePlain.rationale': 'Простой вариант, который сохраняет набранную силу.',
-  'exercises.heelRaisePlain.cue':
-    'Три секунды вверх, три вниз. Быстрый темп сводит упражнение на нет.',
+  'exercises.heelRaisePlain.rationale':
+    'Каждая икра работает отдельно. Оставляйте 1–2 повтора в запасе. Когда 15 даются легко, наденьте рюкзак.',
+  'exercises.heelRaisePlain.cue': 'За 3 секунды вверх, 2 секунды наверху, за 3 вниз. Рука на стене для равновесия.',
 
   // ── Intrinsic foot work ──────────────────────────────────────────────────
   'exercises.shortFootSeated.title': 'Короткая стопа',
@@ -118,8 +119,8 @@ export const EXERCISES_RU = {
   'exercises.heelRaiseDouble.cue': 'Поднимайтесь прямо вверх над большими пальцами, опускайтесь медленно.',
 
   'exercises.heelRaiseSeated.title': 'Подъёмы на носки сидя',
-  'exercises.heelRaiseSeated.rationale': 'Работа для икры почти без нагрузки на пятку.',
-  'exercises.heelRaiseSeated.cue': 'Давите вверх подушечками стоп. Руки на коленях добавят сопротивления.',
+  'exercises.heelRaiseSeated.rationale': 'Сидя можно тренировать икры, не поднимая вес тела.',
+  'exercises.heelRaiseSeated.cue': 'Держите колени над стопами. Поднимите обе пятки, не поджимая пальцы.',
 
   'exercises.heelRaiseHold.title': 'Удержание на носках',
   'exercises.heelRaiseHold.rationale': 'Удержание наверху нагружает сухожилие без рывков.',
@@ -134,8 +135,8 @@ export const EXERCISES_RU = {
   'exercises.towelScrunch.cue': 'Подтягивайте полотенце пальцами. Пятка остаётся на полу.',
 
   'exercises.kneeToWall.title': 'Колено к стене',
-  'exercises.kneeToWall.rationale': 'Освобождает голеностоп, чтобы пятка не брала нагрузку на себя.',
-  'exercises.kneeToWall.cue': 'Пятка прижата к полу. Ведите колено вперёд над вторым пальцем.',
+  'exercises.kneeToWall.rationale': 'Вы учитесь сгибать голеностоп, не отрывая пятку от пола.',
+  'exercises.kneeToWall.cue': 'Ведите колено над вторым пальцем стопы. Не достаёте до стены? Подвиньтесь ближе.',
 
   'exercises.balancePillow.title': 'Баланс на подушке',
   'exercises.balancePillow.rationale': 'Мягкая опора заставляет голеностоп работать на каждом покачивании.',
@@ -155,20 +156,54 @@ export const EXERCISES_RU = {
 
   'exercises.soleMassage.title': 'Массаж стопы',
   'exercises.soleMassage.rationale': 'Может облегчить уставшую подошву после долгого дня.',
-  'exercises.soleMassage.cue': 'Плотные движения большим пальцем от пятки к пальцам. Где остро - ослабьте.',
+  'exercises.soleMassage.cue': 'Ведите большими пальцами от пятки к подушечкам стопы. Больно — ослабьте нажим.',
 
   'exercises.pogoHops.title': 'Пружинящие прыжки',
   'exercises.pogoHops.rationale': 'Учит стопу снова пружинить - только когда боль прошла.',
   'exercises.pogoHops.cue': 'Мелкие быстрые прыжки на жёстких голеностопах. Если болит пятка - остановитесь.',
+
+  'exercises.heelRaiseStep.title': 'Подъём на ступеньке',
+  'exercises.heelRaiseStep.rationale':
+    'На ступеньке пятка опускается ниже. Если пятка болит сзади или трудно опускаться плавно, занимайтесь на полу. Оставляйте 1–2 повтора в запасе. Когда 15 даются легко, наденьте рюкзак.',
+  'exercises.heelRaiseStep.cue': 'Держитесь за перила. Подушечка стопы на ступеньке, вторая нога на весу.',
+
+  'exercises.bigToePress.title': 'Жим большим пальцем',
+  'exercises.bigToePress.rationale':
+    'Работают мышцы, которые прижимают большие пальцы к полу. Пропустите, если трудно удержать равновесие или болит под большим пальцем.',
+  'exercises.bigToePress.cue': 'Не отрывайте пятки и подушечки стоп от пола. Не поджимайте пальцы.',
+
+  'exercises.marchHeelRaise.title': 'Марш с подъёмом колен',
+  'exercises.marchHeelRaise.rationale':
+    'Разогревает икры и бёдра. Пропустите, если теряете равновесие, болит пятка, ахиллово сухожилие или передняя часть стопы.',
+  'exercises.marchHeelRaise.cue': 'Тяните носок поднятой ноги на себя. Опорная нога прямая. Не подпрыгивайте.',
+
+  'exercises.splitSquat.title': 'Выпад на месте',
+  'exercises.splitSquat.rationale':
+    'Работают бёдра и ягодицы. Пропустите при хромоте, боли в пятке или большом пальце задней ноги. Болит колено? Опускайтесь не так низко. Если боль остаётся, остановитесь.',
+  'exercises.splitSquat.cue': 'Не отрывайте пятку передней ноги от пола. Колено направьте вдоль стопы.',
+
+  'exercises.sideHopHold.title': 'Прыжок вбок с паузой',
+  'exercises.sideHopHold.rationale':
+    'После разминки отработайте приземление на одну ногу. Пропустите при боли, отёке, недавнем растяжении связок или потере равновесия.',
+  'exercises.sideHopHold.cue': 'Приземляйтесь на подушечку стопы, затем опускайте пятку. Колено над пальцами.',
+
+  'exercises.starReach.title': 'Касания в три стороны',
+  'exercises.starReach.rationale':
+    'Тренирует равновесие. Если шатает, держитесь за опору. Пропустите при боли, отёке, недавнем растяжении связок или если стопа подворачивается.',
+  'exercises.starReach.cue': 'Вес на опорной ноге. Колено слегка согнуто, пятка на полу.',
+
+  'exercises.splitStep.title': 'Разножка',
+  'exercises.splitStep.rationale':
+    'После разминки отработайте старт вбок. Не прыгайте на скользком полу, при боли, отёке, недавнем растяжении связок или если стопа подворачивается.',
+  'exercises.splitStep.cue': 'Не выпрямляйтесь. Отталкивайтесь сразу при приземлении.',
 
   // ── The morning stretch ──────────────────────────────────────────────────
   'exercises.morningStretch.copy':
     'Прежде чем встать: потяните пальцы на себя - 10 секунд, 10 раз.',
 
   // ── Load notes ───────────────────────────────────────────────────────────
-  'exercises.loadNote.backpack':
-    'Наденьте рюкзак. Такой тяжёлый, чтобы последнее повторение было действительно последним.',
-  'exercises.loadNote.heavier': 'Добавьте веса. Восемь повторений должны даваться на пределе.',
+  'exercises.loadNote.backpack': 'Когда 15 повторов будут даваться легко, наденьте рюкзак.',
+  'exercises.loadNote.heavier': 'Остановитесь, когда в запасе останется ещё один-два повтора.',
   'exercises.loadNote.towelOff':
     'Полотенце убираем. Только свой вес. Этот вариант останется с вами.',
 
@@ -206,6 +241,9 @@ export const EXERCISES_RU = {
   },
   'exercises.dose.inSets': '{sets} × {amount}',
   'exercises.dose.eachFoot': '{dose} · на каждую стопу',
+  'exercises.dose.landings': '{sets} × {each} приземления в каждую сторону',
+  'exercises.dose.starts': '{sets} × {reps} старта',
+  'exercises.dose.starRounds': '{rounds} круга',
   'exercises.dose.eachLeg': '{dose} · на каждой ноге',
   'exercises.dose.eachSide': '{dose} · на каждую сторону',
   // BEGIN step cues (generated from the photo manifest; see scripts/exercise-photos.mjs)
@@ -240,9 +278,9 @@ export const EXERCISES_RU = {
   'exercises.heelRaiseHold.step1': 'Встаньте прямо, стопы на полу.',
   'exercises.heelRaiseHold.step2': 'Медленно поднимайтесь.',
   'exercises.heelRaiseHold.step3': 'Задержитесь наверху. Не опускайтесь.',
-  'exercises.heelRaiseTowel.step1': 'Пальцы на свёрнутом полотенце, пятка опущена.',
-  'exercises.heelRaiseTowel.step2': 'Поднимите пятку.',
-  'exercises.heelRaiseTowel.step3': 'Пятка высоко. Опускайте медленно.',
+  'exercises.heelRaiseTowel.step1': 'Держитесь за стену. Встаньте на одну ногу, пальцы на валике из полотенца.',
+  'exercises.heelRaiseTowel.step2': 'Подушечка стопы на полу. Поднимитесь за 3 секунды.',
+  'exercises.heelRaiseTowel.step3': 'Задержитесь на 2 секунды. Опуститесь за 3.',
   'exercises.hipAbduction.step1': 'Лягте на бок, ноги вместе.',
   'exercises.hipAbduction.step2': 'Поднимите верхнюю ногу, носок смотрит вперёд.',
   'exercises.hipAbduction.step3': 'Верхняя нога поднята. Опускайте медленно.',
@@ -259,12 +297,12 @@ export const EXERCISES_RU = {
   'exercises.heelDropStraight.step2': 'Перенесите вес на одну ногу.',
   'exercises.heelDropStraight.step3': 'Опустите пятку ниже края ступеньки.',
   'exercises.heelRaisePlain.step1': 'Встаньте на одну ногу, рука на стене.',
-  'exercises.heelRaisePlain.step2': 'Поднимитесь наполовину. Три секунды вверх.',
-  'exercises.heelRaisePlain.step3': 'Верхняя точка. Опускайтесь медленно три секунды.',
+  'exercises.heelRaisePlain.step2': 'Поднимите пятку за 3 секунды.',
+  'exercises.heelRaisePlain.step3': 'Задержитесь на 2 секунды. Опуститесь за 3.',
   'exercises.retestCalfRaise.step1': 'Одна нога, кончики пальцев рук на стене.',
   'exercises.retestCalfRaise.step2': 'Поднимитесь вверх.',
   'exercises.retestCalfRaise.step3': 'Наверху пятка как можно выше.',
-  'exercises.kneeToWall.step1': 'Встаньте на колено лицом к стене, руки на стене.',
+  'exercises.kneeToWall.step1': 'Встаньте на одно колено лицом к стене. Ладони на стене.',
   'exercises.kneeToWall.step2': 'Колено движется к стене.',
   'exercises.kneeToWall.step3': 'Колено впереди, пятка прижата к полу.',
   'exercises.shortFootSeated.step1': 'Стопа полностью на полу, пальцы длинные и расслабленные.',
@@ -280,7 +318,7 @@ export const EXERCISES_RU = {
   'exercises.calfStretchBent.step2': 'Начните сгибать оба колена.',
   'exercises.calfStretchBent.step3': 'Колени согнуты, пятки остаются на полу.',
   'exercises.heelRaiseSeated.step1': 'Сядьте прямо, стопы на полу, руки на коленях.',
-  'exercises.heelRaiseSeated.step2': 'Начните поднимать пятки.',
+  'exercises.heelRaiseSeated.step2': 'Поднимите обе пятки. Не поджимайте пальцы.',
   'exercises.heelRaiseSeated.step3': 'Поднимите пятки, опираясь на переднюю часть стопы.',
   'exercises.towelScrunch.step1': 'Стопа на полотенце, пальцы вытянуты.',
   'exercises.towelScrunch.step2': 'Начните сгибать пальцы.',
@@ -303,5 +341,26 @@ export const EXERCISES_RU = {
   'exercises.breathingReset.step1': 'Сядьте прямо, руки на бёдрах.',
   'exercises.breathingReset.step2': 'Вдохните. Рука на животе.',
   'exercises.breathingReset.step3': 'Медленно выдохните. Плечи расслаблены.',
+  'exercises.heelRaiseStep.step1': 'Держитесь за перила. Опора на подушечку одной стопы, пятка ниже края.',
+  'exercises.heelRaiseStep.step2': 'Поднимитесь на носок как можно выше. Колено прямое.',
+  'exercises.heelRaiseStep.step3': 'Задержитесь наверху. Медленно опустите пятку ниже края.',
+  'exercises.bigToePress.step1': 'Пальцы рук на стене. Подайтесь вперёд всем телом, пятки на полу.',
+  'exercises.bigToePress.step2': 'Прижмите оба больших пальца ног к полу, не сгибая их.',
+  'exercises.bigToePress.step3': 'Поднимите остальные пальцы. Давите большими ещё 3 секунды и расслабьте стопы.',
+  'exercises.marchHeelRaise.step1': 'Встаньте прямо, стопы на ширине таза.',
+  'exercises.marchHeelRaise.step2': 'Поднимите колено до уровня таза и встаньте на носок другой ноги.',
+  'exercises.marchHeelRaise.step3': 'Мягко опустите ногу. Смените сторону без прыжка.',
+  'exercises.splitSquat.step1': 'Сделайте широкий шаг назад. Заднюю пятку оставьте на весу.',
+  'exercises.splitSquat.step2': 'Согните оба колена. Опускайтесь прямо вниз, стопы на месте.',
+  'exercises.splitSquat.step3': 'Когда заднее колено почти коснётся пола, оттолкнитесь и встаньте.',
+  'exercises.sideHopHold.step1': 'Встаньте на одну ногу рядом с линией. Пол не должен скользить.',
+  'exercises.sideHopHold.step2': 'Прыгните вбок через линию на другую ногу.',
+  'exercises.sideHopHold.step3': 'Согните колено. Замрите на 2 секунды и прыгните обратно.',
+  'exercises.starReach.step1': 'Встаньте на одну ногу. Другую чуть оторвите от пола.',
+  'exercises.starReach.step2': 'Коснитесь носком пола впереди, сбоку и сзади.',
+  'exercises.starReach.step3': 'После каждого касания возвращайте стопу в центр.',
+  'exercises.splitStep.step1': 'Встаньте наготове, слегка согните колени.',
+  'exercises.splitStep.step2': 'Чуть подпрыгните перед ударом соперника. Приземлитесь на подушечки стоп, ноги врозь.',
+  'exercises.splitStep.step3': 'Оттолкнитесь и шагните вбок. Вернитесь и повторите в другую сторону.',
   // END step cues
 };

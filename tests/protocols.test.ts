@@ -34,7 +34,7 @@ describe('built from what already exists', () => {
     // Every check below is a `filter(...).toEqual([])`, which passes just as
     // happily when the catalogue is empty as when it is correct. This is the
     // one that fails if a module quietly did not load under bun.
-    expect(PROTOCOLS.length).toBe(5);
+    expect(PROTOCOLS.length).toBe(9);
     expect(steps.length).toBeGreaterThan(10);
     expect(Object.keys(EXERCISES_BY_ID).length).toBeGreaterThan(10);
     expect(PHOTOGRAPHED.size).toBeGreaterThan(10);
@@ -56,7 +56,9 @@ describe('built from what already exists', () => {
   });
 
   test('the at-work routine starts with the ankle rocks', () => {
-    expect(protocolById('at_work').steps[0].exerciseId).toBe('ankle_rocks');
+    expect(protocolById('at_work').steps.map(step => [step.exerciseId, step.seconds])).toEqual([
+      ['heel_raise_double', 45], ['big_toe_press', 45], ['ankle_rocks', 40],
+    ]);
   });
 
   test('every step has a positive length', () => {

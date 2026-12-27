@@ -13,6 +13,7 @@ import { ZONE_LABEL_KEYS } from '@/entities/leg-zone';
 import { useIntake, useProfileName } from '@/entities/profile';
 import { exerciseById } from '@/entities/program';
 import { playerOpen, takeDayOneStart, useDayOneStartRequested } from '@/entities/session';
+import { DoctorCheckButton } from '@/features/safety-check';
 import { fonts, ROUTINE_STILLS } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
@@ -76,6 +77,7 @@ export function ReliefPage() {
           <View style={s.safety}>
             <Text style={sheet.section}>{t('restCare.stop')}</Text>
             <Text style={sheet.body}>{t('safety.resultA')}</Text>
+            <DoctorCheckButton />
           </View>
         ) : (
           <>

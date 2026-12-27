@@ -1,10 +1,9 @@
+import { doseSeconds, type PlanDose } from '@/shared/lib/exercise-dose';
 import { dosePerSide } from '@/shared/lib/exercise-side';
 
-import type { Tempo } from '../exercises';
 import { HEEL_RAISE_TEMPO } from '../exercises';
 
 import { planMeta, type DoseClass } from './catalogue-meta';
-import { doseTimeline, timelineSeconds } from './timeline';
 
 /**
  * How much of an exercise, at a level.
@@ -15,18 +14,7 @@ import { doseTimeline, timelineSeconds } from './timeline';
  * chain is what moves the dose — there is no separate "intensity" dial to drift
  * out of step with it.
  */
-export type PlanDose = {
-  sets: number;
-  reps?: number;
-  holdSec?: number;
-  tempo?: Tempo;
-  /** One rep's length where there is neither a tempo nor a hold: a towel
-   * scrunch is two seconds. Three when absent. */
-  repSec?: number;
-  perSide: boolean;
-  /** Only the calf work on a step at levels 4–5: add a backpack. Never hops. */
-  addWeight?: boolean;
-};
+export type { PlanDose } from '@/shared/lib/exercise-dose';
 
 type Band = 0 | 1 | 2;
 
@@ -110,9 +98,7 @@ export function doseFor(id: string, level?: number, hasStep = true): PlanDose {
  * foot, exactly as the player runs it (`doseTimeline`). Used to fit a session
  * to its minutes and to print how long an exercise takes.
  */
-export function doseSeconds(dose: PlanDose): number {
-  return timelineSeconds(doseTimeline(dose));
-}
+export { doseSeconds };
 
 /** A dose scaled by a factor of sets, never below one set. */
 export function scaleSets(dose: PlanDose, factor: number): PlanDose {

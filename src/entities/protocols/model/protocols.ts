@@ -1,27 +1,17 @@
 import type { AccentName } from '@/shared/config';
 import { hasPhotos } from '@/shared/config/photos';
+import { ACHILLES_RELIEF, IMPACT_MOVES, doseSeconds, selectedDose, type CountedMove, type PlanDose } from '@/shared/lib/exercise-dose';
 import { dosePerSide } from '@/shared/lib/exercise-side';
 import type { Key } from '@/shared/lib/i18n';
 
-/**
- * The five short protocols, runnable any day, outside the programme.
- *
- * The app is useful on scheduled days. Pain is not on the schedule, so the one
- * question a user has most often — "what do I do right now?" — had no answer
- * between sessions. These are that answer.
- *
- * Everything here is assembled from what already exists: every exercise is in
- * the catalogue, every one has step photographs, every colour is a token
- * already used for a day type. Nothing was recorded, drawn or invented for
- * this, which is what keeps five new entry points from becoming five new
- * things to maintain.
- *
- * Protocols are extra. They do not complete the day's session and do not
- * advance the plan — see `PROTOCOLS_ADVANCE_PROGRAM` for why that is written
- * down rather than merely true.
- */
+export const PICKED_SETS = ['at_work', 'pre_gym', 'pre_run', 'pre_football', 'pre_tennis', 'strength'] as const;
+export type ProtocolId = 'flare' | 'post_run' | 'morning' | 'first_steps' | (typeof PICKED_SETS)[number];
 
-export type ProtocolId = 'flare' | 'pre_run' | 'post_run' | 'at_work' | 'morning' | 'first_steps';
+const FREE_PAIN_RELIEF = false;
+
+export function openToEveryone(id: ProtocolId | 'aching', freePainRelief = FREE_PAIN_RELIEF) {
+  return id === 'morning' || id === 'first_steps' || (freePainRelief && (id === 'aching' || id === 'flare'));
+}
 
 /** Where the user will be standing, sitting or lying while they run it. */
 export type ProtocolPosition = 'seated' | 'standing' | 'in_bed';
@@ -30,6 +20,7 @@ export type ProtocolStep = {
   /** Catalogue id. The photographs and the cue are looked up from it, so a
    * protocol cannot name a move the catalogue has no photographs of. */
   readonly exerciseId: string;
+  readonly dose?: PlanDose;
   readonly seconds: number;
   /**
    * Halfway through, change feet.
@@ -105,6 +96,15 @@ export const PROTOCOLS_ADVANCE_PROGRAM = false;
 const FLARE_FORBIDS = { loadsFascia: true, standing: true } as const;
 export const FLARE_RULES = FLARE_FORBIDS;
 
+function counted(exerciseId: CountedMove, changes?: { sets?: number; reps?: number }): ProtocolStep {
+  const dose = { ...selectedDose(exerciseId)!, ...changes };
+  return { exerciseId, seconds: doseSeconds(dose), switchAtHalf: dose.perSide, dose };
+}
+
+const march = timedStep('march_heel_raise', 40);
+const splitFive = counted('split_squat', { sets: 1, reps: 5 });
+const sideHops = counted('side_hop_hold', { sets: 1 });
+
 const WRITTEN: readonly Omit<Protocol, 'minutes'>[] = [
   {
     id: 'flare',
@@ -122,6 +122,15 @@ const WRITTEN: readonly Omit<Protocol, 'minutes'>[] = [
     ],
   },
   {
+    id: 'pre_gym',
+    position: 'standing',
+    accent: 'violet',
+    titleKey: 'relief.how.pre_gym',
+    cueKey: 'relief.warmUp',
+    free: false,
+    steps: [march, timedStep('ankle_rocks', 40), counted('split_squat', { sets: 1 }), timedStep('heel_raise_double', 30)],
+  },
+  {
     id: 'pre_run',
     position: 'standing',
     // Strength violet: this is activation, not stretching.
@@ -129,11 +138,34 @@ const WRITTEN: readonly Omit<Protocol, 'minutes'>[] = [
     titleKey: 'quick.preRun.title',
     cueKey: 'quick.preRun.cue',
     free: false,
-    steps: [
-      timedStep('ankle_rocks', 45),
-      timedStep('short_foot_double', 30),
-      timedStep('single_leg_hold', 45),
-    ],
+    steps: [march, timedStep('ankle_rocks', 40), splitFive, counted('pogo_hops')],
+  },
+  {
+    id: 'pre_football',
+    position: 'standing',
+    accent: 'teal',
+    titleKey: 'relief.how.pre_football',
+    cueKey: 'relief.warmUp',
+    free: false,
+    steps: [march, timedStep('ankle_rocks', 30), splitFive, sideHops, counted('star_reach'), counted('pogo_hops', { sets: 1 })],
+  },
+  {
+    id: 'pre_tennis',
+    position: 'standing',
+    accent: 'blue',
+    titleKey: 'relief.how.pre_tennis',
+    cueKey: 'relief.warmUp',
+    free: false,
+    steps: [march, timedStep('ankle_rocks', 30), counted('split_step'), sideHops, counted('star_reach')],
+  },
+  {
+    id: 'strength',
+    position: 'standing',
+    accent: 'violet',
+    titleKey: 'relief.how.strength',
+    cueKey: 'relief.strengthCue',
+    free: false,
+    steps: [counted('heel_raise_step'), counted('big_toe_press'), counted('split_squat'), counted('tibialis_raise')],
   },
   {
     id: 'post_run',
@@ -157,11 +189,7 @@ const WRITTEN: readonly Omit<Protocol, 'minutes'>[] = [
     titleKey: 'quick.atWork.title',
     cueKey: 'quick.atWork.cue',
     free: false,
-    steps: [
-      timedStep('ankle_rocks', 45),
-      timedStep('single_leg_hold', 45),
-      timedStep('short_foot_double', 30),
-    ],
+    steps: [timedStep('heel_raise_double', 45), timedStep('big_toe_press', 45), timedStep('ankle_rocks', 40)],
   },
   {
     id: 'morning',
@@ -177,7 +205,6 @@ const WRITTEN: readonly Omit<Protocol, 'minutes'>[] = [
     // Open to somebody looking around before any purchase too: Home and the
     // first session promise the free morning, and this is the same morning
     // in the Library, under the same name.
-    everyone: true,
     steps: [timedStep('fascia_stretch', 2 * 10 * (2 + 10 + 2))],
   },
 ];
@@ -201,7 +228,6 @@ const FIRST_STEPS_WRITTEN: Omit<Protocol, 'minutes'> = {
   titleKey: 'story.firstSteps.title',
   cueKey: 'story.firstSteps.cue',
   free: true,
-  everyone: true,
   steps: [
     timedStep('fascia_stretch', 40),
     timedStep('big_toe_lift', 40),
@@ -213,7 +239,7 @@ const FIRST_STEPS_WRITTEN: Omit<Protocol, 'minutes'> = {
  * routine never names a move that would show nothing. */
 function withPhotos(protocol: Omit<Protocol, 'minutes'>): Protocol {
   const steps = protocol.steps.filter((step) => hasPhotos(step.exerciseId));
-  return { ...protocol, steps, minutes: Math.round(protocolSeconds({ steps }) / 60) };
+  return { ...protocol, everyone: openToEveryone(protocol.id), steps, minutes: Math.round(protocolSeconds({ steps }) / 60) };
 }
 
 /** The moves a routine is written with and cannot show, for the test that
@@ -232,6 +258,22 @@ export const PROTOCOLS_BY_ID: Readonly<Record<ProtocolId, Protocol>> = Object.fr
 
 export function protocolById(id: ProtocolId): Protocol {
   return PROTOCOLS_BY_ID[id];
+}
+
+export type MovementLimits = { achilles?: boolean; avoidImpact?: boolean; protectedFeet?: boolean };
+
+export function adaptProtocol(protocol: Protocol, { achilles, avoidImpact, protectedFeet }: MovementLimits): Protocol {
+  const steps = achilles && protocol.id === 'post_run'
+    ? ACHILLES_RELIEF.map(id => timedStep(id, 60))
+    : protocol.steps.flatMap(step => {
+      if (achilles && step.exerciseId === 'heel_raise_step') return counted('heel_raise_plain');
+      if (protectedFeet && step.exerciseId === 'star_reach') return [];
+      if ((avoidImpact || protectedFeet) && IMPACT_MOVES.has(step.exerciseId)) {
+        return timedStep('heel_raise_double', Math.max(20, Math.round(step.seconds)));
+      }
+      return step;
+    });
+  return { ...protocol, steps, minutes: Math.round(protocolSeconds({ steps }) / 60) };
 }
 
 export function timedStep(exerciseId: string, seconds: number): ProtocolStep {

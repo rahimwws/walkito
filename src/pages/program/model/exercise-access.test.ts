@@ -35,12 +35,27 @@ test('deliberate selections do not inherit automatic week-one and equipment filt
   }
 });
 
+test('the Achilles restriction is for suggestions, not a manual start; recent pain and numbness protect landings', () => {
+  for (const id of ['heel_raise_step', 'calf_stretch_straight', 'calf_stretch_bent']) {
+    expect(exerciseAccess(exerciseById(id), { ...intake, pain: ['achilles'] }, at(1))).toBe('play');
+  }
+  for (const id of ['side_hop_hold', 'split_step', 'pogo_hops', 'star_reach']) {
+    const exercise = exerciseById(id);
+    expect(exerciseAccess(exercise, { ...intake, morningPain: 2 }, at(1))).toBe('play');
+    expect(exerciseAccess(exercise, { ...intake, morningPain: 3 }, at(1))).toBe(id === 'star_reach' ? 'play' : 'relief');
+    expect(exerciseAccess(exercise, { ...intake, safety: ['numb'] }, at(1))).toBe('relief');
+  }
+});
+
 test('urgent, seated and protected feet checks precede access', () => {
   for (const flag of ['calf', 'pop', 'diabetes']) {
     const reported = { ...intake, safety: [flag] };
     expect(exerciseAccess(exerciseById('fascia_stretch'), reported, at(1))).toBe('stop');
-    expect(exerciseAccess(exerciseById('fascia_stretch'), reported, at(2))).toBe('play');
-    expect(exerciseAccess(exerciseById('heel_raise_plain'), reported, at(11))).toBe('relief');
+    expect(exerciseAccess(exerciseById('fascia_stretch'), reported, at(2))).toBe('stop');
+    expect(exerciseAccess(exerciseById('heel_raise_plain'), reported, at(11))).toBe('stop');
+    const checked = { ...reported, doctorChecked: true };
+    expect(exerciseAccess(exerciseById('fascia_stretch'), checked, at(2))).toBe('play');
+    expect(exerciseAccess(exerciseById('heel_raise_plain'), checked, at(11))).toBe('relief');
   }
   for (const id of ['pogo_hops', 'eyes_closed_stand']) {
     expect(exerciseAccess(exerciseById(id), { ...intake, safety: ['numb'] }, at(10))).toBe('relief');

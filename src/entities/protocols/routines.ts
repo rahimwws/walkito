@@ -1,1 +1,4 @@
-export { PROTOCOLS_BY_ID, protocolForSide, routineLocked, timedStep, type ProtocolPosition, type ProtocolStep } from './model/protocols';
+export {
+  PROTOCOLS_BY_ID, PICKED_SETS, adaptProtocol, openToEveryone, protocolForSide, routineLocked, timedStep,
+  type MovementLimits, type ProtocolPosition, type ProtocolStep,
+} from './model/protocols';
