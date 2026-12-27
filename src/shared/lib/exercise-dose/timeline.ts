@@ -13,8 +13,9 @@ export type PlanDose = {
    * scrunch is two seconds. Three when absent. */
   repSec?: number;
   perSide: boolean;
-  /** Only the calf work on a step at levels 4–5: add a backpack. Never hops. */
   addWeight?: boolean;
+  moreWeight?: boolean;
+  lastReps?: number;
 };
 
 /**

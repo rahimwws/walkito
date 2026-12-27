@@ -34,6 +34,7 @@ import { COUNT_IN_FROM } from '../../model/count-in';
 import { playCountInCue } from '../../model/count-in-sound';
 import { sideSwitchAt } from '../../model/tempo';
 import type { useSessionRun } from '../../model/use-session-run';
+import { StrengthQuestion } from './strength';
 import { useLeadIn } from './use-lead-in';
 
 type Props = {
@@ -205,6 +206,7 @@ export function Coach({ run, active, hideArt, reduced, width, available, floor, 
   };
   const line = run.swapNote ?? (rest ? t('player.break.rest') : switching ? t('player.coach.switch') : cue);
   const title = exercise == null ? run.move : t(exercise.titleKey);
+  const question = counting && !hideArt && !expanded && playing ? run.question : null;
   return (
     <GestureDetector gesture={swipe}>
       <View style={[s.screen, { backgroundColor: paper }]}>
@@ -229,11 +231,17 @@ export function Coach({ run, active, hideArt, reduced, width, available, floor, 
         {(counting || !playing) && !finished && !hideArt && (
           <Pressable accessibilityRole="button" accessibilityLabel={counting ? t('player.countIn.tapToStart') : label}
             style={s.veil} onPress={counting ? lead.finish : toggle}>
-            <View style={s.prompt}>
+            <View style={question ? [s.preparing, { top: top + 72 }] : s.prompt}>
               <Text style={s.message}>{t(counting ? 'player.countIn.getReady' : 'restCare.paused')}</Text>
               {sideLine && <Text style={s.promptSide}>{sideLine}</Text>}
+              {current?.dose?.addWeight && <Text style={s.promptSide}>{t(current.dose.moreWeight ? 'exercises.strength.heavier' : 'exercises.strength.backpack')}</Text>}
             </View>
           </Pressable>
+        )}
+        {question && (
+          <View style={[s.question, { bottom: collapsed + 76 }]}>
+            <StrengthQuestion work={question} answer={run.answer} />
+          </View>
         )}
         {!finished && !counting && playing && (
           <Animated.View pointerEvents="none" style={[s.words, { bottom: collapsed + 17 }, caption]} accessibilityLiveRegion="polite">
@@ -303,7 +311,7 @@ export function Coach({ run, active, hideArt, reduced, width, available, floor, 
           </GestureDetector>
         </Animated.View>
         <WorkoutOverview visible={overview} current={step}
-          steps={run.plan.flatMap((p) => p.exercise ? [{ exerciseId: p.exercise.id, seconds: p.seconds }] : [])}
+          steps={run.plan.flatMap((p) => p.exercise ? [{ exerciseId: p.exercise.id, seconds: p.seconds, dose: p.dose }] : [])}
           onClose={() => { setOverview(false); run.resumeAfterQuestion(); }} />
       </View>
     </GestureDetector>
@@ -330,6 +338,8 @@ const s = StyleSheet.create({
   cue: { ...fonts.regular(17, -0.4), color: '#252024' },
   veil: { ...StyleSheet.absoluteFill, backgroundColor: '#18140F72', alignItems: 'center', justifyContent: 'center' },
   prompt: { alignItems: 'center', marginBottom: '25%', gap: 8 },
+  preparing: { position: 'absolute', alignItems: 'center', gap: 4 },
+  question: { position: 'absolute', left: 12, right: 12 },
   promptSide: { ...fonts.medium(20), color: '#FFF' },
   message: { ...fonts.display(32, -1), color: '#FFF' },
   top: { position: 'absolute', left: 8, right: 8, flexDirection: 'row', alignItems: 'center', gap: 12 },

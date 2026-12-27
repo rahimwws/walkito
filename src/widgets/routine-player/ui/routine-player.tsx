@@ -35,7 +35,8 @@ type Props = {
   onFinished: () => void;
 };
 
-export function RoutinePlayer({ routine, onClose, onFinished }: Props) {
+export function RoutinePlayer({ routine: initial, onClose, onFinished }: Props) {
+  const [routine] = useState(initial);
   const [date] = useState(() => todayKey());
 
   const day = useMemo(

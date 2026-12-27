@@ -11,6 +11,14 @@
  * compounds run long and a title must survive one line at 24pt.
  */
 export const EXERCISES_DE = {
+  'exercises.strength.question': '{move}: Wie war’s?',
+  'exercises.strength.amount': '{sets} × {reps}',
+  'exercises.strength.previous': '{sets} × {reps}, zuletzt {last}',
+  'exercises.strength.wear': '{dose} · mit Rucksack',
+  'exercises.strength.more': '{dose} · mehr Gewicht in den Rucksack',
+  'exercises.strength.next': '{move}: nächstes Mal {from} → {to}',
+  'exercises.strength.backpack': 'Mit Rucksack',
+  'exercises.strength.heavier': 'Mehr Gewicht in den Rucksack',
   // ── Mobility ─────────────────────────────────────────────────────────────
   'exercises.fasciaStretch.title': 'Plantar-Dehnung',
   'exercises.fasciaStretch.rationale': 'Mach die erste Runde, bevor dein Fuß den Boden berührt.',
@@ -32,12 +40,12 @@ export const EXERCISES_DE = {
   // ── The loaded work ──────────────────────────────────────────────────────
   'exercises.heelRaiseTowel.title': 'Fersenheben',
   'exercises.heelRaiseTowel.rationale':
-    'Das Handtuch hebt die Zehen an und spannt die Plantarfaszie. Nicht bei Zehenschmerzen. Hör auf, wenn du noch 1–2 Wiederholungen schaffst. Fallen dir 15 leicht, setz einen Rucksack auf.',
+    'Das Handtuch hebt die Zehen an und spannt die Plantarfaszie. Nicht bei Zehenschmerzen. Hör auf, wenn du noch 1–2 Wiederholungen schaffst. Fallen dir 12 leicht, setz einen Rucksack auf.',
   'exercises.heelRaiseTowel.cue': 'Leg die Rolle unter die Zehen, nicht unter den Fußballen.',
 
   'exercises.heelRaisePlain.title': 'Einbeiniges Fersenheben',
   'exercises.heelRaisePlain.rationale':
-    'Jede Wade arbeitet für sich. Hör auf, wenn du noch 1–2 Wiederholungen schaffst. Fallen dir 15 leicht, setz einen Rucksack auf.',
+    'Jede Wade arbeitet für sich. Hör auf, wenn du noch 1–2 Wiederholungen schaffst. Fallen dir 12 leicht, setz einen Rucksack auf.',
   'exercises.heelRaisePlain.cue':
     'In 3 Sekunden hoch, 2 Sekunden halten, in 3 zurück. Die Wand hilft dir, das Gleichgewicht zu halten.',
 
@@ -146,7 +154,7 @@ export const EXERCISES_DE = {
 
   'exercises.heelRaiseStep.title': 'Wadenheben an der Stufe',
   'exercises.heelRaiseStep.rationale':
-    'Die Ferse sinkt tiefer. Bleib am Boden, wenn die Ferse hinten schmerzt oder du sie nicht langsam senken kannst. Hör auf, wenn du noch 1–2 Wiederholungen schaffst. Fallen dir 15 leicht, setz einen Rucksack auf.',
+    'Die Ferse sinkt tiefer. Bleib am Boden, wenn die Ferse hinten schmerzt oder du sie nicht langsam senken kannst. Hör auf, wenn du noch 1–2 Wiederholungen schaffst. Fallen dir 12 leicht, setz einen Rucksack auf.',
   'exercises.heelRaiseStep.cue':
     'Halt dich am Geländer fest. Ein Fußballen bleibt auf der Stufe, der andere Fuß in der Luft.',
 
@@ -186,7 +194,7 @@ export const EXERCISES_DE = {
     'Bevor du aufstehst: Zieh die Zehen zu dir, 10 Sekunden, 10-mal.',
 
   // ── Load notes ───────────────────────────────────────────────────────────
-  'exercises.loadNote.backpack': 'Wenn dir 15 Wiederholungen leichtfallen, setz einen Rucksack auf.',
+  'exercises.loadNote.backpack': 'Wenn dir 12 Wiederholungen leichtfallen, setz einen Rucksack auf.',
   'exercises.loadNote.heavier': 'Hör auf, wenn du noch eine oder zwei Wiederholungen schaffen würdest.',
   'exercises.loadNote.towelOff': 'Handtuch weg. Nur Körpergewicht. Das ist die Version, die du beibehältst.',
 

@@ -118,6 +118,7 @@ export function readResume(id: string, ids: readonly string[], now: Date = new D
 export function playlistResumeId(steps: readonly PlaylistStep[]): string {
   const ids = steps.map(step => {
     if (steps.length === 1 && !step.dose) return `${step.exerciseId}:${step.seconds}:${step.fixedSide ?? 'both'}`;
+    if (step.dose?.addWeight) return `${step.exerciseId}:${step.seconds}:${step.dose.moreWeight ? 'more' : 'pack'}`;
     return step.dose ? `${step.exerciseId}:${step.seconds}` : step.exerciseId;
   });
   return `playlist:${ids.join(',')}`;

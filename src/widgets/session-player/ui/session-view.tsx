@@ -212,6 +212,7 @@ function SessionRun(props: SessionViewProps) {
 
       <Done
         visible={run.celebrating}
+        strength={{ question: run.question, answer: run.answer, changes: run.changes }}
         partial={run.skipped.length > 0}
         moves={run.completedPlan.length}
         exerciseIds={run.completedPlan.flatMap((entry) => (entry.exercise?.id != null ? [entry.exercise.id] : []))}

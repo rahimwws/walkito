@@ -11,6 +11,14 @@
  * gender-neutral, so no cue assumes who is standing on the foot.
  */
 export const EXERCISES_FR = {
+  'exercises.strength.question': '{move} : c’était comment ?',
+  'exercises.strength.amount': '{sets} × {reps}',
+  'exercises.strength.previous': '{sets} × {reps}, la dernière fois {last}',
+  'exercises.strength.wear': '{dose} · avec un sac à dos',
+  'exercises.strength.more': '{dose} · alourdis ton sac à dos',
+  'exercises.strength.next': '{move} : {from} → {to} la prochaine fois',
+  'exercises.strength.backpack': 'Avec un sac à dos',
+  'exercises.strength.heavier': 'Alourdis ton sac à dos',
   // ── Mobility ─────────────────────────────────────────────────────────────
   'exercises.fasciaStretch.title': 'Étirement plantaire',
   'exercises.fasciaStretch.rationale': 'Fais la première série avant de poser le pied au sol.',
@@ -34,12 +42,12 @@ export const EXERCISES_FR = {
   // ── The loaded work ──────────────────────────────────────────────────────
   'exercises.heelRaiseTowel.title': 'Montées sur pointes',
   'exercises.heelRaiseTowel.rationale':
-    'La serviette relève les orteils et tend l’aponévrose plantaire. Arrête si les orteils te font mal. Garde 1 ou 2 répétitions en réserve. Quand tu en fais 15 facilement, mets un sac à dos.',
+    'La serviette relève les orteils et tend l’aponévrose plantaire. Arrête si les orteils te font mal. Garde 1 ou 2 répétitions en réserve. Quand tu en fais 12 facilement, mets un sac à dos.',
   'exercises.heelRaiseTowel.cue': 'Place le rouleau sous les orteils, pas sous l’avant-pied.',
 
   'exercises.heelRaisePlain.title': 'Montées sur une jambe',
   'exercises.heelRaisePlain.rationale':
-    'Chaque mollet travaille à son tour. Garde 1 ou 2 répétitions en réserve. Quand tu en fais 15 facilement, mets un sac à dos.',
+    'Chaque mollet travaille à son tour. Garde 1 ou 2 répétitions en réserve. Quand tu en fais 12 facilement, mets un sac à dos.',
   'exercises.heelRaisePlain.cue':
     'Monte en 3 secondes, tiens 2 secondes et redescends en 3. Aide-toi du mur pour garder l’équilibre.',
 
@@ -157,7 +165,7 @@ export const EXERCISES_FR = {
 
   'exercises.heelRaiseStep.title': 'Mollets sur une marche',
   'exercises.heelRaiseStep.rationale':
-    'Le talon descend plus bas. Reste au sol si tu as mal derrière le talon ou si tu contrôles mal la descente. Garde 1 ou 2 répétitions en réserve. Quand tu en fais 15 facilement, mets un sac à dos.',
+    'Le talon descend plus bas. Reste au sol si tu as mal derrière le talon ou si tu contrôles mal la descente. Garde 1 ou 2 répétitions en réserve. Quand tu en fais 12 facilement, mets un sac à dos.',
   'exercises.heelRaiseStep.cue': 'Tiens la rampe. Pose un seul avant-pied sur la marche, l’autre pied en l’air.',
 
   'exercises.bigToePress.title': 'Appui du gros orteil',
@@ -196,7 +204,7 @@ export const EXERCISES_FR = {
     'Avant de te lever : tire tes orteils vers toi, 10 secondes, 10 fois.',
 
   // ── Load notes ───────────────────────────────────────────────────────────
-  'exercises.loadNote.backpack': 'Quand tu fais facilement 15 répétitions, mets un sac à dos.',
+  'exercises.loadNote.backpack': 'Quand tu fais facilement 12 répétitions, mets un sac à dos.',
   'exercises.loadNote.heavier': 'Arrête-toi quand tu pourrais encore faire une ou deux répétitions.',
   'exercises.loadNote.towelOff':
     'Sans serviette. Au poids du corps. C’est la version que tu vas garder.',

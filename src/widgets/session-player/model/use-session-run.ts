@@ -32,12 +32,13 @@ import {
   type Tempo,
   type TimelineReading,
 } from '@/entities/program';
-import { useIntake } from '@/entities/profile';
+import { getIntake, useIntake } from '@/entities/profile';
 import { chooseRest } from '@/features/gentle-day';
 import { stepsFor } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useLanguage, useT, type Key } from '@/shared/lib/i18n';
 import { useSoundPrefs } from '@/shared/lib/sound';
+import { strengthWork, type Work } from '@/shared/lib/strength';
 import { kv } from '@/shared/lib/storage';
 import { sideRole } from '@/shared/lib/exercise-motion';
 
@@ -45,8 +46,10 @@ import { thumbFor } from '../config/exercise-posters';
 import { SessionTimerActivity, type SessionActivityProps } from '../ui/session-activity';
 import { playCountInCue, stopCountInSounds } from './count-in-sound';
 import { hasInstruction, instructionSpeaking, playInstruction, stopInstruction } from './exercise-voice';
+import type { Feel } from './feel';
 import { completedBeforeResume, keepStoppedWork } from './rest-care';
 import { clearResume, playlistResumeId, readResume, writeResume } from './session-resume';
+import { latestPain, strengthRun } from './strength';
 import { playTempoCue, preloadTempoSounds, stopTempoSounds } from './tempo-sound';
 import {
   doseSeconds,
@@ -118,6 +121,7 @@ const PHASE_KEY = {
 type Cadence = { tempo: Tempo; reps: number; sets: number };
 
 type MovePlan = {
+  dose?: PlanDose;
   /** The catalogue entry behind the title, where the title is one. */
   exercise: Exercise | null;
   /** The whole move, in seconds. Always positive. */
@@ -443,6 +447,7 @@ export function useSessionRun({
         const timeline = step.dose != null ? doseTimeline(step.dose) : null;
         return {
         exercise: exerciseById(step.exerciseId) ?? null,
+        dose: library || dayOne ? step.dose : undefined,
         // The playlist's own length, clamped for the same reason `planMove`
         // clamps its own: the frame callback divides by this. A planned dose
         // is timed by its timeline, which is what the plan fitted it with.
@@ -592,6 +597,19 @@ export function useSessionRun({
    * is about the transport: the clock can be at zero while the sheet has been
    * dismissed, and re-showing it every render would trap the user behind it. */
   const [celebrating, setCelebrating] = useState(false);
+  const [strength] = useState(() => strengthRun(() => latestPain(getIntake())));
+  const [question, setQuestion] = useState<Work | null>(null);
+  const answer = (feel: Feel) => {
+    if (!question) return;
+    strength.answer(question, feel);
+    setQuestion(null);
+  };
+  useEffect(() => {
+    if (question && !celebrating && !counting) {
+      strength.dismiss();
+      setQuestion(null);
+    }
+  }, [question, celebrating, counting, strength]);
   /** The celebration has been closed, and the host told. See its `onClose`. */
   const closedDone = useRef(false);
   /** The session's length for the closing sheet: the dose the player timed,
@@ -824,11 +842,13 @@ export function useSessionRun({
    * the reaction that advances on a move running out takes it from there. A
    * press while paused carries on: it is a way forward, not a step.
    */
+  const cutShort = useRef(false);
   const skipSegment = useCallback(() => {
     if (reading == null || endedRef.current) return;
     const total = moveMs.value / 1000;
     if (total <= 0) return;
     const end = Math.min(total, reading.segment.start + reading.segment.seconds);
+    if (reading.segment.kind === 'work') cutShort.current = true;
     void Haptics.selectionAsync();
     progress.value = Math.min(1, end / total);
     deadline.value = 0;
@@ -991,13 +1011,17 @@ export function useSessionRun({
 
   /** On to the next move, or the end. No haptic of its own: the count-in's
    * first tick lands on the same instant and says the same thing. */
-  const advance = useCallback((skipping = false) => {
+  const advance = useCallback((skipping = false, timed = false) => {
     if (completed.current || !canPlay()) return;
-    const id = planRef.current[step]?.exercise?.id;
+    const move = planRef.current[step];
+    const id = move?.exercise?.id;
     if (!skipping && id != null) doneMoves.current.add(id);
+    if (!timed && !skipping) cutShort.current = true;
+    const work = timed && id ? strengthWork(id, move.dose) : null;
+    setQuestion(strength.advance(work, step + 1 === planRef.current.length, cutShort.current || skippedRef.current.length > 0));
     if (goTo(step + 1)) return;
     complete();
-  }, [canPlay, goTo, step, complete]);
+  }, [canPlay, goTo, step, complete, strength]);
 
   const [resting, setResting] = useState(false);
   const wasPlaying = useRef(false);
@@ -1213,7 +1237,7 @@ export function useSessionRun({
   useAnimatedReaction(
     () => running && progress.value >= 1,
     (done, was) => {
-      if (done && !was) runOnJS(advance)();
+      if (done && !was) runOnJS(advance)(false, true);
     },
     [advance, running],
   );
@@ -1515,6 +1539,8 @@ export function useSessionRun({
   /** Back a move, or to the start of the first one, through a fresh count. */
   const stepBack = useCallback(() => {
     if (endedRef.current) return;
+    strength.dismiss();
+    setQuestion(null);
     void Haptics.selectionAsync();
     setSwapNote(null);
     setPlaying(true);
@@ -1530,7 +1556,7 @@ export function useSessionRun({
     deadline.value = 0;
     setElapsed(0);
     countIn();
-  }, [goTo, step, progress, deadline, countIn, setPlaying]);
+  }, [goTo, step, progress, deadline, countIn, setPlaying, strength]);
 
   /** The move is done before its clock: on to the next one; past the last
    * one the session is over. Filed as done, like a move that ran out. */
@@ -1678,6 +1704,9 @@ export function useSessionRun({
     setCelebrating,
     closedDone,
     doseMinutes,
+    question,
+    answer,
+    changes: strength.changes,
     startedAt,
     pauseByHand,
     resumeByHand,

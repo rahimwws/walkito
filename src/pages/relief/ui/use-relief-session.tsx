@@ -14,6 +14,7 @@ import { track } from '@/shared/lib/analytics';
 import { sideRole } from '@/shared/lib/exercise-motion';
 import { useT } from '@/shared/lib/i18n';
 import { kv } from '@/shared/lib/storage';
+import { useStrengthVersion } from '@/shared/lib/strength';
 import { DayOneSession } from '@/widgets/day-one-session';
 import { RoutinePlayer, timedPlaylist, type PlayableRoutine } from '@/widgets/routine-player';
 import { acknowledgePainRule, sideAt } from '@/widgets/session-player';
@@ -28,6 +29,7 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
   const intake = useIntake();
   usePlanVersion();
   useLogsVersion();
+  useStrengthVersion();
   const urgent = urgentStop(intake);
   const zones = useZones();
   const limits = { ...sessionLimits(intake), side: intake?.side, achilles: zones.includes('achilles') };

@@ -2,6 +2,7 @@ import type { AccentName } from '@/shared/config';
 import { hasPhotos } from '@/shared/config/photos';
 import { ACHILLES_RELIEF, IMPACT_MOVES, doseSeconds, selectedDose, type CountedMove, type PlanDose } from '@/shared/lib/exercise-dose';
 import { dosePerSide } from '@/shared/lib/exercise-side';
+import { strengthDose } from '@/shared/lib/strength';
 import type { Key } from '@/shared/lib/i18n';
 
 export const PICKED_SETS = ['at_work', 'pre_gym', 'pre_run', 'pre_football', 'pre_tennis', 'strength'] as const;
@@ -261,10 +262,14 @@ export function adaptProtocol(protocol: Protocol, { achilles, avoidImpact, prote
   const steps = achilles && protocol.id === 'post_run'
     ? ACHILLES_RELIEF.map(id => timedStep(id, 60))
     : protocol.steps.flatMap(step => {
-      if (achilles && step.exerciseId === 'heel_raise_step') return counted('heel_raise_plain');
+      if (achilles && step.exerciseId === 'heel_raise_step') step = counted('heel_raise_plain');
       if (protectedFeet && step.exerciseId === 'star_reach') return [];
       if ((avoidImpact || protectedFeet) && IMPACT_MOVES.has(step.exerciseId)) {
         return timedStep('heel_raise_double', Math.max(20, Math.round(step.seconds)));
+      }
+      if (protocol.id === 'strength' && step.dose) {
+        const dose = strengthDose(step.exerciseId, step.dose);
+        return { ...step, dose, seconds: doseSeconds(dose) };
       }
       return step;
     });

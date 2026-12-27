@@ -21,6 +21,14 @@
  * so the verb comes early and the qualifier after it.
  */
 export const EXERCISES_ES = {
+  'exercises.strength.question': '{move}: ¿qué tal?',
+  'exercises.strength.amount': '{sets} × {reps}',
+  'exercises.strength.previous': '{sets} × {reps}, la última vez {last}',
+  'exercises.strength.wear': '{dose} · con mochila',
+  'exercises.strength.more': '{dose} · añade peso a la mochila',
+  'exercises.strength.next': '{move}: {from} → {to} la próxima vez',
+  'exercises.strength.backpack': 'Con mochila',
+  'exercises.strength.heavier': 'Añade peso a la mochila',
   // ── Mobility ─────────────────────────────────────────────────────────────
   'exercises.fasciaStretch.title': 'Estiramiento plantar',
   'exercises.fasciaStretch.rationale': 'Haz la primera serie antes de apoyar el pie en el suelo.',
@@ -46,12 +54,12 @@ export const EXERCISES_ES = {
   // ── The loaded work ──────────────────────────────────────────────────────
   'exercises.heelRaiseTowel.title': 'Elevaciones de talón',
   'exercises.heelRaiseTowel.rationale':
-    'La toalla eleva los dedos del pie y tensa la fascia plantar. Si te duelen los dedos, para. Deja 1 o 2 repeticiones en reserva. Cuando hagas 15 con facilidad, ponte una mochila.',
+    'La toalla eleva los dedos del pie y tensa la fascia plantar. Si te duelen los dedos, para. Deja 1 o 2 repeticiones en reserva. Cuando hagas 12 con facilidad, ponte una mochila.',
   'exercises.heelRaiseTowel.cue': 'Pon la toalla enrollada bajo los dedos, no bajo la almohadilla del pie.',
 
   'exercises.heelRaisePlain.title': 'Elevaciones a una pierna',
   'exercises.heelRaisePlain.rationale':
-    'Trabajas una pantorrilla a la vez. Deja 1 o 2 repeticiones en reserva. Cuando hagas 15 con facilidad, ponte una mochila.',
+    'Trabajas una pantorrilla a la vez. Deja 1 o 2 repeticiones en reserva. Cuando hagas 12 con facilidad, ponte una mochila.',
   'exercises.heelRaisePlain.cue': 'Sube en 3 segundos, mantén 2 y baja en 3. Usa la pared para equilibrarte.',
 
   // ── Intrinsic foot work ──────────────────────────────────────────────────
@@ -164,7 +172,7 @@ export const EXERCISES_ES = {
 
   'exercises.heelRaiseStep.title': 'Elevación en escalón',
   'exercises.heelRaiseStep.rationale':
-    'El escalón permite bajar más el talón. Hazlo en el suelo si te duele detrás del talón o no controlas la bajada. Deja 1 o 2 repeticiones en reserva. Cuando hagas 15 con facilidad, ponte una mochila.',
+    'El escalón permite bajar más el talón. Hazlo en el suelo si te duele detrás del talón o no controlas la bajada. Deja 1 o 2 repeticiones en reserva. Cuando hagas 12 con facilidad, ponte una mochila.',
   'exercises.heelRaiseStep.cue':
     'Sujétate a la baranda. Apoya la almohadilla de un pie y mantén el otro en el aire.',
 
@@ -205,7 +213,7 @@ export const EXERCISES_ES = {
     'Antes de levantarte: tira de los dedos hacia ti, 10 segundos, 10 veces.',
 
   // ── Load notes ───────────────────────────────────────────────────────────
-  'exercises.loadNote.backpack': 'Cuando te resulte fácil hacer 15 repeticiones, ponte una mochila.',
+  'exercises.loadNote.backpack': 'Cuando te resulte fácil hacer 12 repeticiones, ponte una mochila.',
   'exercises.loadNote.heavier': 'Para cuando aún puedas hacer una o dos repeticiones más.',
   'exercises.loadNote.towelOff':
     'Fuera la toalla. Solo tu peso. Esta es la versión que vas a seguir haciendo.',

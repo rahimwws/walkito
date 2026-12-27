@@ -18,6 +18,14 @@
  * and the qualifier after it.
  */
 export const EXERCISES_PT = {
+  'exercises.strength.question': '{move}: como foi?',
+  'exercises.strength.amount': '{sets} × {reps}',
+  'exercises.strength.previous': '{sets} × {reps}, da última vez {last}',
+  'exercises.strength.wear': '{dose} · com mochila',
+  'exercises.strength.more': '{dose} · coloque mais peso na mochila',
+  'exercises.strength.next': '{move}: {from} → {to} na próxima vez',
+  'exercises.strength.backpack': 'Com mochila',
+  'exercises.strength.heavier': 'Coloque mais peso na mochila',
   // ── Mobility ─────────────────────────────────────────────────────────────
   'exercises.fasciaStretch.title': 'Alongamento plantar',
   'exercises.fasciaStretch.rationale': 'Faça a primeira série antes de o pé tocar o chão.',
@@ -42,12 +50,12 @@ export const EXERCISES_PT = {
   // ── The loaded work ──────────────────────────────────────────────────────
   'exercises.heelRaiseTowel.title': 'Elevação de calcanhar',
   'exercises.heelRaiseTowel.rationale':
-    'A toalha eleva os dedos e tensiona a fáscia plantar. Evite se os dedos doerem. Pare com 1 ou 2 repetições de reserva. Quando fizer 15 com facilidade, use uma mochila.',
+    'A toalha eleva os dedos e tensiona a fáscia plantar. Evite se os dedos doerem. Pare com 1 ou 2 repetições de reserva. Quando fizer 12 com facilidade, use uma mochila.',
   'exercises.heelRaiseTowel.cue': 'Deixe a toalha enrolada sob os dedos, não sob a parte da frente do pé.',
 
   'exercises.heelRaisePlain.title': 'Elevação com uma perna',
   'exercises.heelRaisePlain.rationale':
-    'Você trabalha uma panturrilha de cada vez. Pare com 1 ou 2 repetições de reserva. Quando fizer 15 com facilidade, use uma mochila.',
+    'Você trabalha uma panturrilha de cada vez. Pare com 1 ou 2 repetições de reserva. Quando fizer 12 com facilidade, use uma mochila.',
   'exercises.heelRaisePlain.cue': 'Suba em 3 segundos, segure por 2 e desça em 3. Use a parede para se equilibrar.',
 
   // ── Intrinsic foot work ──────────────────────────────────────────────────
@@ -164,7 +172,7 @@ export const EXERCISES_PT = {
 
   'exercises.heelRaiseStep.title': 'Elevação no degrau',
   'exercises.heelRaiseStep.rationale':
-    'No degrau, o calcanhar desce mais. Faça no chão se doer atrás do calcanhar ou faltar controle na descida. Pare com 1 ou 2 repetições de reserva. Quando fizer 15 com facilidade, use uma mochila.',
+    'No degrau, o calcanhar desce mais. Faça no chão se doer atrás do calcanhar ou faltar controle na descida. Pare com 1 ou 2 repetições de reserva. Quando fizer 12 com facilidade, use uma mochila.',
   'exercises.heelRaiseStep.cue': 'Segure no corrimão. Apoie a parte da frente de um pé e deixe o outro no ar.',
 
   'exercises.bigToePress.title': 'Pressão do dedão',
@@ -203,7 +211,7 @@ export const EXERCISES_PT = {
     'Antes de levantar: puxe os dedos para trás, 10 segundos, 10 vezes.',
 
   // ── Load notes ───────────────────────────────────────────────────────────
-  'exercises.loadNote.backpack': 'Quando fizer 15 repetições com facilidade, coloque uma mochila nas costas.',
+  'exercises.loadNote.backpack': 'Quando fizer 12 repetições com facilidade, coloque uma mochila nas costas.',
   'exercises.loadNote.heavier': 'Pare enquanto ainda conseguir fazer mais uma ou duas repetições.',
   'exercises.loadNote.towelOff':
     'Sem toalha. Só o peso do corpo. Esta é a versão que você vai continuar fazendo.',
