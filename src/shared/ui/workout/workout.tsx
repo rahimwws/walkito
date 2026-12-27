@@ -5,6 +5,7 @@ import { Image, Pressable, StyleSheet, View, type ImageSourcePropType, type View
 
 import { colors, derive, exerciseCovers, fonts } from '@/shared/config';
 import { useColorScheme } from '@/shared/lib/theme';
+import { guideArtwork } from '@/shared/ui/exercise-guide';
 
 const MaskedView = MaskedViewBase as unknown as ComponentType<ViewProps & { maskElement: ReactElement }>;
 
@@ -31,9 +32,11 @@ export function Cover({ source, shade = false }: { source: ImageSourcePropType; 
 
 export function MovementCover({ id, full = false }: { id: string; full?: boolean }) {
   const source = exerciseCovers[id];
+  const guide = guideArtwork(id);
+  const paper = guide && source === guide.poster ? guide.timing.background : null;
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, s.movement]}>
-      <Image source={source} blurRadius={34} style={[StyleSheet.absoluteFill, s.image]} accessible={false} />
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, s.movement, paper && { backgroundColor: paper }]}>
+      {!paper && <Image source={source} blurRadius={34} style={[StyleSheet.absoluteFill, s.image]} accessible={false} />}
       <MaskedView style={[s.frame, !full && s.raised]} maskElement={<View style={s.mask} />}>
         <Image source={source} style={s.image} resizeMode="contain" accessible={false} />
       </MaskedView>
