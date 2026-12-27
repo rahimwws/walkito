@@ -142,7 +142,7 @@ function Demo({ id, multiple, active = true }: Pick<Props, 'multiple' | 'active'
         </Text>
       </View>
       <View style={[s.stage, { height }]}>
-        {guide ? <ExerciseGuide id={id} guide={guide} width={inner} height={height} active={active}
+        {guide ? <ExerciseGuide id={id} guide={guide} width={inner} height={height} active={active} fit="edges"
           playing={playing} selected={selected} onStep={setPhase} />
           : rig ? <FootDemo kind={id === 'foot_roll' ? 'roll' : 'arch'} width={inner} height={height} progress={roll} />
           : steps.map(({ image, cueKey }, i) => image ? (

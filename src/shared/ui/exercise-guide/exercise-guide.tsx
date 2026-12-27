@@ -9,6 +9,7 @@ import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 import { stepsFor } from '@/shared/config';
 import { mirroredFor, type ExerciseSide } from '@/shared/lib/exercise-side';
 
+import { guideLayout, type GuideFit } from './framing';
 import { guides } from './sources';
 import { guideFrame, stepAt, type Guide, type Pace } from './timing';
 
@@ -46,7 +47,7 @@ type Props = {
   guide: Guide;
   width: number;
   height?: number;
-  fit?: 'cover' | 'contain';
+  fit?: GuideFit;
   active?: boolean;
   playing?: boolean;
   side?: ExerciseSide;
@@ -83,6 +84,7 @@ export function ExerciseGuide(props: Props) {
   const owned = useDecoder(active && focused && foreground && !reduced);
   const drawn = stepsFor(id)?.findLast(step => step.drawnSide === 'left' || step.drawnSide === 'right');
   const flip = drawn && mirroredFor(side, drawn.drawnSide);
+  const { left, width: pictureWidth, mode, scaleX } = guideLayout(width, height, fit, guide.edge, flip);
   useEffect(() => {
     const sub = AppState.addEventListener('change', state => setForeground(state === 'active'));
     return () => sub.remove();
@@ -92,10 +94,11 @@ export function ExerciseGuide(props: Props) {
   }, [guide, reduced, onStep]);
   return (
     <View pointerEvents="none" style={{ width, height, backgroundColor: guide.timing.background,
-      transform: [{ scaleX: flip ? -1 : 1 }] }}>
-      <Image accessible={false} source={reduced ? guide.poster : guide.first} resizeMode={fit} style={{ width, height }} />
+      transform: [{ scaleX }] }}>
+      <Image accessible={false} source={reduced ? guide.poster : guide.first} resizeMode={mode}
+        style={{ position: 'absolute', left, width: pictureWidth, height }} />
       {!reduced && <Canvas style={StyleSheet.absoluteFill}>
-        <Frame image={frame} x={0} y={0} width={width} height={height} fit={fit} />
+        <Frame image={frame} x={left} y={0} width={pictureWidth} height={height} fit={mode} />
       </Canvas>}
       {owned && <Decoder {...props} elapsed={elapsed} frame={frame} />}
     </View>

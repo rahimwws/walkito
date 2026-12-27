@@ -1,3 +1,5 @@
+import type { ArtworkEdge } from './framing';
+
 type Span = readonly [number, number];
 
 export type Timing = {
@@ -12,7 +14,13 @@ export type Timing = {
   steps: readonly (number | null)[];
 };
 
-export type Guide = { video: number; poster: number; first: number; timing: Timing };
+export type Guide = {
+  video: number;
+  poster: number;
+  first: number;
+  edge?: ArtworkEdge;
+  timing: Timing;
+};
 export type Pace = {
   tempo?: { up: number; hold: number; down: number } | null;
   hold?: number;
