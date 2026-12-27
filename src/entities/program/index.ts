@@ -1,5 +1,5 @@
 export { intakeScore, morningCopy, morningHistory, type MorningHistory } from './model/morning-history';
-export { libraryDose } from './model/library-dose';
+export { libraryDose, playlistOf } from './model/library-dose';
 export {
   BLOCKS,
   BLOCK_LENGTH,
@@ -269,7 +269,7 @@ export {
   type TimelineReading,
   type TimelineSide,
 } from './model/plan/timeline';
-export { allowed, playableId, pogoAllowed, type EligibilityContext } from './model/plan/eligibility';
+export { allowed, playableId, pogoAllowed, PROTECTED_FEET_EXCLUDE, type EligibilityContext } from './model/plan/eligibility';
 export {
   GOAL_ORDER,
   GOAL_SPECS,

@@ -2,7 +2,6 @@ import {
   PROGRAM,
   TODAY_INDEX,
   completePlanSession,
-  exerciseById,
   keepTestOffToday,
   planSessionDone,
   retestResults,
@@ -10,11 +9,13 @@ import {
   sessions,
   todayDayNumber,
   todayKey,
+  type PlanDose,
   type ProgramDay,
 } from '@/entities/program';
-import { askForPlans, useLookingAround, type PlansAskedFrom } from '@/entities/purchase';
+import { askForPlans, finishFreeStart, useLookingAround, type PlansAskedFrom } from '@/entities/purchase';
 import { dropDayOneAsk, requestDayOneStart } from '@/entities/session';
 import { track } from '@/shared/lib/analytics';
+import { dosePerSide } from '@/shared/lib/exercise-side';
 
 
 /**
@@ -72,9 +73,9 @@ export function dayOneIds(hasBall: boolean): string[] {
 /**
  * One move of it: the shape the session player's playlist takes
  * (`PlaylistStep`), spelt out here because a feature cannot reach a widget's
- * types. Held time, no counted reps: a first stretch is not a dose.
+ * types.
  */
-export type DayOneStep = { exerciseId: string; seconds: number; perSide: boolean };
+export type DayOneStep = { exerciseId: string; seconds: number; perSide: boolean; fixedSide?: 'left' | 'right'; dose?: PlanDose };
 
 export type DayOneRun = {
   /** The plan day the run opened on, `YYYY-MM-DD`: what it is filed under,
@@ -105,11 +106,16 @@ export function dayOneRun(): DayOneRun {
       minutes: DAY_ONE_MINUTES,
       checkpoint: false,
     },
-    // A foot at a time where the catalogue says so, the way the player
-    // treats a move it swaps in: the foot changes halfway.
-    steps: ids.map((id) => ({ exerciseId: id, seconds: MOVE_SECONDS, perSide: exerciseById(id).perSide === true })),
+    steps: ids.map((id) => ({ exerciseId: id, seconds: MOVE_SECONDS, perSide: dosePerSide(id) })),
     minutes: DAY_ONE_MINUTES,
   };
+}
+
+export function startFirstSession(steps: readonly DayOneStep[], minutes: number, looking: boolean): DayOneRun {
+  const base = dayOneRun();
+  if (looking) finishFreeStart();
+  track('day1_session_started', { via: 'start' });
+  return { ...base, day: { ...base.day, minutes }, minutes, steps };
 }
 
 /**

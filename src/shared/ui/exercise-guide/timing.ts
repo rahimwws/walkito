@@ -9,6 +9,7 @@ export type Timing = {
   side: 'left' | 'right' | 'both' | 'none';
   opening: Span | null;
   loop: Span;
+  repsPerLoop?: number;
   top: Span;
   after: 'back' | 'cut' | 'cycle';
   stay: boolean;
@@ -48,14 +49,14 @@ export function guideFrame(timing: Timing, seconds: number, pace?: Pace) {
   'worklet';
   const { fps, loop: [first, last], top: [peak, release], stay } = timing;
   const { tempo, period, hold, skipOpening } = pace ?? {};
-  const opening = skipOpening ? 0 : first / fps;
+  const opening = skipOpening || (period && timing.repsPerLoop) ? 0 : first / fps;
   const time = Math.max(0, seconds) + 1e-8;
   if (pace?.releasing) return Math.min(last, release + 1 + Math.floor(time * fps));
   if (time < opening) return Math.floor(time * fps);
   const elapsed = time - opening;
   const length = last - first + 1;
   if (!tempo && !(stay && hold)) {
-    const frames = period ? elapsed * length / period : elapsed * fps;
+    const frames = period ? elapsed * length / (period * (timing.repsPerLoop ?? 1)) : elapsed * fps;
     return first + Math.floor((frames + 1e-6) % length);
   }
 

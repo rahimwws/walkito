@@ -1,5 +1,5 @@
-import { exerciseById, planMeta, type Equipment } from '@/entities/program';
-import { PROTOCOLS_BY_ID, routineLocked, type ProtocolPosition } from '@/entities/protocols/routines';
+import { planMeta, type Equipment } from '@/entities/program';
+import { PROTOCOLS_BY_ID, protocolForSide, routineLocked, timedStep, type ProtocolPosition, type ProtocolStep } from '@/entities/protocols/routines';
 import type { ReliefHow, ReliefPick } from './pick';
 
 /** A list by spot runs each move for a minute: three or four minutes in all. */
@@ -7,14 +7,14 @@ export const ZONE_MOVE_SECONDS = 60;
 
 export type ReliefSession = {
   readonly pick: ReliefPick;
-  readonly steps: readonly { exerciseId: string; seconds: number; switchAtHalf?: boolean }[];
+  readonly steps: readonly ProtocolStep[];
   readonly seconds: number;
   readonly position: ProtocolPosition | null;
   readonly free: boolean;
   readonly everyone: boolean;
 };
 
-type Limits = { equipmentMissing: readonly Equipment[]; settling: boolean };
+type Limits = { equipmentMissing: readonly Equipment[]; settling: boolean; side?: 'left' | 'right' | 'both' | null };
 
 export function sessionOf(pick: ReliefPick, limits?: Limits): ReliefSession {
   const available = (id: string) => {
@@ -24,7 +24,7 @@ export function sessionOf(pick: ReliefPick, limits?: Limits): ReliefSession {
       && !(limits.settling && (meta.fascia || meta.level > 2));
   };
   if (pick.kind === 'protocol') {
-    const protocol = PROTOCOLS_BY_ID[pick.id];
+    const protocol = protocolForSide(PROTOCOLS_BY_ID[pick.id], limits?.side);
     const steps = protocol.steps.filter((step) => available(step.exerciseId));
     return {
       pick,
@@ -35,8 +35,8 @@ export function sessionOf(pick: ReliefPick, limits?: Limits): ReliefSession {
       everyone: protocol.everyone === true,
     };
   }
-  const steps = pick.ids.filter(available).map((id) => ({ exerciseId: id, seconds: ZONE_MOVE_SECONDS, switchAtHalf: exerciseById(id).perSide }));
-  return { pick, steps, seconds: steps.length * ZONE_MOVE_SECONDS, position: null, free: false, everyone: false };
+  const steps = pick.ids.filter(available).map((id) => timedStep(id, ZONE_MOVE_SECONDS));
+  return { pick, steps, seconds: steps.reduce((sum, step) => sum + step.seconds, 0), position: null, free: false, everyone: false };
 }
 
 /**

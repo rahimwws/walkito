@@ -41,6 +41,7 @@ export const QUICK_FR = {
   'quick.positionLabel': 'Position',
 
   'quick.start': 'Commencer',
+  'quick.paused': 'Remettez cet exercice à plus tard. Essayez une séance en position assise.',
   'quick.switch': 'Change de jambe',
   'quick.done.title': 'Terminé.',
   'quick.done.body': {

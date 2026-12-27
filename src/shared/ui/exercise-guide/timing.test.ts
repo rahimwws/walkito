@@ -51,6 +51,18 @@ test('a tempo controls lift, hold and lowering, and a rolling move does not stop
   expect(guideFrame(move, 1, { period: 2 })).toBe(75);
 });
 
+test('a counted six-rebound guide plays one continuous hop at a time without repeating the setup', () => {
+  const source = readFileSync(join(import.meta.dir, 'sources.ts'), 'utf8');
+  const hops: Timing = JSON.parse(source.match(/pogo_hops: \{[^}]+timing: (\{.+\}),/)![1]);
+  for (let rep = 0; rep < 10; rep++) {
+    const at = rep * 0.4;
+    const frames = Array.from({ length: 12 }, (_, i) => guideFrame(hops, at + i / 30, { period: 0.4 }));
+    const start = 15 + (rep % 6) * 11;
+    expect([...new Set(frames)]).toEqual(Array.from({ length: 11 }, (_, i) => start + i));
+  }
+  expect(guideFrame(hops, 0)).toBe(0);
+});
+
 test('every drawn guide has a complete loop, three poses and its own working side', () => {
   const source = readFileSync(join(import.meta.dir, 'sources.ts'), 'utf8');
   const entries = [...source.matchAll(/^  (\w+): \{[^}]+timing: (\{.+\}),$/gm)];

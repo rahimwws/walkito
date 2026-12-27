@@ -7,9 +7,11 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { libraryPartOf, partLabel } from '@/entities/program';
+import { useIntake } from '@/entities/profile';
 import {
   PROTOCOLS_BY_ID,
   formatProtocolDuration,
+  protocolForSide,
   protocolSeconds,
   type Protocol,
   type ProtocolId,
@@ -21,7 +23,7 @@ import { sideRole } from '@/shared/lib/exercise-motion';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { CircleButton, MovementCover, sheet } from '@/shared/ui/workout';
-import { RoutinePlayer } from '@/widgets/routine-player';
+import { RoutinePlayer, timedPlaylist } from '@/widgets/routine-player';
 import { readPlaylistResume, sideAt } from '@/widgets/session-player';
 
 import { POSITION_KEYS } from '../config/copy';
@@ -31,6 +33,7 @@ export function RoutinePage() {
   const entitled = useEntitled();
   const trying = useLookingAround();
   const browsing = useBrowsingLapsed();
+  const side = useIntake()?.side;
   const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
   const protocol: Protocol | null =
     id != null && Object.hasOwn(PROTOCOLS_BY_ID, id) ? PROTOCOLS_BY_ID[id as ProtocolId] : null;
@@ -38,7 +41,7 @@ export function RoutinePage() {
   // A link to a routine that does not exist lands on the list of the ones
   // that do, rather than on a blank page.
   if (protocol == null || (!entitled && !trying && !browsing && !protocol.everyone)) return <Redirect href="/" />;
-  return <Routine key={protocol.id} protocol={protocol} from={from} />;
+  return <Routine key={protocol.id} protocol={protocolForSide(protocol, side)} from={from} />;
 }
 
 function Routine({ protocol, from }: { protocol: Protocol; from?: string }) {
@@ -66,7 +69,8 @@ function Routine({ protocol, from }: { protocol: Protocol; from?: string }) {
     .map((part) => partLabel(t, part))
     .join(', ');
   const first = protocol.steps[0];
-  const direction = first.switchAtHalf ? t(`player.side.${sideRole(first.exerciseId)}.${sideAt(0, first.seconds).side}`) : null;
+  const initialSide = first.fixedSide ?? (first.switchAtHalf ? sideAt(0, first.seconds).side : null);
+  const direction = initialSide ? t(`player.side.${sideRole(first.exerciseId)}.${initialSide}`) : null;
   if (gentle) return <Redirect href={{ pathname: '/relief/session', params: { how: 'flare' } }} />;
 
   return (
@@ -100,7 +104,7 @@ function Routine({ protocol, from }: { protocol: Protocol; from?: string }) {
             title: t(protocol.titleKey),
             cue: t(protocol.cueKey),
             minutes: protocol.minutes,
-            steps: protocol.steps,
+            steps: timedPlaylist(protocol.steps),
             free: protocol.free,
             everyone: protocol.everyone,
           }}

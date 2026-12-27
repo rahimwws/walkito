@@ -1,3 +1,5 @@
+import { dosePerSide } from '@/shared/lib/exercise-side';
+
 import type { Tempo } from '../exercises';
 import { HEEL_RAISE_TEMPO } from '../exercises';
 
@@ -19,7 +21,7 @@ export type PlanDose = {
   holdSec?: number;
   tempo?: Tempo;
   /** One rep's length where there is neither a tempo nor a hold: a towel
-   * scrunch is two seconds, a pogo hop one. Three when absent. */
+   * scrunch is two seconds. Three when absent. */
   repSec?: number;
   perSide: boolean;
   /** Only the calf work on a step at levels 4–5: add a backpack. Never hops. */
@@ -67,7 +69,6 @@ const TABLE: Readonly<Record<DoseClass, Bands>> = {
  * - **Single-leg heel raise on the floor**: the same move and tempo as the
  *   towel raise, without the step, so the same sets and reps.
  * - **Heel drop**: up on both, down slowly on one, four seconds a rep.
- * - **Pogo hops**: one second a hop.
  * - **Ankle rocks**: rocked, two seconds each, not held like a stretch.
  */
 const OWN: Readonly<Record<string, Bands>> = {
@@ -76,24 +77,9 @@ const OWN: Readonly<Record<string, Bands>> = {
   heel_raise_towel: [{ sets: 2, reps: 6 }, { sets: 2, reps: 8 }, { sets: 2, reps: 8 }],
   heel_raise_plain: [{ sets: 2, reps: 6 }, { sets: 2, reps: 8 }, { sets: 2, reps: 8 }],
   heel_drop_straight: [{ sets: 2, reps: 8, repSec: 4 }, { sets: 2, reps: 10, repSec: 4 }, { sets: 2, reps: 12, repSec: 4 }],
-  pogo_hops: [{ sets: 2, reps: 10, repSec: 1 }, { sets: 2, reps: 10, repSec: 1 }, { sets: 3, reps: 10, repSec: 1 }],
+  pogo_hops: [{ sets: 2, reps: 10, repSec: 0.4 }, { sets: 2, reps: 10, repSec: 0.4 }, { sets: 2, reps: 10, repSec: 0.4 }],
   ankle_rocks: [{ sets: 2, reps: 10, repSec: 2 }, { sets: 2, reps: 12, repSec: 2 }, { sets: 2, reps: 15, repSec: 2 }],
 };
-
-/**
- * Exercises done on both feet at once. The rest go one foot at a time.
- *
- * The big toe lift joined this list: it is done with both feet on the floor
- * together, and running it one foot after the
- * other only doubled the time.
- */
-const BILATERAL = new Set([
-  'heel_raise_double',
-  'heel_raise_hold',
-  'pogo_hops',
-  'short_foot_double',
-  'big_toe_lift',
-]);
 
 const TEMPO_IDS = new Set(['heel_raise_towel', 'heel_raise_plain']);
 
@@ -113,7 +99,7 @@ export function doseFor(id: string, level?: number, hasStep = true): PlanDose {
   const cls: DoseClass = meta?.dose ?? 'reps';
   const at = Math.max(1, Math.min(5, level ?? meta?.level ?? 1));
   const base = (OWN[id] ?? TABLE[cls])[bandOf(at)];
-  const dose: PlanDose = { ...base, perSide: !BILATERAL.has(id) };
+  const dose: PlanDose = { ...base, perSide: dosePerSide(id) };
   if (TEMPO_IDS.has(id)) dose.tempo = HEEL_RAISE_TEMPO;
   if (cls === 'calf' && at >= 4 && hasStep && id !== 'pogo_hops') dose.addWeight = true;
   return dose;

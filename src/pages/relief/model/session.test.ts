@@ -1,12 +1,41 @@
 import { expect, test } from 'bun:test';
 
 import { PAIN_ZONES } from '@/entities/leg-zone/relief';
-import { EQUIPMENT, gentleDayToday, todayKey } from '@/entities/program';
+import { EQUIPMENT, exerciseById, gentleDayToday, libraryDose, todayKey } from '@/entities/program';
+import { PROTOCOLS_BY_ID } from '@/entities/protocols/routines';
 import { urgentToday } from '@/entities/relief/safety';
 import { kv } from '@/shared/lib/storage';
 
 import { RELIEF_HOWS, reliefFor } from './pick';
 import { homeChoice, sessionLocked, sessionOf } from './session';
+
+test('protocols respect dose sides, using the named foot only for targeted relief', () => {
+  for (const side of ['left', 'right', 'both', null] as const) {
+    for (const { id } of Object.values(PROTOCOLS_BY_ID)) {
+      const session = sessionOf({ kind: 'protocol', id }, { side, settling: false, equipmentMissing: [] });
+      const targeted = (side === 'left' || side === 'right') && ['first_steps', 'flare', 'morning'].includes(id);
+      if (id === 'morning') expect(session.seconds).toBe(targeted ? 140 : 280);
+      if (id === 'first_steps') expect(session.seconds).toBe(120);
+      if (id === 'flare') expect(session.seconds).toBe(180);
+      for (const step of session.steps) {
+        const perSide = libraryDose(exerciseById(step.exerciseId))!.perSide;
+        expect(!!step.switchAtHalf).toBe(perSide && !targeted);
+        expect(step.fixedSide).toBe(perSide && targeted ? side : undefined);
+      }
+    }
+  }
+});
+
+test('zone relief splits the roll and straight calf holds but not the bilateral soleus stretch', () => {
+  const session = sessionOf(reliefFor({ how: 'aching', zones: ['calf'], seatedOnly: false, gentle: false }),
+    { side: 'left', settling: false, equipmentMissing: [] });
+  expect(session.steps).toEqual([
+    { exerciseId: 'calf_stretch_straight', seconds: 72, switchAtHalf: true },
+    { exerciseId: 'calf_stretch_bent', seconds: 60, switchAtHalf: false },
+    { exerciseId: 'foot_roll', seconds: 60, switchAtHalf: true },
+  ]);
+  expect(session.seconds).toBe(192);
+});
 
 test('Home keeps a chosen session until it locks and never bypasses a safety override', () => {
   const access = { entitled: false, looking: true, firstDone: false };

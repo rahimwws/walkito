@@ -29,6 +29,7 @@
  * loaded. See `exerciseText` below.
  */
 
+import { dosePerSide } from '@/shared/lib/exercise-side';
 import { LANGUAGES, getLanguage, translatorFor, type Key } from '@/shared/lib/i18n';
 
 /** How the catalogue is grouped where the UI shows a category. */
@@ -112,7 +113,7 @@ export type Exercise = {
 };
 
 /** A row as the table below writes it: everything but the three resolved lines. */
-type ExerciseSpec = Omit<Exercise, 'title' | 'rationale' | 'cue'>;
+type ExerciseSpec = Omit<Exercise, 'title' | 'rationale' | 'cue' | 'perSide'>;
 
 /**
  * A row, with its copy attached as getters rather than as strings.
@@ -124,6 +125,7 @@ type ExerciseSpec = Omit<Exercise, 'title' | 'rationale' | 'cue'>;
 function withCopy(spec: ExerciseSpec): Exercise {
   return {
     ...spec,
+    perSide: dosePerSide(spec.id),
     get title() {
       return exerciseText(spec.titleKey);
     },
@@ -157,7 +159,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     loadsFascia: false,
     defaultSets: 10,
     defaultHoldSec: 10,
-    perSide: true,
   }),
   withCopy({
     id: 'calf_stretch_straight',
@@ -170,7 +171,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     loadsFascia: false,
     defaultSets: 3,
     defaultHoldSec: 30,
-    perSide: true,
   }),
   withCopy({
     id: 'calf_stretch_bent',
@@ -183,7 +183,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     loadsFascia: false,
     defaultSets: 3,
     defaultHoldSec: 30,
-    perSide: true,
   }),
   withCopy({
     id: 'heel_raise_towel',
@@ -197,7 +196,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     tempo: HEEL_RAISE_TEMPO,
     defaultSets: 3,
     defaultReps: 12,
-    perSide: true,
   }),
   withCopy({
     id: 'heel_raise_plain',
@@ -211,7 +209,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     tempo: HEEL_RAISE_TEMPO,
     defaultSets: 3,
     defaultReps: 15,
-    perSide: true,
   }),
   withCopy({
     id: 'short_foot_seated',
@@ -225,7 +222,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     defaultSets: 3,
     defaultReps: 10,
     defaultHoldSec: 5,
-    perSide: true,
   }),
   withCopy({
     id: 'short_foot_double',
@@ -239,7 +235,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     defaultSets: 3,
     defaultReps: 10,
     defaultHoldSec: 5,
-    perSide: false,
   }),
   withCopy({
     id: 'short_foot_single',
@@ -253,7 +248,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     defaultSets: 3,
     defaultReps: 10,
     defaultHoldSec: 5,
-    perSide: true,
   }),
   withCopy({
     id: 'toe_spread',
@@ -267,7 +261,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     defaultSets: 3,
     defaultReps: 10,
     defaultHoldSec: 5,
-    perSide: false,
   }),
   withCopy({
     id: 'band_inversion',
@@ -280,7 +273,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     loadsFascia: false,
     defaultSets: 3,
     defaultReps: 15,
-    perSide: true,
   }),
   withCopy({
     id: 'hip_abduction',
@@ -293,7 +285,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     loadsFascia: false,
     defaultSets: 3,
     defaultReps: 15,
-    perSide: true,
   }),
   withCopy({
     id: 'single_leg_hold',
@@ -306,7 +297,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     loadsFascia: false,
     defaultSets: 3,
     defaultHoldSec: 30,
-    perSide: true,
   }),
   withCopy({
     id: 'eyes_closed_stand',
@@ -319,7 +309,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     loadsFascia: false,
     defaultSets: 3,
     defaultHoldSec: 20,
-    perSide: false,
   }),
   withCopy({
     id: 'heel_toe_walk',
@@ -332,7 +321,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     loadsFascia: false,
     defaultSets: 3,
     defaultReps: 10,
-    perSide: false,
   }),
   withCopy({
     id: 'ankle_rocks',
@@ -345,7 +333,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     loadsFascia: false,
     defaultSets: 2,
     defaultReps: 15,
-    perSide: true,
   }),
   withCopy({
     id: 'foot_roll',
@@ -357,7 +344,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     position: 'seated',
     loadsFascia: false,
     defaultHoldSec: 120,
-    perSide: false,
   }),
   withCopy({
     id: 'barefoot_home',
@@ -368,7 +354,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     track: 'B',
     position: 'none',
     loadsFascia: false,
-    perSide: false,
   }),
   withCopy({
     id: 'breathing_reset',
@@ -380,7 +365,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     position: 'seated',
     loadsFascia: false,
     defaultHoldSec: 60,
-    perSide: false,
   }),
   // The weekly plan's additions (clips 13–37). Their place in the progression —
   // level, chain, equipment — is in `plan/catalogue-meta.ts`; this is only what
@@ -396,7 +380,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     loadsFascia: true,
     defaultSets: 3,
     defaultReps: 10,
-    perSide: false,
   }),
   withCopy({
     id: 'heel_raise_seated',
@@ -409,7 +392,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     loadsFascia: false,
     defaultSets: 3,
     defaultReps: 10,
-    perSide: false,
   }),
   withCopy({
     id: 'heel_raise_hold',
@@ -422,7 +404,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     loadsFascia: true,
     defaultSets: 3,
     defaultHoldSec: 20,
-    perSide: false,
   }),
   withCopy({
     id: 'big_toe_lift',
@@ -436,7 +417,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     defaultSets: 3,
     defaultReps: 8,
     defaultHoldSec: 5,
-    perSide: true,
   }),
   withCopy({
     id: 'towel_scrunch',
@@ -450,7 +430,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     defaultSets: 3,
     defaultReps: 8,
     defaultHoldSec: 5,
-    perSide: true,
   }),
   withCopy({
     id: 'knee_to_wall',
@@ -463,7 +442,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     loadsFascia: false,
     defaultSets: 2,
     defaultHoldSec: 30,
-    perSide: true,
   }),
   withCopy({
     id: 'balance_pillow',
@@ -476,7 +454,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     loadsFascia: false,
     defaultSets: 3,
     defaultHoldSec: 20,
-    perSide: true,
   }),
   withCopy({
     id: 'heel_drop_straight',
@@ -489,7 +466,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     loadsFascia: true,
     defaultSets: 3,
     defaultReps: 10,
-    perSide: true,
   }),
   withCopy({
     id: 'tibialis_raise',
@@ -502,7 +478,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     loadsFascia: false,
     defaultSets: 3,
     defaultReps: 10,
-    perSide: false,
   }),
   withCopy({
     id: 'step_down',
@@ -515,7 +490,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     loadsFascia: false,
     defaultSets: 3,
     defaultReps: 10,
-    perSide: true,
   }),
   withCopy({
     id: 'sole_massage',
@@ -528,7 +502,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     loadsFascia: false,
     defaultSets: 1,
     defaultHoldSec: 60,
-    perSide: true,
   }),
   withCopy({
     id: 'pogo_hops',
@@ -541,7 +514,6 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     loadsFascia: true,
     defaultSets: 3,
     defaultReps: 10,
-    perSide: false,
   }),
 ];
 

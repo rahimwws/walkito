@@ -25,6 +25,7 @@ export type ReliefFacts = {
   readonly seatedOnly: boolean;
   /** 6/10 or more today (a check-in, or day one's onboarding number). */
   readonly gentle: boolean;
+  readonly morningReminder?: boolean;
 };
 
 /** Above the ankle: the calf, the achilles and the shin. A morning session for
@@ -36,12 +37,12 @@ const SEATED: ReadonlySet<ProtocolId> = new Set<ProtocolId>(['flare', 'first_ste
 
 const FLARE: ReliefPick = { kind: 'protocol', id: 'flare' };
 
-export function reliefFor({ how, zones, seatedOnly, gentle }: ReliefFacts): ReliefPick {
+export function reliefFor({ how, zones, seatedOnly, gentle, morningReminder }: ReliefFacts): ReliefPick {
   // A bad day and the flare chip both get the session that loads nothing.
   if (gentle || how === 'flare') return FLARE;
   const legOnly = zones.length > 0 && zones.every((zone) => LEG_ZONES.has(zone));
   let pick: ReliefPick;
-  if (how === 'first_steps') pick = legOnly ? { kind: 'zones', ids: reliefIdsFor(zones) } : { kind: 'protocol', id: 'first_steps' };
+  if (how === 'first_steps') pick = legOnly && !morningReminder ? { kind: 'zones', ids: reliefIdsFor(zones) } : { kind: 'protocol', id: 'first_steps' };
   else if (how === 'aching') pick = { kind: 'zones', ids: reliefIdsFor(zones) };
   else pick = { kind: 'protocol', id: how };
   // Seated only: anything with standing in it gives way to the flare session.
@@ -49,9 +50,4 @@ export function reliefFor({ how, zones, seatedOnly, gentle }: ReliefFacts): Reli
   return pick;
 }
 
-/** The safety answers that keep every session seated (onboarding's `SEATED`). */
-const SEATED_ANSWERS = ['calf', 'pop', 'diabetes', 'fall'];
-
-export function seatedOnlyFor(safety: readonly string[] | undefined): boolean {
-  return (safety ?? []).some((value) => SEATED_ANSWERS.includes(value));
-}
+export { seatedOnlyFor } from '@/entities/relief/safety';
