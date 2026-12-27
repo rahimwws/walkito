@@ -22,15 +22,18 @@ import { ReplayMask } from '@/shared/ui/replay-mask';
 import { TimePicker } from '@/shared/ui/time-picker';
 
 import { useReminderAccess } from '../model/access';
-import { scheduledSession, stopped } from '../model/sessions';
+import { momentLabel } from '../model/resolve';
+import { finishedMoment, scheduledSession, stopped } from '../model/sessions';
 import { noteAsk, saveTimetable, timetable } from '../model/store';
-import { leadMinutes, MOMENTS, type Moment } from '../model/timetable';
+import { leadMinutes, momentTiles, type Moment } from '../model/timetable';
 import { situationIcon } from './situations';
 
 const DAYS = [1, 2, 3, 4, 5, 6, 0];
 
 export function weekday(day: number, language: string, width: 'narrow' | 'short' | 'long') {
-  return new Intl.DateTimeFormat(language, { weekday: width }).format(new Date(2024, 0, 7 + day));
+  const short = language === 'ru' && width !== 'long';
+  const label = new Intl.DateTimeFormat(language, { weekday: short ? 'short' : width }).format(new Date(2024, 0, 7 + day));
+  return short ? label.charAt(0).toUpperCase() + label.slice(1) : label;
 }
 
 type Props = { after: 1 | 3 | 'settings'; onDone: () => void };
@@ -44,11 +47,15 @@ export function NextQuestion({ after, onDone }: Props) {
   const [moment, choose] = useState<Moment | null>(null);
   const [busy, setBusy] = useState(false);
   const [saved] = useState(timetable);
+  const [completed] = useState(() => after === 'settings' ? null : finishedMoment());
   const shown = useRef(false);
   const settings = after === 'settings';
   const compact = height < 720 || settings;
   const singleColumn = fontScale > (width < 360 || settings ? 1.1 : 1.3);
-  const selectedSession = moment && scheduledSession(moment, Date.now(), access);
+  const now = Date.now();
+  const selectedSession = moment && scheduledSession(moment, now, access);
+  const tiles = moment ? [] : momentTiles(completed ?? saved?.moment ?? null, access.zones.length > 0,
+    key => scheduledSession(key, now, access) != null);
   const content = [s.content, compact && s.compactContent];
 
   useEffect(() => {
@@ -73,14 +80,14 @@ export function NextQuestion({ after, onDone }: Props) {
   };
   const body = moment ? (
     <Schedule key={moment} moment={moment} after={after} onDone={onDone} plans={plans} busy={busy} setBusy={setBusy}
-      seconds={selectedSession?.session.seconds} />
+      title={momentLabel(t, moment, access.zones)} seconds={selectedSession?.session.seconds} />
   ) : (
     <>
       <Heading title={t('nextSession.question')} />
       <View style={[s.grid, compact && s.compactGrid]}>
-        {MOMENTS.map(key => {
-          const locked = !scheduledSession(key, Date.now(), access);
+        {tiles.map(({ key, locked }, index) => {
           const selected = saved?.moment === key;
+          const row = (settings && width < 350) || (index === 0 && tiles.length % 2 === 1) || (key === 'aching' && access.zones.length > 1);
           return (
             <Pressable key={key} accessibilityRole="button" accessibilityState={{ selected }}
               accessibilityHint={locked ? t('quick.locked') : undefined}
@@ -91,10 +98,10 @@ export function NextQuestion({ after, onDone }: Props) {
                 track('next_session_chosen', { moment: key });
                 choose(key);
               }}
-              style={({ pressed }) => [s.tile, compact && s.compactTile, singleColumn && s.wide, selected && s.chosen, pressed && s.pressed]}>
-              <HugeiconsIcon icon={situationIcon[key]} size={compact ? 24 : 30} color={colors.text} />
-              {locked && <View style={s.lock}><HugeiconsIcon icon={LockKeyIcon} size={19} color={colors.text2} /></View>}
-              <Text style={s.label}>{t(`relief.how.${key}`)}</Text>
+              style={({ pressed }) => [s.tile, compact && s.compactTile, singleColumn && s.wide, row && s.row, selected && s.chosen, pressed && s.pressed]}>
+              <View><HugeiconsIcon icon={situationIcon[key]} size={compact ? 24 : 30} color={colors.text} /></View>
+              <Text style={[s.label, row && s.rowLabel]}>{momentLabel(t, key, access.zones, completed === key)}</Text>
+              {locked && <View style={!row && s.lock}><HugeiconsIcon icon={LockKeyIcon} size={19} color={colors.text2} /></View>}
             </Pressable>
           );
         })}
@@ -125,8 +132,8 @@ export function NextQuestion({ after, onDone }: Props) {
   );
 }
 
-function Schedule({ moment, seconds, after, onDone, plans, busy, setBusy }: Props & {
-  moment: Moment; seconds?: number; plans: () => void; busy: boolean; setBusy: (value: boolean) => void;
+function Schedule({ moment, title, seconds, after, onDone, plans, busy, setBusy }: Props & {
+  moment: Moment; title: string; seconds?: number; plans: () => void; busy: boolean; setBusy: (value: boolean) => void;
 }) {
   const t = useT();
   const language = useLanguage();
@@ -211,7 +218,7 @@ function Schedule({ moment, seconds, after, onDone, plans, busy, setBusy }: Prop
       <View style={s.selected}>
         <HugeiconsIcon icon={seconds == null ? LockKeyIcon : situationIcon[moment]} size={30} color={colors.text} />
         <View style={s.heading}>
-          <Heading title={t(`relief.how.${moment}`)} subtitle={seconds == null ? t('quick.locked') : formatProtocolDuration(t, seconds)} />
+          <Heading title={title} subtitle={seconds == null ? t('quick.locked') : formatProtocolDuration(t, seconds)} />
         </View>
       </View>
       <View style={s.field}>
@@ -231,7 +238,7 @@ function Schedule({ moment, seconds, after, onDone, plans, busy, setBusy }: Prop
                 <View style={[s.circle, selected && s.on]}>
                   {selected && <HugeiconsIcon icon={Tick02Icon} size={21} color={colors.onAccent} strokeWidth={2.5} />}
                 </View>
-                <Text style={s.label} maxFontSizeMultiplier={1.4}>{weekday(day, language, 'narrow')}</Text>
+                <Text style={s.label} maxFontSizeMultiplier={language === 'ru' ? 1.2 : 1.4}>{weekday(day, language, 'narrow')}</Text>
               </Pressable>
             );
           })}
@@ -268,18 +275,20 @@ const s = StyleSheet.create({
   link: { minHeight: target.min, justifyContent: 'center', marginLeft: 'auto' },
   linkText: { ...fonts.semibold(17), color: colors.accent },
   content: { flexGrow: 1, paddingTop: 24, paddingBottom: 12, gap: 28 },
-  compactContent: { paddingTop: 8, paddingBottom: 4, gap: 14 },
+  compactContent: { paddingTop: 4, paddingBottom: 4, gap: 12 },
   selected: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   heading: { flex: 1 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   compactGrid: { gap: 8 },
   tile: { flexBasis: '45%', flexGrow: 1, minHeight: 108, padding: 10, borderRadius: 18, borderCurve: 'continuous', borderWidth: 1,
     borderColor: colors.surface2, backgroundColor: colors.surface2, gap: 12, justifyContent: 'center', alignItems: 'center' },
-  compactTile: { minHeight: 84, padding: 6, gap: 4 },
+  compactTile: { minHeight: 78, paddingHorizontal: 6, paddingVertical: 4, gap: 4 },
+  row: { flexBasis: '100%', minHeight: 52, flexDirection: 'row', gap: 10, paddingHorizontal: 12 },
+  rowLabel: { flexShrink: 1 },
   chosen: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   wide: { flexBasis: '100%' },
   lock: { position: 'absolute', top: 10, right: 10 },
-  label: { ...fonts.medium(17), color: colors.text, textAlign: 'center' },
+  label: { ...fonts.medium(17), maxWidth: '100%', color: colors.text, textAlign: 'center' },
   pressed: { opacity: 0.68 },
   field: { gap: 12 },
   fieldName: { ...fonts.semibold(19), color: colors.text },

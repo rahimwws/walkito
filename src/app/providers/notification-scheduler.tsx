@@ -59,14 +59,14 @@ export function useNotificationScheduler(): void {
   // (23.5 hours on) and the reasons they name depend on what was done.
   const logs = useLogsVersion();
   const plan = usePlanVersion();
-  const achilles = useZones().includes('achilles');
-  const previous = useRef({ logs, plan, showStreak, restOn, achilles });
+  const zones = useZones().join(',');
+  const previous = useRef({ logs, plan, showStreak, restOn, zones });
   useEffect(() => {
     const before = previous.current;
-    if (before.logs === logs && before.plan === plan && before.showStreak === showStreak && before.restOn === restOn && before.achilles === achilles) return;
-    previous.current = { logs, plan, showStreak, restOn, achilles };
+    if (before.logs === logs && before.plan === plan && before.showStreak === showStreak && before.restOn === restOn && before.zones === zones) return;
+    previous.current = { logs, plan, showStreak, restOn, zones };
     if (AppState.currentState === 'active') void refresh();
-  }, [logs, plan, showStreak, restOn, achilles]);
+  }, [logs, plan, showStreak, restOn, zones]);
 
   useEffect(() => purchases.subscribe(() => { void refresh(); }), []);
 

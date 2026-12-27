@@ -1,6 +1,7 @@
 import type { SourceEntry } from '../entry';
 
 export const tomorrowCare = {
+  'nextSession.same': '{spot}, same as today',
   'nextSession.summary': '{days} · {time} · {detail}',
   'nextSession.detail': '{duration} · {position}',
   'nextSession.question': 'When’s the next one?',

@@ -1,4 +1,5 @@
 export const tomorrowCare = {
+  'nextSession.same': '{spot}, wie heute',
   'nextSession.summary': '{days} · {time} · {detail}',
   'nextSession.detail': '{duration} · {position}',
   'nextSession.question': 'Wann ist die nächste Einheit?',

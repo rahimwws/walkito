@@ -1,9 +1,12 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
+
+import * as routines from '@/entities/protocols/routines';
+import { translatorFor } from '@/shared/lib/i18n';
 
 import { RELIEF_HOWS } from './pick';
-import { resolveMoment } from './resolve';
+import { momentLabel, resolveMoment } from './resolve';
 import {
-  askAfter, completedOn, inHomeWindow, leadMinutes, MOMENTS, occurrences, readTimetable, scheduledMoments, type Timetable,
+  askAfter, completedOn, inHomeWindow, leadMinutes, momentTiles, MOMENTS, occurrences, readTimetable, scheduledMoments, type Timetable,
 } from './timetable';
 
 const monday = (hour: number, minutes = 0) => new Date(2026, 11, 28, hour, minutes).getTime();
@@ -16,9 +19,48 @@ const limits = { equipmentMissing: [], settling: true };
 test('the moment grid follows new entries and their order, leaving pain answers off the timetable', () => {
   const extra = scheduledMoments(['pre_swim', ...RELIEF_HOWS] as const);
   expect(extra).toEqual(['pre_swim', ...MOMENTS]);
-  expect(extra).not.toContain('aching');
+  expect(extra).toContain('aching');
   expect(extra).not.toContain('flare');
+  expect(momentTiles(null, false, () => true).map(tile => tile.key)).not.toContain('aching');
   for (const key of ['first_steps', 'at_work', 'pre_run', 'post_run'] as const) expect(extra).toContain(key);
+});
+
+test('each completed option comes first within its access group, and a spot follows the relief switch', () => {
+  const looking = { ...normal, entitled: false, looking: true, zones: ['heel'] as const };
+  for (const mostRecent of MOMENTS) {
+    expect(momentTiles(mostRecent, true, () => true)[0]).toEqual({ key: mostRecent, locked: false });
+  }
+  const rule = routines.openToEveryone;
+  const toggle = spyOn(routines, 'openToEveryone');
+  try {
+    for (const enabled of [false, true]) {
+      toggle.mockImplementation(id => rule(id, enabled));
+      const tiles = momentTiles('aching', true, key => resolveMoment(key, looking, limits) != null);
+      expect(tiles).toHaveLength(9);
+      expect(tiles[0]).toEqual({ key: enabled ? 'aching' : 'first_steps', locked: false });
+      expect(tiles[1]).toEqual({ key: enabled ? 'first_steps' : 'aching', locked: !enabled });
+      expect(tiles.slice(2).every(tile => tile.locked)).toBe(true);
+      expect(tiles.some(tile => String(tile.key) === 'flare')).toBe(false);
+    }
+  } finally {
+    toggle.mockRestore();
+  }
+  expect(momentTiles('pre_gym', true, key => key === 'first_steps' || key === 'aching')
+    .slice(0, 3).map(tile => tile.key)).toEqual(['first_steps', 'aching', 'pre_gym']);
+});
+
+test('spots have a localized name, never a stored body answer; no lead, no safety bypass', () => {
+  const t = translatorFor('ru');
+  expect(momentLabel(t, 'aching', ['heel'], true)).toBe('Пятка, как сегодня');
+  expect(momentLabel(t, 'aching', ['heel', 'arch'])).toBe('Пятка, Свод стопы');
+  expect(momentLabel(t, 'aching', [])).toBe(t('relief.card.zonesTitle'));
+  expect(momentLabel(t, 'pre_run', ['heel'], true)).toBe(t('relief.how.pre_run'));
+  const appointment = { ...schedule, moment: 'aching' as const };
+  expect(readTimetable(JSON.stringify(appointment))).toEqual(appointment);
+  expect(inHomeWindow(appointment, monday(6))).toBe(true);
+  expect(occurrences(appointment, monday(6), 1)).toEqual([{ start: monday(7), fire: monday(7) }]);
+  expect(resolveMoment('aching', { ...normal, zones: ['heel'], seatedOnly: true }, limits)?.id).toBe('flare');
+  expect(resolveMoment('aching', { ...normal, zones: ['achilles'], avoidLoad: true }, limits)?.id).toBe('flare');
 });
 
 test('only a complete saved local schedule can drive Home or a notification', () => {
@@ -64,7 +106,12 @@ test('no free first-session credit for future appointments; no safety override o
   expect(resolveMoment('first_steps', looking, limits)?.id).toBe('first_steps');
   expect(resolveMoment('pre_run', looking, limits)).toBeNull();
   expect(resolveMoment('pre_run', { ...looking, looking: false, gentle: true }, limits)).toBeNull();
-  expect(resolveMoment('first_steps', { ...looking, gentle: true }, limits)).toBeNull();
+  const gentle = { ...looking, gentle: true };
+  for (const moment of ['first_steps', 'aching'] as const) {
+    const selected = resolveMoment(moment, gentle, limits);
+    if (routines.openToEveryone('flare')) expect(selected?.id).toBe('flare');
+    else expect(selected).toBeNull();
+  }
   for (const moment of MOMENTS) {
     expect(resolveMoment(moment, { ...normal, urgent: true }, limits)).toBeNull();
     expect(resolveMoment(moment, { ...normal, gentle: true }, limits)?.id).toBe('flare');

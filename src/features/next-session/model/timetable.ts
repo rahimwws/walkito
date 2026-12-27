@@ -1,12 +1,19 @@
 import { RELIEF_HOWS } from './pick';
 
 export function scheduledMoments<T extends string>(choices: readonly T[]) {
-  return choices.filter((key): key is Exclude<T, 'flare' | 'aching'> => key !== 'flare' && key !== 'aching');
+  return choices.filter((key): key is Exclude<T, 'flare'> => key !== 'flare');
 }
 
 export const MOMENTS = scheduledMoments(RELIEF_HOWS);
 export type Moment = (typeof MOMENTS)[number];
 export type Timetable = { moment: Moment; days: number[]; minutes: number };
+
+export function momentTiles(preferred: Moment | null, hasSpots: boolean, available: (key: Moment) => boolean) {
+  return MOMENTS
+    .filter(key => key !== 'aching' || hasSpots || preferred === key)
+    .map(key => ({ key, locked: !available(key) }))
+    .sort((a, b) => Number(a.locked) - Number(b.locked) || Number(b.key === preferred) - Number(a.key === preferred));
+}
 
 export function isMoment(value: unknown): value is Moment {
   return MOMENTS.some((key) => value === key);

@@ -40,7 +40,9 @@ describe('free routines', () => {
   });
   test('the flare is free after access ends but closed while looking around', () => {
     expect(open('flare', { entitled: false, looking: false })).toBe(true);
-    expect(open('flare', { entitled: false, looking: true })).toBe(false);
+    const looking = { entitled: false, looking: true };
+    expect(routineLocked({ ...protocolById('flare'), everyone: openToEveryone('flare', false) }, looking)).toBe(true);
+    expect(open('flare', looking)).toBe(openToEveryone('flare'));
   });
   test('paid routines stay closed without access', () => {
     for (const id of ['pre_run', 'post_run', 'at_work'] as const) {

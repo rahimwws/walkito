@@ -1,6 +1,7 @@
 import { afterEach, expect, mock, test } from 'bun:test';
 
 import { todayKey } from '@/entities/program';
+import { openToEveryone } from '@/entities/protocols/routines';
 import { getLanguage, translatorFor } from '@/shared/lib/i18n';
 import { kv } from '@/shared/lib/storage';
 
@@ -21,12 +22,13 @@ mock.module('./access', () => ({
     looking: until <= now,
   }),
 }));
-const { sessionWindow, sessionTarget, noteRoutineFinished } = await import('./sessions');
+const { sessionWindow, sessionTarget, noteRoutineFinished, finishedMoment, scheduledSession } = await import('./sessions');
 const { saveTimetable } = await import('./store');
 const first = { moment: 'first_steps', days: [1], minutes: 420 } as const;
 const run = { moment: 'pre_run' as const, days: [1, 3], minutes: 420 };
 
 afterEach(() => {
+  noteRoutineFinished(undefined, date);
   until = Infinity;
   stop = false;
   doctorChecked = false;
@@ -34,6 +36,49 @@ afterEach(() => {
   side = null;
   kv.remove('notifications/next-session');
   kv.remove('notifications/next-ask');
+});
+
+test('a spot reminder follows the current selection and stands down on the last rep or removal', () => {
+  saveTimetable({ ...run, moment: 'aching', days: [1] });
+  zones = ['heel'];
+  const t = translatorFor(getLanguage());
+  const first = sessionWindow(now, 6).items[0];
+  expect(first).toMatchObject({ moment: 'aching', at: 420, title: t('relief.card.zonesTitle') });
+  expect(sessionTarget('aching', now)).toBe('aching');
+  expect(scheduledSession('aching', now)?.session.steps[0].exerciseId).toBe('fascia_stretch');
+  zones = ['soleus'];
+  expect(scheduledSession('aching', now)?.session.steps[0].exerciseId).toBe('calf_stretch_bent');
+  expect(sessionWindow(now, 6).items[0].body).not.toBe(first.body);
+  expect(JSON.parse(kv.getString('notifications/next-session')!)).toEqual({ moment: 'aching', minutes: 420, days: [1] });
+  stop = true;
+  expect(sessionTarget('aching', now)).toBeNull();
+  expect(sessionWindow(now, 6)).toEqual({ items: [], quietToday: true });
+  stop = false;
+  saveTimetable(null);
+  expect(sessionWindow(now, 6).items).toEqual([]);
+  expect(sessionTarget('aching', now)).toBeNull();
+  saveTimetable({ ...run, moment: 'aching', days: [1] });
+  noteRoutineFinished('pre_run', date);
+  expect(finishedMoment()).toBe('pre_run');
+  expect(sessionWindow(now, 6).items).toHaveLength(1);
+  noteRoutineFinished('aching', date);
+  expect(finishedMoment()).toBe('aching');
+  expect(sessionWindow(now, 6)).toEqual({ items: [], quietToday: true });
+  expect(sessionTarget('aching', now)).toBeNull();
+  noteRoutineFinished('flare', date);
+  expect(finishedMoment()).toBeNull();
+});
+
+test('unpaid spot scheduling and tap access follow the same rule as the player', () => {
+  until = now;
+  zones = ['heel'];
+  saveTimetable({ ...run, moment: 'aching', days: [1] });
+  const free = openToEveryone('aching');
+  expect(sessionWindow(now, 6).items).toHaveLength(free ? 1 : 0);
+  expect(sessionTarget('aching', now)).toBe(free ? 'aching' : null);
+  stop = true;
+  expect(sessionWindow(now, 6).items).toHaveLength(0);
+  expect(sessionTarget('aching', now)).toBeNull();
 });
 
 test('the free morning reminder uses the full morning dose per foot, never the onboarding starter', () => {
