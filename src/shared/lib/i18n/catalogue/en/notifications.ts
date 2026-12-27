@@ -165,10 +165,6 @@ export const NOTIFICATIONS_EN = {
   'notifications.offerWaitNamed': '{name}, before you go - {percent}% off your first year',
   'notifications.offerWait': 'Before you go - {percent}% off your first year',
   'notifications.offerWaitBody': 'The annual subscription is waiting at a lower price. Tap to see it.',
-  // The morning after the first session, for somebody who left the paywall.
-  'notifications.nextDay': 'Day {day} is ready',
-  'notifications.nextDayNamed': '{name}, Day {day} is ready',
-  'notifications.nextDayBody': 'Day 1 is done. The next one takes a few minutes.',
   // The Day 1 reminder: two at most, for somebody who met the paywall and left
   // without buying or doing the two free minutes. The tap opens Day 1, never a
   // price, so nothing here names a plan, a price or a deadline, and nothing

@@ -8,6 +8,7 @@ import { getIntake } from '@/entities/profile';
 import { gentleDayToday, useLogsVersion, usePlanVersion } from '@/entities/program';
 import { urgentStop } from '@/entities/relief/safety';
 import { sessionLimits } from '@/features/next-session/limits';
+import { useT } from '@/shared/lib/i18n';
 
 /**
  * Whether today's score (6/10 or more) pauses this routine. The flare routine
@@ -35,6 +36,7 @@ function pausedToday(protocol: Protocol | null): boolean {
  * the way the session player's locked state does it.
  */
 export function useStartRoutine(protocol: Protocol | null, startImmediately = false) {
+  const t = useT();
   const router = useRouter();
   const entitled = useEntitled();
   const looking = useLookingAround();
@@ -56,7 +58,7 @@ export function useStartRoutine(protocol: Protocol | null, startImmediately = fa
     Haptics.selectionAsync();
     if (locked) {
       if (browsingLapsed()) clearBrowsingLapsed();
-      else if (looking) askForPlans('routine');
+      else if (looking) askForPlans('routine', { routine: protocol.id, title: t(protocol.titleKey) });
       else router.push('/offer');
       return;
     }

@@ -67,10 +67,10 @@ export function NextQuestion({ after, onDone }: Props) {
     });
   }, [after]);
 
-  const plans = () => {
+  const plans = (key: Moment) => {
     onDone();
     if (browsingLapsed()) clearBrowsingLapsed();
-    else if (lookingAround()) askForPlans('routine');
+    else if (lookingAround()) askForPlans('routine', { routine: key, title: momentLabel(t, key, access.zones, completed === key) });
     else router.push('/offer');
   };
   const decline = () => {
@@ -79,7 +79,7 @@ export function NextQuestion({ after, onDone }: Props) {
     onDone();
   };
   const body = moment ? (
-    <Schedule key={moment} moment={moment} after={after} onDone={onDone} plans={plans} busy={busy} setBusy={setBusy}
+    <Schedule key={moment} moment={moment} after={after} onDone={onDone} plans={() => plans(moment)} busy={busy} setBusy={setBusy}
       title={momentLabel(t, moment, access.zones)} seconds={selectedSession?.session.seconds} />
   ) : (
     <>
@@ -94,7 +94,7 @@ export function NextQuestion({ after, onDone }: Props) {
               onPress={() => {
                 void Haptics.selectionAsync();
                 if (stopped()) return onDone();
-                if (locked) return plans();
+                if (locked) return plans(key);
                 track('next_session_chosen', { moment: key });
                 choose(key);
               }}

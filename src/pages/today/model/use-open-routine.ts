@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 
 import { askForPlans, browsingLapsed, clearBrowsingLapsed, useEntitled, useLookingAround } from '@/entities/purchase';
 import { protocolById, routineLocked, type ProtocolId } from '@/entities/protocols';
+import { useT } from '@/shared/lib/i18n';
 
 /**
  * Whether a routine is closed to her now, the rule the Exercises tab draws its
@@ -22,6 +23,7 @@ export function useRoutineLocked(): (id: ProtocolId) => boolean {
  * after access ended, the paywall otherwise.
  */
 export function useOpenRoutine(): (id: ProtocolId, start?: boolean) => void {
+  const t = useT();
   const router = useRouter();
   const looking = useLookingAround();
   const locked = useRoutineLocked();
@@ -29,7 +31,7 @@ export function useOpenRoutine(): (id: ProtocolId, start?: boolean) => void {
     void Haptics.selectionAsync();
     if (locked(id)) {
       if (browsingLapsed()) clearBrowsingLapsed();
-      else if (looking) askForPlans('routine');
+      else if (looking) askForPlans('routine', { routine: id, title: t(protocolById(id).titleKey) });
       else router.push('/offer');
       return;
     }

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import { track } from '@/shared/lib/analytics';
+import { track, type AnalyticsEvents } from '@/shared/lib/analytics';
 
 import { accessLapsed } from './lapse';
 import { paywallSkipped, subscribeSkipped } from './skip';
@@ -42,38 +42,40 @@ export function useLookingAround(): boolean {
 
 /** What raised the plans: a locked tap on one of these, or `after_day1`,
  * the once-only offer after Day 1. */
-export type PlansAskedFrom = 'session' | 'task' | 'test' | 'routine' | 'relief' | 'player' | 'first_step' | 'after_day1' | 'week' | 'settings';
+export type PlansAskedFrom = AnalyticsEvents['locked_plans_opened']['from'];
+type PlansTarget = { title: string } & ({ routine: string } | { exercise: string });
+type PlansRequest = { from: PlansAskedFrom; title?: string };
 
-let asked = false;
-let askedFrom: PlansAskedFrom | null = null;
+let asked: PlansRequest | null = null;
 const askedListeners = new Set<() => void>();
 
-function setAsked(next: boolean, from: PlansAskedFrom | null = null): void {
+function setAsked(next: PlansRequest | null): void {
   if (next === asked) return;
   asked = next;
-  askedFrom = next ? from : null;
   for (const listener of askedListeners) listener();
 }
 
 /** The plans, over Home. Only while looking around. */
-export function askForPlans(from: PlansAskedFrom): void {
+export function askForPlans(from: PlansAskedFrom, target?: PlansTarget): void {
   if (!lookingAround() || asked) return;
-  track('locked_plans_opened', { from });
-  setAsked(true, from);
+  if (target && 'exercise' in target) track('locked_plans_opened', { from, exercise: target.exercise });
+  else if (target && target.routine !== 'aching' && target.routine !== 'flare') track('locked_plans_opened', { from, routine: target.routine });
+  else track('locked_plans_opened', { from });
+  setAsked({ from, title: target?.title });
 }
 
 /** Closed without buying, or bought: back to where they were. */
 export function closePlans(): void {
-  setAsked(false);
+  setAsked(null);
 }
 
 export function plansAsked(): boolean {
-  return asked;
+  return asked != null;
 }
 
 /** What raised the plans that are up, or null when none are. */
-export function plansAskedFrom(): PlansAskedFrom | null {
-  return askedFrom;
+export function plansRequest(): PlansRequest | null {
+  return asked;
 }
 
 export function usePlansAsked(): boolean {

@@ -124,10 +124,6 @@ export const NOTIFICATIONS_DE = {
   'notifications.offerWaitNamed': '{name}, bevor du gehst - {percent}% Rabatt im ersten Jahr',
   'notifications.offerWait': 'Bevor du gehst - {percent}% Rabatt im ersten Jahr',
   'notifications.offerWaitBody': 'Das Jahresabo wartet zu einem niedrigeren Preis. Tippe, um es anzusehen.',
-  // The morning after the first session, for somebody who left the paywall.
-  'notifications.nextDay': 'Tag {day} ist bereit',
-  'notifications.nextDayNamed': '{name}, Tag {day} ist bereit',
-  'notifications.nextDayBody': 'Tag 1 ist geschafft. Der nächste dauert ein paar Minuten.',
   // The Day 1 reminder, for somebody who left the paywall. See `en`.
   'notifications.dayOneReady': 'Wie geht es deinen Füßen heute?',
   'notifications.dayOneReadyNamed': 'Wie geht es deinen Füßen heute, {name}?',

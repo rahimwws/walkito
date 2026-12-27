@@ -5,13 +5,15 @@ import { SoftArt } from '@/features/onboarding-offer';
 
 import { checkout } from './palette';
 
-export function CheckoutHero({ discount, paused, active }: { discount: boolean; paused: boolean; active: boolean }) {
+export function CheckoutHero({ discount, paused, active, availableHeight }: {
+  discount: boolean; paused: boolean; active: boolean; availableHeight?: number;
+}) {
   const { height: screen, width: window } = useWindowDimensions();
   const [bounds, setBounds] = useState({ width: window, height: 0 });
   const { width, height } = bounds;
   const figure = height * (discount ? 0.8 : 0.81);
   return (
-    <View style={[s.hero, { height: Math.min(discount ? 220 : 236, Math.max(96, screen - 620)) }]}
+    <View style={[s.hero, { height: Math.max(96, Math.min(discount ? 220 : 236, screen - 620, availableHeight ?? screen)) }]}
       onLayout={({ nativeEvent: { layout } }) => setBounds({ width: layout.width, height: layout.height })}
       pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {height > 0 && (
