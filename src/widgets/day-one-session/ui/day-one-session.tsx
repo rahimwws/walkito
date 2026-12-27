@@ -10,6 +10,7 @@ import { palette } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
+import { useModalDismissal } from '@/shared/lib/use-modal-dismissal';
 import { SessionView, type SessionLeft } from '@/widgets/session-player';
 
 export type DayOneSessionProps = {
@@ -38,6 +39,7 @@ export function DayOneSession({ run, onClose, onCompleted }: DayOneSessionProps)
   const scheme = useColorScheme();
   const t = useT();
   const visible = run != null;
+  const modal = useModalDismissal();
   useLayoutEffect(() => (visible ? markDayOneOpen() : undefined), [visible]);
   const completed = useRef<{ filed: boolean; full: boolean } | null>(null);
   const dismissed = useRef(false);
@@ -59,7 +61,8 @@ export function DayOneSession({ run, onClose, onCompleted }: DayOneSessionProps)
     if (run == null || dismissed.current || !completed.current) return;
     dismissed.current = true;
     closed(completed.current.full, 'finish', run.steps.length);
-    onClose({ finished: completed.current.filed });
+    const finished = completed.current.filed;
+    modal.close(() => onClose({ finished }));
   };
   const dismiss = (left?: SessionLeft) => {
     if (run == null || dismissed.current) return;
@@ -72,10 +75,10 @@ export function DayOneSession({ run, onClose, onCompleted }: DayOneSessionProps)
     dismissed.current = true;
     closed(false, left?.via ?? 'swipe', left?.move ?? 0);
     leaveDayOneEarly();
-    onClose({ finished: false });
+    modal.close(() => onClose({ finished: false }));
   };
   return (
-    <Modal animationType="slide" presentationStyle="fullScreen" visible={visible} onRequestClose={() => dismiss()}>
+    <Modal animationType="slide" presentationStyle="fullScreen" visible={visible && !modal.closing} onRequestClose={() => dismiss()} onDismiss={modal.onDismiss}>
       <GestureHandlerRootView style={[styles.player, { backgroundColor: palette[scheme].background }]}>
         {run != null && (
           <SessionView

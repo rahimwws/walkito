@@ -13,7 +13,6 @@ import VolumeOffIcon from '@hugeicons/core-free-icons/VolumeOffIcon';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react-native';
 import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { ReduceMotion, runOnJS, useAnimatedStyle, useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -214,7 +213,6 @@ export function Coach({ run, active, hideArt, reduced, width, available, floor, 
   return (
     <GestureDetector gesture={swipe}>
       <View style={[s.screen, { backgroundColor: paper }]}>
-        <StatusBar style="light" />
         <View pointerEvents="none" style={[s.wash, { height: top + 145 }]} />
         <View pointerEvents="none" style={s.base} />
         <View style={[s.stage, { top: top + 64, bottom: collapsed + 86 }]}>
@@ -261,7 +259,9 @@ export function Coach({ run, active, hideArt, reduced, width, available, floor, 
             </View>
             <View style={s.times}>
               <Text style={s.time}>{clock(prior + elapsed)}</Text>
-              <Text style={s.time}>{t('testday.timeLeft', { time: t('quick.minutes', { count: mins }) })}</Text>
+              <Text style={[s.time, s.remaining]} numberOfLines={1} adjustsFontSizeToFit>
+                {t('testday.timeLeft', { time: t('quick.minutes', { count: mins }) })}
+              </Text>
             </View>
           </View>
           <CircleButton clear white icon={playing && !finished ? PauseIcon : PlayIcon} label={`${spoken}. ${label}`} onPress={toggle} />
@@ -344,7 +344,8 @@ const s = StyleSheet.create({
   tracks: { flexDirection: 'row', gap: 4 },
   track: { height: 7, borderRadius: 4, backgroundColor: '#FFFFFF45', overflow: 'hidden' },
   completed: { height: '100%', backgroundColor: '#FFF' },
-  times: { flexDirection: 'row', justifyContent: 'space-between' },
+  times: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
+  remaining: { flexShrink: 1 },
   time: { ...fonts.medium(17, -0.55), color: '#FFF', fontVariant: ['tabular-nums'] },
   dock: { position: 'absolute', bottom: 0, left: 0, right: 0 },
   safety: { position: 'absolute', right: 14, maxWidth: '35%' },

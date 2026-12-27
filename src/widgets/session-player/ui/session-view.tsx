@@ -1,5 +1,6 @@
 import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
 import { useIsFocused } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
 import { AccessibilityInfo, AppState, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,6 +11,7 @@ import { markPlayerOpen } from '@/entities/session';
 import { colors, fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { setSoundPrefs } from '@/shared/lib/sound';
+import { useColorScheme } from '@/shared/lib/theme';
 
 import { useSessionRun, type SessionViewProps } from '../model/use-session-run';
 import { Coach } from './player/coach';
@@ -73,6 +75,7 @@ function SessionRun(props: SessionViewProps) {
   useLayoutEffect(markPlayerOpen, []);
   const { day, onBack, moves: override, title, onFinish, feedback = true } = props;
   const run = useSessionRun(props);
+  const scheme = useColorScheme();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const rootRef = useRef<ComponentRef<typeof View>>(null);
@@ -107,6 +110,7 @@ function SessionRun(props: SessionViewProps) {
   }, []);
   const active = focused && foreground && !menuOpen && !run.askingClose && !run.resting && !run.askingCantDo && !run.ruleOpen && !run.celebrating;
   const { current, finished } = run;
+  const betweenMoves = run.breakSegment?.kind === 'rest' && run.breakSegment.betweenMoves && !run.counting;
   const exerciseId = current?.exercise?.id ?? null;
   const [frame, setFrame] = useState({ w: width, h: height });
   const available = frame.h - floor;
@@ -120,12 +124,13 @@ function SessionRun(props: SessionViewProps) {
       setFrame({ w: layout.width, h: layout.height });
       measure();
     }} style={styles.root}>
+      <StatusBar style={(betweenMoves || run.celebrating) && scheme === 'light' ? 'dark' : 'light'} />
       <View
         style={styles.controls}
         pointerEvents={run.resting || run.celebrating ? 'none' : 'auto'}
         accessibilityElementsHidden={run.resting || run.celebrating}
         importantForAccessibility={run.resting || run.celebrating ? 'no-hide-descendants' : 'auto'}>
-        {run.breakSegment?.kind === 'rest' && run.breakSegment.betweenMoves && !run.counting ? (
+        {betweenMoves ? (
           <Rest
             segment={run.breakSegment}
             id={`move:${run.step}`}

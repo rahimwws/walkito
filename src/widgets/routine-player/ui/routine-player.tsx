@@ -7,6 +7,7 @@ import type { ProtocolStep } from '@/entities/protocols';
 import { noteRoutineFinished } from '@/features/next-session';
 import { colors } from '@/shared/config';
 import { moveKeys } from '@/shared/lib/exercise-dose';
+import { useModalDismissal } from '@/shared/lib/use-modal-dismissal';
 import { SessionView, type PlaylistStep } from '@/widgets/session-player';
 
 /** What the player runs: a Library routine, or the relief flow's list by spot. */
@@ -39,13 +40,13 @@ type Props = {
 export function RoutinePlayer({ routine: initial, onClose, onCompleted, onFinished }: Props) {
   const [routine] = useState(initial);
   const [date] = useState(() => todayKey());
+  const modal = useModalDismissal();
   const status = useRef<'playing' | 'finished' | 'partial' | 'closed'>('playing');
   const close = () => {
     if (status.current === 'closed') return;
     const finished = status.current === 'finished';
     status.current = 'closed';
-    if (finished) onFinished();
-    else onClose();
+    modal.close(finished ? onFinished : onClose);
   };
 
   const day = useMemo(
@@ -59,7 +60,7 @@ export function RoutinePlayer({ routine: initial, onClose, onCompleted, onFinish
   );
 
   return (
-    <Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={close}>
+    <Modal visible={!modal.closing} animationType="slide" presentationStyle="fullScreen" onRequestClose={close} onDismiss={modal.onDismiss}>
       {/* The modal is its own root view, outside the navigator, so nothing
           paints it unless it does. */}
       <GestureHandlerRootView style={[styles.player, { backgroundColor: colors.bg }]}>
