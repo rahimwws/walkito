@@ -25,9 +25,9 @@ export const EXERCISES_IT = {
     'Piegando entrambe le ginocchia, allunghi soprattutto il soleo, il muscolo profondo del polpaccio.',
   'exercises.calfStretchBent.cue': 'Piega un po’ entrambe le ginocchia. Tieni entrambi i talloni a terra.',
 
-  'exercises.ankleRocks.title': 'Oscillazioni della caviglia',
-  'exercises.ankleRocks.rationale': 'Una caviglia che si piega lascia il tallone appoggiato.',
-  'exercises.ankleRocks.cue': 'Il ginocchio va oltre le dita, il tallone resta a terra.',
+  'exercises.ankleRocks.title': 'Mobilità della caviglia al muro',
+  'exercises.ankleRocks.rationale': 'Riscalda la caviglia senza alzare il tallone. Fermati se senti un pizzicore davanti alla caviglia.',
+  'exercises.ankleRocks.cue': 'Tieni a terra il tallone del piede davanti e allinea il ginocchio al secondo dito.',
 
   // ── The loaded work ──────────────────────────────────────────────────────
   'exercises.heelRaiseTowel.title': 'Sollevamenti dei talloni',
@@ -54,9 +54,9 @@ export const EXERCISES_IT = {
   'exercises.shortFootSingle.rationale': 'Un piede alla volta è dove si vede il lato più debole.',
   'exercises.shortFootSingle.cue': 'Tieni l’alluce a terra. Se si alza, l’arco sta barando.',
 
-  'exercises.toeSpread.title': 'Apertura delle dita',
-  'exercises.toeSpread.rationale': 'Dita che sanno aprirsi dividono il carico con l’arco.',
-  'exercises.toeSpread.cue': 'Allarga le dita sul pavimento, poi premi a terra l’alluce e il mignolo.',
+  'exercises.toeSpread.title': 'Apri e premi le dita',
+  'exercises.toeSpread.rationale': 'Allenati a muovere le dita separatamente. Fermati se senti dolore o un crampo.',
+  'exercises.toeSpread.cue': 'Tieni a terra i talloni e la base delle dita. Le tre dita centrali restano sollevate.',
 
   'exercises.bandInversion.title': 'Inversione con elastico',
   'exercises.bandInversion.rationale':
@@ -223,9 +223,9 @@ export const EXERCISES_IT = {
   'exercises.calfStretchStraight.step1': 'Mettiti di fronte a un muro, con le mani appoggiate.',
   'exercises.calfStretchStraight.step2': 'Fai un passo indietro con un piede.',
   'exercises.calfStretchStraight.step3': 'Gamba dietro tesa, tallone a terra. Spingi in avanti.',
-  'exercises.ankleRocks.step1': 'Posizione a passo, con la mano sul ginocchio davanti.',
-  'exercises.ankleRocks.step2': 'Porta il ginocchio oltre le dita.',
-  'exercises.ankleRocks.step3': 'Ginocchio avanti, il tallone resta a terra.',
+  'exercises.ankleRocks.step1': 'Di fronte al muro, fai un piccolo passo avanti.',
+  'exercises.ankleRocks.step2': 'Avvicina il ginocchio della gamba davanti al muro.',
+  'exercises.ankleRocks.step3': 'Torna indietro e ripeti. Poi cambia piede.',
   'exercises.balancePillow.step1': 'Mettiti in piedi sul cuscino, vicino a un muro.',
   'exercises.balancePillow.step2': 'Solleva un piede.',
   'exercises.balancePillow.step3': 'Resta fermo. Lascia lavorare la caviglia.',
@@ -301,9 +301,9 @@ export const EXERCISES_IT = {
   'exercises.tibialisRaise.step1': 'Schiena contro il muro, piedi appoggiati.',
   'exercises.tibialisRaise.step2': 'Inizia a sollevare le dita.',
   'exercises.tibialisRaise.step3': 'Dita in alto. I talloni restano a terra.',
-  'exercises.toeSpread.step1': 'Piede appoggiato, dita unite.',
-  'exercises.toeSpread.step2': 'Inizia ad allargare le dita.',
-  'exercises.toeSpread.step3': 'Dita ben allargate.',
+  'exercises.toeSpread.step1': 'Siediti con i piedi a terra. Solleva tutte le dita.',
+  'exercises.toeSpread.step2': 'Allarga i mignoli verso l’esterno e premili a terra.',
+  'exercises.toeSpread.step3': 'Allontana gli alluci dalle altre dita e premili a terra. Mantieni la posizione.',
   'exercises.heelToeWalk.step1': 'Appoggia prima il tallone.',
   'exercises.heelToeWalk.step2': 'Rotola in avanti lungo il piede.',
   'exercises.heelToeWalk.step3': 'Piede appoggiato, il tallone dietro si solleva.',

@@ -1,7 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
 export const exerciseCovers: Readonly<Record<string, ImageSourcePropType>> = {
-  ankle_rocks: require('@assets/exercise-photos/ankle_rocks-2.webp'),
+  ankle_rocks: require('@assets/exercise-guides/ankle_rocks.webp'),
   balance_pillow: require('@assets/exercise-photos/balance_pillow-2.webp'),
   band_inversion: require('@assets/exercise-photos/band_inversion-2.webp'),
   barefoot_home: require('@assets/exercise-photos/barefoot_home-2.webp'),

@@ -73,6 +73,7 @@ export function guideFrame(timing: Timing, seconds: number, pace?: Pace) {
     return first + Math.floor((peak - first) * (into - start) / up);
   }
   if (into < downAt) {
+    if (stay && tempo) return peak;
     const drift = (1 - Math.cos((into - start - up) * Math.PI / 1.8)) / 2;
     return peak - Math.round(Math.min(4, peak - first) * drift);
   }

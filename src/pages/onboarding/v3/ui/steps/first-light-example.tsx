@@ -33,7 +33,7 @@ const moves = {
   fascia_stretch: ['exercises.fasciaStretch.title', 'v3.move.stepAny', 'exercises.fasciaStretch.step2', 'exampleLight.stretch.finish'],
   short_foot_seated: ['exampleLight.arch.title', 'exampleLight.arch.setup', 'exampleLight.arch.move', 'exampleLight.arch.finish'],
   big_toe_lift: ['exercises.bigToeLift.title', 'exampleLight.toe.setup', 'exampleLight.toe.move', 'exampleLight.toe.finish'],
-  ankle_rocks: ['exercises.ankleRocks.title', 'exampleLight.ankle.setup', 'exampleLight.ankle.move', 'exampleLight.ankle.finish'],
+  ankle_rocks: ['exercises.ankleRocks.title', 'exercises.ankleRocks.step1', 'exercises.ankleRocks.step2', 'exercises.ankleRocks.step3'],
   calf_stretch_bent: ['exampleLight.bent.title', 'exampleLight.bent.setup', 'exampleLight.bent.move', 'exampleLight.bent.finish'],
   calf_stretch_straight: ['exercises.calfStretchStraight.title', 'exampleLight.calf.setup', 'exercises.calfStretchStraight.step2', 'exampleLight.calf.finish'],
   foot_roll: ['exercises.footRoll.title', 'exampleLight.roll.setup', 'exampleLight.roll.move', 'exercises.footRoll.step3'],

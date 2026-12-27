@@ -256,6 +256,7 @@ export const EXERCISE_LIST: readonly Exercise[] = [
     defaultSets: 3,
     defaultReps: 10,
     defaultHoldSec: 5,
+    tempo: { up: 86 / 30, hold: 5, down: 46 / 30 },
   }),
   withCopy({
     id: 'band_inversion',

@@ -1,4 +1,4 @@
-import { doseSeconds, type PlanDose } from '@/shared/lib/exercise-dose';
+import { ANKLE_ROCKS, doseSeconds, type PlanDose } from '@/shared/lib/exercise-dose';
 import { dosePerSide } from '@/shared/lib/exercise-side';
 
 import { HEEL_RAISE_TEMPO } from '../exercises';
@@ -66,7 +66,7 @@ const OWN: Readonly<Record<string, Bands>> = {
   heel_raise_plain: [{ sets: 2, reps: 6 }, { sets: 2, reps: 8 }, { sets: 2, reps: 8 }],
   heel_drop_straight: [{ sets: 2, reps: 8, repSec: 4 }, { sets: 2, reps: 10, repSec: 4 }, { sets: 2, reps: 12, repSec: 4 }],
   pogo_hops: [{ sets: 2, reps: 10, repSec: 0.4 }, { sets: 2, reps: 10, repSec: 0.4 }, { sets: 2, reps: 10, repSec: 0.4 }],
-  ankle_rocks: [{ sets: 2, reps: 10, repSec: 2 }, { sets: 2, reps: 12, repSec: 2 }, { sets: 2, reps: 15, repSec: 2 }],
+  ankle_rocks: [ANKLE_ROCKS, { ...ANKLE_ROCKS, reps: 12 }, { ...ANKLE_ROCKS, reps: 15 }],
 };
 
 const TEMPO_IDS = new Set(['heel_raise_towel', 'heel_raise_plain']);

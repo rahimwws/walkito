@@ -102,6 +102,10 @@ function counted(exerciseId: CountedMove, changes?: { sets?: number; reps?: numb
   return { exerciseId, seconds: doseSeconds(dose), switchAtHalf: dose.perSide, dose };
 }
 
+function ankleRocks(reps: 6 | 8): ProtocolStep {
+  return counted('ankle_rocks', { sets: 1, reps });
+}
+
 const march = timedStep('march_heel_raise', 40);
 const splitFive = counted('split_squat', { sets: 1, reps: 5 });
 const sideHops = counted('side_hop_hold', { sets: 1 });
@@ -128,7 +132,7 @@ const WRITTEN: readonly Omit<Protocol, 'minutes'>[] = [
     titleKey: 'relief.how.pre_gym',
     cueKey: 'relief.warmUp',
     free: false,
-    steps: [march, timedStep('ankle_rocks', 40), counted('split_squat', { sets: 1 }), timedStep('heel_raise_double', 30)],
+    steps: [march, ankleRocks(8), counted('split_squat', { sets: 1 }), timedStep('heel_raise_double', 30)],
   },
   {
     id: 'pre_run',
@@ -138,7 +142,7 @@ const WRITTEN: readonly Omit<Protocol, 'minutes'>[] = [
     titleKey: 'quick.preRun.title',
     cueKey: 'quick.preRun.cue',
     free: false,
-    steps: [march, timedStep('ankle_rocks', 40), splitFive, counted('pogo_hops')],
+    steps: [march, ankleRocks(8), splitFive, counted('pogo_hops')],
   },
   {
     id: 'pre_football',
@@ -147,7 +151,7 @@ const WRITTEN: readonly Omit<Protocol, 'minutes'>[] = [
     titleKey: 'relief.how.pre_football',
     cueKey: 'relief.warmUp',
     free: false,
-    steps: [march, timedStep('ankle_rocks', 30), splitFive, sideHops, counted('star_reach'), counted('pogo_hops', { sets: 1 })],
+    steps: [march, ankleRocks(6), splitFive, sideHops, counted('star_reach'), counted('pogo_hops', { sets: 1 })],
   },
   {
     id: 'pre_tennis',
@@ -156,7 +160,7 @@ const WRITTEN: readonly Omit<Protocol, 'minutes'>[] = [
     titleKey: 'relief.how.pre_tennis',
     cueKey: 'relief.warmUp',
     free: false,
-    steps: [march, timedStep('ankle_rocks', 30), counted('split_step'), sideHops, counted('star_reach')],
+    steps: [march, ankleRocks(6), counted('split_step'), sideHops, counted('star_reach')],
   },
   {
     id: 'strength',
@@ -189,7 +193,7 @@ const WRITTEN: readonly Omit<Protocol, 'minutes'>[] = [
     titleKey: 'quick.atWork.title',
     cueKey: 'quick.atWork.cue',
     free: false,
-    steps: [timedStep('heel_raise_double', 45), timedStep('big_toe_press', 45), timedStep('ankle_rocks', 40)],
+    steps: [timedStep('heel_raise_double', 45), timedStep('big_toe_press', 45), ankleRocks(8)],
   },
   {
     id: 'morning',

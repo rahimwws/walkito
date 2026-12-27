@@ -96,9 +96,10 @@ test('the free morning reminder uses the full morning dose per foot, never the o
 test('sport and strength reminders use their exact session duration, lead, access and one-tap route', () => {
   const t = translatorFor(getLanguage());
   for (const [moment, at, minutes, seconds] of [
-    ['pre_gym', 400, 2, 53],
-    ['pre_football', 390, 2, 56],
-    ['pre_tennis', 390, 2, 45],
+    ['pre_gym', 400, 2, 58],
+    ['pre_football', 390, 3, 1],
+    ['pre_tennis', 390, 2, 50],
+    ['at_work', 420, 2, 15],
     ['strength', 420, 14, 25],
   ] as const) {
     saveTimetable({ ...run, moment, days: [1] });
@@ -142,7 +143,7 @@ test('the notification carries the same title, duration and target as the chosen
   const { items } = sessionWindow(now, 7);
   expect(items).toHaveLength(1);
   expect(items[0]).toMatchObject({ moment: 'pre_run', dateKey: date, at: 405, title: t('quick.preRun.title') });
-  expect(items[0].body).toBe(t('quick.startDuration', { duration: t('quick.minutesSeconds', { minutes: 2, seconds: 24 }) }));
+  expect(items[0].body).toBe(t('quick.startDuration', { duration: t('quick.minutesSeconds', { minutes: 2, seconds: 29 }) }));
   expect(sessionTarget(items[0].moment, now)).toBe('pre_run');
   until = now;
   expect(sessionTarget('pre_run', now)).toBeNull();
