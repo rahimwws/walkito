@@ -11,12 +11,10 @@ import Svg, { Path } from 'react-native-svg';
 
 import { ZONE_LABEL_KEYS } from '@/entities/leg-zone';
 import { exerciseById } from '@/entities/program';
+import type { ReliefHow, ReliefSession } from '@/features/next-session';
+import { useZones } from '@/features/next-session/zones';
 import { colors, fonts, stepsFor } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
-
-import { useZones } from '@/features/selected-zones';
-import type { ReliefHow } from '../model/pick';
-import type { ReliefSession } from '../model/session';
 
 const art: Record<string, number> = {
   fascia_stretch: require('@assets/relief/fascia_stretch.webp'),

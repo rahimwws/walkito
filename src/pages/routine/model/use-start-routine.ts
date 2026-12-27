@@ -7,7 +7,7 @@ import { routineLocked, type Protocol } from '@/entities/protocols';
 import { getIntake } from '@/entities/profile';
 import { gentleDayToday, useLogsVersion, usePlanVersion } from '@/entities/program';
 import { urgentStop } from '@/entities/relief/safety';
-import { sessionLimits } from '@/features/session-limits';
+import { sessionLimits } from '@/features/next-session/limits';
 
 /**
  * Whether today's score (6/10 or more) pauses this routine. The flare routine

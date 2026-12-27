@@ -672,6 +672,10 @@ export type AnalyticsEvents = {
    * now" is false without asking). */
   notif_ask_day1_shown: Record<string, never>;
   notif_ask_day1_answered: { granted: boolean };
+  next_session_seen: { after: 1 | 3 | 'settings' };
+  next_session_chosen: { moment: string };
+  next_session_answered: { after: 1 | 3 | 'settings'; moment: string };
+  next_session_declined: { after: 1 | 3 | 'settings' };
 };
 
 export type AppUpdateKind = 'ota' | 'store';

@@ -9,6 +9,7 @@ import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { todayKey } from '@/entities/program';
 import { rateRelief, type Feeling } from '@/entities/relief';
+import { NextQuestion, nextAsk, stopped } from '@/features/next-session';
 import { colors, fonts, stepsFor } from '@/shared/config';
 import { useT, type Key } from '@/shared/lib/i18n';
 import { holdReview } from '@/shared/lib/review';
@@ -20,7 +21,6 @@ import type { Feel } from '../../model/feel';
 import { rememberFeedback } from '../../model/session-done';
 import { showFinishCare } from '../../model/tomorrow-care';
 import { TITLE_SCALE } from './kit';
-import { NotifyScreen } from './notify-screen';
 
 export type DoneProps = {
   visible: boolean;
@@ -56,14 +56,13 @@ const FEELINGS: readonly { feeling: Feeling; label: Key; feel: Feel }[] = [
 const IN_MS = 260;
 const OUT_MS = 200;
 
-type Phase = 'did' | 'rate' | 'notify';
+type Phase = 'did' | 'rate' | 1 | 3;
 
 /**
  * The end of a session, as Alan ends one: "You did it" over the mascot, then
- * how the foot feels now on a three-stop line, then (after a first session
- * that leads to tomorrow) the morning reminder.
+ * how the foot feels now on a three-stop line, then the next session.
  */
-export function Done({ visible, moves, minutes, exerciseIds = [], preview = false, early = false, partial = false, feedback = false, dayOne = false, startedAt, onClose }: DoneProps) {
+export function Done({ visible, moves, minutes, exerciseIds = [], preview = false, early = false, partial = false, feedback = false, startedAt, onClose }: DoneProps) {
   const t = useT();
   const insets = useSafeAreaInsets();
   const care = showFinishCare({ moves, early, preview });
@@ -93,7 +92,11 @@ export function Done({ visible, moves, minutes, exerciseIds = [], preview = fals
   if (!mounted) return null;
 
   const rates = feedback && !early && moves > 0;
-  const afterRate = () => (care ? setPhase('notify') : onClose());
+  const afterRate = () => {
+    const ask = care && feedback && !partial && !stopped() ? nextAsk() : null;
+    if (ask) setPhase(ask);
+    else onClose();
+  };
   const afterDid = () => (rates ? setPhase('rate') : afterRate());
   const rate = () => {
     if (!preview) {
@@ -144,7 +147,7 @@ export function Done({ visible, moves, minutes, exerciseIds = [], preview = fals
         </View>
       )}
 
-      {phase === 'notify' && <NotifyScreen dayOne={dayOne} onDone={onClose} />}
+      {typeof phase === 'number' && <NextQuestion after={phase} onDone={onClose} />}
     </Animated.View>
   );
 }

@@ -25,6 +25,7 @@ export {
   deliveryState,
   explainToday,
   holdPlanNudgesWhile,
+  setSessionWindow,
   trialWeekWhen,
   markDelivered,
   maybeSendStepCheck,
@@ -60,6 +61,7 @@ export {
 } from './model/steps-check';
 export {
   EMPTY_DELIVERY,
+  QUIET_FROM_MINUTES,
   blockedReason,
   recordOpened,
   recordSent,

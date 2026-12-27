@@ -45,6 +45,12 @@ export function markFirstStepHandled(): void {
   void cancelFirstStep();
 }
 
+export function replaceFirstStep() {
+  kv.remove(AT_KEY);
+  kv.set(HANDLED_KEY, true);
+  return cancelFirstStep();
+}
+
 export async function scheduleFirstStep(wakeMinutes: number, now: number = Date.now()): Promise<boolean> {
   return keepFirstStep(firstStepAt(now, wakeMinutes));
 }

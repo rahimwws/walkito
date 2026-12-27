@@ -34,6 +34,7 @@ import { addDays, FIRST_WEEK_DAYS } from './week';
  */
 
 export type CompletePlanSessionInput = {
+  routineId?: string;
   /** `YYYY-MM-DD`, the plan day the session belongs to. */
   date: string;
   source: SessionRecord['source'];
@@ -68,6 +69,7 @@ export function completePlanSession(input: CompletePlanSessionInput): SessionRec
   const saved = recordSession({
     date: input.date,
     source: input.source,
+    ...(input.routineId ? { routineId: input.routineId } : {}),
     minutes: input.minutes,
     exercises: input.exerciseIds.map((id, i): ExerciseOutcome =>
       input.skippedIds?.includes(keys[i]) === true ? { id, status: 'skipped', skippedForToday: true } : { id, status: 'done' },

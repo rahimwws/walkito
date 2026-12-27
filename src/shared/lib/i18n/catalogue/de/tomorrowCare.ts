@@ -1,4 +1,13 @@
 export const tomorrowCare = {
+  'nextSession.summary': '{days} · {time} · {detail}',
+  'nextSession.detail': '{duration} · {position}',
+  'nextSession.question': 'Wann ist die nächste Einheit?',
+  'nextSession.days': 'Wochentage',
+  'nextSession.start': 'Startzeit',
+  'nextSession.save': 'Erinnere mich',
+  'nextSession.before': '{minutes} Min. vorher erinnern',
+  'nextSession.remove': 'Erinnerung ausschalten',
+  'nextSession.quiet': 'Wähle eine Erinnerung vor {time} Uhr.',
   'tomorrowCare.summary': '{date} · {minutes} Min.',
   'tomorrowCare.nextKind': 'Tag {day} · {kind}',
   'tomorrowCare.title': 'Morgen, wenn du an der Bettkante sitzt',

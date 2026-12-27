@@ -24,6 +24,10 @@ export function morningRoute(lastTap: string | undefined, fallback: 'session' | 
     wantsMorning() {
       return pending?.morning === true;
     },
+    wantsSession() {
+      const target = pending?.target;
+      return target != null && typeof target === 'object' && 'moment' in target;
+    },
     take(active: boolean, reachable: boolean, due: boolean, running = false) {
       if (!active) return null;
       if (pending != null) {

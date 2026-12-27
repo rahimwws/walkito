@@ -64,6 +64,7 @@ export {
 export { fetchShelf, planOn, type Shelf } from './model/shelf';
 export {
   onSimulator,
+  accessAt,
   purchases,
   collectAdIdentifiers,
   recordAcquisitionSource,

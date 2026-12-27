@@ -107,7 +107,11 @@ export const onSimulator = !Device.isDevice;
  * RevenueCat adapter's `storeAccessOutlasts`, set by `pick` when that adapter
  * is the store. Never true without it.
  */
-let storeOutlasts: (end: Date) => boolean = () => false;
+let storeOutlasts: (end: Date, confirmedOnly?: boolean) => boolean = () => false;
+
+export function accessAt(at: number): boolean {
+  return compAccess(at) || passAccess(at) || storeOutlasts(new Date(at), true) || (purchases.passEndsAt()?.getTime() ?? 0) > at;
+}
 
 function pick(): Store {
   // The real store first, even on the simulator. With a Test Store key the

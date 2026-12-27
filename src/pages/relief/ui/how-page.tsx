@@ -8,9 +8,8 @@ import { useT } from '@/shared/lib/i18n';
 import { ReplayMask } from '@/shared/ui/replay-mask';
 import { CircleButton, sheet, tones } from '@/shared/ui/workout';
 
-import { situationGroup } from '../model/pick';
+import { situationCover, situationGroup } from '@/features/next-session';
 import { SelectedArea } from './selected-area';
-import { situationCover } from './situations';
 import { useReliefSession } from './use-relief-session';
 
 export function ReliefHowPage() {

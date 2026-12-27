@@ -9,17 +9,21 @@ import {
   refresh,
   reportNotificationPermission,
   setAudience,
+  setSessionWindow,
   trialWeekWhen,
 } from '@/entities/notifications';
 import { useIntake } from '@/entities/profile';
-import { todayKey, useLogsVersion } from '@/entities/program';
+import { todayKey, useLogsVersion, usePlanVersion } from '@/entities/program';
 import { purchases } from '@/entities/purchase';
 import { useCareStreakVisible } from '@/features/care-week';
 import { useGentleDay } from '@/features/gentle-day';
+import { sessionWindow } from '@/features/next-session';
+import { useZones } from '@/features/next-session/zones';
 import { subscribeToLanguage } from '@/shared/lib/i18n';
 
 // The first week's own pushes (`trial-week.ts`) are for everybody with a plan.
 trialWeekWhen(() => purchases.entitled());
+setSessionWindow(sessionWindow);
 
 /**
  * Keeps the notification window current, and records that the user was here.
@@ -54,13 +58,17 @@ export function useNotificationScheduler(): void {
   // laid again, since the first week's pushes are timed from the last session
   // (23.5 hours on) and the reasons they name depend on what was done.
   const logs = useLogsVersion();
-  const previous = useRef({ logs, showStreak, restOn });
+  const plan = usePlanVersion();
+  const achilles = useZones().includes('achilles');
+  const previous = useRef({ logs, plan, showStreak, restOn, achilles });
   useEffect(() => {
     const before = previous.current;
-    if (before.logs === logs && before.showStreak === showStreak && before.restOn === restOn) return;
-    previous.current = { logs, showStreak, restOn };
+    if (before.logs === logs && before.plan === plan && before.showStreak === showStreak && before.restOn === restOn && before.achilles === achilles) return;
+    previous.current = { logs, plan, showStreak, restOn, achilles };
     if (AppState.currentState === 'active') void refresh();
-  }, [logs, showStreak, restOn]);
+  }, [logs, plan, showStreak, restOn, achilles]);
+
+  useEffect(() => purchases.subscribe(() => { void refresh(); }), []);
 
   useEffect(() => {
     // Only when someone is actually looking. HealthKit now relaunches the app

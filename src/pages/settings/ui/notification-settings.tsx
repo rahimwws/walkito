@@ -1,3 +1,4 @@
+import LockKeyIcon from '@hugeicons/core-free-icons/LockKeyIcon';
 import Megaphone01Icon from '@hugeicons/core-free-icons/Megaphone01Icon';
 import Notification01Icon from '@hugeicons/core-free-icons/Notification01Icon';
 import * as Haptics from 'expo-haptics';
@@ -24,7 +25,9 @@ import {
   wakeLabel,
   type Reminder,
 } from '@/entities/notifications';
+import { formatProtocolDuration } from '@/entities/protocols/routines';
 import { useTrialWindow } from '@/entities/purchase';
+import { NextQuestion, scheduledSession, situationIcon, stopped, useReminderAccess, useTimetable, weekday } from '@/features/next-session';
 import { colors, fonts } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
 import { TimePicker } from '@/shared/ui/time-picker';
@@ -39,6 +42,10 @@ export function NotificationSettings() {
   const renewal = useReminderEnabled('renewal');
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [morning, setMorning] = useState(() => upcomingFirstStep());
+  const [editing, setEditing] = useState(false);
+  const schedule = useTimetable();
+  const access = useReminderAccess();
+  const selected = schedule && scheduledSession(schedule.moment, Date.now(), access);
 
   useEffect(() => {
     let live = true;
@@ -68,6 +75,25 @@ export function NotificationSettings() {
 
   return (
     <Section title={t('settings.notifications.title')}>
+      {!stopped() && (editing ? (
+        <NextQuestion after="settings" onDone={() => {
+          setEditing(false);
+          setMorning(upcomingFirstStep());
+          void notificationsAllowed().then(setAllowed);
+        }} />
+      ) : (
+        <Row
+          icon={schedule ? situationIcon[schedule.moment] : Notification01Icon}
+          trailingIcon={schedule && !selected ? LockKeyIcon : undefined}
+          label={schedule ? t(`relief.how.${schedule.moment}`) : t('nextSession.question')}
+          hint={schedule ? t('nextSession.summary', {
+            days: schedule.days.map(day => weekday(day, language, 'short')).join(', '),
+            time: wakeLabel(schedule.minutes, language),
+            detail: selected ? formatProtocolDuration(t, selected.session.seconds) : t('quick.locked'),
+          }) : undefined}
+          onPress={() => setEditing(true)}
+        />
+      ))}
       {allowed === false && (
         <Row
           icon={Notification01Icon}

@@ -1,0 +1,126 @@
+import { afterEach, expect, mock, test } from 'bun:test';
+
+import { todayKey } from '@/entities/program';
+import { getLanguage, translatorFor } from '@/shared/lib/i18n';
+import { kv } from '@/shared/lib/storage';
+
+const now = new Date(2026, 11, 28, 6).getTime();
+const date = todayKey(now);
+let until = Infinity;
+let stop = false;
+let doctorChecked = false;
+let zones: string[] = [];
+let side: 'left' | 'right' | 'both' | null = null;
+const refresh = mock(async () => []);
+mock.module('@/entities/notifications', () => ({ refresh }));
+mock.module('./access', () => ({
+  reminderAccess: (time = now) => ({
+    intake: stop ? { safety: ['pop'], completedAt: now - 86400000, doctorChecked } : side ? { side } : null,
+    zones,
+    entitled: time < until,
+    looking: until <= now,
+  }),
+}));
+const { sessionWindow, sessionTarget, noteRoutineFinished } = await import('./sessions');
+const { saveTimetable } = await import('./store');
+const first = { moment: 'first_steps', days: [1], minutes: 420 } as const;
+const run = { moment: 'pre_run' as const, days: [1, 3], minutes: 420 };
+
+afterEach(() => {
+  until = Infinity;
+  stop = false;
+  doctorChecked = false;
+  zones = [];
+  side = null;
+  kv.remove('notifications/next-session');
+  kv.remove('notifications/next-ask');
+});
+
+test('the free morning reminder uses the full morning dose per foot, never the onboarding starter', () => {
+  saveTimetable({ ...first, days: [1] });
+  until = now;
+  zones = ['calf'];
+  const t = translatorFor(getLanguage());
+  for (side of ['both', 'left', 'right'] as const) {
+    const dose = side === 'both' ? { minutes: 4, seconds: 40 } : { minutes: 2, seconds: 20 };
+    expect(sessionWindow(now, 6).items[0].body).toBe(t('quick.startDuration', { duration: t('quick.minutesSeconds', dose) }));
+    expect(sessionTarget('first_steps', now)).toBe('first_steps_reminder');
+  }
+});
+
+test('sport and strength reminders use their exact session duration, lead, access and one-tap route', () => {
+  const t = translatorFor(getLanguage());
+  for (const [moment, at, minutes, seconds] of [
+    ['pre_gym', 400, 2, 53],
+    ['pre_football', 390, 2, 56],
+    ['pre_tennis', 390, 2, 45],
+    ['strength', 420, 14, 25],
+  ] as const) {
+    saveTimetable({ ...run, moment, days: [1] });
+    until = Infinity;
+    const { items } = sessionWindow(now, 6);
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({
+      moment, at, dateKey: date, title: t(`relief.how.${moment}`),
+      body: t('quick.startDuration', { duration: t('quick.minutesSeconds', { minutes, seconds }) }),
+    });
+    expect(sessionTarget(moment, now)).toBe(moment);
+    until = now;
+    expect(sessionTarget(moment, now)).toBeNull();
+    expect(sessionWindow(now, 6).items).toEqual([]);
+  }
+});
+
+test('a previous urgent answer still blocks sport until medical clearance, then only seated work is offered', () => {
+  saveTimetable({ ...run, moment: 'pre_gym' });
+  stop = true;
+  expect(sessionWindow(now, 6)).toEqual({ items: [], quietToday: true });
+  expect(sessionTarget('pre_gym', now)).toBeNull();
+  doctorChecked = true;
+  expect(sessionWindow(now, 6).items[0].title).toBe(translatorFor(getLanguage())('quick.flare.title'));
+});
+
+test('a selected Achilles zone changes the cool-down duration in the notification', () => {
+  saveTimetable({ ...run, moment: 'post_run' });
+  const original = sessionWindow(now, 6).items[0];
+  zones = ['achilles'];
+  const adapted = sessionWindow(now, 6).items[0];
+  const t = translatorFor(getLanguage());
+  expect(adapted.body).not.toBe(original.body);
+  expect(adapted.body).toBe(t('quick.startDuration', { duration: t('quick.minutes', { count: 3 }) }));
+});
+
+test('the notification carries the same title, duration and target as the chosen session, only through confirmed access', () => {
+  saveTimetable(run);
+  until = new Date(2026, 11, 29).getTime();
+  const t = translatorFor(getLanguage());
+  const { items } = sessionWindow(now, 7);
+  expect(items).toHaveLength(1);
+  expect(items[0]).toMatchObject({ moment: 'pre_run', dateKey: date, at: 405, title: t('quick.preRun.title') });
+  expect(items[0].body).toBe(t('quick.startDuration', { duration: t('quick.minutesSeconds', { minutes: 2, seconds: 24 }) }));
+  expect(sessionTarget(items[0].moment, now)).toBe('pre_run');
+  until = now;
+  expect(sessionTarget('pre_run', now)).toBeNull();
+  expect(sessionWindow(now, 7).items).toEqual([]);
+});
+
+test('an unpaid morning keeps its special route, a changed selection and a stop day never lead to the player', () => {
+  until = now;
+  saveTimetable({ ...first, days: [1] });
+  expect(sessionWindow(now, 6).items[0]).toMatchObject({ moment: 'first_steps', dateKey: date, at: 420 });
+  expect(sessionTarget('first_steps', now)).toBe('first_steps_reminder');
+  expect(sessionTarget('at_work', now)).toBeNull();
+  stop = true;
+  expect(sessionWindow(now, 6)).toEqual({ items: [], quietToday: true });
+  expect(sessionTarget('first_steps', now)).toBeNull();
+});
+
+test('completion stands down the matching push immediately, even before leaving the finish screen', () => {
+  saveTimetable({ ...run, moment: 'at_work' });
+  noteRoutineFinished('at_work', date);
+  expect(refresh).toHaveBeenCalled();
+  const window = sessionWindow(now, 6);
+  expect(window.quietToday).toBe(true);
+  expect(window.items.map(item => item.dateKey)).toEqual(['2026-12-30']);
+  expect(sessionTarget('at_work', now)).toBeNull();
+});

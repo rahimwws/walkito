@@ -45,12 +45,14 @@ import {
   firstStepPendingAt,
   firstStepTimeOfDay,
   layFirstStepIfOwed,
+  replaceFirstStep,
   scheduleFirstStep,
   setFirstStepTime,
 } from './first-step-push';
 import { CHANNEL_ID, ensureNotificationChannel, notificationsAllowed, onNotificationsGranted } from './notifications';
 import { layTrialReminder, trialEndingDay } from './offer-pushes';
 import { recordOpen } from './opens';
+import { personalWindow, preferPersonal } from './personal-window';
 import { reminderEnabled, saveReminderPreference, type Reminder } from './reminder-prefs';
 import { ON_FEET_KIND, PLAN_KIND, STEP_CHECK_KIND, inReliefWindow, reliefTrialPush, windowIds } from './relief-reminders';
 import { daysAway as signalsAway, doneSoFar, signalsFor, trialWeekFor, windowDays, winbackSignals } from './signals';
@@ -166,6 +168,7 @@ function scheduledIds(): string[] {
 }
 
 export type PlannedItem = {
+  moment?: string;
   kind: NotificationKind;
   dateKey: string;
   /** Minutes past midnight. */
@@ -192,6 +195,12 @@ export type PlanOptions = {
 };
 
 let trialWeekOn: () => boolean = () => false;
+type SessionWindow = { items: PlannedItem[]; quietToday: boolean };
+let sessionWindow: (now: number, days: number) => SessionWindow = () => ({ items: [], quietToday: false });
+
+export function setSessionWindow(build: typeof sessionWindow) {
+  sessionWindow = build;
+}
 
 /**
  * Says whose first week gets the first week's own pushes, as the app layer
@@ -392,14 +401,22 @@ async function refreshNow(now: number): Promise<PlannedItem[]> {
 
   await clearAll();
 
-  // Cancelled above and not laid again: see `holdPlanNudgesWhile`.
-  if (nudgesHeld() || !reminderEnabled('plan')) return [];
-
   const firstStepAt = firstStepHandled() || firstStepDueNow(now) ? firstStepDueAt() : await firstStepPendingAt();
-  const busyDays = [firstStepAt == null ? null : toDateKey(new Date(firstStepAt)), trialEndingDay()].filter(
+  const firstDate = firstStepAt == null ? null : toDateKey(new Date(firstStepAt));
+  const renewal = trialEndingDay();
+  const busyDays = [firstDate, renewal].filter(
     (day): day is string => day != null,
   );
-  const planned = planWindow(now, { trialWeek: trialWeekOn(), busyDays });
+  const reserved = busyDays.filter(day => day === renewal || (firstStepAt != null && firstStepAt <= now));
+  const { items, quietToday } = sessionWindow(now, WINDOW_DAYS);
+  const today = toDateKey(new Date(now));
+  const personal = personalWindow(items, readDelivery(), reserved);
+  if (firstStepAt != null && firstStepAt > now &&
+      ((quietToday && firstDate === today) || personal.some(item => item.dateKey === firstDate))) {
+    await replaceFirstStep();
+  }
+  const general = nudgesHeld() || !reminderEnabled('plan') ? [] : planWindow(now, { trialWeek: trialWeekOn(), busyDays });
+  const planned = preferPersonal(personal, general).filter(item => !quietToday || item.dateKey !== today);
   const laid: string[] = [];
   await ensureNotificationChannel();
 
@@ -418,11 +435,12 @@ async function refreshNow(now: number): Promise<PlannedItem[]> {
         content: {
           title: item.title,
           body: item.body,
-          sound: item.kind === 'trial' ? true : undefined,
+          sound: item.kind === 'trial' || item.moment != null ? true : undefined,
           data: {
             kind: PLAN_KIND,
             notification: item.kind,
             date: item.dateKey,
+            ...(item.moment == null ? {} : { moment: item.moment }),
             ...(item.reason == null ? {} : { reason: item.reason }),
             ...(item.open == null ? {} : { open: item.open }),
             ...(item.exerciseId == null ? {} : { exerciseId: item.exerciseId }),
@@ -576,6 +594,7 @@ export async function maybeSendStepCheck(
   // runs one short.
   const delivery = reconcile(now, readDelivery());
   writeDelivery(delivery);
+  if (laidItems().some(item => item.kind === 'session' && item.dateKey === dateKey)) return 'already-sent';
 
   const blocked = stepCheckBlocked({
     stepsToday,
@@ -630,6 +649,7 @@ export async function maybeSendOnFeetCheck(
   if (dateKey === currentAudience().restOn) return 'not-allowed';
   const delivery = reconcile(now, readDelivery());
   writeDelivery(delivery);
+  if (laidItems().some(item => item.kind === 'session' && item.dateKey === dateKey)) return 'already-sent';
   const stepCheckAt = Number(kv.getString(STEP_CHECK_AT_KEY) ?? 0);
   const blocked = onFeetCheckBlocked({
     hours,
