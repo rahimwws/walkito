@@ -3,7 +3,6 @@ import { useSyncExternalStore } from 'react';
 import { track, type AnalyticsEvents } from '@/shared/lib/analytics';
 
 import { accessLapsed } from './lapse';
-import { hasProgramme } from './free-session';
 import { paywallSkipped, subscribeSkipped } from './skip';
 import { purchases } from './store';
 
@@ -25,7 +24,7 @@ import { purchases } from './store';
  * expiry screen and its read-only browsing (`lapse.ts`).
  */
 export function lookingAround(): boolean {
-  return !purchases.entitled() && (hasProgramme() || (paywallSkipped() && !accessLapsed()));
+  return paywallSkipped() && !purchases.entitled() && !accessLapsed();
 }
 
 function subscribeLook(listener: () => void): () => void {
@@ -45,7 +44,8 @@ export function useLookingAround(): boolean {
  * the once-only offer after Day 1. */
 export type PlansAskedFrom = AnalyticsEvents['locked_plans_opened']['from'];
 type PlansTarget = { title: string } & ({ routine: string } | { exercise: string });
-type PlansRequest = { from: PlansAskedFrom; title?: string; routine?: string };
+type PlansRequest = { from: PlansAskedFrom; title?: string };
+let routine: string | undefined;
 
 let asked: PlansRequest | null = null;
 const askedListeners = new Set<() => void>();
@@ -62,12 +62,18 @@ export function askForPlans(from: PlansAskedFrom, target?: PlansTarget): void {
   if (target && 'exercise' in target) track('locked_plans_opened', { from, exercise: target.exercise });
   else if (target && target.routine !== 'aching' && target.routine !== 'flare') track('locked_plans_opened', { from, routine: target.routine });
   else track('locked_plans_opened', { from });
-  setAsked({ from, title: target?.title, routine: target && 'routine' in target ? target.routine : undefined });
+  routine = target && 'routine' in target ? target.routine : undefined;
+  setAsked({ from, title: target?.title });
 }
 
 /** Closed without buying, or bought: back to where they were. */
 export function closePlans(): void {
+  routine = undefined;
   setAsked(null);
+}
+
+export function plansRoutine() {
+  return routine;
 }
 
 export function plansAsked(): boolean {

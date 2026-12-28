@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from 'react';
-import { AppState } from 'react-native';
 
 import { kv } from '@/shared/lib/storage';
 
@@ -43,6 +42,7 @@ export function useFreeAvailable() {
 }
 
 function subscribeAvailability(listener: () => void) {
+  const { AppState } = require('react-native') as typeof import('react-native');
   let timer: ReturnType<typeof setTimeout>;
   const update = () => {
     clearTimeout(timer);
