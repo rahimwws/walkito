@@ -14,7 +14,7 @@ import {
 } from '@/entities/programme';
 import { PROTOCOLS_BY_ID } from '@/entities/protocols/routines';
 import {
-  OFFERINGS, closePlans, freeAvailable, freeSession, offerSeated, plansRequest, plansRoutine, purchases, requestProgrammeScreen,
+  OFFERINGS, closePlans, freeAvailable, freeSession, offerSeated, programmePlansRequest, purchases, requestProgrammeScreen,
   spendSample, useEntitled, usePlansAsked, useProgrammeRequest, type PaywallPeriod, type Plan,
 } from '@/entities/purchase';
 import { deadlineText, setCheckingOut, useOfferClock } from '@/features/first-session';
@@ -36,6 +36,17 @@ import { ProgrammeRun } from './programme-run';
 
 const action = (label: string, run: () => void): Action => ({ label, run });
 
+function lockedOrigin(programme: Programme) {
+  const request = programmePlansRequest();
+  if (!request) return null;
+  const { target } = request;
+  const routine = target && 'routine' in target ? target.routine : undefined;
+  const now = Date.now();
+  const included = target && programme.sessions.some(({ id }) => id === routine ||
+    ('exercise' in target && programmeSession(programme, id, now).steps.some(step => step.exerciseId === target.exercise)));
+  return { title: target?.title, routine, included };
+}
+
 function endPermission(granted: boolean) {
   const person = getPerson();
   if (!person || stopHeld(person)) return;
@@ -50,7 +61,7 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
   const request = useProgrammeRequest();
   const asked = usePlansAsked();
   const { step, move } = useWallStep();
-  const [origin, setOrigin] = useState<ReturnType<typeof plansRequest>>(null);
+  const [origin, setOrigin] = useState<ReturnType<typeof lockedOrigin>>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const submitting = useRef(false);
@@ -78,6 +89,7 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
     const show = () => {
       if (AppState.currentState === 'background') return;
       if (held) {
+        take('intro');
         if (asked || request) requestDoctorWarning();
         go(null);
         return;
@@ -104,7 +116,7 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
         go(pending);
       } else if (asked || request === 'free' || pending === 'pay') {
         const again = pending !== 'pay';
-        setOrigin(plansRequest());
+        setOrigin(lockedOrigin(programme));
         store.select('annual');
         logged.current = false;
         logView(again, freeSession() === 'used');
@@ -320,12 +332,12 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
         secondary={trial && annual ? action(trial.action, () => buy(annual)) : undefined} />;
     }
     const again = step === 'again';
-    const key = plansRoutine();
+    const key = origin?.routine;
     const routine = key && (key === 'aching' || Object.hasOwn(PROTOCOLS_BY_ID, key)) ? key as SessionId : null;
     const title = step === 'done' ? t('sell.done') : step === 'next' ? t('sell.next') : step === 'dates' ? t('sell.dates')
-      : again && origin?.title ? t('sell.again', { session: origin.title }) : copy.title;
+      : again && origin?.title ? t(origin.included ? 'sell.again' : 'sell.extra', { session: origin.title }) : copy.title;
     const sub = step === 'done' ? undefined : step === 'next' ? t('sell.next.body', { main: session })
-      : step === 'dates' ? undefined : again && origin?.title ? t('sell.again.body') : copy.sub;
+      : step === 'dates' ? undefined : again && origin?.title ? t(origin.included ? 'sell.again.body' : 'sell.extra.body') : copy.sub;
     const lines = again && routine ? programmeSession(programme, routine, now).steps.map(move => exerciseById(move.exerciseId).title) : copy.lines;
     const receipt = plan && bill(focusedPlan, plan);
     const checkout = step === 'pay' || again;

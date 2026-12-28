@@ -73,6 +73,7 @@ export function DayOneIntro({ visible, title, moves, width, side, sideText, onBe
           <Text style={styles.rule}>{t('player.painRule.body')}</Text>
         </View>
       </ScrollView>
+      {insets.top > 0 && <View pointerEvents="none" style={[styles.wash, { height: insets.top + 20 }]} />}
       <View style={[styles.foot, { paddingBottom: Math.max(insets.bottom, 16) }]}>
         <Action play label={t('quick.startDuration', { duration })} onPress={onBegin} />
       </View>
@@ -83,6 +84,7 @@ export function DayOneIntro({ visible, title, moves, width, side, sideText, onBe
 const styles = StyleSheet.create({
   root: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 90, backgroundColor: ink.page },
   bar: { position: 'absolute', right: 18 },
+  wash: { position: 'absolute', top: 0, left: 0, right: 0, experimental_backgroundImage: 'linear-gradient(180deg, #37322EF5, #473E36D9 70%, #473E3600)' },
   stage: { marginHorizontal: -24, marginBottom: 14, paddingTop: 20, paddingBottom: 8, minHeight: 60, alignItems: 'center' },
   body: { paddingHorizontal: 24, paddingBottom: 18, gap: 8 },
   time: { ...fonts.semibold(17), color: colors.accent },
