@@ -4,7 +4,7 @@ import { act, createElement, useEffect } from 'react';
 import { openDiscount, oweCompletion, seen, take, type SellingStep } from '@/entities/offer';
 import { kv } from '@/shared/lib/storage';
 
-import { pendingPrice, useWallStep } from './wall-step';
+import { canOpenFree, pendingPrice, useWallStep } from './wall-step';
 
 const { createRoot } = require('react-dom/client');
 const windowStub = { HTMLIFrameElement: class {} };
@@ -21,21 +21,77 @@ afterEach(() => {
   kv.remove('offer/programme');
 });
 
-function mount() {
+function mount(reminder = false) {
   const root = createRoot({ nodeType: 1, tagName: 'DIV', ownerDocument: documentStub, addEventListener() {} });
   let wall: ReturnType<typeof useWallStep>;
   function Wall() {
     wall = useWallStep();
-    useEffect(() => wall.move(pendingPrice()), []);
+    useEffect(() => wall.move(reminder && canOpenFree(wall.step, false) ? 'free' : pendingPrice()), []);
     return null;
   }
   act(() => { root.render(createElement(Wall)); });
   return {
     step: () => wall.step,
+    remind: () => act(() => { if (canOpenFree(wall.step, false)) wall.move('free'); }),
     move: (step: SellingStep | null) => act(() => wall.move(step)),
     unmount: () => act(() => { root.unmount(); }),
   };
 }
+
+test('a free reminder interrupts only selling steps outside a payment', () => {
+  for (const step of ['pay', 'again', 'plans', 'sheet', 'price', 'once', 'dates', 'keep', 'permission', 'card', 'push'] as const) {
+    expect(canOpenFree(step, false)).toBe(true);
+    expect(canOpenFree(step, true)).toBe(false);
+  }
+  for (const step of ['free', 'play', 'felt', 'early', 'softer', 'done', 'next', 'paid'] as const) {
+    expect(canOpenFree(step, false)).toBe(false);
+  }
+});
+
+test('a warm reminder replaces the first checkout or its exit without interrupting feedback', () => {
+  for (const step of ['pay', 'keep'] as const) {
+    const wall = mount();
+    wall.move(step);
+    wall.remind();
+    expect(wall.step()).toBe('free');
+    wall.move('early');
+    wall.remind();
+    expect(wall.step()).toBe('early');
+    wall.unmount();
+  }
+});
+
+for (const beforeMount of [true, false]) {
+  test(`cold reminder ${beforeMount ? 'before' : 'after'} checkout mounts leads to one offer then Home`, () => {
+    const wall = mount(beforeMount);
+    if (!beforeMount) {
+      expect(wall.step()).toBe('pay');
+      wall.remind();
+    }
+    expect(wall.step()).toBe('free');
+    expect(seen('intro')).toBe(true);
+    oweCompletion(true);
+    wall.move('felt');
+    wall.move('done');
+    wall.move(null);
+    wall.unmount();
+    const home = mount();
+    expect(home.step()).toBeNull();
+    home.unmount();
+  });
+}
+
+test('a cold reminder supersedes a saved discount without reopening it after the session', () => {
+  const offer = mount();
+  offer.move('price');
+  openDiscount();
+  offer.unmount();
+  const wall = mount(true);
+  expect(wall.step()).toBe('free');
+  wall.move(null);
+  wall.unmount();
+  expect(pendingPrice()).toBeNull();
+});
 
 test('changing presenters does not spend the intro; leaving checkout does', () => {
   const onboarding = mount();

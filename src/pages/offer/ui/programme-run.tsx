@@ -2,11 +2,12 @@ import { useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react'
 
 import { oweCompletion, seen, take, updateDiscount, type SellingStep } from '@/entities/offer';
 import { todayKey } from '@/entities/program';
-import type { Programme, SessionId } from '@/entities/programme';
+import { sessionName, type Programme, type SessionId } from '@/entities/programme';
 import { freeFinishedAt, freeSession, offerSeated, sampleMove, spendSample, startSample } from '@/entities/purchase';
 import { dayOneRun, finishDayOne } from '@/features/first-session';
 import { noteRoutineFinished, programmeSession } from '@/features/next-session';
 import { track } from '@/shared/lib/analytics';
+import { useLanguage, useT } from '@/shared/lib/i18n';
 import { timedPlaylist } from '@/widgets/routine-player';
 import { SessionView } from '@/widgets/session-player';
 
@@ -15,6 +16,8 @@ export function ProgrammeRun({ programme, paid, next, go, back }: {
   back: Ref<() => void>;
 }) {
   const [seated] = useState(() => freeSession() === 'seated');
+  const language = useLanguage();
+  const t = useT();
   const [run] = useState(() => {
     const base = dayOneRun();
     const following = paid && freeSession() === 'used';
@@ -50,6 +53,7 @@ export function ProgrammeRun({ programme, paid, next, go, back }: {
   useImperativeHandle(back, () => leave);
   return (
     <SessionView day={run.day} playlist={run.steps} dayOne={!paid} library={paid} feedback={false} sample={sample}
+      title={paid ? undefined : seated ? t('sell.seated') : sessionName(programme, programme.free.id, language)}
       resumeKey={paid ? undefined : `programme-sample:${seated ? 'seated' : 'first'}`}
       onBack={leave}
       onComplete={({ skipped }) => {

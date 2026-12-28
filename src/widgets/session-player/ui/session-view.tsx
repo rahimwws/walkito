@@ -116,6 +116,7 @@ function SessionRun(props: SessionViewProps) {
   const active = focused && foreground && !menuOpen && !run.askingClose && !run.resting && !run.askingCantDo && !run.ruleOpen && !run.celebrating;
   const { current, finished } = run;
   const betweenMoves = run.breakSegment?.kind === 'rest' && run.breakSegment.betweenMoves && !run.counting;
+  const intro = run.ruleOpen && props.dayOne === true;
   const exerciseId = current?.exercise?.id ?? null;
   const [frame, setFrame] = useState({ w: width, h: height });
   const available = frame.h - floor;
@@ -129,7 +130,7 @@ function SessionRun(props: SessionViewProps) {
       setFrame({ w: layout.width, h: layout.height });
       measure();
     }} style={styles.root}>
-      <StatusBar style={(betweenMoves || run.celebrating) && scheme === 'light' ? 'dark' : 'light'} />
+      <StatusBar style={(intro || betweenMoves || run.celebrating) && scheme === 'light' ? 'dark' : 'light'} />
       <View
         style={styles.controls}
         pointerEvents={run.resting || run.celebrating ? 'none' : 'auto'}
@@ -233,7 +234,8 @@ function SessionRun(props: SessionViewProps) {
 
       <PainRuleSheet visible={run.ruleOpen && props.dayOne !== true} onClose={run.closeRule} />
       <DayOneIntro
-        visible={run.ruleOpen && props.dayOne === true}
+        visible={intro}
+        title={props.sample ? title : undefined}
         width={frame.w}
         side={run.artworkSide}
         sideText={run.sideText}

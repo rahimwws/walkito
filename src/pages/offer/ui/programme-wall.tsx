@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Modal, Platform, StyleSheet } from 'react-native';
+import { AppState, Platform, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { notificationsAllowed, requestNotificationAccess, setOfferPushes, trialReminderAt } from '@/entities/notifications';
@@ -25,10 +25,11 @@ import { ROUTINE_STILLS } from '@/shared/config';
 import { featureFlag, track } from '@/shared/lib/analytics';
 import { logAppsFlyerEvent } from '@/shared/lib/appsflyer';
 import { useLanguage, useT } from '@/shared/lib/i18n';
+import { RootModal } from '@/shared/ui/root-modal';
 
 import { logPlan, logView, periods, useProgrammeStore } from '../model/programme-store';
 import { receiptFor } from '../model/receipt';
-import { pendingPrice, useWallStep } from '../model/wall-step';
+import { canOpenFree, pendingPrice, useWallStep } from '../model/wall-step';
 import { ProgrammeFollowup } from './first-light/programme-followup';
 import { ProgrammeSheet, type Action } from './first-light/programme-sheet';
 import { ProgrammeRun } from './programme-run';
@@ -66,7 +67,7 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
     if (target === 'keep') take('keep');
     if (target === 'done' && seen('done')) target = null;
     if (target === 'free' && !freeAvailable()) target = null;
-    if (!target) {
+    if (!target || target === 'free') {
       closePlans();
       requestProgrammeScreen(null);
     }
@@ -82,6 +83,11 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
         return;
       }
       if (!step && discount().permissionAt != null) endPermission(false);
+      if (!entitled && request === 'free' && canOpenFree(step, submitting.current) && freeAvailable()) {
+        if (step === 'permission') endPermission(false);
+        go('free');
+        return;
+      }
       if (!entitled && !submitting.current && request === 'push' && step !== 'free' && step !== 'push' && valid(discount(), Date.now())) {
         go('push');
         return;
@@ -94,8 +100,6 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
       const pending = pendingPrice();
       if (request === 'push' || request === 'card') {
         go(valid(discount(), Date.now()) ? request : null);
-      } else if (request === 'free' && freeAvailable()) {
-        go('free');
       } else if (pending && pending !== 'pay') {
         go(pending);
       } else if (asked || request === 'free' || pending === 'pay') {
@@ -335,9 +339,9 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
         : action(t(store.loading ? 'offer3.state.loading' : 'offer3.state.retry'), () => void store.reload())} />;
   };
   return (
-    <Modal visible animationType="none" statusBarTranslucent onRequestClose={leave}>
+    <RootModal animationType="none" statusBarTranslucent onRequestClose={leave}>
       <GestureHandlerRootView key={step} style={s.full}>{render()}</GestureHandlerRootView>
-    </Modal>
+    </RootModal>
   );
 }
 
