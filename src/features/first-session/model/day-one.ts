@@ -1,4 +1,3 @@
-import { getPerson, requestDoctorWarning, stopHeld } from '@/entities/programme';
 import {
   PROGRAM,
   TODAY_INDEX,
@@ -13,7 +12,7 @@ import {
   type PlanDose,
   type ProgramDay,
 } from '@/entities/program';
-import { askForPlans, finishFreeStart, hasProgramme, purchases, useLookingAround, type PlansAskedFrom } from '@/entities/purchase';
+import { askForPlans, finishFreeStart, useLookingAround, type PlansAskedFrom } from '@/entities/purchase';
 import { dropDayOneAsk, requestDayOneStart } from '@/entities/session';
 import { track } from '@/shared/lib/analytics';
 import { moveKeys } from '@/shared/lib/exercise-dose';
@@ -211,7 +210,6 @@ export function dayOneDone(): boolean {
  * "Day 1" card; once it is done, the plans.
  */
 export function answerLockedPlanTap(from: PlansAskedFrom): void {
-  if (interceptProgramme(from)) return;
   if (!dayOneDone()) requestDayOneStart();
   else askForPlans(from);
 }
@@ -228,18 +226,5 @@ export function planSessionsLocked(looking: boolean, sessionCount: number = plan
 /** `planSessionsLocked`, following the purchase and the skip. Read with the
  * sessions on record at each render, which a finished session causes. */
 export function usePlanSessionsLocked(): boolean {
-  const looking = useLookingAround();
-  return hasProgramme() ? looking : planSessionsLocked(looking);
-}
-
-export function interceptProgramme(from: PlansAskedFrom, target?: Parameters<typeof askForPlans>[1]) {
-  const person = getPerson();
-  if (!person) return false;
-  if (stopHeld(person)) {
-    requestDoctorWarning();
-    return true;
-  }
-  if (purchases.entitled()) return false;
-  askForPlans(from, target);
-  return true;
+  return planSessionsLocked(useLookingAround());
 }
