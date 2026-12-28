@@ -137,7 +137,7 @@ export function NotificationSettings() {
       )}
       {!stopHeld(person) && <SwitchRow
         icon={Megaphone01Icon}
-        label={t('settings.notifications.offers')}
+        label={t(person ? 'sell.offers' : 'settings.notifications.offers')}
         value={on}
         onChange={(next) => {
           setOfferPushes(next);

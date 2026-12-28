@@ -34,6 +34,7 @@ import { V3_D_EN } from './v3-d';
 import { OFFER3_EN } from './offer3';
 import { FIRST72_EN } from './first72';
 import { FIRST_RUN_EN } from './first-run';
+import { sell } from './sell';
 import { paymentCare } from './paymentCare';
 import { trialRecap } from './trialRecap';
 import { renewalAlert } from './renewalAlert';
@@ -104,6 +105,7 @@ export const en = {
   ...OFFER3_EN,
   ...FIRST72_EN,
   ...FIRST_RUN_EN,
+  ...sell,
   ...paymentCare,
   ...trialRecap,
   ...renewalAlert,

@@ -6,7 +6,8 @@ import { AccessibilityInfo, AppState, StyleSheet, Text, useWindowDimensions, Vie
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { exerciseEquipment } from '@/entities/program';
-import { askForPlans, clearBrowsingLapsed, useLookingAround, useSessionsLocked } from '@/entities/purchase';
+import { stopHeld, usePerson } from '@/entities/programme';
+import { askForPlans, clearBrowsingLapsed, playerAllowed, useEntitled, useLookingAround, useSessionsLocked } from '@/entities/purchase';
 import { markPlayerOpen } from '@/entities/session';
 import { colors, fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
@@ -35,7 +36,11 @@ const HEADER = 60;
 export function SessionView(props: SessionViewProps) {
   const lapsedLock = useSessionsLocked();
   const looking = useLookingAround();
-  const open = looking ? props.dayOne === true || props.everyone === true : !lapsedLock || props.free === true || props.everyone === true;
+  const person = usePerson();
+  const open = playerAllowed({
+    held: stopHeld(person), programme: !!person, entitled: useEntitled(), sample: !!props.sample, looking,
+    lapsed: lapsedLock, dayOne: props.dayOne, everyone: props.everyone, free: props.free,
+  });
   if (open) return <SessionRun {...props} />;
   return <SessionLocked onBack={props.onBack} looking={looking} />;
 }

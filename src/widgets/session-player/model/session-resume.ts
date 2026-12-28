@@ -105,7 +105,7 @@ export function readResume(id: string, ids: readonly string[], now: Date = new D
   if (raw == null) return null;
   try {
     const stored = JSON.parse(raw) as Partial<Stored>;
-    if (stored.date !== today(now) || !Array.isArray(stored.ids)) return null;
+    if ((stored.date !== today(now) && !id.startsWith('programme-sample:')) || !Array.isArray(stored.ids)) return null;
     const step = Number(stored.step);
     const strength = Array.isArray(stored.strength) ? stored.strength.filter(entry =>
       validWork(entry?.work) && validWork(entry?.load) && ids.includes(entry.work.id)

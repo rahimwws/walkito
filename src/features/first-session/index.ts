@@ -13,6 +13,7 @@ export {
   dayOneRun,
   dayOneWentWell,
   finishDayOne,
+  interceptProgramme,
   leaveDayOneEarly,
   planSessionsLocked,
   startFirstSession,
@@ -21,3 +22,4 @@ export {
   type DayOneStep,
 } from './model/day-one';
 export { devPreviewOfferWall, useDevOfferWall } from './model/dev-offer-wall';
+export { deadlineText, useOfferClock, useProgrammeNotifications } from './model/discount';

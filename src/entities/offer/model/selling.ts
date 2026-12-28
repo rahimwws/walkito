@@ -5,6 +5,8 @@ export type Discount = {
   hidden?: boolean;
   asked?: boolean;
   quiet?: boolean;
+  price?: string;
+  full?: string;
 };
 
 export function closesAt(start: number) {
