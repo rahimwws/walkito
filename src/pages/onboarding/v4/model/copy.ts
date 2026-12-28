@@ -139,16 +139,8 @@ export const copy = {
   kit: { title: 'start.kit.title', text: 'start.kit.text' },
   push: {
     title: 'start.push.title',
-    text: 'start.push.text',
     small: 'start.push.small',
     button: 'start.push.button',
-    variants: [
-      { text: 'start.push.0.text' },
-      { text: 'start.push.1.text' },
-      { text: 'start.push.2.text' },
-      { text: 'start.push.3.text' },
-      { text: 'start.push.4.text' },
-    ],
   },
   loader: { title: 'start.loader.title', text: 'start.loader.text' },
   plan: { title: 'start.plan.title', button: 'start.plan.button', variants: [{ title: 'start.plan.0.title' }] },

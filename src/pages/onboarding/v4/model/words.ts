@@ -1,6 +1,6 @@
 import type { Key, Translate } from '@/shared/lib/i18n';
 import { copy } from './copy';
-import type { Answers, Step } from './flow';
+import { footBalance, type Answers, type Step } from './flow';
 
 type Plain = Exclude<
   Extract<Key, `start.${string}`>,
@@ -33,12 +33,6 @@ function variant(id: Step, a: Answers) {
       return a.try_raises === 'few' ? 0 : a.try_raises === 'many' ? 1 : -1;
     case 'v_toe':
       return a.try_toe === 'yes' ? 0 : -1;
-    case 'push':
-      if (a.t_run === 'set') return 0;
-      if (a.t_play === 'set') return 1;
-      if (a.t_gym === 'set') return 2;
-      if (a.t_shift === 'set') return 3;
-      return a.where?.includes('heel') || a.where?.includes('arch') ? 4 : -1;
     case 'plan':
       return a.name === 'skip' ? 0 : -1;
     default:
@@ -57,6 +51,10 @@ export function words(id: keyof typeof copy, a: Answers, t: Translate, name: str
   };
 }
 
-export function label(t: Translate, id: Step, value: string) {
+export function label(t: Translate, id: Step, value: string, a: Answers = {}) {
+  if (id === 'dose' && a.came === 'gym' && (value === 'two' || value === 'three'))
+    return t(`start.dose.gym.${value}`);
+  if (id === 'minutes' && footBalance(a) && (value === 'm5' || value === 'm10'))
+    return t(`start.minutes.foot.${value}`);
   return t(`start.${id}.${value}` as Plain);
 }
