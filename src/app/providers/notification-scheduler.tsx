@@ -34,7 +34,7 @@ setSessionWindow((now, days) => {
     now, days, language: getLanguage(), started: programmeStart(), free: freeSession(), finishedAt: freeFinishedAt(),
     entitled: at => purchases.entitled() && (at === now || accessAt(at)),
     done: completedRoutines(),
-    minutes: (s, at) => Math.max(1, Math.round(programmeSession(programme, s.id, at).seconds / 60)),
+    minutes: (s, at) => Math.max(1, Math.round(programmeSession(programme, s.id, at, []).seconds / 60)),
   });
   return { items, quietToday: false, programme: true };
 });

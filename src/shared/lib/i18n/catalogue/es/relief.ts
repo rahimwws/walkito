@@ -26,6 +26,7 @@ export const RELIEF_ES = {
   'relief.home.browse': 'Explorar por zona',
   'relief.where.title': '¿Dónde te duele ahora?',
   'relief.where.subtitle': 'Toca dónde te duele hoy.',
+  'relief.where.programme': 'Tu programa se adapta a estas zonas. Si no te duele nada, desmárcalas.',
   'relief.how.title': '¿Cómo te duele?',
   'relief.how.subtitle': 'Elige la más parecida.',
   'relief.short.first_steps': 'Primeros pasos',

@@ -1,7 +1,7 @@
 import type { PlannedItem } from '@/entities/notifications';
 import { todayKey } from '@/entities/program';
 import {
-  appointments, atDay, dayNumber, reminderCategory, seated, sessionName, sessionReminder, stopHeld,
+  appointments, atDay, dayNumber, reminderCategory, seated, sessionName, sessionReminder, startsInBed, stopHeld,
   type Programme, type ProgrammeSession, type RoutineDone,
 } from '@/entities/programme';
 import type { FreeSession } from '@/entities/purchase';
@@ -53,6 +53,7 @@ export function programmeReminders(programme: Programme, options: Options): Plan
   const fallback = !primary.days?.length || primary.at == null;
   const key = reminderCategory(primary);
   if (free === 'ready' || free === 'seated') {
+    const neutral = fallback || free === 'seated' || primary.id !== programme.free.id || key === 'morning' && !startsInBed(person);
     const origin = free === 'seated' && finishedAt != null ? atDay(finishedAt, 1) : started;
     let count = 0;
     for (let offset = 0; offset <= 14 && count < 2; offset++) {
@@ -62,7 +63,7 @@ export function programmeReminders(programme: Programme, options: Options): Plan
       if (at == null) continue;
       count++;
       if (!done(primary.id, day)) push(at, 'p_free', t('programme.push.free.default.title'),
-        t(`programme.push.free.${fallback || free === 'seated' || primary.id !== programme.free.id ? 'default' : key}.text`));
+        t(`programme.push.free.${neutral ? 'default' : key}.text`));
     }
   } else if (free === 'used' && finishedAt != null && dayNumber(now) <= dayNumber(finishedAt) + 7) {
     if (primary.at == null || !primary.days?.length) return [];

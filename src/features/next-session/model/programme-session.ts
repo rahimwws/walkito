@@ -1,7 +1,8 @@
+import type { LegZone } from '@/entities/leg-zone/relief';
 import { getIntake } from '@/entities/profile';
 import { sessions, todayKey } from '@/entities/program';
 import {
-  dayNumber, nextOf, programmeStart, programmeSteps, raceDays, soreAfterRecount,
+  dailyZones, dayNumber, nextOf, programmeStart, programmeSteps, raceDays, soreAfterRecount,
   type Programme, type RoutineDone, type SessionId,
 } from '@/entities/programme';
 import { PROTOCOLS_BY_ID } from '@/entities/protocols/routines';
@@ -40,7 +41,7 @@ export function programmeOutlook() {
     hero(now: number) {
       const next = nextOf(programme, now, started, done);
       const id = next?.session.id ?? programme.sessions[0].id;
-      const session = programmeSession(programme, id, now);
+      const session = programmeSession(programme, id, now, []);
       return {
         id: session.pick.kind === 'protocol' ? session.pick.id : id,
         start: next?.start ?? null,
@@ -50,7 +51,8 @@ export function programmeOutlook() {
   };
 }
 
-export function programmeSession(programme: Programme, requested: SessionId, now: number): ReliefSession {
+export function programmeSession(programme: Programme, requested: SessionId, now: number,
+  marks: readonly LegZone[] = dailyZones(now), target = marks.length ? marks : programme.person.where): ReliefSession {
   const { person } = programme;
   const intake = getIntake();
   const limits = sessionLimits(intake, now);
@@ -64,11 +66,14 @@ export function programmeSession(programme: Programme, requested: SessionId, now
     || (raceDays(person, now) ?? Infinity) <= 7);
   const id = delayed || requested === 'balance' && seated ? 'flare' : requested;
   const history = records.filter(s => s.routineId === id);
-  const level = limits.protectedFeet ? 0 : trainingStage(history, latest);
-  const steps = programmeSteps(adapted, id, now, level).flatMap(step => {
+  const softened = marks.length > 0;
+  const level = limits.protectedFeet || softened ? 0 : trainingStage(history, latest);
+  if (softened) adapted.where = [...new Set([...person.where, ...marks])];
+  const moves = softened && id === 'strength' ? 'strength_start' : id;
+  const steps = programmeSteps(adapted, moves, now, level, target).flatMap(step => {
     if ((limits.avoidImpact || limits.protectedFeet) && IMPACT_MOVES.has(step.exerciseId)) return [];
     if (limits.protectedFeet && ['star_reach', 'balance_pillow'].includes(step.exerciseId)) return [];
-    if (step.dose && (id === 'strength' || id === 'strength_start')) {
+    if (!softened && step.dose && (id === 'strength' || id === 'strength_start')) {
       const dose = strengthDose(step.exerciseId, step.dose);
       return { ...step, dose, seconds: doseSeconds(dose) + (step.restAfter ?? 0) };
     }
@@ -77,6 +82,7 @@ export function programmeSession(programme: Programme, requested: SessionId, now
   const position = seated || adapted.felt === 'worse' ? 'seated' : id === 'aching' ? null
     : id === 'foot_balance' && (level || person.toe === 'yes') ? 'standing' : PROTOCOLS_BY_ID[id].position;
   return {
+    ...(softened && { softened }),
     pick: id === 'aching' ? { kind: 'zones', ids: steps.map(step => step.exerciseId) } : { kind: 'protocol', id },
     steps, seconds: steps.reduce((sum, s) => sum + s.seconds, 0), position, free: false, everyone: false,
   };
