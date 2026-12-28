@@ -1,6 +1,6 @@
 import { todayKey } from '@/entities/program';
 import {
-  appointmentEnd, appointments, atDay, dayNumber, sessionName, stopHeld, type Programme, type SessionId, type Weekday,
+  appointmentEnd, appointments, atDay, dayNumber, sessionName, stopHeld, type Programme, type RoutineDone, type SessionId, type Weekday,
 } from '@/entities/programme';
 import { translatorFor, type Language } from '@/shared/lib/i18n';
 import type { WidgetDay, WidgetProps } from '../ui/daily-widget';
@@ -9,6 +9,7 @@ type Outlook = {
   programme: Programme;
   started: number;
   completed: ReadonlySet<string>;
+  done: RoutineDone;
   hero: (now: number) => { id: SessionId; start: number | null; minutes: number };
 };
 
@@ -18,7 +19,7 @@ export type WidgetEntry = { date: Date; props: WidgetProps };
 export function programmeTimeline(
   outlook: Outlook, now: number, url: string, language: Language, free: boolean, days: number,
 ): WidgetEntry[] {
-  const { programme, completed, started } = outlook;
+  const { programme, completed, started, done } = outlook;
   if (stopHeld(programme.person)) return [{ date: new Date(now), props: { url } }];
   const t = translatorFor(language);
   const weekday = (at: number) => t(`programme.day.${new Date(at).getDay() as Weekday}`);
@@ -37,12 +38,12 @@ export function programmeTimeline(
     const todayIndex = (new Date(day).getDay() + 6) % 7;
     const week = Array.from({ length: 7 }, (_, index): WidgetDay => {
       const at = atDay(day, index - todayIndex);
-      const due = index >= todayIndex && appointments(programme, at, started).length > 0;
+      const due = index >= todayIndex && appointments(programme, at, started, done).length > 0;
       const state = completed.has(todayKey(at)) ? 'done' : !due ? 'off' : index === todayIndex ? 'today' : 'future';
       return { label: weekday(at), state };
     });
     const from = Math.max(day, now);
-    const changes = appointments(programme, day, started).map(a => appointmentEnd(a) + 1000)
+    const changes = appointments(programme, day, started, done).map(a => appointmentEnd(a) + 1000)
       .filter(at => at > from && at < atDay(day, 1));
     let previous = '';
     for (const at of [from, ...changes.sort((a, b) => a - b)]) {

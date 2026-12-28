@@ -63,6 +63,7 @@ export type Person = {
 };
 
 export type SessionId = ProtocolId | 'aching';
+export type RoutineDone = (id: string, day: number) => boolean;
 
 /** P adds these six to ProtocolId. */
 export type NewSetId = 'pre_run_calm' | 'pre_basketball' | 'strength_start' | 'balance' | 'after_shift' | 'foot_balance';

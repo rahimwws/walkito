@@ -1,4 +1,4 @@
-import type { Person, Programme, ProgrammeSession, Slot, Weekday, When } from './types';
+import type { Person, Programme, ProgrammeSession, RoutineDone, Slot, Weekday, When } from './types';
 
 export const week: readonly Weekday[] = [1, 2, 3, 4, 5, 6, 0];
 export const slotOf = (when: When): Slot | null => when === 'varies' ? null : when;
@@ -43,34 +43,39 @@ export function appointmentEnd({ start, session }: Appointment) {
   return start + (session.role === 'before' ? session.lead : 60) * 60000;
 }
 
-export function appointments({ person, sessions }: Programme, day: number, started = day): Appointment[] {
+export function appointments({ person, sessions }: Programme, day: number, started = day, done?: RoutineDone): Appointment[] {
   const weekday = new Date(day).getDay() as Weekday;
   const elapsed = dayNumber(day) - dayNumber(started);
   return sessions.flatMap(session => {
     if (session.at == null || !session.days?.includes(weekday)) return [];
     if (session.fromWeek === 2 && elapsed < 7) return [];
-    if (session.role === 'strength' && (person.felt === 'worse' && elapsed < 2 || (raceDays(person, day) ?? Infinity) <= 7)) return [];
+    if (session.role === 'strength') {
+      if (person.felt === 'worse' && elapsed < 2 || (raceDays(person, day) ?? Infinity) <= 7) return [];
+      if (done && [day, atDay(day, -1)].some(at => done('strength', at) || done('strength_start', at))) return [];
+    }
     return [{ session, start: atDay(day, 0, session.at - session.lead) }];
   }).sort((a, b) => a.start - b.start);
 }
 
-export function nextOf(programme: Programme, now: number, started = now, done: readonly string[] = []) {
-  const today = appointments(programme, now, started).filter(a => !done.includes(a.session.id));
+export function nextOf(programme: Programme, now: number, started = now, completed: readonly string[] | RoutineDone = []) {
+  const done: RoutineDone = typeof completed === 'function' ? completed
+    : (id, day) => dayNumber(day) === dayNumber(now) && completed.includes(id);
+  const today = appointments(programme, now, started, done).filter(a => !done(a.session.id, now));
   const due = today.find(a => appointmentEnd(a) >= now);
   if (due) return due;
   const last = today.at(-1);
   if (last?.session.role === 'before' || last?.session.role === 'break') {
     const after = programme.sessions.find(s => s.role === (last.session.role === 'before' ? 'after' : 'evening'));
-    if (after && !done.includes(after.id)) return { session: after, start: null };
+    if (after && !done(after.id, now)) return { session: after, start: null };
   }
   if (last) return last;
-  const flexible = programme.sessions.find(s => s.at == null && s.role !== 'strength' && !done.includes(s.id)
+  const flexible = programme.sessions.find(s => s.at == null && s.role !== 'strength' && !done(s.id, now)
     && (s.days == null || s.days.includes(new Date(now).getDay() as Weekday)) && !['after', 'evening', 'relief'].includes(s.role));
   if (flexible) return { session: flexible, start: null };
   for (let i = 1; i <= 14; i++) {
-    const next = appointments(programme, atDay(now, i), started)[0];
+    const next = appointments(programme, atDay(now, i), started, done)[0];
     if (next) return next;
   }
-  const first = programme.sessions.find(s => s.role !== 'strength' && !done.includes(s.id));
+  const first = programme.sessions.find(s => s.role !== 'strength' && !done(s.id, now));
   return first ? { session: first, start: null } : null;
 }

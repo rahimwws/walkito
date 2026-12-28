@@ -8,6 +8,6 @@ export { momentLabel } from './model/resolve';
 export { noteRoutineFinished, scheduledSession, sessionTarget, sessionWindow, stopped } from './model/sessions';
 export { nextAsk, saveTimetable, useTimetable } from './model/store';
 export { NextQuestion, weekday, ProgrammeQuestion, fieldLabel, programmeFields } from './ui/question';
-export { programmeSession, currentSession, programmeOutlook } from './model/programme-session';
+export { programmeSession, currentSession, programmeOutlook, completedRoutines } from './model/programme-session';
 export { askMorningAgain, currentProgramme, useCurrentProgramme } from './model/programme-recovery';
 export { programmeReminders, trialSession } from './model/programme-reminders';

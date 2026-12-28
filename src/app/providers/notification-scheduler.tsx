@@ -14,14 +14,14 @@ import {
   trialWeekWhen,
 } from '@/entities/notifications';
 import { useIntake } from '@/entities/profile';
-import { sessions, todayKey, useLogsVersion, usePlanVersion } from '@/entities/program';
+import { todayKey, useLogsVersion, usePlanVersion } from '@/entities/program';
 import { programmeStart, stopHeld, usePerson } from '@/entities/programme';
 import { useStrengthVersion } from '@/shared/lib/strength';
 import { accessAt, freeFinishedAt, freeSession, purchases, useFreeSession } from '@/entities/purchase';
 import { useOnboarded } from '@/entities/session';
 import { useCareStreakVisible } from '@/features/care-week';
 import { useGentleDay } from '@/features/gentle-day';
-import { currentProgramme, programmeReminders, programmeSession, sessionWindow, trialSession } from '@/features/next-session';
+import { completedRoutines, currentProgramme, programmeReminders, programmeSession, sessionWindow, trialSession } from '@/features/next-session';
 import { useZones } from '@/features/next-session/zones';
 import { getLanguage, subscribeToLanguage } from '@/shared/lib/i18n';
 
@@ -30,12 +30,10 @@ trialWeekWhen(() => purchases.entitled());
 setSessionWindow((now, days) => {
   const programme = currentProgramme();
   if (!programme) return sessionWindow(now, days);
-  const records = sessions();
   const items = programmeReminders(programme, {
     now, days, language: getLanguage(), started: programmeStart(), free: freeSession(), finishedAt: freeFinishedAt(),
     entitled: at => purchases.entitled() && (at === now || accessAt(at)),
-    done: (id, at) => records.some(r => r.routineId === id && r.date === todayKey(at)
-      && r.exercises.length > 0 && r.exercises.every(e => e.status !== 'skipped')),
+    done: completedRoutines(),
     minutes: (s, at) => Math.max(1, Math.round(programmeSession(programme, s.id, at).seconds / 60)),
   });
   return { items, quietToday: false, programme: true };
@@ -45,7 +43,7 @@ setTrialContext((at, language) => {
   const programme = currentProgramme();
   return programme && {
     enabled: programme.person.reminders && !stopHeld(programme.person),
-    session: trialSession(programme, at, programmeStart(), language),
+    session: trialSession(programme, at, programmeStart(), language, completedRoutines()),
   };
 });
 

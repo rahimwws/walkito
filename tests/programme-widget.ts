@@ -29,7 +29,7 @@ setSystemTime(now);
 const { setLanguagePreference } = await import('@/shared/lib/i18n');
 const { recordSession, todayKey } = await import('@/entities/program');
 const { savePerson, atDay, programmeCopy, programmeFor } = await import('@/entities/programme');
-const { programmeOutlook } = await import('@/features/next-session/model/programme-session');
+const { currentSession, programmeOutlook, programmeSession } = await import('@/features/next-session/model/programme-session');
 const { syncWidget, resetWidget } = await import('@/features/home-widget/model/sync');
 const { saveWidgetProps, savedWidgetProps } = await import('@/features/home-widget/android/render');
 const { programmeTimeline } = await import('@/features/home-widget/model/programme');
@@ -94,5 +94,32 @@ await sync();
 assert.equal(at().week[2].state, 'done');
 assert.equal(at().session.when, 'Завтра, 19:00 · 10 мин');
 assert.equal(at(atDay(now, 1)).week[2].state, 'done');
+const monday = atDay(now, 5, 16 * 60);
+setSystemTime(monday);
+const runner: Person = { ...profiles[0].person, sportAt: { days: [1, 4, 6], minutes: 480 } };
+savePerson(runner);
+const plan = programmeFor(runner);
+const log = (routineId: string, skipped = false) => recordSession({
+  date: todayKey(monday), completedAt: monday, source: 'library', routineId,
+  minutes: 15, exercises: [{ id: 'heel_raise_double', status: 'done' }, { id: 'tibialis_raise', status: skipped ? 'skipped' : 'done' }],
+  feedback: null, inSessionPain: null,
+});
+log('pre_run');
+log('strength', true);
+assert.equal(currentSession(plan, monday), 'strength');
+await sync();
+assert.equal(at(monday).week[1].state, 'future');
+assert.equal(programmeOutlook()!.hero(monday).start, atDay(monday, 1, 480));
+log('strength');
+await sync();
+for (const time of [monday, atDay(monday, 1)]) {
+  assert.equal(currentSession(plan, time), 'pre_run');
+  assert.equal(programmeOutlook()!.hero(time).start, atDay(monday, 3, 465));
+  assert.equal(at(time).session.name, 'Перед пробежкой');
+  assert.match(at(time).session.when, /07:45/);
+  assert.equal(at(time).week[1].state, 'off');
+  assert.equal(at(time).week[4].state, 'future');
+  assert.deepEqual(programmeSession(plan, 'strength', time).pick, { kind: 'protocol', id: 'strength' });
+}
 await resetWidget();
 assert.deepEqual(timeline.map(e => e.props), [{ url }]);

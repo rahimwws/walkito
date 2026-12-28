@@ -2,7 +2,7 @@ import type { PlannedItem } from '@/entities/notifications';
 import { todayKey } from '@/entities/program';
 import {
   appointments, atDay, dayNumber, reminderCategory, seated, sessionName, sessionReminder, stopHeld,
-  type Programme, type ProgrammeSession,
+  type Programme, type ProgrammeSession, type RoutineDone,
 } from '@/entities/programme';
 import type { FreeSession } from '@/entities/purchase';
 import { translatorFor, type Language } from '@/shared/lib/i18n';
@@ -13,7 +13,7 @@ type Options = {
   days: number;
   language: Language;
   entitled: (at: number) => boolean;
-  done: (id: string, day: number) => boolean;
+  done: RoutineDone;
   free: FreeSession;
   finishedAt: number | null;
   minutes: (session: ProgrammeSession, day: number) => number;
@@ -36,7 +36,7 @@ export function programmeReminders(programme: Programme, options: Options): Plan
     for (let offset = 0; offset <= days; offset++) {
       const day = atDay(now, offset);
       const used = new Set<boolean>();
-      const list = appointments(programme, day, started);
+      const list = appointments(programme, day, started, done);
       for (const { session, start } of list) {
         const morning = session.role === 'morning';
         if (!morning && list.some(a => a.start === start && a.session.role === 'morning')) continue;
@@ -57,7 +57,7 @@ export function programmeReminders(programme: Programme, options: Options): Plan
     let count = 0;
     for (let offset = 0; offset <= 14 && count < 2; offset++) {
       const day = atDay(origin, offset);
-      const at = appointments(programme, day, started).find(a => a.start > origin &&
+      const at = appointments(programme, day, started, done).find(a => a.start > origin &&
         (fallback ? a.session.role !== 'strength' : a.session.id === primary.id))?.start;
       if (at == null) continue;
       count++;
@@ -84,8 +84,8 @@ export function programmeReminders(programme: Programme, options: Options): Plan
   return items;
 }
 
-export function trialSession(programme: Programme, at: number, started: number, language: Language) {
-  const appointmentsToday = appointments(programme, at, started);
+export function trialSession(programme: Programme, at: number, started: number, language: Language, done?: RoutineDone) {
+  const appointmentsToday = appointments(programme, at, started, done);
   const selected = appointmentsToday.find(a => a.session.role === 'before') ?? appointmentsToday[0];
   return selected ? sessionName(programme, selected.session.id, language) : null;
 }
