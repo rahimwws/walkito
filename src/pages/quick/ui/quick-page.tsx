@@ -1,3 +1,4 @@
+import { interceptProgramme } from '@/features/first-session';
 import ArrowLeft01Icon from '@hugeicons/core-free-icons/ArrowLeft01Icon';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
@@ -37,6 +38,7 @@ export function QuickPage() {
   const [part, setPart] = useState<LibraryPart | null>(null);
 
   const openProtocol = (protocol: Protocol) => {
+    if (interceptProgramme('routine', { routine: protocol.id, title: t(protocol.titleKey) })) return;
     if (routineLocked(protocol, { entitled, looking })) {
       if (browsingLapsed()) clearBrowsingLapsed();
       else if (looking) askForPlans('routine', { routine: protocol.id, title: t(protocol.titleKey) });

@@ -1,3 +1,4 @@
+import { getPerson, usePerson } from '@/entities/programme';
 import Calendar03Icon from '@hugeicons/core-free-icons/Calendar03Icon';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -62,7 +63,7 @@ import { GOAL_LABEL, goalsInOrder, leadGoal, useStory } from '@/entities/profile
 import { formatProtocolDuration, protocolById, protocolSeconds, recommendProtocol } from '@/entities/protocols';
 import { askForPlans, lookingAround, useEntitled, useLookingAround } from '@/entities/purchase';
 import { requestDayOneStart } from '@/entities/session';
-import { DAY_ONE_MINUTES, answerLockedPlanTap, dayOneDone, dayOneRun, usePlanSessionsLocked } from '@/features/first-session';
+import { DAY_ONE_MINUTES, answerLockedPlanTap, dayOneDone, dayOneRun, interceptProgramme, usePlanSessionsLocked } from '@/features/first-session';
 import { noteRoutineFinished } from '@/features/next-session';
 import { GentleDay, gentleDayToday, useGentleDay } from '@/features/gentle-day';
 import { track } from '@/shared/lib/analytics';
@@ -192,7 +193,7 @@ export function ProgramPage() {
   const looking = useLookingAround();
   const entitled = useEntitled();
   const sessionLocked = usePlanSessionsLocked();
-  const hasStarted = dayOneDone();
+  const hasStarted = !!usePerson() || dayOneDone();
   const locked = variant === 'test' ? looking && hasStarted : sessionLocked;
   /**
    * When the next session opens — the one answer the dock and Home read too.
@@ -244,6 +245,7 @@ export function ProgramPage() {
 
   const start = useCallback(
     (running: Running) => {
+      if (!(running.kind === 'test' && running.review) && interceptProgramme(running.kind === 'test' ? 'test' : 'session')) return;
       if (gentleDayToday() && !(running.kind === 'test' && running.review)) return;
       // Looking around without buying, a session is locked. Day 1 is free
       // while it is ahead: today's Start runs it, any other session raises
@@ -254,7 +256,7 @@ export function ProgramPage() {
           askForPlans('test');
           return;
         }
-        if (!dayOneDone()) {
+        if (!getPerson() && !dayOneDone()) {
           program?.close();
           // Today's Start is Day 1 itself, played now; the card is only for
           // a session that is not today's.
@@ -281,7 +283,7 @@ export function ProgramPage() {
       if (adjusted.type === 'test') {
         // Nobody with no session on record meets the Foot Check as what "today"
         // starts: the two easy minutes come first, from Home.
-        if (!dayOneDone()) {
+        if (!getPerson() && !dayOneDone()) {
           program?.close();
           requestDayOneStart();
           return;

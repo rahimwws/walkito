@@ -1,3 +1,4 @@
+import { interceptProgramme } from '@/features/first-session';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { Linking } from 'react-native';
@@ -103,6 +104,10 @@ export function OpenLinkPage() {
         router.replace({ pathname: '/routine/[id]', params: { id: target.id, from: 'link' } });
         return;
       case 'offer':
+        if (interceptProgramme('settings')) {
+          router.replace('/');
+          return;
+        }
         // The email's discount is the win-back price, unlocked the same way the
         // win-back notification unlocks it. Someone who has paid since gets Home.
         if (entitled) {

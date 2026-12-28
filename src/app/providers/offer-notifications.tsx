@@ -3,6 +3,8 @@ import { useEffect, useRef } from 'react';
 
 import { Notifications, WINBACK_KIND, cancelComebackPushes, cancelNextDayPush } from '@/entities/notifications';
 import { unlockBoost } from '@/entities/offer';
+import { hasProgramme } from '@/entities/purchase';
+import { useProgrammeNotifications } from '@/features/first-session';
 
 /**
  * Whether the launch-time response has already been dealt with.
@@ -46,6 +48,7 @@ function isWinback(response: Notifications.NotificationResponse): boolean {
  * through a ref instead: always current, never a reason to re-subscribe.
  */
 export function useOfferNotifications(): void {
+  useProgrammeNotifications();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -66,7 +69,7 @@ export function useOfferNotifications(): void {
     };
 
     const respond = (response: Notifications.NotificationResponse) => {
-      if (isWinback(response)) open();
+      if (!hasProgramme() && isWinback(response)) open();
     };
 
     // A tap that launched the app from cold. Consulted once per run.
