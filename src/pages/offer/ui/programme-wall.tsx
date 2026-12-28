@@ -14,7 +14,7 @@ import {
 } from '@/entities/programme';
 import { PROTOCOLS_BY_ID } from '@/entities/protocols/routines';
 import {
-  OFFERINGS, closePlans, freeAvailable, freeSession, offerSeated, plansRequest, purchases, requestProgrammeScreen,
+  OFFERINGS, closePlans, freeAvailable, freeSession, offerSeated, plansRequest, plansRoutine, purchases, requestProgrammeScreen,
   spendSample, useEntitled, usePlansAsked, useProgrammeRequest, type PaywallPeriod, type Plan,
 } from '@/entities/purchase';
 import { deadlineText, useOfferClock } from '@/features/first-session';
@@ -298,7 +298,7 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
         secondary={trial && annual ? action(trial.action, () => buy(annual)) : undefined} />;
     }
     const again = step === 'again';
-    const key = origin?.routine;
+    const key = plansRoutine();
     const routine = key && (key === 'aching' || Object.hasOwn(PROTOCOLS_BY_ID, key)) ? key as SessionId : null;
     const title = step === 'done' ? t('sell.done') : step === 'next' ? t('sell.next') : step === 'dates' ? t('sell.dates')
       : again && origin?.title ? t('sell.again', { session: origin.title }) : copy.title;

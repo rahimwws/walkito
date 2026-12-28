@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { kv } from '@/shared/lib/storage';
 
 import { purchases } from './store';
+import { hasProgramme } from './free-session';
 
 /**
  * The state between "paid" and "never paid": access held once, and ended.
@@ -32,7 +33,7 @@ import { purchases } from './store';
  * anywhere else — clears this without any flag needing to be reset.
  */
 export function accessLapsed(): boolean {
-  if (purchases.entitled()) return false;
+  if (purchases.entitled() || hasProgramme()) return false;
   return purchases.hadAccess();
 }
 

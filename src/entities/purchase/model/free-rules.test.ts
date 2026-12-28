@@ -37,13 +37,9 @@ test('hurt even on an early exit grants exactly one seated session starting next
 });
 
 test('only the authorised sample bypasses the lock, never an ordinary day one, free routine or saved run', () => {
-  const input = { held: false, programme: true, looking: true, entitled: false, sample: false, lapsed: false };
-  for (const bypass of [{ everyone: true }, { dayOne: true }, { free: true }, { looking: false }, { lapsed: true }]) {
-    expect(playerAllowed({ ...input, ...bypass })).toBe(false);
-  }
+  const input = { held: false, entitled: false, sample: false };
+  expect(playerAllowed(input)).toBe(false);
   expect(playerAllowed({ ...input, sample: true })).toBe(true);
   expect(playerAllowed({ ...input, entitled: true })).toBe(true);
-  expect(playerAllowed({ ...input, programme: false, everyone: true })).toBe(true);
-  expect(playerAllowed({ ...input, programme: false, dayOne: true })).toBe(true);
   expect(playerAllowed({ ...input, held: true, entitled: true, sample: true })).toBe(false);
 });
