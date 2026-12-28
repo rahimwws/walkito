@@ -1,8 +1,8 @@
 import { reliefIdsFor } from '@/entities/leg-zone/relief';
 import { counted, PROTOCOLS_BY_ID, timedStep, type ProtocolStep } from '@/entities/protocols/routines';
-import { IMPACT_MOVES } from '@/shared/lib/exercise-dose';
+import { HEEL_RAISE_TEMPO, IMPACT_MOVES } from '@/shared/lib/exercise-dose';
 
-import { raceDays, slotOf, spread, week } from './calendar';
+import { raceDays, slotOf, spread, startingStrength, week } from './calendar';
 import type { Person, Programme, ProgrammeSession, SessionId, Weekday } from './types';
 
 export const heelPain = (p: Person) => p.where.includes('heel') || p.where.includes('arch');
@@ -31,7 +31,7 @@ export function programmeSteps(p: Person, id: SessionId, now: number, level = 0)
   }
   if (id === 'post_run' && achilles) steps = reliefIdsFor(['achilles']).map(key => timedStep(key, 60));
   if (id === 'strength') {
-    const raise = p.raises != null && p.raises < 10 ? 'heel_raise_double'
+    const raise = p.raises != null && p.raises < 10 && level === 0 ? 'heel_raise_double'
       : achilles || (!gym && !p.kit?.includes('step')) ? 'heel_raise_plain' : 'heel_raise_step';
     const sets = (raceDays(p, now) ?? Infinity) < 28 ? 2 : 3;
     steps = [counted(raise, { sets, reps: 8, addWeight: (p.raises ?? 0) >= 21 }), ...steps.slice(1).map(step =>
@@ -42,7 +42,7 @@ export function programmeSteps(p: Person, id: SessionId, now: number, level = 0)
   }
   if (id === 'strength_start') {
     const raise = level >= 2 && !achilles ? counted('heel_raise_towel') : level >= 1
-      ? counted('heel_raise_plain', { sets: 2 }) : counted('heel_raise_double', { sets: 2 });
+      ? counted('heel_raise_plain', { sets: 2 }) : counted('heel_raise_double', { sets: 2, tempo: HEEL_RAISE_TEMPO });
     steps = [raise, counted('short_foot_seated')];
   }
   if (id === 'foot_balance') {
@@ -50,7 +50,10 @@ export function programmeSteps(p: Person, id: SessionId, now: number, level = 0)
     steps = [counted('big_toe_lift'), counted(stage >= 2 ? 'short_foot_single' : stage === 1 ? 'short_foot_double' : 'short_foot_seated')];
     if (stage >= 2) steps = [...steps, counted('single_leg_hold')];
   }
-  if (id === 'balance' && level >= 1) steps = [counted('balance_pillow'), ...steps.slice(1)];
+  if (id === 'balance') {
+    const hold = level >= 1 ? counted('balance_pillow') : counted('single_leg_hold');
+    steps = [{ ...hold, restAfter: 20, seconds: hold.seconds + 20 }, ...steps.slice(1)];
+  }
   if (band && (id === 'foot_balance' || id === 'strength_start')) steps = [...steps, counted('band_inversion')];
   const seen = new Set<string>();
   return steps.flatMap(step => {
@@ -84,8 +87,10 @@ function freeFor(p: Person, first: SessionId): Programme['free'] {
   if (first === 'pre_football' || first === 'pre_basketball' || first === 'pre_tennis') {
     return free([steps[0], first === 'pre_tennis' ? steps[2] : steps[1], steps.find(s => s.exerciseId === 'star_reach')!]);
   }
-  if (first === 'foot_balance') return free([timedStep('big_toe_lift', 40), timedStep(steps[1].exerciseId, 80)]);
-  if (first === 'first_steps') return free([timedStep('fascia_stretch', 60), timedStep('sole_massage', 60)]);
+  if (first === 'foot_balance') return free(p.toe === 'little'
+    ? ['big_toe_lift', 'short_foot_seated', 'short_foot_double'].map(id => timedStep(id, 40))
+    : [timedStep('big_toe_lift', 40), timedStep(steps[1].exerciseId, 80)]);
+  if (first === 'first_steps') return free([{ ...steps[0], seconds: 60 }, timedStep('sole_massage', 60)]);
   return free(steps.slice(0, 2).map(s => timedStep(s.exerciseId, steps.length === 1 ? 120 : 60)));
 }
 
@@ -99,14 +104,15 @@ export function programmeFor(person: Person): Programme {
   const sessions: ProgrammeSession[] = [];
   const add = (id: SessionId, role: ProgrammeSession['role'], days: readonly Weekday[] | null = null,
     at: number | null = null, lead = 0, fromWeek: 1 | 2 = 1) => {
-    if (p.minutes === 2 && sessions.length || sessions.some(s => s.id === id)) return;
+    if ((p.minutes === 2 && sessions.length > 0) || sessions.some(s => s.id === id)) return;
     sessions.push({ id, role, days, at, lead, fromWeek });
   };
   const wake = typeof p.wakeAt === 'number' ? p.wakeAt : null;
   const any = slotOf(p.anyAt);
   const shift = slotOf(p.shiftAt);
   const game = slotOf(p.sportAt);
-  const care = () => add(morning, 'morning', wake != null ? week : any?.days, wake ?? any?.minutes);
+  const care = () => add(morning, 'morning', wake != null ? week : p.wakeAt === 'varies' ? null : any?.days,
+    p.wakeAt === 'varies' ? null : wake ?? any?.minutes);
   let tiles: SessionId[];
   let scene: string;
   if (sport) {
@@ -116,7 +122,8 @@ export function programmeFor(person: Person): Programme {
     add(before, 'before', game?.days, game?.minutes, gym ? 20 : sport === 'run' ? 15 : 30);
     const free = week.filter(d => !game?.days.includes(d));
     const pool = gym || !free.length ? game?.days ?? [] : free;
-    const strength = game ? spread(pool, allSport(p) ? 2 : p.strengthDays ?? 2, sport === 'run') : null;
+    const strength = !game ? null : pain ? startingStrength(pool, allSport(p) ? 2 : p.strengthDays ?? 3)
+      : spread(pool, allSport(p) ? 2 : p.strengthDays ?? 2, sport === 'run');
     const balance = p.sprain === 'once' || p.sprain === 'often';
     if (pain && !balance) add('post_run', 'after', game?.days);
     add(pain ? 'strength_start' : 'strength', 'strength', strength, game?.minutes == null ? null :
@@ -139,8 +146,10 @@ export function programmeFor(person: Person): Programme {
     if (pain) care();
     if (flat || (!pain && !job)) add('foot_balance', 'foot', any ? spread(any.days, 3) : null, any?.minutes);
     if (pain && !job && !flat) add('flare', 'relief');
-    if (pain) add('strength_start', 'strength', any?.days ?? (wake == null ? null : week), any?.minutes ?? wake, 0, fresh(p) ? 2 : 1);
-    else if (!job || p.minutes === 10) {
+    if (pain) {
+      const at = any?.minutes ?? wake;
+      add('strength_start', 'strength', at == null ? null : startingStrength(any?.days ?? week), at, 0, fresh(p) ? 2 : 1);
+    } else if (p.minutes === 10) {
       const free = week.filter(day => !sessions[0].days?.includes(day));
       add('strength', 'strength', any ? spread(free, 2) : null, any?.minutes);
     }

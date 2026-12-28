@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 import { PAIN_ZONES, type LegZone } from '@/entities/leg-zone/relief';
 import { getIntake, useIntake } from '@/entities/profile';
+import { getPerson, savePerson } from '@/entities/programme';
 import { kv } from '@/shared/lib/storage';
 
 const KEY = 'relief/last-zones';
@@ -30,6 +31,8 @@ function lastZones(raw: string | undefined): LegZone[] | null {
 
 export function saveZones(zones: readonly LegZone[]): void {
   const value = JSON.stringify(zones);
+  const person = getPerson();
+  if (person && JSON.stringify(person.where) !== value) savePerson({ ...person, where: zones });
   if (value === snapshot()) return;
   kv.remove(HOW_KEY);
   kv.set(KEY, value);

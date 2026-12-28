@@ -26,14 +26,15 @@ export function programmeSession(programme: Programme, requested: SessionId, now
   const age = dayNumber(now) - dayNumber(programmeStart());
   const strength = requested === 'strength' || requested === 'strength_start';
   const delayed = strength && (age < 7 && programme.sessions.some(s => s.role === 'strength' && s.fromWeek === 2)
-    || (raceDays(person, now) ?? Infinity) < 7);
+    || (raceDays(person, now) ?? Infinity) <= 7);
   const id = delayed || gentleDayToday(now, intake) || limits.avoidLoad ? 'flare' : requested;
   const history = sessions().filter(s => s.routineId === id && finished(s));
-  const level = trainingStage(history, latest);
-  const seated = limits.seatedOnly && !person.doctorChecked || (latest ?? 0) >= 6 || person.safety.includes('numb');
+  const level = limits.protectedFeet ? 0 : trainingStage(history, latest);
+  const initialRest = limits.seatedOnly && !person.doctorChecked && !(person.felt === 'worse' && age >= 2);
+  const seated = initialRest || (latest ?? 0) >= 6 || person.safety.includes('numb');
   const adapted = {
     ...person, firstPain: seated ? 6 : latest,
-    felt: person.felt === 'worse' && history.some(s => s.feedback === 'ok' || s.feedback === 'easy') ? null : person.felt,
+    felt: person.felt === 'worse' && age >= 2 ? null : person.felt,
   };
   const steps = programmeSteps(adapted, id, now, level).flatMap(step => {
     if ((limits.avoidImpact || limits.protectedFeet) && IMPACT_MOVES.has(step.exerciseId)) return [];
