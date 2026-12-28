@@ -61,7 +61,8 @@ import { useColorScheme } from '@/shared/lib/theme';
 import { IntroRevealProvider, SplashReveal } from '@/shared/ui/splash';
 
 import { FORM_SHEET, sheetRouteOptions } from './form-sheet';
-import { OfferWall } from './offer-wall';
+import { usePerson } from '@/entities/programme';
+import { OfferWall, ProgrammeOverlay } from './offer-wall';
 import { runStoreShots } from '../providers/store-shots';
 
 /**
@@ -145,7 +146,8 @@ function RootLayoutInner() {
    * is the one hole in an otherwise fully paid app, and it is deliberate —
    * withholding data the user generated is not a pricing mechanism.
    */
-  const lapsed = useAccessLapsed();
+  const person = usePerson();
+  const lapsed = useAccessLapsed() && !person;
   const browsing = useBrowsingLapsed();
   /**
    * The screens owed after the first purchase and Day 1: saving the plan, email,
@@ -208,7 +210,7 @@ function RootLayoutInner() {
   // app to look around, with every session but Day 1 locked
   // (`lookingAround`). A locked tap raises the plans over Home (`OfferWall`),
   // and closing them leaves them where they were.
-  const skipped = usePaywallSkipped();
+  const skipped = usePaywallSkipped() || !!person;
   const tryingOut = onboarded && !entitled && !lapsed && skipped;
   const devWall = useDevOfferWall();
   const plansUp = usePlansAsked();
@@ -290,7 +292,7 @@ function RootLayoutInner() {
               <Stack screenLayout={({ children }) => (
                 <>
                   {children}
-                  {offerWall && <OfferWall onClose={closeWall} />}
+                  {person && onboarded ? <ProgrammeOverlay /> : offerWall && <OfferWall onClose={closeWall} />}
                 </>
               )}>
                 {/* The two halves of the app are mutually exclusive stacks,
