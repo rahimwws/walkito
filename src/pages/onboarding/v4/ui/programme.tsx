@@ -3,7 +3,7 @@ import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Image, Linking, Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
-import { loadInFourWeeks, programmeCopy, programmeFor, weekdays, type When } from '@/entities/programme';
+import { loadInFourWeeks, programmeCopy, programmeFor, protectedFeet, weekdays, type When } from '@/entities/programme';
 import { fonts, v3Palette } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
 import { Action, AnswerRow, Link, aqua, sheet } from '../../v3/ui/question';
@@ -29,7 +29,9 @@ const scenes: Partial<Record<Step, string>> = {
 export function Value({ place, frame, copy, go }: Page) {
   const t = useT();
   const person = personOf(place);
-  const scene = scenes[frame.id] ?? programmeFor(person).scene;
+  const scene = frame.id === 'v_softer' && protectedFeet(person)
+    ? 'sole_massage'
+    : scenes[frame.id] ?? programmeFor(person).scene;
   const number = person.raises ?? 0;
   const art =
     frame.id === 'v_start' ? (
