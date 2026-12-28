@@ -31,7 +31,7 @@ export function useRootPresentation(stack: Stack, navigating: boolean, dismiss: 
     if (depth != null) return dismiss(depth);
     const retry = setTimeout(() => {
       set(current => current.shown ? current : { attempt: current.attempt + 1, shown: false });
-    }, 650);
+    }, 650 * 2 ** Math.min(attempt, 4));
     return () => clearTimeout(retry);
   }, [attempt, shown, depth, navigating, dismiss]);
   if (!shown && (navigating || depth != null)) return null;
