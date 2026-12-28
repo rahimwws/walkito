@@ -7,7 +7,6 @@ import {
   afterFeedback, afterSheet, canOfferDiscount, closesAt, discount, openDiscount, oweCompletion, permissionResult, seen, take, updateDiscount,
   useDiscount, valid, type Reason, type SellingStep,
 } from '@/entities/offer';
-import { exerciseById } from '@/entities/program';
 import {
   getPerson, nextOf, programmeCopy, programmeStart, requestDoctorWarning, savePerson, sessionName,
   stopHeld, type Programme, type SessionId,
@@ -29,6 +28,7 @@ import { RootModal } from '@/shared/ui/root-modal';
 
 import { logPlan, logView, periods, useProgrammeStore } from '../model/programme-store';
 import { receiptFor } from '../model/receipt';
+import { routineLines } from '../model/routine-lines';
 import { canOpenFree, pendingPrice, useWallStep } from '../model/wall-step';
 import { ProgrammeFollowup } from './first-light/programme-followup';
 import { ProgrammeSheet, type Action } from './first-light/programme-sheet';
@@ -347,7 +347,7 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
       : again && origin?.title ? t(origin.included ? 'sell.again' : 'sell.extra', { session: origin.title }) : copy.title;
     const sub = step === 'done' ? undefined : step === 'next' ? t('sell.next.body', { main: session })
       : step === 'dates' ? undefined : again && origin?.title ? t(origin.included ? 'sell.again.body' : 'sell.extra.body') : copy.sub;
-    const lines = again && routine ? programmeSession(programme, routine, now, []).steps.map(move => exerciseById(move.exerciseId).title) : copy.lines;
+    const lines = again && routine ? routineLines(programme, routine, now) : copy.lines;
     const receipt = plan && bill(focusedPlan, plan);
     const checkout = step === 'pay' || again;
     const picture = again && routine && ROUTINE_STILLS[routine] ? routine : step === 'done' ? nextScene : scene;

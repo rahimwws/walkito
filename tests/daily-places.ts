@@ -192,3 +192,18 @@ for (const [person, marks, softer] of [
   }
   assert.deepEqual(programmeSession(p, id, atDay(check, 2)), normal);
 }
+
+mock.module('@/features/next-session', () => ({ programmeSession }));
+const { routineLines } = await import('@/pages/offer/model/routine-lines');
+const { exerciseById } = await import('@/entities/program');
+const titles = (moves: readonly string[]) => moves.map(move => exerciseById(move).title);
+const game = programmeFor(football);
+const care = programmeFor(heel);
+saveZones(['calf'], check);
+const calf = titles(['calf_stretch_straight', 'calf_stretch_bent', 'sole_massage']);
+assert.deepEqual(titles(ids(game, 'aching', check)), calf);
+assert.deepEqual(routineLines(game, 'aching', check), calf);
+assert.deepEqual(routineLines(care, 'aching', check), titles(['calf_stretch_straight', 'calf_stretch_bent', 'foot_roll']));
+assert.deepEqual(routineLines(game, 'aching', atDay(check, 1)), calf);
+assert.deepEqual(routineLines(game, 'pre_football', check), titles(ids(game, 'pre_football', atDay(check, 2))));
+assert.deepEqual(routineLines(care, 'aching', atDay(check, 2)), titles(ids(care, 'aching', atDay(check, 2))));
