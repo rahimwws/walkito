@@ -119,8 +119,8 @@ export function ProgrammeHome({ programme }: { programme: Programme }) {
           </View>}
           <View style={[s.caption, fontScale > 1.3 && s.large]}>
             <View style={s.copy}>
-              {!seated && <Text style={s.move}>{title(hero)}</Text>}
-              <Text style={s.meta}>{seated ? t(free ? 'sell.seated' : 'sell.tomorrowSeated')
+              <Text style={s.move}>{seated ? t('sell.seated') : title(hero)}</Text>
+              <Text style={s.meta}>{seated && !free ? t('sell.tomorrowSeated')
                 : free ? t('sell.first') : t('quick.minutes', { count: minutes })}</Text>
               {!!person.side && <Text style={s.meta}>{t(`programme.side.${person.side}`)}</Text>}
             </View>
