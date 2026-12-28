@@ -4,7 +4,7 @@ import { PAIN_ZONES, type LegZone } from '@/entities/leg-zone/relief';
 import { kv } from '@/shared/lib/storage';
 
 import { atDay, dayNumber } from './calendar';
-import type { Programme, SessionId } from './types';
+import type { Person, Programme, SessionId } from './types';
 
 const key = 'programme/daily-zones';
 const snapshot = () => kv.getString(key);
@@ -45,6 +45,10 @@ export function useDailyZones(todayOnly = false) {
     return () => clearTimeout(timer);
   }, [midnight]);
   return marks;
+}
+
+export function hasNewPlaces(person: Person, marks: readonly LegZone[]) {
+  return marks.some(zone => !person.where.includes(zone));
 }
 
 export function sessionTiles({ tiles }: Programme, marks: readonly LegZone[]): readonly SessionId[] {

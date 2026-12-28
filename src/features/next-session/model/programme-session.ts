@@ -2,7 +2,7 @@ import type { LegZone } from '@/entities/leg-zone/relief';
 import { getIntake } from '@/entities/profile';
 import { sessions, todayKey } from '@/entities/program';
 import {
-  dailyZones, dayNumber, nextOf, programmeStart, programmeSteps, raceDays, soreAfterRecount,
+  dailyZones, dayNumber, hasNewPlaces, nextOf, programmeStart, programmeSteps, raceDays, soreAfterRecount,
   type Programme, type RoutineDone, type SessionId,
 } from '@/entities/programme';
 import { PROTOCOLS_BY_ID } from '@/entities/protocols/routines';
@@ -66,7 +66,7 @@ export function programmeSession(programme: Programme, requested: SessionId, now
     || (raceDays(person, now) ?? Infinity) <= 7);
   const id = delayed || requested === 'balance' && seated ? 'flare' : requested;
   const history = records.filter(s => s.routineId === id);
-  const softened = marks.length > 0;
+  const softened = hasNewPlaces(person, marks);
   const level = limits.protectedFeet || softened ? 0 : trainingStage(history, latest);
   if (softened) adapted.where = [...new Set([...person.where, ...marks])];
   const moves = softened && id === 'strength' ? 'strength_start' : id;
