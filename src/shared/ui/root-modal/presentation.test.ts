@@ -54,6 +54,7 @@ test('wait for the sheet, retry a refused presentation until onShow, then allow 
     expect(ask('', true)).toBeNull();
     const refused = ask()!;
     expect(refused.attempt).toBe(0);
+    expect(refused.shown).toBe(false);
     const [retry, delay] = timers.mock.calls.at(-1)!;
     expect(delay).toBe(650);
     if (typeof retry !== 'function') throw new Error('Missing retry');
@@ -69,7 +70,9 @@ test('wait for the sheet, retry a refused presentation until onShow, then allow 
     expect(timers.mock.calls.at(-1)?.[1]).toBe(2600);
     act(() => refused.onShow());
     act(() => slow.onShow());
+    expect(ask()?.shown).toBe(false);
     act(() => accepted.onShow());
+    expect(ask()?.shown).toBe(true);
     act(() => { retry(); });
     expect(ask()?.attempt).toBe(2);
     notNow();
@@ -77,6 +80,7 @@ test('wait for the sheet, retry a refused presentation until onShow, then allow 
     expect(pops).toEqual([1, 1]);
     const second = ask()!;
     expect(second.attempt).toBe(0);
+    expect(second.shown).toBe(false);
     expect(timers.mock.calls.at(-1)?.[1]).toBe(650);
     act(() => second.onShow());
     notNow();
