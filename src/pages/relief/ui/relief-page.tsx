@@ -14,8 +14,9 @@ import { useIntake, useProfileName } from '@/entities/profile';
 import { exerciseById } from '@/entities/program';
 import { playerOpen, takeDayOneStart, useDayOneStartRequested } from '@/entities/session';
 import { DoctorCheckButton } from '@/features/safety-check';
-import { fonts, ROUTINE_STILLS } from '@/shared/config';
+import { fonts, ROUTINE_STILLS, v3MaxScale } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
+import { useSingleColumn } from '@/shared/lib/single-column';
 import { useColorScheme } from '@/shared/lib/theme';
 import { ReplayMask } from '@/shared/ui/replay-mask';
 import { Cover, MovementCover, sheet, tones, Wash } from '@/shared/ui/workout';
@@ -31,6 +32,7 @@ export function ReliefPage() {
 }
 
 function LegacyHome() {
+  const stacked = useSingleColumn();
   const t = useT();
   const router = useRouter();
   const focused = useIsFocused();
@@ -78,41 +80,41 @@ function LegacyHome() {
       <Wash />
       <ScrollView contentInsetAdjustmentBehavior="never" showsVerticalScrollIndicator={false}
         contentContainerStyle={[s.content, { paddingTop: insets.top + 4, paddingBottom: insets.bottom + 80 }]}>
-        <Text style={sheet.heading} accessibilityRole="header">{greeting}</Text>
-        <Text style={s.title}>{t('tabs.today')}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.display} style={sheet.heading} accessibilityRole="header">{greeting}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.title} style={s.title}>{t('tabs.today')}</Text>
         {urgent ? (
           <View style={s.safety}>
-            <Text style={sheet.section}>{t('restCare.stop')}</Text>
-            <Text style={sheet.body}>{t('safety.resultA')}</Text>
+            <Text maxFontSizeMultiplier={v3MaxScale.title} style={sheet.section}>{t('restCare.stop')}</Text>
+            <Text maxFontSizeMultiplier={v3MaxScale.body} style={sheet.body}>{t('safety.resultA')}</Text>
             <DoctorCheckButton />
           </View>
         ) : (
           <>
-            <View style={s.hero}>
+            <View style={[s.hero, stacked && s.tall]}>
               <Pressable accessibilityRole="button" onPress={() => open(hero, scheduled != null)}
-                style={({ pressed }) => [s.heroBody, pressed && sheet.press]}>
+                style={({ pressed }) => [s.heroBody, stacked && s.tallBody, pressed && sheet.press]}>
                 <MovementCover id={session.steps[0].exerciseId} />
-                <View style={s.copy}>
+                <View style={stacked ? s.fullCopy : s.copy}>
                   {scheduled && <HugeiconsIcon icon={situationIcon[scheduled]} size={23} color="#171719" />}
-                  <Text style={s.move}>{exercise}</Text>
-                  <Text style={s.meta}>{meta}</Text>
-                  {direction && <Text style={s.meta}>{direction}</Text>}
+                  <Text maxFontSizeMultiplier={v3MaxScale.title} style={s.move}>{exercise}</Text>
+                  <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={s.meta}>{meta}</Text>
+                  {direction && <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={s.meta}>{direction}</Text>}
                 </View>
               </Pressable>
               <Pressable accessibilityRole="button" onPress={locked ? () => open(homeTarget) : start}
-                style={({ pressed }) => [s.start, pressed && sheet.press]}>
+                style={({ pressed }) => [s.start, stacked && s.stackedStart, pressed && sheet.press]}>
                 {locked ? <HugeiconsIcon icon={LockKeyIcon} size={21} color="#FFF" /> :
-                  <Text style={s.startText} numberOfLines={1} adjustsFontSizeToFit>{t('quick.start')}</Text>}
+                  <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.startText} numberOfLines={1} adjustsFontSizeToFit>{t('quick.start')}</Text>}
               </Pressable>
               <Pressable accessibilityRole="button" accessibilityLabel={t('home.whereItHurts')} accessibilityValue={{ text: spot }}
                 onPress={edit} style={({ pressed }) => [s.location, pressed && sheet.press]}>
                 <View style={s.pin}><HugeiconsIcon icon={Location01Icon} size={19} color="#171719" strokeWidth={2} /></View>
-                <Text style={s.locationText} numberOfLines={1}>{spot}</Text>
+                <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={s.locationText} numberOfLines={stacked ? undefined : 1}>{spot}</Text>
               </Pressable>
             </View>
             <View style={[s.more, scheme === 'dark' && s.moreDark]}>
               <Pressable accessibilityRole="button" onPress={more} hitSlop={8} style={({ pressed }) => pressed && sheet.press}>
-                <Text style={s.moreTitle}>{t('relief.home.more')}</Text>
+                <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.moreTitle}>{t('relief.home.more')}</Text>
               </Pressable>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.icons}>
                 {RELIEF_HOWS.map((key) => (
@@ -125,18 +127,18 @@ function LegacyHome() {
             </View>
           </>
         )}
-        <Text style={s.title}>{t('relief.home.find')}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.title} style={s.title}>{t('relief.home.find')}</Text>
         <Pressable accessibilityRole="button" onPress={() => urgent ? edit() : router.push('/relief/where')}
           style={({ pressed }) => [s.secondary, pressed && sheet.press]}>
           <Cover source={ROUTINE_STILLS[how === 'post_run' ? 'pre_run_wide' : 'post_run_wide']} />
           <View style={s.pick}>
-            <Text style={s.move}>{t('relief.where.title')}</Text>
+            <Text maxFontSizeMultiplier={v3MaxScale.title} style={s.move}>{t('relief.where.title')}</Text>
             <View style={s.next}><HugeiconsIcon icon={ArrowRight01Icon} size={24} color="#171719" /></View>
           </View>
         </Pressable>
         {!urgent && (
           <Pressable onPress={more} accessibilityRole="button" style={({ pressed }) => [s.situation, pressed && sheet.press]}>
-            <Text style={sheet.body}>{t('relief.how.title')}</Text>
+            <Text maxFontSizeMultiplier={v3MaxScale.button} style={[sheet.body, { flexShrink: 1 }]}>{t('relief.how.title')}</Text>
             <HugeiconsIcon icon={ArrowRight01Icon} size={20} color={tones.ink} />
           </Pressable>
         )}
@@ -152,6 +154,10 @@ const s = StyleSheet.create({
   title: { ...sheet.section, marginTop: 32, marginBottom: 15 },
   safety: { gap: 14, backgroundColor: tones.glass, borderRadius: 22, padding: 20 },
   hero: { aspectRatio: 1, borderRadius: 24, borderCurve: 'continuous', overflow: 'hidden' },
+  tall: { aspectRatio: undefined, backgroundColor: '#EEECE9', paddingBottom: 14 },
+  tallBody: { flex: 0, paddingTop: 144 },
+  fullCopy: { gap: 4, backgroundColor: '#EEECE9EF', marginHorizontal: -16, paddingHorizontal: 16, paddingTop: 10 },
+  stackedStart: { position: 'relative', bottom: 0, right: 0, alignSelf: 'flex-start', marginLeft: 16, maxWidth: '90%' },
   heroBody: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: 16, paddingBottom: 13, gap: 5 },
   move: { ...fonts.display(22, -0.84), color: '#171719', flexShrink: 1 },
   copy: { gap: 4, width: '58%' },

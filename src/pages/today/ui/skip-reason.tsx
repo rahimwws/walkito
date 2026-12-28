@@ -5,7 +5,7 @@ import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-nati
 
 import { finishFreeStart, lookingAround } from '@/entities/purchase';
 import { gentleDayToday } from '@/features/gentle-day';
-import { colors, fonts, target } from '@/shared/config';
+import { colors, fonts, target, v3MaxScale } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 
 const reasons = ['try', 'price', 'unsure', 'other'] as const;
@@ -15,7 +15,7 @@ export function SkipReason() {
   return (
     <View style={styles.block}>
       <View style={styles.row}>
-        <Text style={styles.question} accessibilityRole="header">{t('freeStart.question')}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.title} style={styles.question} accessibilityRole="header">{t('freeStart.question')}</Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('freeStart.dismiss')}
@@ -35,7 +35,7 @@ export function SkipReason() {
               AccessibilityInfo.announceForAccessibility(t('freeStart.thanks'));
             }}
             style={({ pressed }) => [styles.choice, pressed && styles.pressed]}>
-            <Text style={styles.answer}>{t(`freeStart.${reason}`)}</Text>
+            <Text maxFontSizeMultiplier={v3MaxScale.button} style={styles.answer}>{t(`freeStart.${reason}`)}</Text>
           </Pressable>
         ))}
       </View>

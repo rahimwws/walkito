@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COVER_PAPER, exerciseCovers, fonts, ROUTINE_STILLS } from '@/shared/config';
+import { COVER_PAPER, exerciseCovers, fonts, ROUTINE_STILLS, v3MaxScale } from '@/shared/config';
 import { ReplayMask } from '@/shared/ui/replay-mask';
 import { useT } from '@/shared/lib/i18n';
 import type { Answers, Frame, Input, Place } from '../model/flow';
@@ -24,7 +24,7 @@ export function Entry({ onPress }: { onPress: () => void }) {
     <Pressable accessibilityRole="button" onPress={onPress} style={s.entry}>
       <Image source={ROUTINE_STILLS.pre_run} style={s.splash} accessible={false} />
       <View style={s.shade} />
-      <Text style={s.wordmark}>{t('splash.wordmark')}</Text>
+      <Text maxFontSizeMultiplier={v3MaxScale.display} style={s.wordmark}>{t('splash.wordmark')}</Text>
     </Pressable>
   );
 }
@@ -61,19 +61,19 @@ export function Screen({
       >
         {leading}
         {title && (
-          <Text accessibilityRole="header" style={large ? sheet.display : sheet.title}>
+          <Text maxFontSizeMultiplier={large ? v3MaxScale.display : v3MaxScale.title} accessibilityRole="header" style={large ? sheet.display : sheet.title}>
             {metric ? (
               <>
                 {metric[1]}
                 {'\n'}
-                <Text style={s.metric}>{metric[2]}</Text>
+                <Text maxFontSizeMultiplier={v3MaxScale.display} style={s.metric}>{metric[2]}</Text>
               </>
             ) : (
               title
             )}
           </Text>
         )}
-        {text && <Text style={large ? s.sub : sheet.hint}>{text}</Text>}
+        {text && <Text maxFontSizeMultiplier={v3MaxScale.body} style={large ? s.sub : sheet.hint}>{text}</Text>}
         {children}
       </ScrollView>
       {footer && (

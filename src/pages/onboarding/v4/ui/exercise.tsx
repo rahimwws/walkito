@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 
+import { v3MaxScale } from '@/shared/config';
 import { makeCue, playCue } from '@/shared/lib/cue-audio';
 import { useT } from '@/shared/lib/i18n';
 import { soundPrefs } from '@/shared/lib/sound';
@@ -92,12 +93,11 @@ function Count({ frame, change, go }: Page) {
         >
           <HugeiconsIcon icon={MinusSignIcon} size={26} color={aqua} />
         </Pressable>
-        <TextInput
+        <TextInput maxFontSizeMultiplier={v3MaxScale.display}
           style={[s.big, sheet.fill, { minWidth: 0 }]}
           accessibilityLabel={t('start.count')}
           keyboardType="number-pad"
           maxLength={3}
-          maxFontSizeMultiplier={1.25}
           value={digits}
           selectTextOnFocus
           onChangeText={(v) => save(v.replace(/\D/g, ''))}
@@ -259,18 +259,17 @@ export function Exercise(page: Page) {
         </>
       }
     >
-      {cue && <Text style={s.bold}>{cue}</Text>}
+      {cue && <Text maxFontSizeMultiplier={v3MaxScale.title} style={s.bold}>{cue}</Text>}
       <View style={[s.row, { justifyContent: 'space-between', flexWrap: 'wrap' }]}>
-        <Text
+        <Text maxFontSizeMultiplier={v3MaxScale.display}
           style={s.big}
-          maxFontSizeMultiplier={1.35}
         >{`${Math.floor(time / 60)}:${String(time % 60).padStart(2, '0')}`}</Text>
         <Action
           label={t(running ? 'start.pause' : 'start.resume')}
           onPress={() => setPhase(running ? 'paused' : 'active')}
         />
       </View>
-      <Text style={sheet.hint}>{copy.text}</Text>
+      <Text maxFontSizeMultiplier={v3MaxScale.body} style={sheet.hint}>{copy.text}</Text>
     </Screen>
   );
 }

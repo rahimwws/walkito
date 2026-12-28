@@ -9,7 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { toggleZone, type LegZone } from '@/entities/leg-zone';
 import { useDailyZones, usePerson } from '@/entities/programme';
-import { colors } from '@/shared/config';
+import { colors, v3MaxScale } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { ReplayMask } from '@/shared/ui/replay-mask';
 import { CircleButton, sheet, Wash } from '@/shared/ui/workout';
@@ -45,12 +45,12 @@ export function ReliefWherePage() {
       <SafeAreaView edges={['top', 'bottom']} style={styles.safe}>
         <View style={sheet.nav}>
           <CircleButton icon={Cancel01Icon} label={t('common.close')} onPress={() => router.back()} />
-          <Text style={sheet.title} accessibilityRole="header">{t(person && !settings ? 'relief.where.title' : 'home.whereItHurts')}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.title} style={sheet.title} accessibilityRole="header">{t(person && !settings ? 'relief.where.title' : 'home.whereItHurts')}</Text>
           <View style={sheet.spacer} />
         </View>
         <View style={styles.top}>
-          {!person && <Text style={sheet.section}>{t('relief.where.title')}</Text>}
-          <Text style={sheet.muted}>{t(settings ? 'relief.where.programme' : 'relief.where.subtitle')}</Text>
+          {!person && <Text maxFontSizeMultiplier={v3MaxScale.title} style={sheet.section}>{t('relief.where.title')}</Text>}
+          <Text maxFontSizeMultiplier={v3MaxScale.body} style={sheet.muted}>{t(settings ? 'relief.where.programme' : 'relief.where.subtitle')}</Text>
         </View>
         <ReplayMask style={styles.listArea}>
           <ScrollView style={styles.list} contentContainerStyle={styles.choices} contentInsetAdjustmentBehavior="never">
@@ -63,7 +63,7 @@ export function ReliefWherePage() {
                 <Pressable key={zone} accessibilityRole="checkbox" accessibilityState={{ checked, disabled }}
                   disabled={disabled} onPress={() => toggle(zone)}
                   style={({ pressed }) => [styles.place, checked && styles.checked, (pressed || disabled) && sheet.press]}>
-                  <Text style={[sheet.body, styles.label]}>{label}</Text>
+                  <Text maxFontSizeMultiplier={v3MaxScale.button} style={[sheet.body, styles.label]}>{label}</Text>
                   {checked && <HugeiconsIcon icon={Tick02Icon} color={colors.accent} size={22} />}
                 </Pressable>
               );
@@ -86,7 +86,7 @@ export function ReliefWherePage() {
             if (person) router.replace({ pathname: '/relief/session', params: { how: 'aching' } });
             else router.push('/relief/how');
           }}>
-          <Text style={sheet.buttonText}>{t(edit ? 'common.done' : person ? 'start.next' : 'onboarding.cta.next')}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.button} style={sheet.buttonText}>{t(edit ? 'common.done' : person ? 'start.next' : 'onboarding.cta.next')}</Text>
         </Pressable>
       </SafeAreaView>
     </View>
