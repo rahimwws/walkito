@@ -32,6 +32,7 @@ import { STORY_PT } from './story';
 import { V3_A_PT } from './v3-a';
 import { V3_B_PT } from './v3-b';
 import { V3_C_PT } from './v3-c';
+import { START_EN } from '../en/start';
 import { V3_D_PT } from './v3-d';
 import { OFFER3_PT } from './offer3';
 import { FIRST72_PT } from './first72';
@@ -98,6 +99,7 @@ export const pt: CatalogueFor<'pt'> = {
   ...V3_A_PT,
   ...V3_B_PT,
   ...V3_C_PT,
+  ...START_EN,
   ...V3_D_PT,
   ...OFFER3_PT,
   ...FIRST72_PT,

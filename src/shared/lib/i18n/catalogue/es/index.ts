@@ -32,6 +32,7 @@ import { STORY_ES } from './story';
 import { V3_A_ES } from './v3-a';
 import { V3_B_ES } from './v3-b';
 import { V3_C_ES } from './v3-c';
+import { START_EN } from '../en/start';
 import { V3_D_ES } from './v3-d';
 import { OFFER3_ES } from './offer3';
 import { FIRST72_ES } from './first72';
@@ -98,6 +99,7 @@ export const es: CatalogueFor<'es'> = {
   ...V3_A_ES,
   ...V3_B_ES,
   ...V3_C_ES,
+  ...START_EN,
   ...V3_D_ES,
   ...OFFER3_ES,
   ...FIRST72_ES,
