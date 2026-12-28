@@ -5,6 +5,7 @@ export {
   EXPIRY_KIND,
   syncExpiryNotice,
   cancelWinback,
+  clearAccountNotifications,
   notificationsAllowed,
   onNotificationsGranted,
   notificationsAskable,
@@ -115,6 +116,7 @@ export {
   takeDayOneTap,
   trialEndingDay,
   trialEndingMessage,
+  setTrialContext,
   type RenewalPeriod,
   type TrialReminder,
 } from './model/offer-pushes';

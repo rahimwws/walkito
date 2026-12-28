@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 
 import { setPerson, track, type NotificationPlacement, type NotificationsPermission } from '@/shared/lib/analytics';
 import { getLanguage, translatorFor } from '@/shared/lib/i18n';
+import { kv } from '@/shared/lib/storage';
 import { currentUserId, supabase } from '@/shared/lib/supabase';
 
 import type { Message } from './copy';
@@ -38,6 +39,34 @@ import { offerPushesAllowed } from './offer-prefs';
  * until a channel exists. iOS ignores it.
  */
 export const CHANNEL_ID = 'reminders';
+
+let deletingAccount = false;
+const scheduling = new Set<Promise<string>>();
+
+export function canSchedule(): boolean {
+  return !deletingAccount && kv.getBoolean('session/onboarded') === true;
+}
+
+export async function scheduleNotification(request: Notifications.NotificationRequestInput): Promise<void> {
+  if (!canSchedule()) return;
+  const pending = Notifications.scheduleNotificationAsync(request);
+  scheduling.add(pending);
+  try {
+    await pending;
+  } finally {
+    scheduling.delete(pending);
+  }
+}
+
+export async function clearAccountNotifications(): Promise<void> {
+  deletingAccount = true;
+  await Promise.allSettled(scheduling);
+  await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
+  await Notifications.dismissAllNotificationsAsync().catch(() => {});
+  try {
+    Notifications.clearLastNotificationResponse();
+  } catch {}
+}
 
 let channelReady: Promise<void> | null = null;
 
@@ -250,7 +279,7 @@ export async function scheduleWinback(percent: number, name?: string): Promise<b
   const message = winbackMessage(percent, name);
   try {
     // The gift on iPhone; see `attachment.ts`.
-    await Notifications.scheduleNotificationAsync({
+    await scheduleNotification({
       identifier: WINBACK_ID,
       content: {
         title: message.title,
@@ -350,7 +379,7 @@ export async function syncExpiryNotice(endsAt: Date | null): Promise<void> {
   const message = expiryMessage();
   try {
     // The crown and key on iPhone; see `attachment.ts`.
-    await Notifications.scheduleNotificationAsync({
+    await scheduleNotification({
       identifier: EXPIRY_ID,
       content: {
         title: message.title,

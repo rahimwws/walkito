@@ -109,3 +109,6 @@ export {
   type SampleRetention,
 } from './model/samples';
 export { markWelcomeOwed, takeWelcomeOwed, useWelcomeOwed } from './model/welcome';
+export {
+  freeSession, useFreeSession, freeFinishedAt, requestFreeSession, freeAvailable, useFreeAvailable, type FreeSession,
+} from './model/free-session';

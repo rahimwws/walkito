@@ -8,11 +8,17 @@ import { useT } from '@/shared/lib/i18n';
 import { ReplayMask } from '@/shared/ui/replay-mask';
 import { CircleButton, sheet, tones } from '@/shared/ui/workout';
 
-import { situationCover, situationGroup } from '@/features/next-session';
+import { situationCover, situationGroup, useCurrentProgramme } from '@/features/next-session';
 import { SelectedArea } from './selected-area';
 import { useReliefSession } from './use-relief-session';
+import { ProgrammeGrid } from './programme-home';
 
 export function ReliefHowPage() {
+  const programme = useCurrentProgramme();
+  return programme ? <ProgrammeGrid programme={programme} /> : <LegacyHow />;
+}
+
+function LegacyHow() {
   const t = useT();
   const router = useRouter();
   const { bottom } = useSafeAreaInsets();

@@ -12,6 +12,7 @@ import {
   notificationsAllowed, notificationsAskable, QUIET_FROM_MINUTES, refresh, requestNotificationAccess, wakeLabel,
 } from '@/entities/notifications';
 import { formatProtocolDuration } from '@/entities/protocols/routines';
+import { getPerson, savePerson, usePerson, type Person, type Weekday } from '@/entities/programme';
 import { askForPlans, browsingLapsed, clearBrowsingLapsed, lookingAround } from '@/entities/purchase';
 import { colors, fonts, target } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
@@ -28,7 +29,7 @@ import { noteAsk, saveTimetable, timetable } from '../model/store';
 import { initialMinutes, leadMinutes, momentTiles, type Moment } from '../model/timetable';
 import { situationIcon } from './situations';
 
-const DAYS = [1, 2, 3, 4, 5, 6, 0];
+const DAYS: Weekday[] = [1, 2, 3, 4, 5, 6, 0];
 
 export function weekday(day: number, language: string, width: 'narrow' | 'short' | 'long') {
   const short = language === 'ru' && width !== 'long';
@@ -39,6 +40,90 @@ export function weekday(day: number, language: string, width: 'narrow' | 'short'
 type Props = { after: 1 | 3 | 'settings'; onDone: () => void };
 
 export function NextQuestion({ after, onDone }: Props) {
+  const person = usePerson();
+  if (person) return <ProgrammeQuestion person={person} after={after} onDone={onDone} />;
+  return <LegacyQuestion after={after} onDone={onDone} />;
+}
+
+type SlotField = 'sportAt' | 'anyAt' | 'shiftAt' | 'wakeAt';
+
+export function programmeFields(p: Person): SlotField[] {
+  const fields: SlotField[] = [];
+  if (p.sport || p.came === 'gym' || p.came === 'run') fields.push('sportAt');
+  if (p.came === 'feet' && p.job !== 'home') fields.push('shiftAt');
+  if (p.anyAt || p.came === 'flat' || p.came === 'other') fields.push('anyAt');
+  if (p.wakeAt != null || p.where.some(z => z === 'heel' || z === 'arch')) fields.push('wakeAt');
+  return fields.length ? fields : ['anyAt'];
+}
+
+export const fieldLabel = {
+  wakeAt: 'programme.settings.wake', shiftAt: 'programme.settings.shift',
+  sportAt: 'programme.settings.sport', anyAt: 'programme.settings.time',
+} as const;
+
+export function ProgrammeQuestion({ person, field, after, onDone }: Props & { person: Person; field?: SlotField }) {
+  const t = useT();
+  const language = useLanguage();
+  const { top, bottom } = useSafeAreaInsets();
+  const target = field ?? programmeFields(person).find(key => person[key] === 'varies') ?? programmeFields(person)[0];
+  const current = person[target];
+  const saved = typeof current === 'object' ? current : null;
+  const [days, setDays] = useState<readonly Weekday[]>(saved?.days ?? []);
+  const [minutes, setMinutes] = useState(typeof current === 'number' ? current : saved?.minutes ?? 420);
+  const settings = after === 'settings';
+  const wake = target === 'wakeAt';
+  const close = () => {
+    if (!settings) noteAsk(after);
+    onDone();
+  };
+  const save = (varies: boolean) => {
+    const latest = getPerson();
+    if (latest) {
+      savePerson({ ...latest, [target]: varies ? 'varies' : wake ? minutes : { days, minutes } });
+      void refresh();
+    }
+    close();
+  };
+  const content = (
+    <View style={[s.content, settings && s.compactContent]}>
+      <Pressable accessibilityRole="button" onPress={close} style={s.link}>
+        <Text style={s.linkText}>{t('onboarding.notify.notNow')}</Text>
+      </Pressable>
+      <Heading title={t(settings ? fieldLabel[target] : 'nextSession.question')} />
+      {!wake && <View style={s.days}>
+        {DAYS.map(day => {
+          const checked = days.includes(day);
+          return (
+            <Pressable key={day} accessibilityRole="checkbox" accessibilityState={{ checked }}
+              accessibilityLabel={weekday(day, language, 'long')}
+              onPress={() => {
+                void Haptics.selectionAsync();
+                setDays(DAYS.filter(value => value === day ? !checked : days.includes(value)));
+              }}
+              style={({ pressed }) => [s.day, pressed && s.pressed]}>
+              <View style={[s.circle, checked && s.on]}>
+                {checked && <HugeiconsIcon icon={Tick02Icon} size={21} color={colors.onAccent} />}
+              </View>
+              <Text style={s.label}>{weekday(day, language, 'narrow')}</Text>
+            </Pressable>
+          );
+        })}
+      </View>}
+      <View style={s.picker}><TimePicker variant="wheel" minutes={minutes} onChange={setMinutes} /></View>
+      <Action onPress={() => save(false)} disabled={!wake && !days.length} label={t('nextSession.save')} />
+      <Pressable accessibilityRole="button" onPress={() => save(true)} style={s.link}>
+        <Text style={s.linkText}>{t('programme.settings.varies')}</Text>
+      </Pressable>
+    </View>
+  );
+  return (
+    <ReplayMask style={settings ? s.inline : [s.fill, { paddingTop: top, paddingBottom: Math.max(bottom, 12) }]}>
+      {settings ? content : <ScrollView contentInsetAdjustmentBehavior="never">{content}</ScrollView>}
+    </ReplayMask>
+  );
+}
+
+function LegacyQuestion({ after, onDone }: Props) {
   const t = useT();
   const router = useRouter();
   const access = useReminderAccess();

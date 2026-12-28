@@ -39,6 +39,15 @@ export type WidgetDay = {
   state: DayCellState;
 };
 
+export type ProgrammeWidgetProps = {
+  url: string;
+  session: { name: string; when: string };
+  week: WidgetDay[];
+  todayIndex: number;
+};
+
+export type WidgetProps = DailyWidgetProps | ProgrammeWidgetProps | { url: string };
+
 /**
  * Everything the home-screen widget draws.
  *
@@ -120,7 +129,7 @@ export type DailyWidgetProps = {
  * outside this function. Icons are SF Symbols for the same reason — Hugeicons
  * render through react-native-svg, which does not exist in WidgetKit.
  */
-const DailyWidget = (props: DailyWidgetProps, environment: WidgetEnvironment) => {
+const DailyWidget = (props: WidgetProps, environment: WidgetEnvironment) => {
   'widget';
 
   const bg = '#FFFFFF';
@@ -150,20 +159,6 @@ const DailyWidget = (props: DailyWidgetProps, environment: WidgetEnvironment) =>
     ? [padding({ all: 14 }), fill, background(bg)]
     : [fill, containerBackground(bg, 'widget')];
 
-  // A widget that has not been fed yet: placed before the app was opened, or
-  // after the account was reset, or left a week without the app. Also any
-  // entry written in an older shape, which has no `links`. It has no
-  // words to show, so it shows a walking figure and opens the app.
-  if (props == null || props.text == null || props.links == null) {
-    return (
-      <VStack modifiers={[...surface, widgetURL((props && props.url) || 'walkito://')]}>
-        <Image systemName="figure.walk" size={44} color={blue} />
-      </VStack>
-    );
-  }
-
-  const answered = props.answerScore != null;
-
   const label = (text: string, size: number, color: string, weight: 'semibold' | 'bold' | 'heavy' | 'medium', lines = 1) => (
     <Text
       modifiers={[
@@ -175,6 +170,91 @@ const DailyWidget = (props: DailyWidgetProps, environment: WidgetEnvironment) =>
       {text}
     </Text>
   );
+
+  const cell = (day: WidgetDay, index: number) => {
+    const isToday = 'todayIndex' in props && index === props.todayIndex;
+    const icon =
+      day.state === 'done' ? (
+        <Image systemName="checkmark.circle.fill" size={26} color={positive} />
+      ) : day.state === 'today' && 'session' in props ? (
+        <Image systemName="circle" size={24} color={blue} />
+      ) : day.state === 'today' && 'goal' in props ? (
+        <Gauge
+          value={props.goal.total > 0 ? Math.min(props.goal.done / props.goal.total, 1) : 0}
+          modifiers={[gaugeStyle('circularCapacity'), tint(blue), scaleEffect(0.5), frame({ width: 28, height: 28 })]}
+        />
+      ) : day.state === 'rest' ? (
+        <Image systemName="zzz" size={18} color={caption} />
+      ) : day.state === 'test' ? (
+        <Image systemName="ruler" size={20} color={flame} />
+      ) : day.state === 'missed' ? (
+        <Image systemName="minus" size={18} color={caption} />
+      ) : day.state === 'off' && 'session' in props ? (
+        <Image systemName="circle" size={24} color={caption} modifiers={[opacity(0.2)]} />
+      ) : (
+        <Image systemName="circle" size={24} color={day.state === 'off' ? tile : caption} />
+      );
+
+    return (
+      <VStack spacing={5} modifiers={[fill]}>
+        <VStack
+          spacing={6}
+          modifiers={[
+            fill,
+            background(tile, shapes.roundedRectangle({ cornerRadius: 14, roundedCornerStyle: 'continuous' })),
+            ...(isToday
+              ? [strokeBorder({ color: blue, shape: 'roundedRectangle', cornerRadius: 14, style: { lineWidth: 2.5 } })]
+              : []),
+          ]}>
+          <ZStack modifiers={[frame({ width: 28, height: 28 })]}>{icon}</ZStack>
+          {label(day.label, 14, day.state === 'off' ? caption : ink, 'semibold')}
+        </VStack>
+        {/* The bar under today, as in the reference. Under every cell and
+            hidden elsewhere, so the seven stay the same height. Hidden by
+            opacity rather than painted the background colour, which would
+            show wherever the system draws its own background instead. */}
+        <Capsule modifiers={[frame({ width: 20, height: 4 }), foregroundStyle(blue), opacity(isToday ? 1 : 0)]} />
+      </VStack>
+    );
+  };
+
+  if (props != null && 'session' in props) {
+    const { name, when } = props.session;
+    if (environment.widgetFamily === 'systemSmall') {
+      return (
+        <VStack alignment="leading" spacing={6} modifiers={[...surface, widgetURL(props.url)]}>
+          {label(name, 20, ink, 'bold', 3)}
+          {label(when, 14, caption, 'medium')}
+        </VStack>
+      );
+    }
+    return (
+      <VStack alignment="leading" spacing={10} modifiers={[...surface, widgetURL(props.url)]}>
+        <HStack spacing={8}>
+          {label(name, 20, ink, 'bold', 2)}
+          <Spacer minLength={6} />
+          {label(when, 16, caption, 'semibold')}
+        </HStack>
+        <HStack spacing={6} modifiers={[fill]}>
+          {props.week.map((day, index) => cell(day, index))}
+        </HStack>
+      </VStack>
+    );
+  }
+
+  // A widget that has not been fed yet: placed before the app was opened, or
+  // after the account was reset, or left a week without the app. Also any
+  // entry written in an older shape, which has no `links`. It has no
+  // words to show, so it shows a walking figure and opens the app.
+  if (props == null || !('text' in props) || props.text == null || props.links == null) {
+    return (
+      <VStack modifiers={[...surface, widgetURL((props && props.url) || 'walkito://')]}>
+        <Image systemName="figure.walk" size={44} color={blue} />
+      </VStack>
+    );
+  }
+
+  const answered = props.answerScore != null;
 
   const streakBadge =
     props.streak > 0 ? (
@@ -233,49 +313,6 @@ const DailyWidget = (props: DailyWidgetProps, environment: WidgetEnvironment) =>
     );
   };
 
-  const cell = (day: WidgetDay, index: number) => {
-    const isToday = index === props.todayIndex;
-    const icon =
-      day.state === 'done' ? (
-        <Image systemName="checkmark.circle.fill" size={26} color={positive} />
-      ) : day.state === 'today' ? (
-        <Gauge
-          value={props.goal.total > 0 ? Math.min(props.goal.done / props.goal.total, 1) : 0}
-          modifiers={[gaugeStyle('circularCapacity'), tint(blue), scaleEffect(0.5), frame({ width: 28, height: 28 })]}
-        />
-      ) : day.state === 'rest' ? (
-        <Image systemName="zzz" size={18} color={caption} />
-      ) : day.state === 'test' ? (
-        <Image systemName="ruler" size={20} color={flame} />
-      ) : day.state === 'missed' ? (
-        <Image systemName="minus" size={18} color={caption} />
-      ) : (
-        <Image systemName="circle" size={24} color={day.state === 'off' ? tile : caption} />
-      );
-
-    return (
-      <VStack spacing={5} modifiers={[fill]}>
-        <VStack
-          spacing={6}
-          modifiers={[
-            fill,
-            background(tile, shapes.roundedRectangle({ cornerRadius: 14, roundedCornerStyle: 'continuous' })),
-            ...(isToday
-              ? [strokeBorder({ color: blue, shape: 'roundedRectangle', cornerRadius: 14, style: { lineWidth: 2.5 } })]
-              : []),
-          ]}>
-          <ZStack modifiers={[frame({ width: 28, height: 28 })]}>{icon}</ZStack>
-          {label(day.label, 14, day.state === 'off' ? caption : ink, 'semibold')}
-        </VStack>
-        {/* The bar under today, as in the reference. Under every cell and
-            hidden elsewhere, so the seven stay the same height. Hidden by
-            opacity rather than painted the background colour, which would
-            show wherever the system draws its own background instead. */}
-        <Capsule modifiers={[frame({ width: 20, height: 4 }), foregroundStyle(blue), opacity(isToday ? 1 : 0)]} />
-      </VStack>
-    );
-  };
-
   const stat = (symbol: string, color: string, text: string) => (
     <HStack spacing={4}>
       <Image systemName={symbol as 'circle'} size={16} color={color} />
@@ -310,4 +347,4 @@ const DailyWidget = (props: DailyWidgetProps, environment: WidgetEnvironment) =>
  *
  * The name must match `widgets[].name` in `app.json`.
  */
-export const DailyCheckWidget = createWidget<DailyWidgetProps>('DailyCheck', DailyWidget);
+export const DailyCheckWidget = createWidget<WidgetProps>('DailyCheck', DailyWidget);

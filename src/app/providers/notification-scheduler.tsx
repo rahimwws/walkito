@@ -10,21 +10,42 @@ import {
   reportNotificationPermission,
   setAudience,
   setSessionWindow,
+  setTrialContext,
   trialWeekWhen,
 } from '@/entities/notifications';
 import { useIntake } from '@/entities/profile';
 import { todayKey, useLogsVersion, usePlanVersion } from '@/entities/program';
+import { programmeStart, stopHeld, usePerson } from '@/entities/programme';
 import { useStrengthVersion } from '@/shared/lib/strength';
-import { purchases } from '@/entities/purchase';
+import { accessAt, freeFinishedAt, freeSession, purchases, useFreeSession } from '@/entities/purchase';
+import { useOnboarded } from '@/entities/session';
 import { useCareStreakVisible } from '@/features/care-week';
 import { useGentleDay } from '@/features/gentle-day';
-import { sessionWindow } from '@/features/next-session';
+import { completedRoutines, currentProgramme, programmeReminders, programmeSession, sessionWindow, trialSession } from '@/features/next-session';
 import { useZones } from '@/features/next-session/zones';
-import { subscribeToLanguage } from '@/shared/lib/i18n';
+import { getLanguage, subscribeToLanguage } from '@/shared/lib/i18n';
 
 // The first week's own pushes (`trial-week.ts`) are for everybody with a plan.
 trialWeekWhen(() => purchases.entitled());
-setSessionWindow(sessionWindow);
+setSessionWindow((now, days) => {
+  const programme = currentProgramme();
+  if (!programme) return sessionWindow(now, days);
+  const items = programmeReminders(programme, {
+    now, days, language: getLanguage(), started: programmeStart(), free: freeSession(), finishedAt: freeFinishedAt(),
+    entitled: at => purchases.entitled() && (at === now || accessAt(at)),
+    done: completedRoutines(),
+    minutes: (s, at) => Math.max(1, Math.round(programmeSession(programme, s.id, at).seconds / 60)),
+  });
+  return { items, quietToday: false, programme: true };
+});
+
+setTrialContext((at, language) => {
+  const programme = currentProgramme();
+  return programme && {
+    enabled: programme.person.reminders && !stopHeld(programme.person),
+    session: trialSession(programme, at, programmeStart(), language, completedRoutines()),
+  };
+});
 
 /**
  * Keeps the notification window current, and records that the user was here.
@@ -48,12 +69,18 @@ export function useNotificationScheduler(): void {
    * moment onboarding finishes.
    */
   const intake = useIntake();
+  const onboarded = useOnboarded();
+  const person = usePerson();
+  const free = useFreeSession();
+  useEffect(() => {
+    if (person && AppState.currentState !== 'background') void refresh();
+  }, [person, free]);
   const showStreak = useCareStreakVisible();
   const restOn = useGentleDay() ? todayKey() : null;
   setAudience({ sport: intake?.sport ?? null, showStreak, restOn });
   useEffect(() => {
-    if (intake != null && AppState.currentState !== 'background') void onAppOpen();
-  }, [intake]);
+    if (onboarded && intake != null && AppState.currentState !== 'background') void onAppOpen();
+  }, [onboarded, intake]);
 
   // A session finished (or a log written) while the app is open: the window is
   // laid again, since the first week's pushes are timed from the last session

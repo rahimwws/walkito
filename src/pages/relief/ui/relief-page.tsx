@@ -20,11 +20,17 @@ import { useColorScheme } from '@/shared/lib/theme';
 import { ReplayMask } from '@/shared/ui/replay-mask';
 import { Cover, MovementCover, sheet, tones, Wash } from '@/shared/ui/workout';
 
-import { RELIEF_HOWS, situationIcon, type ReliefHow } from '@/features/next-session';
+import { RELIEF_HOWS, situationIcon, useCurrentProgramme, type ReliefHow } from '@/features/next-session';
 import { recordWidgetFine } from '../model/widget-checkin';
 import { useReliefSession } from './use-relief-session';
+import { ProgrammeHome } from './programme-home';
 
 export function ReliefPage() {
+  const programme = useCurrentProgramme();
+  return programme ? <ProgrammeHome programme={programme} /> : <LegacyHome />;
+}
+
+function LegacyHome() {
   const t = useT();
   const router = useRouter();
   const focused = useIsFocused();

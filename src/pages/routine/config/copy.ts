@@ -8,6 +8,12 @@ import type { Key } from '@/shared/lib/i18n';
  * carries what every surface reads (title, cue, steps).
  */
 export const WHY_KEYS: Readonly<Record<ProtocolId, Key>> = {
+  pre_run_calm: 'programme.calm',
+  pre_basketball: 'relief.warmUp',
+  strength_start: 'programme.start',
+  balance: 'programme.balance',
+  after_shift: 'programme.shift',
+  foot_balance: 'programme.foot',
   flare: 'quick.flare.why',
   pre_run: 'quick.preRun.why',
   pre_gym: 'relief.warmUp',

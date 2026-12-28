@@ -13,31 +13,118 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ZONE_LABEL_KEYS } from '@/entities/leg-zone';
-import { exerciseById } from '@/entities/program';
+import { exerciseById, logPain, settleOffset, todayDayNumber, useLogsVersion } from '@/entities/program';
+import {
+  doctorCleared, sessionName, stopHeld, type Programme, type SessionId,
+} from '@/entities/programme';
+import { askForPlans, useEntitled } from '@/entities/purchase';
 import { PICKED_SETS } from '@/entities/protocols/routines';
+import { DoctorWarning } from '@/features/doctor-warning';
+import { askMorningAgain, currentSession, programmeSession, useCurrentProgramme } from '@/features/next-session';
 import { DoctorCheckButton } from '@/features/safety-check';
 import { isPilot } from '@/features/technique';
 import { WorkoutOverview } from '@/features/workout-overview';
-import { fonts } from '@/shared/config';
-import { useT } from '@/shared/lib/i18n';
+import { fonts, v3Palette } from '@/shared/config';
+import { useLanguage, useT } from '@/shared/lib/i18n';
+import { useStrengthVersion } from '@/shared/lib/strength';
+import { RoutinePlayer, timedPlaylist } from '@/widgets/routine-player';
+import { acknowledgePainRule } from '@/widgets/session-player';
 import { ReplayMask } from '@/shared/ui/replay-mask';
+import { V3Scale } from '@/shared/ui/v3/scale';
 import { CircleButton, MovementCover, sheet } from '@/shared/ui/workout';
 
 import { HelpsRow } from './helps-row';
 import { useReliefSession } from './use-relief-session';
 
 export function ReliefSessionPage() {
+  const programme = useCurrentProgramme();
+  return programme ? <ProgrammeCard programme={programme} /> : <LegacyCard />;
+}
+
+function ProgrammeCard({ programme }: { programme: Programme }) {
+  const t = useT();
+  const language = useLanguage();
+  const { how } = useLocalSearchParams<{ how?: string }>();
+  const router = useRouter();
+  const entitled = useEntitled();
+  const [playing, setPlaying] = useState(false);
+  const [checking, setChecking] = useState(false);
+  useLogsVersion();
+  useStrengthVersion();
+  const now = Date.now();
+  const requested = how === 'first_steps_reminder' ? 'first_steps' : how;
+  const selected = programme.tiles.find(id => id === requested) ?? currentSession(programme, now);
+  const session = programmeSession(programme, selected, now);
+  const id: SessionId = session.pick.kind === 'protocol' ? session.pick.id : 'aching';
+  const title = sessionName(programme, id, language);
+  const minutes = Math.max(1, Math.round(session.seconds / 60));
+  if (stopHeld(programme.person)) return <DoctorWarning onDismiss={() => router.back()} onCleared={doctorCleared} />;
+  if (checking) return <MorningCheck programme={programme} onDone={() => router.dismissTo('/')} />;
+  const start = () => {
+    if (!entitled) return askForPlans('routine', { routine: id, title });
+    acknowledgePainRule();
+    setPlaying(true);
+  };
+  const player = playing && <RoutinePlayer
+    routine={{ routineId: id, title, minutes, feedback: true, free: false, steps: timedPlaylist(session.steps) }}
+    onClose={() => setPlaying(false)} onFinished={() => {
+      setPlaying(false);
+      if (id === 'first_steps' && askMorningAgain(Date.now())) setChecking(true);
+      else router.dismissTo('/');
+    }} />;
+  return <SessionContent session={session} zones={[...programme.person.where]} how={id} title={title} start={start}
+    locked={!entitled} meta={t('quick.minutes', { count: minutes })} player={player}
+    direction={id !== selected ? t('quick.paused') : null} urgent={false} />;
+}
+
+function MorningCheck({ programme, onDone }: { programme: Programme; onDone: () => void }) {
+  const t = useT();
+  const { top, bottom } = useSafeAreaInsets();
+  const [score, setScore] = useState(programme.person.firstPain ?? 0);
+  const save = () => {
+    const now = Date.now();
+    const day = todayDayNumber(now);
+    logPain(day, score, [...programme.person.where], now, 'firstSteps');
+    settleOffset(day);
+    onDone();
+  };
+  return <ReplayMask style={s.full}>
+    <ScrollView contentContainerStyle={[s.check, { paddingTop: top + 24, paddingBottom: bottom + 24 }]}>
+      <Text style={s.question} accessibilityRole="header">{t('v3.morning.ask')}</Text>
+      <V3Scale value={score} onChange={setScore} ticks minLabel={t('v3.morning.min')} maxLabel={t('v3.morning.max')}
+        valueLabel={score => t('v3.morning.a11y', { score })} accessibilityLabel={t('v3.morning.ask')} />
+      <Pressable accessibilityRole="button" style={sheet.button} onPress={save}>
+        <Text style={sheet.buttonText}>{t('v3.morning.cta')}</Text>
+      </Pressable>
+      <Pressable accessibilityRole="button" style={s.skip} onPress={onDone}>
+        <Text style={s.skipText}>{t('onboarding.cta.skip')}</Text>
+      </Pressable>
+    </ScrollView>
+  </ReplayMask>;
+}
+
+function LegacyCard() {
+  const t = useT();
+  const params = useLocalSearchParams<{ how?: string; reminder?: string }>();
+  const card = useReliefSession('card', params.how, params.reminder === '1');
+  const { session, how } = card;
+  const paused = session.pick.kind === 'protocol' && session.pick.id === 'flare' && how !== 'flare';
+  const title = paused ? t('quick.flare.title')
+    : PICKED_SETS.some(id => id === how) ? t(`relief.how.${how}`) : t(exerciseById(session.steps[0].exerciseId).titleKey);
+  return <SessionContent {...card} title={title} />;
+}
+
+type ContentProps = Pick<ReturnType<typeof useReliefSession>, 'session' | 'zones' | 'direction' | 'start' | 'locked' | 'urgent' | 'meta'>
+  & { how: SessionId; title: string; player: React.ReactNode };
+
+function SessionContent({ session, zones, how, direction, start, locked, urgent, meta, player, title }: ContentProps) {
   const t = useT();
   const router = useRouter();
   const { top, bottom } = useSafeAreaInsets();
-  const params = useLocalSearchParams<{ how?: string; reminder?: string }>();
-  const { session, zones, how, direction, start, locked, urgent, meta, player } = useReliefSession('card', params.how, params.reminder === '1');
   const [overview, setOverview] = useState(false);
   const spot = zones.map((zone) => t(ZONE_LABEL_KEYS[zone])).join(', ') || t('relief.home.pick');
   const firstId = session.steps[0].exerciseId;
   const paused = session.pick.kind === 'protocol' && session.pick.id === 'flare' && how !== 'flare';
-  const title = paused ? t('quick.flare.title')
-    : PICKED_SETS.some(id => id === how) ? t(`relief.how.${how}`) : t(exerciseById(firstId).titleKey);
   return (
     <ReplayMask style={s.full}>
       <StatusBar style="light" />
@@ -102,6 +189,10 @@ export function ReliefSessionPage() {
 }
 
 const s = StyleSheet.create({
+  check: { flexGrow: 1, paddingHorizontal: 24, gap: 24, justifyContent: 'center', backgroundColor: v3Palette.page },
+  question: { ...fonts.bold(26), color: v3Palette.ink, textAlign: 'center' },
+  skip: { minHeight: 44, justifyContent: 'center', alignItems: 'center' },
+  skipText: { ...fonts.medium(17), color: v3Palette.ink },
   full: { flex: 1, backgroundColor: '#27231E' },
   nav: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 8 },
   content: { flexGrow: 1, paddingTop: 24, paddingHorizontal: 16 },

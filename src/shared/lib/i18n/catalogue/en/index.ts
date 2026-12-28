@@ -37,6 +37,7 @@ import { FIRST_RUN_EN } from './first-run';
 import { paymentCare } from './paymentCare';
 import { trialRecap } from './trialRecap';
 import { renewalAlert } from './renewalAlert';
+import { programme } from './programme';
 import { personalOffer } from './personalOffer';
 import { freeStart } from './freeStart';
 import { trialPath } from './trialPath';
@@ -106,6 +107,7 @@ export const en = {
   ...paymentCare,
   ...trialRecap,
   ...renewalAlert,
+  ...programme,
   ...personalOffer,
   ...freeStart,
   ...trialPath,

@@ -1,5 +1,6 @@
 import { TurboModuleRegistry } from 'react-native';
 
+import type { WidgetEntry } from '../model/programme';
 import type { DailyWidgetProps } from '../ui/daily-widget';
 import { DailyAndroidWidget, EmptyAndroidWidget } from './daily-widget';
 import { saveWidgetProps } from './render';
@@ -17,14 +18,15 @@ function widgetLib(): WidgetLib | null {
  * Saves what the widget should show and redraws any placed on the home screen.
  * With `null`, the "open the app" face — for an account that was reset.
  */
-export async function pushAndroidWidget(props: DailyWidgetProps | null, emptyLabel: string): Promise<void> {
-  saveWidgetProps(props);
+export async function pushAndroidWidget(value: DailyWidgetProps | WidgetEntry[] | null, emptyLabel: string): Promise<void> {
+  saveWidgetProps(value);
+  const props = Array.isArray(value) ? value[0]?.props : value;
   const lib = widgetLib();
   if (lib == null) return;
   await lib.requestWidgetUpdate({
     widgetName: 'DailyCheck',
     renderWidget: () =>
-      props?.text != null ? <DailyAndroidWidget {...props} /> : <EmptyAndroidWidget label={emptyLabel} />,
+      props ? <DailyAndroidWidget {...props} /> : <EmptyAndroidWidget label={emptyLabel} />,
     // Not placed on the home screen: nothing to draw.
     widgetNotFound: () => {},
   });

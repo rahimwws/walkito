@@ -441,6 +441,16 @@ export function allLogs(): Readonly<Record<number, DayLog>> {
   return logs;
 }
 
+export function resetProgramState(): void {
+  markSchemaCurrent();
+  state = seeded(Date.now());
+  kv.remove(LOGS_KEY);
+  for (const day of Object.keys(logs)) delete logs[Number(day)];
+  logsVersion += 1;
+  emitState();
+  for (const listener of logSubscribers) listener();
+}
+
 /** Write part of a day's entry, creating it if this is the first thing logged. */
 export function writeLog(
   dayNumber: number,

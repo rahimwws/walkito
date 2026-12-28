@@ -1,6 +1,7 @@
 export {
   accountEmail,
   currentUserId,
+  endDeletedSession,
   forgetIdentity,
   hasBackend,
   isAnonymousSession,
