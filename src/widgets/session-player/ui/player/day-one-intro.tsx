@@ -16,6 +16,7 @@ import { RoundButton, TITLE_SCALE, ink } from './kit';
 
 export type DayOneIntroProps = {
   visible: boolean;
+  title?: string;
   width: number;
   side?: ExerciseSide;
   sideText: string | null;
@@ -25,7 +26,7 @@ export type DayOneIntroProps = {
   onClose: () => void;
 };
 
-export function DayOneIntro({ visible, moves, width, side, sideText, onBegin, onClose }: DayOneIntroProps) {
+export function DayOneIntro({ visible, title, moves, width, side, sideText, onBegin, onClose }: DayOneIntroProps) {
   const t = useT();
   const insets = useSafeAreaInsets();
   if (!visible) return null;
@@ -45,7 +46,7 @@ export function DayOneIntro({ visible, moves, width, side, sideText, onBegin, on
         </View>
         <Text style={styles.time}>{t('firstRun.session.free')}</Text>
         <Text accessibilityRole="header" maxFontSizeMultiplier={TITLE_SCALE} style={styles.title}>
-          {t('relief.overview')}
+          {title ?? t('relief.overview')}
         </Text>
         {sideText && <Text style={styles.lead}>{sideText}</Text>}
         <View style={styles.card}>
