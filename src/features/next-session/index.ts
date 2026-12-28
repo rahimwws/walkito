@@ -8,3 +8,4 @@ export { momentLabel } from './model/resolve';
 export { noteRoutineFinished, scheduledSession, sessionTarget, sessionWindow, stopped } from './model/sessions';
 export { nextAsk, saveTimetable, useTimetable } from './model/store';
 export { NextQuestion, weekday } from './ui/question';
+export { programmeSession, currentSession } from './model/programme-session';

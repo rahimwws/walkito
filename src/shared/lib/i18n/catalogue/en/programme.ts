@@ -1,4 +1,7 @@
 export const programme = {
+  'programme.side.left': 'Left foot',
+  'programme.side.right': 'Right foot',
+  'programme.side.both': 'Both feet',
   'programme.name.pre_run': "Before a run",
   'programme.name.strength': "Strong feet and calves",
   'programme.name.post_run': "After a run",

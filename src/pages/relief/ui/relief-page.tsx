@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ZONE_LABEL_KEYS } from '@/entities/leg-zone';
 import { useIntake, useProfileName } from '@/entities/profile';
+import { useProgramme } from '@/entities/programme';
 import { exerciseById } from '@/entities/program';
 import { playerOpen, takeDayOneStart, useDayOneStartRequested } from '@/entities/session';
 import { DoctorCheckButton } from '@/features/safety-check';
@@ -23,8 +24,14 @@ import { Cover, MovementCover, sheet, tones, Wash } from '@/shared/ui/workout';
 import { RELIEF_HOWS, situationIcon, type ReliefHow } from '@/features/next-session';
 import { recordWidgetFine } from '../model/widget-checkin';
 import { useReliefSession } from './use-relief-session';
+import { ProgrammeHome } from './programme-home';
 
 export function ReliefPage() {
+  const programme = useProgramme();
+  return programme ? <ProgrammeHome programme={programme} /> : <LegacyHome />;
+}
+
+function LegacyHome() {
   const t = useT();
   const router = useRouter();
   const focused = useIsFocused();

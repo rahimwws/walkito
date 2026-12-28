@@ -1,4 +1,7 @@
 export const programme = {
+  'programme.side.left': 'Левая стопа',
+  'programme.side.right': 'Правая стопа',
+  'programme.side.both': 'Обе стопы',
   'programme.name.pre_run': "Перед пробежкой",
   'programme.name.strength': "Сильные стопы и икры",
   'programme.name.post_run': "После пробежки",
