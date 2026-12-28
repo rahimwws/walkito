@@ -1,4 +1,3 @@
-import { interceptProgramme } from '@/features/first-session';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { Linking } from 'react-native';
@@ -9,6 +8,7 @@ import { EXERCISES_BY_ID } from '@/entities/program';
 import { requestProtocol } from '@/entities/protocols';
 import { clearBrowsingLapsed, useAccessLapsed, useEntitled } from '@/entities/purchase';
 import { useAccountOwed, useOnboarded, useSetupPending } from '@/entities/session';
+import { interceptProgramme } from '@/features/first-session';
 import { markInternal, track } from '@/shared/lib/analytics';
 import { forceOnboardingArm } from '@/shared/lib/onboarding-arm';
 

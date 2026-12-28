@@ -110,7 +110,7 @@ export function ProgrammeHome({ programme }: { programme: Programme }) {
         contentContainerStyle={[s.content, { paddingTop: top + 4, paddingBottom: bottom + 80 }]}>
         <Text style={sheet.heading} accessibilityRole="header">{greeting}</Text>
         <Text style={s.words}>{words}</Text>
-        <Pressable accessibilityRole="button" onPress={() => open(hero, true)}
+        <Pressable accessibilityRole="button" disabled={seated && !free} onPress={() => open(hero, true)}
           style={({ pressed }) => [s.hero, { minHeight: Math.min(width, 640) - 32 }, pressed && sheet.press]}>
           <Cover source={art(seated ? 'flare' : hero, programme)} />
           {!!person.where.length && <View style={s.chip}>

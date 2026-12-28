@@ -1,4 +1,3 @@
-import { getPerson, usePerson } from '@/entities/programme';
 import Calendar03Icon from '@hugeicons/core-free-icons/Calendar03Icon';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -60,6 +59,7 @@ import {
 } from '@/entities/program';
 import { useHealthSignals, todayHealthInputs } from '@/entities/health';
 import { GOAL_LABEL, goalsInOrder, leadGoal, useStory } from '@/entities/profile';
+import { getPerson, usePerson } from '@/entities/programme';
 import { formatProtocolDuration, protocolById, protocolSeconds, recommendProtocol } from '@/entities/protocols';
 import { askForPlans, lookingAround, useEntitled, useLookingAround } from '@/entities/purchase';
 import { requestDayOneStart } from '@/entities/session';

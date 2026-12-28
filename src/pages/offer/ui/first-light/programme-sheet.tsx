@@ -45,10 +45,23 @@ export function ProgrammeSheet({
   const { width, height, fontScale } = useWindowDimensions();
   const { top, bottom, left, right } = useSafeAreaInsets();
   const compact = height < 750;
-  const inline = height < 600 || fontScale > 1.12;
+  const inline = height < 600 || fontScale > 1.12 || !!notice;
   const gutter = width < 390 ? 17 : 21;
   const footer = (
     <View style={[s.footer, { paddingHorizontal: gutter, paddingBottom: Math.max(bottom, 6) }]}>
+      {receipt && other && (
+        <Pressable accessibilityRole="button" accessibilityLabel={`${receipt.option}. ${t('paymentCare.otherPlans')}`}
+          disabled={busy} onPress={other} style={({ pressed }) => [s.plan, dim({ pressed })]}>
+          <View style={s.column}>
+            <Text style={s.planTitle}>{receipt.name}</Text>
+            <Text style={s.planNote}>{receipt.detail}</Text>
+          </View>
+          <View style={s.cost}>
+            <Text style={s.planTitle}>{receipt.price}</Text>
+            <Text style={s.other}>{t('paymentCare.otherPlans')}</Text>
+          </View>
+        </Pressable>
+      )}
       {receipt && !details && (
         <View style={s.dates}>
           {receipt.dates.map(line => <Text style={s.date} key={line}>{line}</Text>)}
@@ -68,9 +81,6 @@ export function ProgrammeSheet({
           <Pressable accessibilityRole="link" style={link} onPress={() => void Linking.openURL(LEGAL.privacy)}>
             <Text style={s.small}>{t('offer3.legal.privacy')}</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" style={link} disabled={busy} onPress={restore}>
-            <Text style={s.small}>{t('paymentCare.restore')}</Text>
-          </Pressable>
         </View>
       )}
     </View>
@@ -80,18 +90,22 @@ export function ProgrammeSheet({
       style={[s.page, { paddingLeft: left, paddingRight: right }]} {...REPLAY_MASK}>
       <StatusBar style="dark" />
       <View style={s.frame}>
-        <View style={[s.header, { top: top + 4, right: gutter }]}>
-          <Pressable accessibilityRole="button" disabled={busy} onPress={exit.run} style={({ pressed }) => [s.exit, dim({ pressed })]}>
+        <View pointerEvents="box-none" style={[s.header, { top: top + 4, right: gutter, left: gutter }]}>
+          {restore && <Pressable accessibilityRole="button" disabled={busy} onPress={restore}
+            style={({ pressed }) => [s.exit, dim({ pressed })]}>
+            <Text style={s.linkText}>{t('paymentCare.restore')}</Text>
+          </Pressable>}
+          <Pressable accessibilityRole="button" disabled={busy} onPress={exit.run} style={({ pressed }) => [s.exit, s.right, dim({ pressed })]}>
             <Text style={s.linkText}>{exit.label}</Text>
           </Pressable>
         </View>
         <ScrollView style={s.scroll} contentContainerStyle={s.content} contentInsetAdjustmentBehavior="never">
           {scene && ROUTINE_STILLS[scene]
             ? <Image source={ROUTINE_STILLS[scene]} resizeMode="cover" style={[s.scene, {
-              height: top + (other ? (compact ? 86 : 152) : (compact ? 128 : 206)),
+              height: top + (other ? (compact ? 64 : 124) : (compact ? 128 : 206)),
             }]} />
             : <View style={{ height: top + 54 }} />}
-          <View style={[s.body, { paddingHorizontal: gutter }, !other && s.room]}>
+          <View style={[s.body, { paddingHorizontal: gutter }, compact && s.short, !other && s.room]}>
             <Text accessibilityRole="header" style={[s.title, compact && s.compact]}>{title}</Text>
             {!!sub && <Text style={s.sub}>{sub}</Text>}
             {!!lines?.length && (
@@ -108,12 +122,6 @@ export function ProgrammeSheet({
               {receipt.dates.map(line => <Text key={line} style={s.detail}>{line}</Text>)}
               {receipt.cancel && <Text style={s.sub}>{receipt.cancel}</Text>}
             </View>}
-            {receipt && other && <>
-              <PlanCard receipt={receipt} busy={busy} onPress={other} />
-              <Pressable accessibilityRole="button" disabled={busy} style={link} onPress={other}>
-                <Text style={s.linkText}>{t('paymentCare.otherPlans')}</Text>
-              </Pressable>
-            </>}
             {options && <View style={s.answers}>
               {options.map(({ bill, selected, run }) => <PlanCard key={bill.name} receipt={bill} checked={selected} busy={busy} onPress={run} />)}
               {redeem && <Pressable accessibilityRole="button" style={link} disabled={busy} onPress={redeem}>
@@ -141,18 +149,20 @@ const link = ({ pressed }: { pressed: boolean }) => [s.link, dim({ pressed })];
 const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: c.page },
   frame: { flex: 1, width: '100%', maxWidth: 620, alignSelf: 'center' },
-  header: { position: 'absolute', zIndex: 2, maxWidth: '75%' },
-  exit: { minHeight: 44, minWidth: 44, borderRadius: 24, backgroundColor: c.white, justifyContent: 'center', paddingHorizontal: 17 },
+  header: { position: 'absolute', zIndex: 2, flexDirection: 'row', justifyContent: 'space-between', gap: 10 },
+  exit: { minHeight: 44, minWidth: 44, borderRadius: 24, backgroundColor: c.white, justifyContent: 'center', paddingHorizontal: 14, flexShrink: 1 },
+  right: { marginLeft: 'auto' },
   scroll: { flex: 1 },
   content: { flexGrow: 1 },
   scene: { width: '100%', backgroundColor: c.plate },
   body: { flexGrow: 1, paddingTop: 12 },
+  short: { paddingTop: 6 },
   room: { paddingTop: 26, paddingBottom: 22 },
   title: { ...fonts.bold(31, -1.1), color: c.ink, textAlign: 'center', lineHeight: 35 },
   compact: { ...fonts.bold(26, -0.85), lineHeight: 29 },
   sub: { ...fonts.regular(18, -0.4), color: c.secondary, marginTop: 7, lineHeight: 22, textAlign: 'center' },
   list: { paddingVertical: 18, gap: 9, flexGrow: 1, justifyContent: 'center' },
-  tight: { paddingVertical: 9, gap: 4 },
+  tight: { paddingVertical: 7, gap: 4 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   item: { ...fonts.regular(17, -0.4), lineHeight: 21, color: c.ink, flexShrink: 1 },
   answers: { paddingTop: 24, gap: 12 },
@@ -160,7 +170,13 @@ const s = StyleSheet.create({
   answerLabel: { ...fonts.medium(19, -0.4), color: c.ink },
   detail: { ...fonts.semibold(22, -0.5), color: c.ink, paddingVertical: 16, borderBottomColor: c.divider, borderBottomWidth: 1 },
   footer: { paddingTop: 4 },
-  dates: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 4, justifyContent: 'center', paddingVertical: 8, borderTopWidth: 1, borderTopColor: c.divider },
+  plan: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10, paddingHorizontal: 13, paddingVertical: 10, borderRadius: 18, backgroundColor: c.white, borderWidth: 2, borderColor: c.accent },
+  column: { flexShrink: 1, gap: 2 },
+  cost: { flexShrink: 1, alignItems: 'flex-end', gap: 2 },
+  planTitle: { ...fonts.bold(20, -0.5), color: c.ink },
+  planNote: { ...fonts.medium(17, -0.4), color: c.onAccent },
+  other: { ...fonts.regular(17, -0.4), color: c.secondary, textDecorationLine: 'underline', textAlign: 'right' },
+  dates: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 4, justifyContent: 'center', paddingVertical: 8 },
   date: { ...fonts.medium(17, -0.45), color: c.ink },
   terms: { ...fonts.regular(17, -0.38), color: c.secondary, lineHeight: 20, textAlign: 'center', marginBottom: 10 },
   notice: { ...fonts.medium(17), color: c.ink, textAlign: 'center', marginBottom: 10 },

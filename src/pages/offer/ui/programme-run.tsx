@@ -1,17 +1,18 @@
-import { useMemo, useRef, useState } from 'react';
+import { useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
 
 import { oweCompletion, seen, take, updateDiscount, type SellingStep } from '@/entities/offer';
 import { todayKey } from '@/entities/program';
 import type { Programme, SessionId } from '@/entities/programme';
-import { freeFinishedAt, freeSession, offerSeated, sampleMove, startSample } from '@/entities/purchase';
+import { freeFinishedAt, freeSession, offerSeated, sampleMove, spendSample, startSample } from '@/entities/purchase';
 import { dayOneRun, finishDayOne } from '@/features/first-session';
 import { noteRoutineFinished, programmeSession } from '@/features/next-session';
 import { track } from '@/shared/lib/analytics';
 import { timedPlaylist } from '@/widgets/routine-player';
 import { SessionView } from '@/widgets/session-player';
 
-export function ProgrammeRun({ programme, paid, next, go }: {
+export function ProgrammeRun({ programme, paid, next, go, back }: {
   programme: Programme; paid: boolean; next: SessionId; go: (step: SellingStep | null) => void;
+  back: Ref<() => void>;
 }) {
   const [seated] = useState(() => freeSession() === 'seated');
   const [run] = useState(() => {
@@ -42,11 +43,13 @@ export function ProgrammeRun({ programme, paid, next, go }: {
   }, [paid, run, go]);
   const leave = () => {
     if (paid || !started.current) return go(null);
+    if (finished.current) return go('felt');
     track('free_session_stopped');
     go(take('early') ? 'early' : null);
   };
+  useImperativeHandle(back, () => leave);
   return (
-    <SessionView day={run.day} playlist={run.steps} dayOne feedback={false} sample={sample}
+    <SessionView day={run.day} playlist={run.steps} dayOne={!paid} library={paid} feedback={false} sample={sample}
       resumeKey={paid ? undefined : `programme-sample:${seated ? 'seated' : 'first'}`}
       onBack={leave}
       onComplete={({ skipped }) => {
@@ -54,7 +57,8 @@ export function ProgrammeRun({ programme, paid, next, go }: {
         finished.current = finishDayOne(run, skipped);
         if (!finished.current) return;
         noteRoutineFinished(run.routineId, run.date ?? todayKey());
-        if (!paid) {
+        if (paid) spendSample();
+        else {
           track('free_session_finished');
           if (!seen('done')) oweCompletion(true);
         }

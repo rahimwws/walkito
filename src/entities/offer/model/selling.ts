@@ -1,9 +1,11 @@
 export type Discount = {
   deadline?: number;
   scheduled?: number;
-  sent?: boolean;
+  sentAt?: number;
   hidden?: boolean;
   asked?: boolean;
+  permissionAt?: number;
+  bought?: boolean;
   quiet?: boolean;
   price?: string;
   full?: string;
@@ -15,7 +17,7 @@ export function closesAt(start: number) {
 
 export function reconcile(state: Discount, now: number): Discount {
   if (state.scheduled == null || state.scheduled > now) return state;
-  return { ...state, sent: true, scheduled: undefined, deadline: state.deadline ?? closesAt(state.scheduled) };
+  return { ...state, sentAt: state.scheduled, scheduled: undefined, deadline: state.deadline ?? closesAt(state.scheduled) };
 }
 
 export function activate(state: Discount, now: number): Discount {
@@ -23,15 +25,20 @@ export function activate(state: Discount, now: number): Discount {
   return { ...current, scheduled: undefined, deadline: current.deadline ?? closesAt(now) };
 }
 
+export function permissionResult(state: Discount, allowed: boolean, now: number): Discount {
+  const next = { ...state, permissionAt: undefined };
+  return allowed ? next : activate(next, state.permissionAt ?? now);
+}
+
 export function valid(state: Discount, now: number) {
-  return !state.quiet && state.deadline != null && now < state.deadline;
+  return !state.bought && !state.quiet && state.deadline != null && now < state.deadline;
 }
 
 export function shouldNotify(state: Discount, input: {
   consent: boolean; eligible: boolean; paid: boolean; held: boolean; viewed: boolean;
 }) {
   return input.viewed && input.consent && input.eligible && !input.paid && !input.held &&
-    !state.quiet && !state.sent && state.deadline == null;
+    !state.bought && !state.quiet && state.sentAt == null && state.deadline == null && state.permissionAt == null;
 }
 
 export function sendAt(now: number) {

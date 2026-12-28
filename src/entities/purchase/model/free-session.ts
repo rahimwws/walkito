@@ -86,7 +86,7 @@ export function spendSample() {
   save({ ...record(), finishedAt: freeFinishedAt() ?? Date.now() });
 }
 
-type Request = 'free' | 'card' | 'push' | 'paid';
+type Request = 'free' | 'card' | 'push';
 let request: Request | null = null;
 
 export function requestProgrammeScreen(screen: Request | null) {

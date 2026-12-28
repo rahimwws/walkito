@@ -36,27 +36,36 @@ export function useOfferClock(deadline?: number) {
       sub.remove();
     };
   }, [now, deadline]);
-  return now;
+  return Date.now();
 }
 
 let pending = Promise.resolve();
+let checkingOut = false;
+
+export function setCheckingOut(value: boolean) {
+  checkingOut = value;
+}
 
 function syncNotification() {
   pending = pending.then(async () => {
-    const state = discount();
     const person = getPerson();
     if (!person) return;
-    const maySend = () => shouldNotify(discount(), {
-      consent: offerPushesAllowed(), eligible: !!state.price && !!state.full, held: stopHeld(getPerson()),
-      paid: purchases.entitled(), viewed: seen('pay'),
-    });
-    if (state.sent && state.scheduled == null && state.deadline) updateDiscount(state);
+    const state = discount();
+    if (purchases.entitled() && !state.bought) updateDiscount({ bought: true });
+    const maySend = () => {
+      const current = discount();
+      const owner = getPerson();
+      return !checkingOut && shouldNotify(current, {
+        consent: !!owner?.offers && offerPushesAllowed(), eligible: !!current.price && !!current.full,
+        held: stopHeld(owner), paid: purchases.entitled(), viewed: seen('pay'),
+      });
+    };
     if (!maySend() || AppState.currentState === 'active') {
       if (state.scheduled != null || state.deadline != null || state.quiet || purchases.entitled() || stopHeld(person)) {
         await Notifications.cancelScheduledNotificationAsync(ID);
         if (state.scheduled != null) updateDiscount({ scheduled: undefined });
       }
-      if (state.quiet || purchases.entitled() || !offerPushesAllowed() || stopHeld(person)) {
+      if (state.quiet || purchases.entitled() || !offerPushesAllowed() || stopHeld(person) || (state.deadline && !valid(state, Date.now()))) {
         await Notifications.dismissNotificationAsync(ID);
       }
       return;
@@ -103,9 +112,9 @@ export function useProgrammeNotifications() {
     if (!person) return;
     const open = (response: Notifications.NotificationResponse | null) => {
       const data = response?.notification.request.content.data;
-      if (data?.kind !== ID || !offerPushesAllowed() || stopHeld(getPerson()) || purchases.entitled()) return;
+      if (data?.kind !== ID || !getPerson()?.offers || !offerPushesAllowed() || stopHeld(getPerson()) || purchases.entitled()) return;
       const state = discount();
-      if (!state.sent || !valid(state, Date.now()) || !take('tap')) return;
+      if (state.sentAt == null || state.sentAt !== data.scheduled || !valid(state, Date.now()) || !take('tap')) return;
       track('discount_notification_opened');
       requestProgrammeScreen('push');
     };
