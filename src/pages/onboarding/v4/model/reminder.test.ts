@@ -3,6 +3,7 @@ import { loadInFourWeeks, programmeFor, sessionReminder } from '@/entities/progr
 import { translatorFor } from '@/shared/lib/i18n';
 import { example, preview } from './dev';
 import { options } from './flow';
+import { minuteLabel } from './load';
 import { personOf } from './person';
 import { reminderExample } from './reminder';
 import { label } from './words';
@@ -49,10 +50,11 @@ test('load choices reflect the equipment and programme, preserving the pain bran
   for (const raises of [8, 25]) {
     expect(loadInFourWeeks({ ...runner, raises }, 2, 'ru')).not.toBe(loadInFourWeeks(runner, 2, 'ru'));
   }
-  expect(label(t, 'dose', 'three', { came: 'run' })).toBe(t('start.dose.three'));
-  expect(label(t, 'minutes', 'm5', { came: 'feet' })).toBe(t('start.minutes.m5'));
-  expect(label(t, 'minutes', 'm5', { came: 'feet', where: ['heel'] })).toBe(t('start.minutes.pain.m5'));
-  expect(label(t, 'minutes', 'm10', { came: 'run', where: ['heel'] })).toBe(t('start.minutes.pain.m10'));
+  expect(label(t, 'dose', 'three')).toBe(t('start.dose.three'));
+  const shift = personOf(example('on_feet'));
+  expect(minuteLabel({ ...shift, where: [] }, 'm5', t)).toBe('Два занятия · 2 минуты и 4 минуты');
+  expect(minuteLabel(shift, 'm5', t)).toBe('5 минут · сила два раза в неделю');
+  expect(minuteLabel({ ...personOf(example('runner_sore')), sportAt: 'varies' }, 'm10', t)).toBe('10 минут · сила три раза в неделю');
   for (const came of ['flat', 'other'] as const) {
     expect(options('minutes', { came })).toEqual(['m5', 'm10']);
     expect(options('minutes', { came, where: ['heel'] })).toEqual(['m2', 'm5', 'm10']);

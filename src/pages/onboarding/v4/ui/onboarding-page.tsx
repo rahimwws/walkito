@@ -105,7 +105,7 @@ function Body(props: Omit<Page, 'a' | 'frame' | 'copy'>) {
   const StepView = viewFor(id);
   return (
     <Animated.View style={[sheet.fill, motion]}>
-      <StepView {...props} a={a} frame={frame} copy={words(id, a, t, name)} />
+      <StepView {...props} a={a} frame={frame} copy={words(id, place, t, name)} />
     </Animated.View>
   );
 }

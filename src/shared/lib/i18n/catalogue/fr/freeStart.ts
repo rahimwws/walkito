@@ -7,5 +7,5 @@ export const freeStart = {
   'freeStart.unsure': 'Je ne sais pas si ça me convient',
   'freeStart.other': 'Autre raison',
   'freeStart.dismiss': 'Masquer cette question',
-  'freeStart.thanks': 'Merci pour votre réponse.',
+  'freeStart.thanks': 'Merci pour ta réponse.',
 } as const;

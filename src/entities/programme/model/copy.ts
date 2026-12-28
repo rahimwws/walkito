@@ -152,6 +152,7 @@ export function programmeCopy(programme: Programme, language: Language, now = Da
       case 'strength_start': return fromWeek === 2 ? days ? t('programme.weekTwo') : t('programme.fromTwo', { frequency }) : frequency;
       case 'after_shift': return p.job === 'home' ? t('programme.end') : t('programme.moment.after_shift');
       case 'foot_balance': return t('programme.frequency.3');
+      case 'balance': return t('programme.moment.balance', { frequency: t(days?.length === 1 ? 'programme.frequency.1' : 'programme.frequency.2') });
       case 'aching': return t(seated(p) ? 'programme.moment.flare' : 'programme.moment.aching');
       case 'morning': return t('programme.moment.flare');
       case 'post_run': return t(sport === 'run' ? 'programme.afterRun' : sport === 'gym' ? 'programme.afterGym' : 'programme.afterGame');
@@ -174,7 +175,8 @@ export function programmeCopy(programme: Programme, language: Language, now = Da
   const why: string[] = [];
   const key = sport === 'run' && sore(p) ? 'soreRun' : sport ?? (job ? 'shift' : sore(p) ? 'care' : 'feet');
   let title = t(`programme.title.${key}`);
-  let sub = key === 'care' ? typeof p.wakeAt === 'number' ? t('programme.sub.care', { time: clock(p.wakeAt), minutes: duration('first_steps'), frequency }) : moment(sessions[0])
+  const inBed = heelPain(p) && !p.where.includes('achilles');
+  let sub = key === 'care' ? inBed && typeof p.wakeAt === 'number' ? t('programme.sub.care', { time: clock(p.wakeAt), minutes: duration('first_steps'), frequency }) : moment(sessions[0])
     : key === 'run' ? t('programme.sub.run', { frequency }) : t(`programme.sub.${key}`);
   if (key === 'run' && p.runGoal && p.runGoal !== '10k') {
     title = p.runGoal === '5k' ? title.replace('10', '5') : t(`programme.title.${p.runGoal}`);
@@ -193,13 +195,14 @@ export function programmeCopy(programme: Programme, language: Language, now = Da
     sub = t('programme.sub.sport', { frequency });
   }
   if (sessions.length === 1 || job && (!heelPain(p) || p.job === 'home' || minutes(p, 'first_steps', now) !== 2)
-    || key === 'feet' && lead.days?.length !== 3) sub = rows[0].moment;
+    || key === 'feet' && (lead.days?.length !== 3 || n !== 2)) sub = rows[0].moment;
   if (spot) sub = t('programme.sub.soreRun');
   if (p.felt === 'worse') why.push(t(has('at_work') ? 'programme.why.shoesOn' : canRoll(p) ? 'programme.why.worse' : 'programme.why.massage'));
-  const tried = heelPain(p) ? 'fascia_stretch' : p.where.includes('toes') || p.where.includes('ball') ? 'big_toe_lift' : 'heel_raise_seated';
+  const tried = p.where.includes('achilles') ? 'heel_raise_seated' : heelPain(p) ? 'fascia_stretch' :
+    p.where.includes('toes') || p.where.includes('ball') ? 'big_toe_lift' : 'heel_raise_seated';
   if (p.felt === 'easier' && programmeSteps(p, sessions[0].id, now)[0].exerciseId === tried) why.push(t('programme.why.easier'));
   if (seated(p)) why.push(t(protectedFeet(p) ? 'programme.why.staySeated' : 'programme.why.seated'));
-  if (p.firstPain && has('first_steps')) why.push(t('programme.why.pain', { pain: p.firstPain }));
+  if (p.firstPain && has('first_steps') && inBed) why.push(t('programme.why.pain', { pain: p.firstPain }));
   if (has('at_work')) why.push(t(p.shiftHours === 'h5' || p.shiftHours === 'h12' ? `programme.why.${p.shiftHours}` :
     p.shiftHours === 'h8' ? 'programme.why.work' : 'programme.why.day'));
   if (has('after_shift') && p.evening) {
@@ -213,7 +216,7 @@ export function programmeCopy(programme: Programme, language: Language, now = Da
       p.long === 'more' ? seated(p) ? 'programme.why.moreSeated' : 'programme.why.more' : heelPain(p) ? 'programme.why.care' : 'programme.why.year'));
   }
   if (strength) {
-    if (p.tried.includes('stretching')) why.push(t(!fresh(p) && heelPain(p) ? 'programme.why.stretching' : 'programme.why.triedStretch'));
+    if (p.tried.includes('stretching')) why.push(t('programme.why.triedStretch'));
     for (const item of ['insoles', 'shoes', 'rest', 'physio'] as const) {
       if (p.tried.includes(item)) why.push(t(`programme.why.${item}`));
     }
@@ -264,7 +267,7 @@ export function programmeCopy(programme: Programme, language: Language, now = Da
   let words = title;
   if (sport === 'run' && race && race > 0) words = t('programme.countdown', { count: race });
   else if (key === 'feet') words = t(!seated(p) && p.toe === 'yes' ? 'programme.standing' : 'programme.sitting');
-  else if (key === 'care' && heelPain(p)) words = t('programme.morning', {
+  else if (key === 'care' && inBed) words = t('programme.morning', {
     minutes: free ? t('programme.duration', { count: 2 }) : duration('first_steps'),
   });
   else if (sport !== 'run' && lead.days && lead.at != null && ['break', 'before'].includes(lead.role)) {

@@ -183,7 +183,7 @@ test('strength starts on specific non-adjacent days, without a second alternatin
   }
   expect(programmeCopy(work, 'ru', start).lines[0]).toContain('Пн–Пт в 13:00');
   expect(programmeCopy(work, 'en', start).lines[0]).toContain('Mon–Fri at 13:00');
-  expect(programmeCopy(care, 'ru', start).why).toContain('Растяжку уже пробовали: сила на неделю раньше');
+  expect(programmeCopy(care, 'ru', start).why).toContain('Растяжку уже пробовали: теперь добавим силу');
   expect(programmeCopy(programmeFor(runner), 'ru', start).why).toContain('14 подъёмов: на одной ноге, 3×8');
 });
 

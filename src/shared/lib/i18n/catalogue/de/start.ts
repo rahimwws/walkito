@@ -48,7 +48,7 @@ export const START_DE = {
   'start.v_run_half.small': 'Berechnet aus dem mittleren Tempo und der Schrittfrequenz von 860 Freizeitläuferinnen und -läufern.',
   'start.v_run_new.title': 'Vor dem Lauf nur leicht aufwärmen',
   'start.v_run_new.text':
-    'Das Krafttraining kommt an einem anderen Tag. Wer gerade mit dem Laufen anfing, hatte von Fußübungen direkt vor dem Lauf keinen Vorteil.',
+    'Das Krafttraining machst du separat. Wer gerade mit dem Laufen anfing, hatte von Fußübungen direkt vor dem Lauf keinen Vorteil.',
   'start.v_run_new.small': '325 Laufanfängerinnen und Laufanfänger, 24 Wochen.',
   'start.sport.title': 'Welchen Sport machst du?',
   'start.sport.football': 'Fußball',
@@ -67,7 +67,7 @@ export const START_DE = {
   'start.v_football.small': '3 Studien, 3.833 Spielerinnen und Spieler. Das Aufwärmprogramm war länger als unseres.',
   'start.v_football.0.title': 'Einmal umgeknickt? Doppeltes Risiko, wieder umzuknicken',
   'start.v_football.0.text':
-    'Mit Balanceübungen gab es fast halb so viele Verstauchungen. Deshalb trainierst du zweimal pro Woche deine Balance.',
+    'Mit Balanceübungen gab es fast halb so viele Verstauchungen. Sie gehören auch zu deinem Programm.',
   'start.v_football.0.small': '765 Jugendliche, die an der Highschool Fußball oder Basketball spielten.',
   'start.v_tennis.title': 'Schnellere Sprints, präzisere Aufschläge',
   'start.v_tennis.text':
@@ -80,7 +80,7 @@ export const START_DE = {
     '11- bis 18-Jährige, eine Saison ohne und eine mit diesem Aufwärmprogramm. Es dauerte länger als unseres.',
   'start.v_basketball.0.title': 'Einmal umgeknickt? Doppeltes Risiko, wieder umzuknicken',
   'start.v_basketball.0.text':
-    'Mit Balanceübungen gab es fast halb so viele Verstauchungen. Deshalb trainierst du zweimal pro Woche deine Balance.',
+    'Mit Balanceübungen gab es fast halb so viele Verstauchungen. Sie gehören auch zu deinem Programm.',
   'start.v_basketball.0.small': '765 Jugendliche, die an der Highschool Fußball oder Basketball spielten.',
   'start.gym_goal.title': 'Was ist dir am wichtigsten?',
   'start.gym_goal.calves': 'Mehr Wadenumfang',
@@ -89,13 +89,14 @@ export const START_DE = {
   'start.gym_goal.other_reason': 'Ich bin aus einem anderen Grund hier',
   'start.v_gym_calves.title': 'Waden wachsen im unteren Teil der Bewegung',
   'start.v_gym_calves.text':
-    'Die untere Hälfte der Bewegung baute mehr Muskeln auf als die obere. Darum senkst du die Ferse unter die Stufenkante.',
+    'Die untere Hälfte der Bewegung baute mehr Muskeln auf als die obere. Auf einer Stufe kann die Ferse unter die Kante sinken.',
   'start.v_gym_calves.small': '42 Frauen, 8 Wochen am Gerät: unten +15 %, ganze Bewegung +7 %, oben +3 %.',
   'start.v_gym_squat.title': 'Tiefe Kniebeugen beginnen im Sprunggelenk',
   'start.v_gym_squat.text': 'Je weiter sich das Sprunggelenk beugen ließ, desto tiefer war die Kniebeuge. Da setzen wir an.',
   'start.v_gym_squat.small': '101 gesunde Personen.',
   'start.v_gym_steady.title': 'Vorgebeugt: 35 % mehr Last auf den Zehen',
-  'start.v_gym_steady.text': 'Deine Zehen drücken den Fuß in den Boden. Beim Fersenheben lehnst du dich leicht nach vorn.',
+  'start.v_gym_steady.text':
+    'Lehn dich leicht nach vorn und drück die großen Zehen in den Boden. Die Fersen bleiben unten.',
   'start.v_gym_steady.small': '15 Personen, gemessen in einer Einheit.',
   'start.job.title': 'Wo bist du den ganzen Tag auf den Beinen?',
   'start.job.cafe': 'Café oder Restaurant',
@@ -175,19 +176,23 @@ export const START_DE = {
   'start.v_heel.small': '48 Personen, alle trugen Einlagen. Nach einem Jahr gab es keinen Unterschied.',
   'start.v_heel.0.title': 'Dehnen allein reicht nicht. Krafttraining kommt dazu',
   'start.v_heel.0.text':
-    'Nach 3 Monaten half Krafttraining mehr als Dehnen allein. Du fängst eine Woche früher mit dem Krafttraining an.',
+    'Nach 3 Monaten half Krafttraining mehr als Dehnen allein. Du startest in der zweiten Woche.',
   'start.v_heel.1.title': 'Einlagen stützen, Kraftübungen stärken',
   'start.v_heel.1.text':
     'Alle in der Studie trugen Einlagen. Nach 3 Monaten ging es denen, die zusätzlich Kraft trainierten, besser als denen, die zusätzlich dehnten.',
   'start.v_heel.1.small': '48 Personen. Nach einem Jahr gab es keinen Unterschied.',
+  'start.v_heel.2.title': 'Morgens dehnen, Krafttraining ab Woche eins',
+  'start.v_heel.2.text': 'Nach 3 Monaten half Krafttraining mehr als Dehnen allein.',
+  'start.v_heel.3.text':
+    'Nach 3 Monaten half Krafttraining mehr als Dehnen allein. Du startest in der ersten Woche.',
   'start.v_spot.title': 'Wir fangen dort an, wo es wehtut',
   'start.v_spot.text':
-    'Auf diese Stelle stimmen wir die ersten Einheiten ab. Bleibt der Schmerz bei höchstens 4 von 10, kommt nach zwei Wochen Krafttraining dazu.',
+    'Deine ersten Einheiten richten sich nach dieser Stelle. Die Belastung steigt nur, wenn der Schmerz bei höchstens 4 von 10 bleibt.',
   'start.v_spot.small': 'Der NHS empfiehlt als Obergrenze 4 von 10.',
   'start.v_sore_sport.title': 'Sanft starten, dann wieder mehr belasten',
   'start.v_sore_sport.text':
-    'Zwei Wochen ohne Sprünge. Schmerzen bis 4 von 10 sind während der Einheit in Ordnung, wenn sie innerhalb von 45 Minuten nachlassen und den Schlaf nicht stören.',
-  'start.v_sore_sport.small': 'Empfehlung des NHS bei Fersenschmerzen.',
+    'Keine Sprünge, solange es wehtut. Die Belastung steigt nur, wenn der Schmerz beim Training bei höchstens 4 von 10 bleibt.',
+  'start.v_sore_sport.small': 'Die Grenze von 4 von 10 stammt aus den NHS-Empfehlungen zu Fersenschmerzen.',
   'start.v_shift_proof.title': 'Erprobt bei Menschen, die den ganzen Tag stehen',
   'start.v_shift_proof.text':
     'Sie standen über 5 Stunden und hatten seit Langem Fersenschmerzen. 12 Wochen Übungen halfen genauso gut wie eine Spritze plus Dehnen.',
@@ -211,6 +216,8 @@ export const START_DE = {
   'start.v_softer.text':
     'Die ersten zwei Tage ohne Dehnen: Massiere den Fuß im Sitzen. Hast du einen Ball oder eine Flasche, roll den Fuß auch darüber.',
   'start.v_softer.0.text': 'Die ersten zwei Tage ohne Dehnen, nur Massage im Sitzen.',
+  'start.v_softer.1.text':
+    'Die ersten zwei Tage alles im Sitzen: bei der Arbeit Fersenheben in Schuhen, zu Hause Massage.',
   'start.v_morning.title': 'Dein Morgen beginnt im Bett',
   'start.v_morning.text':
     'Halte die gleiche Dehnung vor dem ersten Schritt. Über 8 Wochen linderte sie die Schmerzen am Morgen stärker als eine Wadendehnung.',
@@ -224,6 +231,10 @@ export const START_DE = {
   'start.v_start.small': 'In einer Studie: Frauen 21, Männer 24 Wiederholungen. 566 Personen von 20 bis 81 Jahren.',
   'start.v_start.0.text': 'Wir starten auf beiden Beinen und wechseln dann auf eins. In 4 Wochen zählst du noch mal.',
   'start.v_start.1.text': 'Das entspricht dem Niveau der Erwachsenen in der Studie. Wir starten gleich mit Rucksack.',
+  'start.v_start.2.text':
+    'Das entspricht dem Niveau der Erwachsenen in der Studie. Wir starten gleich mit einer Hantel.',
+  'start.v_start.3.text':
+    'Wir starten auf einem Bein mit 2 Sätzen à 8, damit deine Beine am Wettkampftag frisch sind.',
   'start.try_toe.title': 'Kannst du nur den großen Zeh heben?',
   'start.try_toe.text': 'Stell den Fuß flach auf den Boden. Die anderen vier Zehen bleiben unten.',
   'start.try_toe.yes': 'Ja, ganz leicht',
@@ -233,13 +244,18 @@ export const START_DE = {
   'start.v_toe.text': 'Wir starten mit dem großen Zeh im Sitzen. Dann übst du im Stehen und schließlich auf einem Bein.',
   'start.v_toe.0.title': 'Du startest auf der zweiten Stufe',
   'start.v_toe.0.text': 'Dein großer Zeh macht schon mit. Wir starten im Stehen, dann übst du auf einem Bein.',
+  'start.v_toe.1.title': 'Genau diesen Zeh trainieren wir',
+  'start.v_toe.1.text': 'Im Sitzen und ohne Eile: Heb nur diesen Zeh an. Die anderen bleiben am Boden.',
+  'start.v_toe.2.title': 'Dein Zeh hört schon auf dich',
+  'start.v_toe.2.text': 'Darauf bauen wir auf, im Sitzen und ohne Eile.',
   'start.try_shoes.title': 'Probier es mit Schuhen aus',
   'start.try_shoes.text': 'Stell dich an einen Tisch. Heb 10-mal beide Fersen.',
   'start.try_shoes.button': 'Start',
   'start.try_shoes.done': 'Fertig',
   'start.try_shoes.skip': 'Ich kann gerade nicht',
   'start.v_work.title': 'Zwei Minuten in der Pause',
-  'start.v_work.text': 'Drei Übungen im Stehen, mit Schuhen und ohne Matte. Wir erinnern dich zu Beginn deiner Pause.',
+  'start.v_work.text':
+    'Drei Übungen im Stehen, mit Schuhen und ohne Matte. Du kannst dich an deine Pause erinnern lassen.',
   'start.name.title': 'Wie heißt du?',
   'start.name.text': 'Dein Name steht dann auf deinem Programm.',
   'start.name.typed': 'Fertig',
@@ -257,18 +273,17 @@ export const START_DE = {
   'start.t_any.title': 'Wann passt es dir am besten?',
   'start.t_any.text': 'Wähle die Tage und eine Uhrzeit.',
   'start.dose.title': 'Wie viele Krafteinheiten pro Woche?',
-  'start.dose.text': 'Eine Einheit dauert 15 Minuten. Rechts siehst du deine Belastung in 4 Wochen.',
+  'start.dose.text': 'Jede dauert {duration}. Rechts siehst du deine Belastung in 4 Wochen.',
+  'start.dose.race': 'Jede dauert {duration}. In der letzten Woche vor dem Lauf kein Krafttraining.',
   'start.dose.one': 'Eine',
   'start.dose.two': 'Zwei',
   'start.dose.three': 'Drei',
   'start.minutes.title': 'Wie viele Minuten hast du täglich Zeit?',
-  'start.minutes.m2': '2 Minuten · eine Einheit',
-  'start.minutes.m5': '5 Minuten · zwei Einheiten',
-  'start.minutes.m10': '10 Minuten · zwei Einheiten und Krafttraining',
-  'start.minutes.pain.m5': '5 Minuten · zweimal pro Woche Krafttraining',
-  'start.minutes.pain.m10': '10 Minuten · dreimal pro Woche Krafttraining',
-  'start.minutes.foot.m5': '4 Minuten an diesen Tagen',
-  'start.minutes.foot.m10': 'Dazu zweimal pro Woche 15 Minuten Krafttraining',
+  'start.minutes.m2': '{duration} · eine Einheit',
+  'start.minutes.m5': 'Zwei Einheiten · {first} und {second}',
+  'start.minutes.pain': '{duration} · Krafttraining {frequency}',
+  'start.minutes.foot.m5': '{duration} an diesen Tagen',
+  'start.minutes.foot.m10': 'Dazu {duration} Krafttraining, {frequency}',
   'start.kit.title': 'Was hast du zur Hand?',
   'start.kit.text': 'Wähle alles aus, was zutrifft.',
   'start.kit.step': 'Eine Stufe',
@@ -333,7 +348,7 @@ export const START_DE = {
   'start.previous': 'Vorheriger Monat',
   'start.following': 'Nächster Monat',
   'start.loader.wake': 'Aufstehen um {time}',
-  'start.loader.foot': '4 Minuten und Krafttraining',
+  'start.loader.foot': '{duration} und Krafttraining: {strength}, {frequency}',
   'start.loader.dose': '{frequency} · {load}',
   'start.range': '21–24',
 } as const;

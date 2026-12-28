@@ -147,7 +147,7 @@ test('stop for pain on any move immediately makes the programme softer', () => {
     expect(softer.trail[softer.index].id).toBe('v_softer');
     for (const lang of ['ru', 'en'] as const) {
       const t = translatorFor(lang);
-      const text = words('v_softer', answers(softer), t, '').text;
+      const text = words('v_softer', softer, t, '').text;
       expect(text).toBe(t(protectedFeet(personOf(softer)) ? 'start.v_softer.0.text' : 'start.v_softer.text'));
     }
   }

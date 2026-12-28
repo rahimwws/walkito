@@ -48,7 +48,7 @@ export const START_FR = {
   'start.v_run_half.small': 'Estimation d’après la vitesse et la cadence moyennes de 860 coureurs amateurs.',
   'start.v_run_new.title': 'Avant de courir, juste un échauffement léger',
   'start.v_run_new.text':
-    'Le renforcement se fait un autre jour. Chez les débutants, les exercices du pied juste avant de courir n’ont pas aidé.',
+    'Le renforcement se fait à part. Chez les débutants, les exercices du pied juste avant de courir n’ont pas aidé.',
   'start.v_run_new.small': '325 coureurs débutants, 24 semaines.',
   'start.sport.title': 'Quel sport pratiques-tu ?',
   'start.sport.football': 'Foot',
@@ -67,7 +67,7 @@ export const START_FR = {
   'start.v_football.small': '3 essais, 3 833 joueurs. Cet échauffement est plus long que le nôtre.',
   'start.v_football.0.title': 'Cheville tordue : le risque de récidive double',
   'start.v_football.0.text':
-    'Avec les exercices d’équilibre, il y a eu presque deux fois moins d’entorses. Tu travailleras donc l’équilibre deux fois par semaine.',
+    'Avec les exercices d’équilibre, il y a eu presque deux fois moins d’entorses. Ton programme en comprend aussi.',
   'start.v_football.0.small': '765 lycéens qui jouaient au foot ou au basket.',
   'start.v_tennis.title': 'Des sprints plus rapides, des services plus précis',
   'start.v_tennis.text':
@@ -80,7 +80,7 @@ export const START_FR = {
     'Joueurs de 11 à 18 ans, une saison sans cet échauffement et une avec. Il est plus long que le nôtre.',
   'start.v_basketball.0.title': 'Cheville tordue : le risque de récidive double',
   'start.v_basketball.0.text':
-    'Avec les exercices d’équilibre, il y a eu presque deux fois moins d’entorses. Tu travailleras donc l’équilibre deux fois par semaine.',
+    'Avec les exercices d’équilibre, il y a eu presque deux fois moins d’entorses. Ton programme en comprend aussi.',
   'start.v_basketball.0.small': '765 lycéens qui jouaient au foot ou au basket.',
   'start.gym_goal.title': 'Qu’est-ce qui compte le plus pour toi ?',
   'start.gym_goal.calves': 'Des mollets plus volumineux',
@@ -89,7 +89,7 @@ export const START_FR = {
   'start.gym_goal.other_reason': 'Je suis là pour autre chose',
   'start.v_gym_calves.title': 'Les mollets se développent en bas du mouvement',
   'start.v_gym_calves.text':
-    'La moitié basse de la montée a fait gagner plus de muscle que la moitié haute. C’est pourquoi ton talon descend plus bas que la marche.',
+    'La moitié basse de la montée a fait gagner plus de muscle que la moitié haute. Sur une marche, le talon peut descendre plus bas que le bord.',
   'start.v_gym_calves.small':
     '42 femmes, 8 semaines sur machine : moitié basse +15 %, mouvement complet +7 %, moitié haute +3 %.',
   'start.v_gym_squat.title': 'La profondeur du squat se joue à la cheville',
@@ -98,7 +98,7 @@ export const START_FR = {
   'start.v_gym_squat.small': '101 personnes en bonne santé.',
   'start.v_gym_steady.title': 'En te penchant en avant : +35 % de charge sur les orteils',
   'start.v_gym_steady.text':
-    'Tes orteils plaquent ton pied au sol. Tu feras des montées sur pointes avec une légère inclinaison vers l’avant.',
+    'Penche-toi un peu en avant et appuie les gros orteils au sol sans lever les talons.',
   'start.v_gym_steady.small': '15 personnes, mesures sur une séance.',
   'start.job.title': 'Où passes-tu la journée debout ?',
   'start.job.cafe': 'Café ou restaurant',
@@ -180,19 +180,23 @@ export const START_FR = {
   'start.v_heel.small': '48 personnes, toutes avec des semelles. Aucune différence après un an.',
   'start.v_heel.0.title': 'Les étirements ne suffisent pas : on renforce aussi',
   'start.v_heel.0.text':
-    'Après 3 mois, le renforcement a davantage aidé que les étirements seuls. Tu le commenceras une semaine plus tôt.',
+    'Après 3 mois, le renforcement a davantage aidé que les étirements seuls. Tu commenceras la deuxième semaine.',
   'start.v_heel.1.title': 'Les semelles soutiennent, les exercices renforcent',
   'start.v_heel.1.text':
     'Tous portaient des semelles. Après 3 mois, ceux qui y ajoutaient du renforcement allaient mieux que ceux qui y ajoutaient des étirements.',
   'start.v_heel.1.small': '48 personnes. Aucune différence après un an.',
+  'start.v_heel.2.title': 'Étirements le matin, renforcement dès la première semaine',
+  'start.v_heel.2.text': 'Après 3 mois, le renforcement a davantage aidé que les étirements seuls.',
+  'start.v_heel.3.text':
+    'Après 3 mois, le renforcement a davantage aidé que les étirements seuls. Tu commenceras dès la première semaine.',
   'start.v_spot.title': 'On commence là où tu as mal',
   'start.v_spot.text':
-    'Tes premières séances ciblent cette zone. On ajoute du renforcement après deux semaines si la douleur reste à 4 sur 10 ou moins.',
+    'Tes premières séances ciblent cette zone. La charge augmente seulement si la douleur ne dépasse pas 4 sur 10.',
   'start.v_spot.small': 'Ce seuil de 4 sur 10 est recommandé par le NHS.',
   'start.v_sore_sport.title': 'On reprend l’effort en douceur',
   'start.v_sore_sport.text':
-    'Pas de sauts pendant deux semaines. En séance, une douleur jusqu’à 4 sur 10 est acceptable si elle s’atténue en 45 min ou moins et ne perturbe pas le sommeil.',
-  'start.v_sore_sport.small': 'Conseils du NHS en cas de douleur au talon.',
+    'Pas de sauts tant que tu as mal. La charge augmente seulement si la douleur en séance ne dépasse pas 4 sur 10.',
+  'start.v_sore_sport.small': 'La limite de 4 sur 10 vient des conseils du NHS sur la douleur au talon.',
   'start.v_shift_proof.title': 'Des exercices testés chez des personnes qui passent la journée debout',
   'start.v_shift_proof.text':
     'Plus de 5 h debout, mal au talon depuis longtemps. 12 semaines d’exercices ont autant aidé qu’une injection associée à des étirements.',
@@ -217,6 +221,8 @@ export const START_FR = {
   'start.v_softer.text':
     'Pas d’étirements les deux premiers jours : masse ton pied en position assise. Si tu as une balle ou une bouteille, fais-la aussi rouler sous ton pied.',
   'start.v_softer.0.text': 'Pas d’étirements les deux premiers jours, juste un massage en position assise.',
+  'start.v_softer.1.text':
+    'Les deux premiers jours, tout se fait en position assise : au travail, lève les talons sans te déchausser. À la maison, massage.',
   'start.v_morning.title': 'Ta journée commence au lit',
   'start.v_morning.text':
     'Refais les mêmes étirements avant ton premier pas. En 8 semaines, ils ont davantage soulagé les douleurs du matin que l’étirement du mollet.',
@@ -231,6 +237,9 @@ export const START_FR = {
     'Dans une étude : 21 montées chez les femmes, 24 chez les hommes. 566 personnes de 20 à 81 ans.',
   'start.v_start.0.text': 'On commence sur deux jambes, puis on passe à une. Tu recompteras dans 4 semaines.',
   'start.v_start.1.text': 'Tu es au niveau des adultes de l’étude. On commence tout de suite avec un sac à dos.',
+  'start.v_start.2.text': 'Tu es au niveau des adultes de l’étude. On commence tout de suite avec un haltère.',
+  'start.v_start.3.text':
+    'On commence sur une jambe, 2 séries de 8, pour garder les jambes fraîches pour la course.',
   'start.try_toe.title': 'Peux-tu lever seulement le gros orteil ?',
   'start.try_toe.text': 'Pose le pied à plat. Garde les quatre autres orteils au sol.',
   'start.try_toe.yes': 'Oui, facilement',
@@ -240,13 +249,19 @@ export const START_FR = {
   'start.v_toe.text': 'On commence par cet orteil en position assise. Puis debout, puis sur une jambe.',
   'start.v_toe.0.title': 'Tu démarres à la deuxième étape',
   'start.v_toe.0.text': 'Tu maîtrises déjà ce mouvement. On commence debout, puis on passe sur une jambe.',
+  'start.v_toe.1.title': 'On va entraîner cet orteil',
+  'start.v_toe.1.text':
+    'Assieds-toi et prends ton temps : lève seulement cet orteil, les autres restent au sol.',
+  'start.v_toe.2.title': 'Ton orteil t’obéit déjà',
+  'start.v_toe.2.text': 'On va continuer en position assise, sans se presser.',
   'start.try_shoes.title': 'Essaie sans enlever tes chaussures',
   'start.try_shoes.text': 'Debout près d’une table, monte 10 fois sur la pointe des deux pieds.',
   'start.try_shoes.button': 'Commencer',
   'start.try_shoes.done': 'Terminé',
   'start.try_shoes.skip': 'Je ne peux pas maintenant',
   'start.v_work.title': 'Deux minutes pendant ta pause',
-  'start.v_work.text': 'Trois mouvements debout, en chaussures, sans tapis. On te préviendra au début de ta pause.',
+  'start.v_work.text':
+    'Trois mouvements debout, en chaussures, sans tapis. Tu peux activer un rappel pour ta pause.',
   'start.name.title': 'Quel est ton prénom ?',
   'start.name.text': 'Il figurera sur ton programme.',
   'start.name.typed': 'Terminé',
@@ -264,18 +279,17 @@ export const START_FR = {
   'start.t_any.title': 'Quand est-ce que ça t’arrange ?',
   'start.t_any.text': 'Choisis les jours et l’heure.',
   'start.dose.title': 'Combien de séances de renforcement par semaine ?',
-  'start.dose.text': 'Chaque séance dure 15 min. À droite, ta charge dans 4 semaines.',
+  'start.dose.text': 'Chaque séance dure {duration}. À droite : ta charge dans 4 semaines.',
+  'start.dose.race': 'Chaque séance dure {duration}. Pas de renforcement la dernière semaine avant la course.',
   'start.dose.one': 'Une',
   'start.dose.two': 'Deux',
   'start.dose.three': 'Trois',
   'start.minutes.title': 'Combien de minutes par jour peux-tu y consacrer ?',
-  'start.minutes.m2': '2 min · une séance',
-  'start.minutes.m5': '5 min · deux séances',
-  'start.minutes.m10': '10 min · deux séances et du renforcement',
-  'start.minutes.pain.m5': '5 min · renforcement deux fois par semaine',
-  'start.minutes.pain.m10': '10 min · renforcement trois fois par semaine',
-  'start.minutes.foot.m5': '4 min ces jours-là',
-  'start.minutes.foot.m10': 'Et 15 min de renforcement deux fois par semaine',
+  'start.minutes.m2': '{duration} · une séance',
+  'start.minutes.m5': 'Deux séances · {first} et {second}',
+  'start.minutes.pain': '{duration} · renforcement {frequency}',
+  'start.minutes.foot.m5': '{duration} ces jours-là',
+  'start.minutes.foot.m10': 'En plus, {duration} de renforcement {frequency}',
   'start.kit.title': 'Qu’as-tu sous la main ?',
   'start.kit.text': 'Plusieurs réponses possibles.',
   'start.kit.step': 'Une marche',
@@ -340,7 +354,7 @@ export const START_FR = {
   'start.previous': 'Mois précédent',
   'start.following': 'Mois suivant',
   'start.loader.wake': 'réveil à {time}',
-  'start.loader.foot': '4 min et du renforcement',
+  'start.loader.foot': '{duration} et renforcement : {strength} {frequency}',
   'start.loader.dose': '{frequency} · {load}',
   'start.range': '21–24',
 } as const;

@@ -13,7 +13,7 @@ export const yourPlanCare = {
   'yourPlanCare.doctor': 'Repose-toi et consulte un médecin avant de faire des exercices.',
   'yourPlanCare.tomorrow': 'Demain matin · Gratuit',
   'yourPlanCare.wake': 'Demain à {time} · Gratuit',
-  'yourPlanCare.morning': 'Notez vos premiers pas. Si vous êtes à l’aise, vous pouvez ensuite bouger doucement sur une chaise pendant {duration}.',
+  'yourPlanCare.morning': 'Note tes premiers pas. Si tu es à l’aise, tu peux ensuite bouger doucement sur une chaise pendant {duration}.',
   'yourPlanCare.three': 'Note tes sensations les trois prochains matins pour comparer tes notes.',
   'yourPlanCare.subscription': 'Avec l’abonnement',
   'yourPlanCare.check': 'La suite des séances du programme et un premier bilan des pieds prévu le {date}.',
