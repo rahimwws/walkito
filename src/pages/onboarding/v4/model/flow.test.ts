@@ -1,4 +1,6 @@
 import { expect, test } from 'bun:test';
+import { protectedFeet } from '@/entities/programme';
+import { translatorFor } from '@/shared/lib/i18n';
 import { choices } from './choices';
 import { example, preview } from './dev';
 import {
@@ -16,6 +18,7 @@ import {
 } from './flow';
 import { paths } from './paths.test-data';
 import { personOf, raceGroup, startingSlot } from './person';
+import { words } from './words';
 
 for (const name of Object.keys(paths) as (keyof typeof paths)[]) {
   test(`${name}: exact route through proof`, () => {
@@ -134,5 +137,18 @@ test('stop for pain on any move immediately makes the programme softer', () => {
     const to = forward(edit(p, { value: 'hurt' })) as Place;
     expect(to.trail[to.index].id).toBe('v_softer');
     expect(personOf(to).felt).toBe('worse');
+  }
+  const safety = preview('walkito.dev://?person=woman40&onboardingStep=safety')!;
+  for (const flag of ['numb', 'diabetes', 'none', 'fall']) {
+    let p = forward(edit(safety, { value: [flag] })) as Place;
+    if (p.trail[p.index].id === 'doctor') p = forward(edit(p, { value: 'cleared' })) as Place;
+    const stretch = forward(edit(p, { value: 'next' })) as Place;
+    const softer = forward(edit(stretch, { value: 'hurt' })) as Place;
+    expect(softer.trail[softer.index].id).toBe('v_softer');
+    for (const lang of ['ru', 'en'] as const) {
+      const t = translatorFor(lang);
+      const text = words('v_softer', answers(softer), t, '').text;
+      expect(text).toBe(t(protectedFeet(personOf(softer)) ? 'start.v_softer.0.text' : 'start.v_softer.text'));
+    }
   }
 });

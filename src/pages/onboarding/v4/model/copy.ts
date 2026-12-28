@@ -110,7 +110,11 @@ export const copy = {
   },
   try_seated: { title: 'start.try_seated.title', text: 'start.try_seated.text', button: 'start.try_seated.button' },
   try_felt: { title: 'start.try_felt.title' },
-  v_softer: { title: 'start.v_softer.title', text: 'start.v_softer.text' },
+  v_softer: {
+    title: 'start.v_softer.title',
+    text: 'start.v_softer.text',
+    variants: [{ text: 'start.v_softer.0.text' }],
+  },
   v_morning: { title: 'start.v_morning.title', text: 'start.v_morning.text', small: 'start.v_morning.small' },
   try_raises: { title: 'start.try_raises.title', text: 'start.try_raises.text', button: 'start.try_raises.button' },
   v_start: {

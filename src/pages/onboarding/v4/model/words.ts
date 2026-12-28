@@ -29,6 +29,8 @@ function variant(id: Step, a: Answers) {
       return a.first_pain === 'high' ? 0 : -1;
     case 'v_heel':
       return a.tried?.includes('stretching') ? 0 : a.tried?.includes('insoles') ? 1 : -1;
+    case 'v_softer':
+      return a.safety?.includes('numb') || a.safety?.includes('diabetes') ? 0 : -1;
     case 'v_start':
       return a.try_raises === 'few' ? 0 : a.try_raises === 'many' ? 1 : -1;
     case 'v_toe':
