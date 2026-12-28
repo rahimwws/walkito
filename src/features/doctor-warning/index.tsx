@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { doctorCleared, stopHeld, subscribeDoctorWarning, usePerson } from '@/entities/programme';
 import { acknowledgeDoctorCheck } from '@/entities/profile';
 import { v3Palette, v3Type } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
+import { RootModal } from '@/shared/ui/root-modal';
 import { V3Button } from '@/shared/ui/v3/button';
 
 type Props = { onDismiss: () => void; onCleared: () => void };
@@ -34,11 +35,11 @@ export function DoctorWarningHost() {
   const close = () => setOpen(false);
   if (!open || !stopHeld(person)) return null;
   return (
-    <Modal visible onRequestClose={close} presentationStyle="pageSheet">
+    <RootModal onRequestClose={close} presentationStyle="pageSheet">
       <SafeAreaView style={s.panel}>
         <DoctorWarning onDismiss={close} onCleared={() => { close(); doctorCleared(); }} />
       </SafeAreaView>
-    </Modal>
+    </RootModal>
   );
 }
 

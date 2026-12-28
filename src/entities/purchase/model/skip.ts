@@ -4,6 +4,7 @@ import { track } from '@/shared/lib/analytics';
 import { kv } from '@/shared/lib/storage';
 
 import { revokeDevAccess } from './comp';
+import { hasProgramme } from './free-session';
 
 /**
  * The paywall, skipped.
@@ -45,7 +46,7 @@ function set(next: boolean): void {
 /** Whether this person skipped the paywall. Synchronous and right on the
  * first frame, like `entitled()`. */
 export function paywallSkipped(): boolean {
-  return skipped;
+  return skipped || hasProgramme();
 }
 
 /**

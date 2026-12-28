@@ -8,6 +8,7 @@ import { EXERCISES_BY_ID } from '@/entities/program';
 import { requestProtocol } from '@/entities/protocols';
 import { clearBrowsingLapsed, useAccessLapsed, useEntitled } from '@/entities/purchase';
 import { useAccountOwed, useOnboarded, useSetupPending } from '@/entities/session';
+import { interceptProgramme } from '@/features/first-session';
 import { markInternal, track } from '@/shared/lib/analytics';
 import { forceOnboardingArm } from '@/shared/lib/onboarding-arm';
 
@@ -103,6 +104,10 @@ export function OpenLinkPage() {
         router.replace({ pathname: '/routine/[id]', params: { id: target.id, from: 'link' } });
         return;
       case 'offer':
+        if (interceptProgramme('settings')) {
+          router.replace('/');
+          return;
+        }
         // The email's discount is the win-back price, unlocked the same way the
         // win-back notification unlocks it. Someone who has paid since gets Home.
         if (entitled) {

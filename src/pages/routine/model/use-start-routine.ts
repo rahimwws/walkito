@@ -6,7 +6,9 @@ import { askForPlans, browsingLapsed, clearBrowsingLapsed, useEntitled, useLooki
 import { routineLocked, type Protocol } from '@/entities/protocols';
 import { getIntake } from '@/entities/profile';
 import { gentleDayToday, useLogsVersion, usePlanVersion } from '@/entities/program';
+import { stopHeld, usePerson } from '@/entities/programme';
 import { urgentStop } from '@/entities/relief/safety';
+import { interceptProgramme } from '@/features/first-session';
 import { sessionLimits } from '@/features/next-session/limits';
 import { useT } from '@/shared/lib/i18n';
 
@@ -46,15 +48,16 @@ export function useStartRoutine(protocol: Protocol | null, startImmediately = fa
 
   // Looking around without buying, the free routines are locked too: only
   // Day 1 and the first-steps routine are open before a purchase.
-  const locked = protocol != null && routineLocked(protocol, { entitled, looking });
-  const [running, setRunning] = useState(() => !gentle && startImmediately && protocol?.everyone === true && !locked);
+  const person = usePerson();
+  const locked = person ? !entitled && !stopHeld(person) : protocol != null && routineLocked(protocol, { entitled, looking });
+  const [running, setRunning] = useState(() => !stopHeld(person) && !gentle && startImmediately && protocol?.everyone === true && !locked);
 
   useEffect(() => {
     if (gentle) setRunning(false);
   }, [gentle]);
 
   const start = () => {
-    if (protocol == null || pausedToday(protocol)) return;
+    if (protocol == null || interceptProgramme('routine', { routine: protocol.id, title: t(protocol.titleKey) }) || pausedToday(protocol)) return;
     Haptics.selectionAsync();
     if (locked) {
       if (browsingLapsed()) clearBrowsingLapsed();

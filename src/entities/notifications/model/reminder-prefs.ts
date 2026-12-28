@@ -12,7 +12,9 @@ function subscribe(listener: () => void) {
 }
 
 export function reminderEnabled(kind: Reminder): boolean {
-  return kv.getBoolean(`notifications/${kind}`) ?? true;
+  const explicit = kv.getBoolean(`notifications/${kind}`);
+  if (explicit != null) return explicit;
+  return kind !== 'renewal' || !kv.contains('programme/person') || reminderEnabled('plan');
 }
 
 export function saveReminderPreference(kind: Reminder, enabled: boolean): void {

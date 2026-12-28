@@ -1,6 +1,11 @@
 import type { Tempo, TimelineReading } from '@/entities/program';
 
 import { COUNT_IN_FROM, COUNT_IN_TICK_MS } from './count-in';
+import type { PlaylistStep } from './use-session-run';
+
+export function introSide(move?: Pick<PlaylistStep, 'fixedSide' | 'perSide'>) {
+  return move?.fixedSide ?? (move?.perSide ? 'both' : null);
+}
 
 export function coachStepIndex(
   count: number,

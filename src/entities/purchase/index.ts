@@ -90,6 +90,7 @@ export {
   lookingAround,
   plansAsked,
   plansRequest,
+  programmePlansRequest,
   useLookingAround,
   usePlansAsked,
   type PlansAskedFrom,
@@ -97,6 +98,11 @@ export {
 export { devSetTrialAudience, isMetaInstall, useTrialOnFirstPaywall } from './model/trial-audience';
 export { isTrialWindowKnown, isWeekTrial, subscribeTrialWindow, trialDay, trialDayOf, trialWindow, useTrialWindow, type TrialWindow } from './model/trial-start';
 export { finishFreeStart, markFreeStart, useFreeStart } from './model/free-start';
+export {
+  freeSession, freeFinishedAt, freeAvailable, hasProgramme, offerSeated, playerAllowed, requestFreeSession,
+  requestProgrammeScreen, sampleMove, spendSample, startSample, useFreeAvailable, useFreeSession, useProgrammeRequest,
+  type FreeSession,
+} from './model/free-session';
 export {
   isSamplePlan,
   samplePricesOn,
@@ -109,6 +115,3 @@ export {
   type SampleRetention,
 } from './model/samples';
 export { markWelcomeOwed, takeWelcomeOwed, useWelcomeOwed } from './model/welcome';
-export {
-  freeSession, useFreeSession, freeFinishedAt, requestFreeSession, freeAvailable, useFreeAvailable, type FreeSession,
-} from './model/free-session';

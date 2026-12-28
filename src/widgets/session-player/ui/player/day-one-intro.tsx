@@ -12,24 +12,27 @@ import { Action } from '@/shared/ui/dawn';
 import { ExerciseGuide, guideFor } from '@/shared/ui/exercise-guide';
 import { StepArtwork } from '@/shared/ui/step-photos';
 
+import { introSide } from '../../model/coach';
+import type { PlaylistStep } from '../../model/use-session-run';
 import { RoundButton, TITLE_SCALE, ink } from './kit';
 
 export type DayOneIntroProps = {
   visible: boolean;
+  title?: string;
   width: number;
   side?: ExerciseSide;
-  sideText: string | null;
   /** The moves of the session, in order, and the seconds each one runs. */
-  moves: readonly { exerciseId: string; seconds: number }[];
+  moves: readonly PlaylistStep[];
   onBegin: () => void;
   onClose: () => void;
 };
 
-export function DayOneIntro({ visible, moves, width, side, sideText, onBegin, onClose }: DayOneIntroProps) {
+export function DayOneIntro({ visible, title, moves, width, side, onBegin, onClose }: DayOneIntroProps) {
   const t = useT();
   const insets = useSafeAreaInsets();
   if (!visible) return null;
   const firstId = moves[0]?.exerciseId ?? '';
+  const feet = introSide(moves[0]);
   const steps = stepsFor(firstId);
   const guide = guideFor(firstId);
   const duration = formatProtocolDuration(t, moves.reduce((sum, move) => sum + move.seconds, 0));
@@ -45,9 +48,9 @@ export function DayOneIntro({ visible, moves, width, side, sideText, onBegin, on
         </View>
         <Text style={styles.time}>{t('firstRun.session.free')}</Text>
         <Text accessibilityRole="header" maxFontSizeMultiplier={TITLE_SCALE} style={styles.title}>
-          {t('relief.overview')}
+          {title ?? t('relief.overview')}
         </Text>
-        {sideText && <Text style={styles.lead}>{sideText}</Text>}
+        {feet && <Text style={styles.lead}>{t(`programme.side.${feet}`)}</Text>}
         <View style={styles.card}>
           {moves.map((move, index) => {
             const seconds = Math.round(move.seconds);

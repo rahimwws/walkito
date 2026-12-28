@@ -5,9 +5,10 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { getIntake, useIntake } from '@/entities/profile';
 import { playlistOf, useLogsVersion, usePlanVersion, type Exercise, type PlanDose } from '@/entities/program';
+import { stopHeld, usePerson } from '@/entities/programme';
 import { formatProtocolDuration, routineLocked } from '@/entities/protocols';
 import { askForPlans, browsingLapsed, clearBrowsingLapsed, useEntitled, useLookingAround } from '@/entities/purchase';
-import { dayOneDone, startFirstSession, type DayOneRun } from '@/features/first-session';
+import { dayOneDone, interceptProgramme, startFirstSession, type DayOneRun } from '@/features/first-session';
 import { DoctorCheckButton } from '@/features/safety-check';
 import { colors, fonts } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
@@ -35,11 +36,13 @@ export function ExerciseStart({ exercise, dose, children }: {
   const [routine, setRoutine] = useState<PlayableRoutine | null>(null);
   const [access, refresh] = useState(0);
   const availability = exerciseAccess(exercise, intake);
-  const locked = dayOneDone() && routineLocked({ free: false }, { entitled, looking });
+  const person = usePerson();
+  const locked = person ? !entitled && !stopHeld(person) : dayOneDone() && routineLocked({ free: false }, { entitled, looking });
   const steps = playlistOf([{ id: exercise.id, dose }]);
   const seconds = steps[0].seconds;
   const start = () => {
     if (routine || dayOne) return;
+    if (interceptProgramme('routine', { exercise: exercise.id, title: exercise.title })) return;
     if (exerciseAccess(exercise, getIntake()) !== availability) {
       refresh(access + 1);
       return;
@@ -50,7 +53,7 @@ export function ExerciseStart({ exercise, dose, children }: {
       router.replace({ pathname: '/relief/session', params: { how: 'flare' } });
       return;
     }
-    const first = !dayOneDone();
+    const first = !person && !dayOneDone();
     if (!first && routineLocked({ free: false }, { entitled, looking })) {
       if (browsingLapsed()) clearBrowsingLapsed();
       else if (looking) {

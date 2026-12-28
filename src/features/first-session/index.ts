@@ -21,3 +21,5 @@ export {
   type DayOneStep,
 } from './model/day-one';
 export { devPreviewOfferWall, useDevOfferWall } from './model/dev-offer-wall';
+export { deadlineText, setCheckingOut, useOfferClock, useProgrammeNotifications } from './model/discount';
+export { interceptProgramme } from './model/intercept';

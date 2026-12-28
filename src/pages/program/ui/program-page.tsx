@@ -59,10 +59,11 @@ import {
 } from '@/entities/program';
 import { useHealthSignals, todayHealthInputs } from '@/entities/health';
 import { GOAL_LABEL, goalsInOrder, leadGoal, useStory } from '@/entities/profile';
+import { getPerson, usePerson } from '@/entities/programme';
 import { formatProtocolDuration, protocolById, protocolSeconds, recommendProtocol } from '@/entities/protocols';
 import { askForPlans, lookingAround, useEntitled, useLookingAround } from '@/entities/purchase';
 import { requestDayOneStart } from '@/entities/session';
-import { DAY_ONE_MINUTES, answerLockedPlanTap, dayOneDone, dayOneRun, usePlanSessionsLocked } from '@/features/first-session';
+import { DAY_ONE_MINUTES, answerLockedPlanTap, dayOneDone, dayOneRun, interceptProgramme, usePlanSessionsLocked } from '@/features/first-session';
 import { noteRoutineFinished } from '@/features/next-session';
 import { GentleDay, gentleDayToday, useGentleDay } from '@/features/gentle-day';
 import { track } from '@/shared/lib/analytics';
@@ -191,8 +192,10 @@ export function ProgramPage() {
    * so with a lock. Today's waits for Day 1 to be behind her (Day 1 is free). */
   const looking = useLookingAround();
   const entitled = useEntitled();
-  const sessionLocked = usePlanSessionsLocked();
-  const hasStarted = dayOneDone();
+  const legacyLock = usePlanSessionsLocked();
+  const person = usePerson();
+  const sessionLocked = person ? looking : legacyLock;
+  const hasStarted = !!person || dayOneDone();
   const locked = variant === 'test' ? looking && hasStarted : sessionLocked;
   /**
    * When the next session opens — the one answer the dock and Home read too.
@@ -244,6 +247,7 @@ export function ProgramPage() {
 
   const start = useCallback(
     (running: Running) => {
+      if (!(running.kind === 'test' && running.review) && interceptProgramme(running.kind === 'test' ? 'test' : 'session')) return;
       if (gentleDayToday() && !(running.kind === 'test' && running.review)) return;
       // Looking around without buying, a session is locked. Day 1 is free
       // while it is ahead: today's Start runs it, any other session raises
@@ -254,7 +258,7 @@ export function ProgramPage() {
           askForPlans('test');
           return;
         }
-        if (!dayOneDone()) {
+        if (!getPerson() && !dayOneDone()) {
           program?.close();
           // Today's Start is Day 1 itself, played now; the card is only for
           // a session that is not today's.
@@ -281,7 +285,7 @@ export function ProgramPage() {
       if (adjusted.type === 'test') {
         // Nobody with no session on record meets the Foot Check as what "today"
         // starts: the two easy minutes come first, from Home.
-        if (!dayOneDone()) {
+        if (!getPerson() && !dayOneDone()) {
           program?.close();
           requestDayOneStart();
           return;
