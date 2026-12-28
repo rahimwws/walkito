@@ -9,7 +9,7 @@ import {
 } from '@/entities/offer';
 import { exerciseById } from '@/entities/program';
 import {
-  getPerson, nextOf, programmeCopy, programmeStart, programmeSteps, requestDoctorWarning, sessionName,
+  getPerson, nextOf, programmeCopy, programmeStart, requestDoctorWarning, sessionName,
   stopHeld, type Programme, type SessionId,
 } from '@/entities/programme';
 import { PROTOCOLS_BY_ID } from '@/entities/protocols/routines';
@@ -19,6 +19,7 @@ import {
 } from '@/entities/purchase';
 import { deadlineText, useOfferClock } from '@/features/first-session';
 import { freeTrialOf, remindBeforeTrialEnds, renewalOf } from '@/features/home-offer';
+import { programmeSession } from '@/features/next-session';
 import { useRenewalAlert } from '@/features/renewal-alert';
 import { featureFlag, track } from '@/shared/lib/analytics';
 import { logAppsFlyerEvent } from '@/shared/lib/appsflyer';
@@ -303,7 +304,7 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
       : again && origin?.title ? t('sell.again', { session: origin.title }) : copy.title;
     const sub = step === 'done' ? following : step === 'next' ? t('sell.next.body', { main: session })
       : step === 'dates' ? undefined : again && origin?.title ? t('sell.again.body') : copy.sub;
-    const lines = again && routine ? programmeSteps(programme.person, routine, now).map(move => exerciseById(move.exerciseId).title) : copy.lines;
+    const lines = again && routine ? programmeSession(programme, routine, now).steps.map(move => exerciseById(move.exerciseId).title) : copy.lines;
     const receipt = plan && bill(kind, plan);
     const checkout = step === 'pay' || again;
     return <ProgrammeSheet {...payment} exit={action(exit.label, leave)} title={title} sub={sub} scene={step === 'dates' ? undefined : scene}

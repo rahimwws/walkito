@@ -2,10 +2,10 @@ import { useMemo, useRef, useState } from 'react';
 
 import { oweCompletion, seen, take, updateDiscount, type SellingStep } from '@/entities/offer';
 import { todayKey } from '@/entities/program';
-import { programmeSteps, type Programme, type SessionId } from '@/entities/programme';
+import type { Programme, SessionId } from '@/entities/programme';
 import { freeFinishedAt, freeSession, offerSeated, sampleMove, startSample } from '@/entities/purchase';
 import { dayOneRun, finishDayOne } from '@/features/first-session';
-import { noteRoutineFinished } from '@/features/next-session';
+import { noteRoutineFinished, programmeSession } from '@/features/next-session';
 import { track } from '@/shared/lib/analytics';
 import { timedPlaylist } from '@/widgets/routine-player';
 import { SessionView } from '@/widgets/session-player';
@@ -19,7 +19,7 @@ export function ProgrammeRun({ programme, paid, next, go }: {
     const following = paid && freeSession() === 'used';
     const id = following ? next : programme.free.id;
     const steps = seated ? base.steps : timedPlaylist(following
-      ? programmeSteps(programme.person, id, Date.now()) : programme.free.steps);
+      ? programmeSession(programme, id, Date.now()).steps : programme.free.steps);
     const minutes = Math.max(1, Math.round(steps.reduce((total, step) => total + step.seconds, 0) / 60));
     return { ...base, day: { ...base.day, minutes }, routineId: seated ? undefined : id, steps, minutes };
   });
