@@ -192,8 +192,10 @@ export function ProgramPage() {
    * so with a lock. Today's waits for Day 1 to be behind her (Day 1 is free). */
   const looking = useLookingAround();
   const entitled = useEntitled();
-  const sessionLocked = usePlanSessionsLocked();
-  const hasStarted = !!usePerson() || dayOneDone();
+  const legacyLock = usePlanSessionsLocked();
+  const person = usePerson();
+  const sessionLocked = person ? looking : legacyLock;
+  const hasStarted = !!person || dayOneDone();
   const locked = variant === 'test' ? looking && hasStarted : sessionLocked;
   /**
    * When the next session opens — the one answer the dock and Home read too.
