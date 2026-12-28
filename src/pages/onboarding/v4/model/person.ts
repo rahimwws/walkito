@@ -31,7 +31,7 @@ export function personOf(place: Place): Person {
     a[id] === 'varies' ? 'varies' : a[id] === 'set' ? (frame(id)?.slot ?? slots[id]) : null;
   const wake = when('t_wake');
   const hurt = Object.values(a).includes('hurt');
-  if (!a.came) throw new Error('Missing onboarding goal');
+  if (!a.came) throw new Error('missing-goal');
   return {
     v: 4,
     came: a.came,
