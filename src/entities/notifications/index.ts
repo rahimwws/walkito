@@ -115,6 +115,7 @@ export {
   takeDayOneTap,
   trialEndingDay,
   trialEndingMessage,
+  setTrialContext,
   type RenewalPeriod,
   type TrialReminder,
 } from './model/offer-pushes';

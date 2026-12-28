@@ -26,6 +26,8 @@ import {
   type Reminder,
 } from '@/entities/notifications';
 import { formatProtocolDuration } from '@/entities/protocols/routines';
+import { savePerson, stopHeld, usePerson, type Person } from '@/entities/programme';
+import { fieldLabel, programmeFields, ProgrammeQuestion } from '@/features/next-session';
 import { useTrialWindow } from '@/entities/purchase';
 import { momentLabel, NextQuestion, scheduledSession, situationIcon, stopped, useReminderAccess, useTimetable, weekday } from '@/features/next-session';
 import { colors, fonts } from '@/shared/config';
@@ -45,6 +47,7 @@ export function NotificationSettings() {
   const [morning, setMorning] = useState(() => upcomingFirstStep());
   const [editing, setEditing] = useState(false);
   const schedule = useTimetable();
+  const person = usePerson();
   const access = useReminderAccess();
   const selected = schedule && scheduledSession(schedule.moment, Date.now(), access);
 
@@ -76,7 +79,10 @@ export function NotificationSettings() {
 
   return (
     <Section title={t('settings.notifications.title')}>
-      {!stopped() && (editing ? (
+      {person && !stopHeld(person) && (
+        <ProgrammeSettings person={person} allow={allow} allowed={allowed} />
+      )}
+      {!person && !stopped() && (editing ? (
         <NextQuestion after="settings" onDone={() => {
           setEditing(false);
           setMorning(upcomingFirstStep());
@@ -97,7 +103,7 @@ export function NotificationSettings() {
           />
         </ReplayMask>
       ))}
-      {allowed === false && (
+      {!stopHeld(person) && allowed === false && (
         <Row
           icon={Notification01Icon}
           label={t('onboarding.notify.turnOn')}
@@ -105,7 +111,7 @@ export function NotificationSettings() {
           onPress={() => void allow()}
         />
       )}
-      <ReminderRow
+      {!person && <ReminderRow
         kind="morning"
         label={t('settings.notifications.morning')}
         hint={morning == null
@@ -120,8 +126,8 @@ export function NotificationSettings() {
           setMorning(upcomingFirstStep());
         }}
         onToggle={() => setMorning(upcomingFirstStep())}
-      />
-      {trial?.willRenew && trialReminderAt(trial.expiresAt) > Date.now() && (
+      />}
+      {!stopHeld(person) && trial?.willRenew && trialReminderAt(trial.expiresAt) > Date.now() && (
         <SwitchRow
           icon={Notification01Icon}
           label={t('paymentCare.remind')}
@@ -129,12 +135,13 @@ export function NotificationSettings() {
           onChange={(enabled) => void setReminderEnabled('renewal', enabled)}
         />
       )}
-      <SwitchRow
+      {!stopHeld(person) && <SwitchRow
         icon={Megaphone01Icon}
         label={t('settings.notifications.offers')}
         value={on}
         onChange={(next) => {
           setOfferPushes(next);
+          if (person) savePerson({ ...person, offers: next });
           if (!next) {
             void cancelComebackPushes();
             void cancelNextDayPush();
@@ -142,8 +149,32 @@ export function NotificationSettings() {
             void cancelWinback();
           }
         }}
-      />
+      />}
     </Section>
+  );
+}
+
+function ProgrammeSettings({ person, allow, allowed }: { person: Person; allow: () => Promise<void>; allowed: boolean | null }) {
+  const t = useT();
+  const language = useLanguage();
+  const [editing, setEditing] = useState<keyof typeof fieldLabel | null>(null);
+  return (
+    <ReplayMask>
+      <SwitchRow icon={Notification01Icon} label={t('programme.settings.toggle')} value={person.reminders}
+        onChange={next => {
+          savePerson({ ...person, reminders: next });
+          void setReminderEnabled('plan', next);
+          if (next && allowed === false) void allow();
+        }} />
+      {programmeFields(person).map(field => {
+        if (field === editing) return <ProgrammeQuestion key={field} person={person} field={field} after="settings" onDone={() => setEditing(null)} />;
+        const slot = person[field];
+        const hint = typeof slot === 'number' ? wakeLabel(slot, language) : slot && slot !== 'varies'
+          ? t('programme.settings.days', { days: slot.days.map(day => weekday(day, language, 'short')).join(', '), time: wakeLabel(slot.minutes, language) })
+          : t('programme.settings.varies');
+        return <Row key={field} icon={Notification01Icon} label={t(fieldLabel[field])} hint={hint} onPress={() => setEditing(field)} />;
+      })}
+    </ReplayMask>
   );
 }
 

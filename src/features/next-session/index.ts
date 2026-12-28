@@ -7,5 +7,6 @@ export { useReminderAccess } from './model/access';
 export { momentLabel } from './model/resolve';
 export { noteRoutineFinished, scheduledSession, sessionTarget, sessionWindow, stopped } from './model/sessions';
 export { nextAsk, saveTimetable, useTimetable } from './model/store';
-export { NextQuestion, weekday } from './ui/question';
+export { NextQuestion, weekday, ProgrammeQuestion, fieldLabel, programmeFields } from './ui/question';
 export { programmeSession, currentSession } from './model/programme-session';
+export { programmeReminders, trialSession } from './model/programme-reminders';
