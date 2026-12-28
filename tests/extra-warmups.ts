@@ -57,6 +57,7 @@ for (const change of [
 }
 mock.module('react-native', () => ({ StyleSheet: { create: Object }, Modal: 'div' }));
 mock.module('react-native-gesture-handler', () => ({ GestureHandlerRootView: 'div' }));
+mock.module('@/shared/ui/root-modal', () => ({ FullScreenModal: 'div' }));
 mock.module('@/widgets/session-player', () => ({ SessionView() {} }));
 mock.module('@/features/next-session', () => ({ noteRoutineFinished() {} }));
 mock.module('@/shared/config', () => ({ colors: {} }));

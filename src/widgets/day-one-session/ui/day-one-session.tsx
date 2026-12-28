@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { Modal, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { todayKey } from '@/entities/program';
@@ -11,6 +11,7 @@ import { track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
 import { useModalDismissal } from '@/shared/lib/use-modal-dismissal';
+import { FullScreenModal } from '@/shared/ui/root-modal';
 import { SessionView, type SessionLeft } from '@/widgets/session-player';
 
 export type DayOneSessionProps = {
@@ -77,35 +78,34 @@ export function DayOneSession({ run, onClose, onCompleted }: DayOneSessionProps)
     leaveDayOneEarly();
     modal.close(() => onClose({ finished: false }));
   };
+  if (!run) return null;
   return (
-    <Modal animationType="slide" presentationStyle="fullScreen" visible={visible && !modal.closing} onRequestClose={() => dismiss()} onDismiss={modal.onDismiss}>
+    <FullScreenModal animationType="slide" visible={!modal.closing} onRequestClose={() => dismiss()} onDismiss={modal.onDismiss}>
       <GestureHandlerRootView style={[styles.player, { backgroundColor: palette[scheme].background }]}>
-        {run != null && (
-          <SessionView
-            day={run.day}
-            routineId={run.routineId}
-            playlist={run.steps}
-            title={t('relief.tab')}
-            free
-            dayOne
-            feedback
-            onBack={dismiss}
-            onComplete={({ early, skipped }) => {
-              if (early || dismissed.current || completed.current) return;
-              const date = run.date ?? todayKey(openedAt.current);
-              const filed = finishDayOne({ ...run, date }, skipped);
-              const full = filed && skipped.length === 0;
-              completed.current = { filed, full };
-              if (full) {
-                noteRoutineFinished(run.routineId, date);
-                onCompleted?.();
-              }
-            }}
-            onFinish={finish}
-          />
-        )}
+        <SessionView
+          day={run.day}
+          routineId={run.routineId}
+          playlist={run.steps}
+          title={t('relief.tab')}
+          free
+          dayOne
+          feedback
+          onBack={dismiss}
+          onComplete={({ early, skipped }) => {
+            if (early || dismissed.current || completed.current) return;
+            const date = run.date ?? todayKey(openedAt.current);
+            const filed = finishDayOne({ ...run, date }, skipped);
+            const full = filed && skipped.length === 0;
+            completed.current = { filed, full };
+            if (full) {
+              noteRoutineFinished(run.routineId, date);
+              onCompleted?.();
+            }
+          }}
+          onFinish={finish}
+        />
       </GestureHandlerRootView>
-    </Modal>
+    </FullScreenModal>
   );
 }
 

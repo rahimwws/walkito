@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { Modal, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { PROGRAM, TODAY_INDEX, playlistOf, recordSession, todayKey } from '@/entities/program';
@@ -8,6 +8,7 @@ import { noteRoutineFinished } from '@/features/next-session';
 import { colors } from '@/shared/config';
 import { moveKeys } from '@/shared/lib/exercise-dose';
 import { useModalDismissal } from '@/shared/lib/use-modal-dismissal';
+import { FullScreenModal } from '@/shared/ui/root-modal';
 import { SessionView, type PlaylistStep, type SessionOutcome } from '@/widgets/session-player';
 
 /** What the player runs: a Library routine, or the relief flow's list by spot. */
@@ -89,7 +90,7 @@ export function RoutinePlayer({ routine: initial, onClose, onCompleted, onFinish
   );
 
   return (
-    <Modal visible={!modal.closing} animationType="slide" presentationStyle="fullScreen" onRequestClose={close} onDismiss={modal.onDismiss}>
+    <FullScreenModal visible={!modal.closing} animationType="slide" onRequestClose={close} onDismiss={modal.onDismiss}>
       {/* The modal is its own root view, outside the navigator, so nothing
           paints it unless it does. */}
       <GestureHandlerRootView style={[styles.player, { backgroundColor: colors.bg }]}>
@@ -114,7 +115,7 @@ export function RoutinePlayer({ routine: initial, onClose, onCompleted, onFinish
           onFinish={close}
         />
       </GestureHandlerRootView>
-    </Modal>
+    </FullScreenModal>
   );
 }
 
