@@ -36,6 +36,7 @@ import { V3_D_RU } from './v3-d';
 import { OFFER3_RU } from './offer3';
 import { FIRST72_RU } from './first72';
 import { FIRST_RUN_RU } from './first-run';
+import { sell } from './sell';
 import { paymentCare } from './paymentCare';
 import { trialRecap } from './trialRecap';
 import { renewalAlert } from './renewalAlert';
@@ -102,6 +103,7 @@ export const ru: CatalogueFor<'ru'> = {
   ...OFFER3_RU,
   ...FIRST72_RU,
   ...FIRST_RUN_RU,
+  ...sell,
   ...paymentCare,
   ...trialRecap,
   ...renewalAlert,

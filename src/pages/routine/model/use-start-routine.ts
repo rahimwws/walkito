@@ -1,3 +1,5 @@
+import { usePerson, stopHeld } from '@/entities/programme';
+import { interceptProgramme } from '@/features/first-session';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -46,7 +48,8 @@ export function useStartRoutine(protocol: Protocol | null, startImmediately = fa
 
   // Looking around without buying, the free routines are locked too: only
   // Day 1 and the first-steps routine are open before a purchase.
-  const locked = protocol != null && routineLocked(protocol, { entitled, looking });
+  const person = usePerson();
+  const locked = person ? !entitled && !stopHeld(person) : protocol != null && routineLocked(protocol, { entitled, looking });
   const [running, setRunning] = useState(() => !gentle && startImmediately && protocol?.everyone === true && !locked);
 
   useEffect(() => {
@@ -54,7 +57,7 @@ export function useStartRoutine(protocol: Protocol | null, startImmediately = fa
   }, [gentle]);
 
   const start = () => {
-    if (protocol == null || pausedToday(protocol)) return;
+    if (protocol == null || interceptProgramme('routine', { routine: protocol.id, title: t(protocol.titleKey) }) || pausedToday(protocol)) return;
     Haptics.selectionAsync();
     if (locked) {
       if (browsingLapsed()) clearBrowsingLapsed();

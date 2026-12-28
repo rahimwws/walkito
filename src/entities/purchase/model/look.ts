@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { track, type AnalyticsEvents } from '@/shared/lib/analytics';
 
 import { accessLapsed } from './lapse';
+import { hasProgramme } from './free-session';
 import { paywallSkipped, subscribeSkipped } from './skip';
 import { purchases } from './store';
 
@@ -24,7 +25,7 @@ import { purchases } from './store';
  * expiry screen and its read-only browsing (`lapse.ts`).
  */
 export function lookingAround(): boolean {
-  return paywallSkipped() && !purchases.entitled() && !accessLapsed();
+  return !purchases.entitled() && (hasProgramme() || (paywallSkipped() && !accessLapsed()));
 }
 
 function subscribeLook(listener: () => void): () => void {
@@ -44,7 +45,7 @@ export function useLookingAround(): boolean {
  * the once-only offer after Day 1. */
 export type PlansAskedFrom = AnalyticsEvents['locked_plans_opened']['from'];
 type PlansTarget = { title: string } & ({ routine: string } | { exercise: string });
-type PlansRequest = { from: PlansAskedFrom; title?: string };
+type PlansRequest = { from: PlansAskedFrom; title?: string; routine?: string };
 
 let asked: PlansRequest | null = null;
 const askedListeners = new Set<() => void>();
@@ -61,7 +62,7 @@ export function askForPlans(from: PlansAskedFrom, target?: PlansTarget): void {
   if (target && 'exercise' in target) track('locked_plans_opened', { from, exercise: target.exercise });
   else if (target && target.routine !== 'aching' && target.routine !== 'flare') track('locked_plans_opened', { from, routine: target.routine });
   else track('locked_plans_opened', { from });
-  setAsked({ from, title: target?.title });
+  setAsked({ from, title: target?.title, routine: target && 'routine' in target ? target.routine : undefined });
 }
 
 /** Closed without buying, or bought: back to where they were. */
