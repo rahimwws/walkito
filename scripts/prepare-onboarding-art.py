@@ -14,7 +14,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "assets/soft-steps"
 SOURCE = ROOT / "src/features/onboarding-offer/art/registrations.ts"
-ASSETS = {"seat", "rig", "walk", "scene", "ball", "map", "toe", "bunion", "stretch", "morning", "raise", "gift"}
+ASSETS = {"rig", "map", "stretch", "gift"}
 CELLS = 24
 
 
@@ -50,9 +50,6 @@ def mesh(name, asset, fixed):
         anchors += [(.44 * w, .22 * h), (.81 * w, .70 * h), (.81 * w, .84 * h)]
     xs = axis(w, [p[0] for p in anchors])
     ys = axis(h, [p[1] for p in anchors])
-    if name == "toe":
-        floor = [(fixed.crop((max(0, x - 4), 0, min(w, x + 5), h)).getbbox() or (0, h))[1]
-                 for x in range(w + 1)]
 
     def displacement(i, j):
         x, y = xs[i], ys[j]
@@ -65,23 +62,11 @@ def mesh(name, asset, fixed):
         if name == "stretch":
             weight = clamp((u - .44) / .37) * clamp((.84 - v) / .14) * clamp(v / .22)
             return (.0135 * w * weight, .0228 * h * weight)
-        if name == "toe":
-            bx, by = landmarks["hinge"]
-            dx, dy = x - bx, y - by
-            if dx < 0:
-                return (0, 0)
-            gap = floor[round(x)] - ys[min(CELLS, j + 1)]
-            feather = clamp(gap / (.12 * w)) * clamp(dx / (.12 * w))
-            angle = math.radians(8) * feather
-            return (max(0, dx * (math.cos(angle) - 1) - dy * math.sin(angle)),
-                    dx * math.sin(angle) + dy * (math.cos(angle) - 1))
         region = (math.floor(xs[max(0, i - 1)]), math.floor(ys[max(0, j - 1)]),
                   math.ceil(xs[min(CELLS, i + 1)]), math.ceil(ys[min(CELLS, j + 1)]))
         if fixed.crop(region).getbbox():
             return (0, 0)
-        if name == "gift":
-            return (0, clamp(1 - y / landmarks["knot"][1]))
-        return (0, -.009 * h * clamp((landmarks["waist"][1] / h - v) / .30))
+        return (0, clamp(1 - y / landmarks["knot"][1]))
 
     vectors = [[displacement(i, j) for i in range(CELLS + 1)] for j in range(CELLS + 1)]
     span = [max((p[k] for row in vectors for p in row), key=abs) for k in (0, 1)]
@@ -108,9 +93,9 @@ def contacts(alpha):
 
 def prepare(folder, masters):
     manifest = json.loads((folder / "manifest.json").read_text())
-    assets = manifest["assets"]
+    assets = {key: value for key, value in manifest["assets"].items() if key in ASSETS}
     if set(assets) != ASSETS:
-        raise ValueError(f"Unexpected or missing registrations: {set(assets) ^ ASSETS}")
+        raise ValueError(f"Missing registrations: {ASSETS - set(assets)}")
     lines = ["export const registrations = {"]
     files = []
     fields = {}
@@ -133,7 +118,6 @@ def prepare(folder, masters):
                 raise ValueError(f"Bad asset path: {file}")
             path = folder / file
             verify(path, part["sha256"])
-            files.append(path)
             x, y, width, height = part["rect"]
             with Image.open(path) as img:
                 if img.size != (width, height) or min(x, y) < 0 or x + width > w or y + height > h:
@@ -141,18 +125,20 @@ def prepare(folder, masters):
                 alpha = img.convert("RGBA").getchannel("A").point(lambda a: 255 if a >= 128 else 0)
                 if index == 0 or name == "rig":
                     mask.paste(255, (x, y, x + width, y + height), alpha)
-            lines += ["      {", f"        image: () => require('@assets/soft-steps/{path.name}') as number,",
-                      f"        rect: {part['rect']}, pivot: {part['pivot']},",
-                      f"        sha256: '{part['sha256']}',", "      },"]
+            if name == "gift":
+                files.append(path)
+                lines += ["      {", f"        image: () => require('@assets/soft-steps/{path.name}') as number,",
+                          f"        rect: {part['rect']}, pivot: {part['pivot']},",
+                          f"        sha256: '{part['sha256']}',", "      },"]
         lines += ["    ],", "  },"]
         if name == "rig":
             heights = contacts(mask)
             for kind in ("roll", "arch"):
                 fields[kind] = mesh(kind, asset, mask)
-        elif name not in ("scene", "map", "bunion", "ball"):
+        elif name != "map":
             fields[name] = mesh(name, asset, mask)
-    if len(set(files)) != 30 or len(files) != 30:
-        raise ValueError("Expected 30 unique layers")
+    if len(files) != 2 or {p.name for p in files} != {"gift-box.webp", "gift-ribbon.webp"}:
+        raise ValueError("Expected the gift box and ribbon only")
     lines += ["} as const;", "", "export const contactHeights = ["]
     lines += [f"  {', '.join(map(str, heights[i:i + 8]))}," for i in range(0, len(heights), 8)]
     lines += ["];", "", "export const meshes = {"]

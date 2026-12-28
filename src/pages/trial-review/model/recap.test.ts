@@ -2,8 +2,9 @@ import { describe, expect, test } from 'bun:test';
 
 import type { PainEntry, SessionRecord } from '@/entities/program';
 import type { Subscription } from '@/entities/purchase';
+import { LANGUAGES, translatorFor } from '@/shared/lib/i18n';
 
-import { chartPoints, currentTrial, recapOf } from './recap';
+import { chartPoints, currentTrial, recapOf, recapSummary } from './recap';
 
 const at = (day: number, hour = 8) => new Date(2026, 11, day, hour).getTime();
 const trial = { startedAt: at(1, 10), expiresAt: at(8, 10), productId: 'id', willRenew: true };
@@ -19,6 +20,17 @@ const session: SessionRecord = {
 };
 const recap = (entries: PainEntry[], records: SessionRecord[] = [], gentle = false) =>
   recapOf(trial, now, entries, records, gentle, (time) => new Date(time).getHours() < 12);
+
+test('only recorded mornings appear in the summary, including a recorded pain score of zero', () => {
+  for (const language of LANGUAGES) {
+    const t = translatorFor(language);
+    const sessions = t('pages.plan.sessionCount', { count: 3 });
+    expect(recapSummary(t, 3, recap([]).readings.length)).toBe(sessions);
+    expect(recapSummary(t, 3, recap([morning(2, 0)]).readings.length)).toBe(t('trialRecap.summary', {
+      sessions, mornings: t('trialRecap.countMornings', { count: 1 }),
+    }));
+  }
+});
 
 describe('the acquired trial', () => {
   test('requires a current, matching subscription and an actual trial day', () => {

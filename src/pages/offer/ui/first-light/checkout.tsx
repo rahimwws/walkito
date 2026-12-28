@@ -8,15 +8,16 @@ import { AccessibilityInfo, Linking, Platform, Pressable, ScrollView, StyleSheet
 import Animated, { FadeIn, FadeOut, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useIntake } from '@/entities/profile';
+import { leadGoal, useIntake, useStory } from '@/entities/profile';
 import { useGentleDay } from '@/features/gentle-day';
+import { useZones } from '@/features/next-session/zones';
 import { dim, movementPause, out, Sheet } from '@/features/onboarding-offer';
 import { fonts, LEGAL } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
 import { useHoldLight } from '@/shared/lib/theme';
 import { ReplayMask } from '@/shared/ui/replay-mask';
 
-import { checkoutReceipt } from '../../model/checkout';
+import { checkoutReceipt, checkoutScene } from '../../model/checkout';
 import type { FirstYearOffer } from '../../model/gift';
 import { STORE_PATIENCE_MS, type StoreStateV3 } from '../../model/store-state';
 import type { PlansStepProps } from '../plans-step';
@@ -33,6 +34,7 @@ type Props = Pick<PlansStepProps, 'rows' | 'selected' | 'onSelect' | 'busy' | 'n
   onBack?: () => void;
   inModal: boolean;
   sessionTitle?: string;
+  routine?: string;
 };
 
 function CheckoutScreen() {
@@ -41,7 +43,7 @@ function CheckoutScreen() {
 }
 
 export function Checkout({
-  inModal, sessionTitle,
+  inModal, sessionTitle, routine,
   now, rows, selected, alternative, busy, notice, storeState, onSelect, onBuy, onRetry, onSkip, onBack, onRestore, onRedeemCode,
 }: Props) {
   const t = useT();
@@ -56,7 +58,15 @@ export function Checkout({
   const redeem = useRef(false);
   const [late, setLate] = useState(false);
   const intake = useIntake();
+  const story = useStory();
+  const zones = useZones();
   const paused = useGentleDay() || movementPause(intake) != null;
+  const scene = checkoutScene({
+    paused, routine,
+    goal: story?.goals.length ? leadGoal(story.goals) : intake?.goal ?? undefined,
+    role: intake?.role ?? intake?.sport,
+    pain: zones.length > 0 || !!intake?.morningPain,
+  });
   const android = Platform.OS === 'android';
   const discount = alternative != null;
   const options = rows.flatMap(({ kind, plan }) => plan && !discount
@@ -160,7 +170,7 @@ export function Checkout({
         <ScrollView ref={scroll} style={s.scroll} contentContainerStyle={s.content} contentInsetAdjustmentBehavior="never"
           onLayout={fitHero ? e => setViewport(e.nativeEvent.layout.height) : undefined}
           showsVerticalScrollIndicator={false}>
-          <CheckoutHero paused={paused} discount={discount} active={!other}
+          <CheckoutHero scene={scene} discount={discount} active={!other}
             availableHeight={fitHero && viewport && body ? viewport - body : undefined} />
           <View style={{ paddingHorizontal: gutter }} onLayout={fitHero ? e => setBody(e.nativeEvent.layout.height) : undefined}>
             <Animated.Text key={title} entering={reduce ? undefined : FadeIn.duration(160)}

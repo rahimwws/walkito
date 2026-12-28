@@ -1,30 +1,6 @@
 import type { LegZone } from './leg-zones';
 
-/**
- * The drawing, as data.
- *
- * The leg itself is a render — `assets/leg-map/leg.webp`, in the same white
- * écorché style as the exercise clips — and what lives here is only what sits
- * on top of it: one outline per zone, traced over the render, which fills red
- * when that zone is marked.
- *
- * It was a hand-built SVG plate before: gradients, fibres and a sheen per
- * muscle. That got as far as vector art gets, which is not far enough — next to
- * the clips it read as a diagram of a different body. A render gives the grain
- * and the soft light for free, and the outlines only have to say where.
- *
- * Coordinates are pixels of the source render (897 × 1752) rather than of the
- * cropped asset, so an outline can be checked against the original by eye. The
- * asset is the part of it `LEG_VIEW` frames.
- *
- * Pure data and arithmetic, so the geometry can be reviewed without the
- * renderer and changed without touching it.
- */
-
 type Point = readonly [number, number];
-
-/** Where the cropped render sits, in the same units as the outlines. */
-export const LEG_IMAGE = { x: 110, y: 40, width: 770, height: 1620 } as const;
 
 /**
  * Each zone's outline, as a loop of points traced round the muscle, tendon or

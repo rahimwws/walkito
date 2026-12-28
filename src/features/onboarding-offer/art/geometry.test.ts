@@ -1,4 +1,6 @@
 import { expect, test } from 'bun:test';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
 
 import { contactHeight, demoLayout, excursion, fitArt } from './geometry';
 import { contactHeights, meshes, registrations } from './registrations';
@@ -15,7 +17,12 @@ test('every crop, pivot and landmark is in its own master coordinates', () => {
       expect(x >= 0 && x <= w && y >= 0 && y <= h).toBe(true);
     }
   }
-  expect(layers.size).toBe(30);
+  const folder = new URL('../../../../assets/soft-steps/', import.meta.url);
+  const files = readdirSync(folder).sort();
+  expect(files).toEqual(['gift-box.webp', 'gift-ribbon.webp']);
+  expect(layers).toEqual(new Set(files.map(file =>
+    createHash('sha256').update(readFileSync(new URL(file, folder))).digest('hex')
+  )));
 });
 
 test('24 by 24 cells share the exact landmark vertices', () => {

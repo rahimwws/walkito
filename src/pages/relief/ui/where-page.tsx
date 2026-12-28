@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { LEG_ASPECT, LegMap, toggleZone, type LegZone } from '@/entities/leg-zone';
+import { toggleZone, type LegZone } from '@/entities/leg-zone';
 import { usePerson } from '@/entities/programme';
 import { colors } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
@@ -17,12 +17,13 @@ import { CircleButton, sheet, Wash } from '@/shared/ui/workout';
 import { saveZones, useZones } from '@/features/next-session/zones';
 
 const places: LegZone[] = ['heel', 'arch', 'ball', 'toes', 'inner_ankle', 'achilles', 'calf', 'tibia', 'dorsum'];
+const legacyPlaces: LegZone[] = [...places, 'soleus', 'tib_ant'];
 
 export function ReliefWherePage() {
   const t = useT();
   const router = useRouter();
   const saved = useZones();
-  const person = usePerson();
+  const choices = usePerson() ? places : legacyPlaces;
   const [draft, setDraft] = useState<LegZone[] | null>(null);
   const zones = draft ?? saved;
   const { edit } = useLocalSearchParams<{ edit?: string }>();
@@ -46,27 +47,23 @@ export function ReliefWherePage() {
           <Text style={sheet.section}>{t('relief.where.title')}</Text>
           <Text style={sheet.muted}>{t('relief.where.subtitle')}</Text>
         </View>
-        <ReplayMask style={styles.mapArea}>
-          {person ? (
-            <ScrollView style={styles.list} contentContainerStyle={styles.choices} contentInsetAdjustmentBehavior="never">
-              {places.map(zone => {
-                const checked = zones.includes(zone);
-                const disabled = !checked && !toggleZone(zones, zone);
-                return (
-                  <Pressable key={zone} accessibilityRole="checkbox" accessibilityState={{ checked, disabled }}
-                    disabled={disabled} onPress={() => toggle(zone)}
-                    style={({ pressed }) => [styles.place, checked && styles.checked, (pressed || disabled) && sheet.press]}>
-                    <Text style={[sheet.body, styles.label]}>{t(`programme.where.${zone}`)}</Text>
-                    {checked && <HugeiconsIcon icon={Tick02Icon} color={colors.accent} size={22} />}
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
-          ) : (
-            <View style={styles.map}>
-              <LegMap immediate selected={zones} onToggle={toggle} />
-            </View>
-          )}
+        <ReplayMask style={styles.listArea}>
+          <ScrollView style={styles.list} contentContainerStyle={styles.choices} contentInsetAdjustmentBehavior="never">
+            {choices.map(zone => {
+              const checked = zones.includes(zone);
+              const disabled = !checked && !toggleZone(zones, zone);
+              const label = zone === 'soleus' ? t('home.zone.soleus')
+                : zone === 'tib_ant' ? t('home.zone.tibAnt') : t(`programme.where.${zone}`);
+              return (
+                <Pressable key={zone} accessibilityRole="checkbox" accessibilityState={{ checked, disabled }}
+                  disabled={disabled} onPress={() => toggle(zone)}
+                  style={({ pressed }) => [styles.place, checked && styles.checked, (pressed || disabled) && sheet.press]}>
+                  <Text style={[sheet.body, styles.label]}>{label}</Text>
+                  {checked && <HugeiconsIcon icon={Tick02Icon} color={colors.accent} size={22} />}
+                </Pressable>
+              );
+            })}
+          </ScrollView>
         </ReplayMask>
         <Pressable
           accessibilityRole="button"
@@ -91,8 +88,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   safe: { flex: 1 },
   top: { paddingTop: 12, paddingHorizontal: 18, gap: 6 },
-  mapArea: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 12 },
-  map: { height: '100%', aspectRatio: LEG_ASPECT, maxWidth: '100%' },
+  listArea: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 12 },
   list: { width: '100%' },
   choices: { padding: 16, gap: 8 },
   place: { minHeight: 52, paddingHorizontal: 16, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 8,
