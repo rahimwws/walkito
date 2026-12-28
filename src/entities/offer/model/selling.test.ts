@@ -77,7 +77,7 @@ test('a discount never restarts; hiding the line does not change the offer or th
 });
 
 test('each cancellation answer has one destination, never another payment question', () => {
-  const options = { free: true, kept: false, discount: true, lifetime: true };
+  const options = { free: true, kept: false, discount: true, lifetime: true, monthly: false, state: {}, now };
   expect(afterSheet('price', options)).toBe('price');
   expect(afterSheet('price', { ...options, discount: false })).toBe('dates');
   expect(afterSheet('subscription', options)).toBe('once');
@@ -86,6 +86,20 @@ test('each cancellation answer has one destination, never another payment questi
   expect(afterSheet('try', { ...options, free: false })).toBeNull();
   expect(afterSheet('other', options)).toBe('keep');
   expect(afterSheet('other', { ...options, kept: true })).toBeNull();
+});
+
+test('too expensive uses a new or running first year, otherwise the available month', () => {
+  const options = { free: true, kept: false, discount: true, lifetime: true, monthly: true, state: {}, now };
+  const running = activate({}, now);
+  expect(afterSheet('price', options)).toBe('price');
+  expect(afterSheet('price', { ...options, state: running, now: end - 1 })).toBe('price');
+  expect(activate(running, end - 1).deadline).toBe(end);
+  for (const state of [{ ...running, hidden: true }, { ...running, declined: true }, { quiet: true }, { bought: true }]) {
+    expect(afterSheet('price', { ...options, state })).toBe('month');
+  }
+  expect(afterSheet('price', { ...options, state: running, now: end })).toBe('month');
+  expect(afterSheet('price', { ...options, discount: false })).toBe('month');
+  expect(afterSheet('price', { ...options, state: running, now: end, monthly: false })).toBe('dates');
 });
 
 test('early exit, pain and completion remain distinct', () => {

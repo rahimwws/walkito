@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { completionOwed, discount, oweCompletion, seen, take, updateDiscount, valid, type SellingStep } from '@/entities/offer';
 
 const interruptible = new Set<SellingStep>([
-  'pay', 'again', 'plans', 'keep', 'permission', 'sheet', 'price', 'once', 'dates', 'card', 'push',
+  'pay', 'again', 'plans', 'keep', 'permission', 'sheet', 'price', 'month', 'once', 'dates', 'card', 'push',
 ]);
 
 export function canOpenFree(step: SellingStep | null, submitting: boolean) {

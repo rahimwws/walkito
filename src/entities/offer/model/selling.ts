@@ -4,6 +4,7 @@ export type Discount = {
   scheduled?: number;
   sentAt?: number;
   hidden?: boolean;
+  declined?: boolean;
   asked?: boolean;
   permissionAt?: number;
   bought?: boolean;
@@ -32,7 +33,11 @@ export function permissionResult(state: Discount, allowed: boolean, now: number)
 }
 
 export function valid(state: Discount, now: number) {
-  return !state.bought && !state.quiet && state.deadline != null && now < state.deadline;
+  return state.deadline != null && canOfferDiscount(state, now);
+}
+
+export function canOfferDiscount(state: Discount, now: number) {
+  return !state.bought && !state.quiet && (state.deadline == null || now < state.deadline);
 }
 
 export function shouldNotify(state: Discount, input: {
@@ -50,14 +55,18 @@ export function sendAt(now: number) {
 }
 
 export type Reason = 'price' | 'subscription' | 'charge' | 'try' | 'other';
-export type SellingStep = 'pay' | 'again' | 'plans' | 'sheet' | 'price' | 'once' | 'dates' | 'keep' |
+export type SellingStep = 'pay' | 'again' | 'plans' | 'sheet' | 'price' | 'month' | 'once' | 'dates' | 'keep' |
   'permission' | 'free' | 'felt' | 'early' | 'softer' | 'done' | 'next' | 'card' | 'push' | 'paid' | 'play';
 
 export function afterSheet(reason: Reason, options: {
-  free: boolean; kept: boolean; discount: boolean; lifetime: boolean;
+  free: boolean; kept: boolean; discount: boolean; lifetime: boolean; monthly: boolean; state: Discount; now: number;
 }): SellingStep | null {
   switch (reason) {
-    case 'price': return options.discount ? 'price' : 'dates';
+    case 'price': {
+      const { discount, state, now, monthly } = options;
+      if (discount && !state.hidden && !state.declined && canOfferDiscount(state, now)) return 'price';
+      return monthly ? 'month' : 'dates';
+    }
     case 'subscription': return options.lifetime ? 'once' : null;
     case 'charge': return 'dates';
     case 'try': return options.free ? 'free' : null;
