@@ -238,7 +238,6 @@ function SessionRun(props: SessionViewProps) {
         title={props.sample ? title : undefined}
         width={frame.w}
         side={run.artworkSide}
-        sideText={run.sideText}
         moves={props.playlist ?? []}
         onBegin={run.closeRule}
         onClose={() => onBack({ move: 0, via: 'intro' })}
