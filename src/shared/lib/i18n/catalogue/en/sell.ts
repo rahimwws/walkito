@@ -27,6 +27,7 @@ export const sell = {
   'sell.softer.body': "Tomorrow: a seated session, 2 minutes, also free. If the pain is strong or doesn’t pass, see a doctor.",
   'sell.softer.ok': "OK",
   'sell.once': "Pay once, no subscription",
+  'sell.month': "Pay by the month",
   'sell.dates': "When you’d be charged",
   'sell.done': "First session done",
   'sell.next': "The main part comes next",

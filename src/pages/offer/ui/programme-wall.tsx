@@ -4,7 +4,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { notificationsAllowed, requestNotificationAccess, setOfferPushes, trialReminderAt } from '@/entities/notifications';
 import {
-  afterFeedback, afterSheet, closesAt, discount, openDiscount, oweCompletion, permissionResult, seen, take, updateDiscount,
+  afterFeedback, afterSheet, canOfferDiscount, closesAt, discount, openDiscount, oweCompletion, permissionResult, seen, take, updateDiscount,
   useDiscount, valid, type Reason, type SellingStep,
 } from '@/entities/offer';
 import { exerciseById } from '@/entities/program';
@@ -133,9 +133,14 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
   const plan = stock?.plans[focusedPlan];
   const gift = stock?.gift;
   const source = step === 'price' || step === 'done' || step === 'card' || step === 'push' ? step : null;
-  const canOffer = !!gift && !state.bought && !state.quiet && (state.deadline == null || valid(state, now));
+  const canOffer = !!gift && canOfferDiscount(state, now);
   const discounted = !!source && canOffer;
   const loggedSource = useRef<string | null>(null);
+  useEffect(() => {
+    if (!stock || entitled || busy) return;
+    if (step === 'price' && !canOffer) go(stock.plans.monthly ? 'month' : 'dates');
+    if (step === 'month' && !stock.plans.monthly) go('dates');
+  }, [step, stock, canOffer, entitled, busy, go]);
   useEffect(() => {
     if ((step === 'pay' || step === 'again') && plan && !logged.current) {
       logged.current = true;
@@ -185,7 +190,7 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
   const buy = (product: Plan, cut = false) => void submit(async () => {
     if (product.period === 'pass' || purchases.entitled()) return;
     if (cut && !valid(discount(), Date.now())) {
-      go('dates');
+      go(step === 'price' && stock?.plans.monthly ? 'month' : 'dates');
       return;
     }
     track('paywall_cta_tapped', { offering: cut ? OFFERINGS.offer : product.period === 'annual' ? OFFERINGS.trial : OFFERINGS.standard, plan: product.period });
@@ -216,7 +221,8 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
     if (answer === 'dismissed') return close();
     const target = afterSheet(answer, {
       free: freeAvailable(), kept: seen('keep'), lifetime: !!stock?.plans.lifetime,
-      discount: canOffer && !state.deadline && featureFlag('programme_checkout_discount') !== false,
+      monthly: !!stock?.plans.monthly, state, now: Date.now(),
+      discount: !!gift && featureFlag('programme_checkout_discount') !== false,
     });
     if (answer === 'price') store.select('annual');
     go(target);
@@ -243,7 +249,7 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
     if (step === 'felt') oweCompletion(false);
     if (source && discounted) {
       track('programme_discount', { source, action: 'declined' });
-      if (source === 'card' || source === 'push') updateDiscount({ hidden: true });
+      updateDiscount({ declined: true, ...(source === 'card' || source === 'push' ? { hidden: true } : {}) });
     }
     close();
   };
@@ -304,13 +310,16 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
               leave();
             } }] : [];
           })} />;
+      case 'month':
       case 'once': {
-        const lifetime = stock?.plans.lifetime;
-        if (!lifetime) break;
-        const receipt = bill('lifetime', lifetime);
-        return <ProgrammeSheet {...payment} title={t('sell.once')} sub={t('sell.once.body', { price: receipt.price })}
+        const period = step === 'month' ? 'monthly' : 'lifetime';
+        const product = stock?.plans[period];
+        if (!product) break;
+        const receipt = bill(period, product);
+        return <ProgrammeSheet {...payment} title={t(step === 'month' ? 'sell.month' : 'sell.once')}
+          sub={step === 'month' ? receipt.option : t('sell.once.body', { price: receipt.price })}
           exit={action(t('paymentCare.noThanks'), close)} scene={scene} lines={copy.lines} terms={receipt.terms}
-          primary={action(receipt.action, () => buy(lifetime))} />;
+          primary={action(receipt.action, () => buy(product))} />;
       }
     }
     const annual = stock?.plans.annual;

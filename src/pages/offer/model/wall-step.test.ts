@@ -39,7 +39,7 @@ function mount(reminder = false) {
 }
 
 test('a free reminder interrupts only selling steps outside a payment', () => {
-  for (const step of ['pay', 'again', 'plans', 'sheet', 'price', 'once', 'dates', 'keep', 'permission', 'card', 'push'] as const) {
+  for (const step of ['pay', 'again', 'plans', 'sheet', 'price', 'month', 'once', 'dates', 'keep', 'permission', 'card', 'push'] as const) {
     expect(canOpenFree(step, false)).toBe(true);
     expect(canOpenFree(step, true)).toBe(false);
   }
