@@ -7,6 +7,7 @@
  * The root layout mounts `useHomeWidget` once; nothing else needs to know.
  */
 export { HomeWidgetSync, useHomeWidget } from './model/use-home-widget';
+export { resetWidget } from './model/sync';
 export { widgetTaskHandler } from './android/task-handler';
 export { requestWidgetPin } from './model/pin';
 export { checkWidgetPresence } from './model/presence-tracking';

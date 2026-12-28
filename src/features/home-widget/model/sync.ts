@@ -2,12 +2,14 @@ import * as Linking from 'expo-linking';
 import { AppState, Platform } from 'react-native';
 
 import { FIRST_STEP_CUTOFF_HOUR, currentDay, logFor, logPain, settleOffset, weekPlan } from '@/entities/program';
+import { freeAvailable, purchases } from '@/entities/purchase';
 import { getLanguage, translatorFor } from '@/shared/lib/i18n';
 import { kv } from '@/shared/lib/storage';
 
 import { pushAndroidWidget } from '../android/push';
 import type { DailyWidgetProps } from '../ui/daily-widget';
 import { buildWidgetProps } from './props';
+import { programmeTimeline, type GetOutlook, type WidgetEntry } from './programme';
 
 /**
  * The widget module, loaded lazily and only on iOS.
@@ -138,15 +140,13 @@ function nextMidnight(now: number): number {
  * Skipped when nothing changed: WidgetKit budgets reloads, and a log write that
  * did not move anything the widget shows should not spend one.
  */
-export async function refreshWidget(now: number = Date.now()): Promise<void> {
-  const module = widgetModule();
-  if (module == null || module.widgetsDirectory == null) return;
+function legacyTimeline(now: number): WidgetEntry[] {
   const links = widgetLinks();
   const url = links.checkin;
   // Once, with the real clock. Forecasts only read it; see `forecastGoal`.
   const plan = weekPlan(now).days;
 
-  const entries: { date: Date; props: DailyWidgetProps }[] = [
+  const entries: WidgetEntry[] = [
     { date: new Date(now), props: compact(buildWidgetProps(now, url, links, plan)) },
   ];
   // Noon turns the morning question ("First steps this morning?") into the
@@ -167,18 +167,29 @@ export async function refreshWidget(now: number = Date.now()): Promise<void> {
   // forecast frozen on screen: WidgetKit keeps showing the final entry for as
   // long as nobody writes a new timeline, and a stale week strip or a check-in
   // from days ago would be showing something false.
-  entries.push({ date: new Date(midnight), props: { url } as DailyWidgetProps });
+  entries.push({ date: new Date(midnight), props: { url } });
+  return entries;
+}
+
+function timelineKey(entries: WidgetEntry[]) {
+  return JSON.stringify(entries.map((entry, i) => [i === 0 ? 0 : entry.date.getTime(), entry.props]));
+}
+
+async function refreshWidget(forecast?: WidgetEntry[]): Promise<void> {
+  const module = widgetModule();
+  if (module == null || module.widgetsDirectory == null) return;
+  const entries = forecast?.map(({ date, props }) => ({ date, props: compact(props) })) ?? legacyTimeline(Date.now());
 
   // The first entry's time is left out: it is "now", and changes on every call.
   // Its date is in the props, so a new day still counts as a change.
-  const fingerprint = JSON.stringify(entries.map((entry, i) => [i === 0 ? 0 : entry.date.getTime(), entry.props]));
+  const fingerprint = timelineKey(entries);
   if (kv.getString(WRITTEN_KEY) === fingerprint) return;
 
   // An answer may have been given on the widget while this was being built —
   // the extension writes the whole timeline back on a press, and writing ours
   // now would erase it. Read it back first; if there was one, the log write
   // re-runs the sync and this pass stands down.
-  if (await importWidgetAnswers()) return;
+  if (!forecast && await importWidgetAnswers()) return;
 
   module.DailyCheckWidget.updateTimeline(entries);
   kv.set(WRITTEN_KEY, fingerprint);
@@ -195,8 +206,8 @@ export async function clearWidget(): Promise<void> {
   const module = widgetModule();
   if (module == null) return;
   const entries = await module.DailyCheckWidget.getTimeline();
-  if (!entries.some((entry) => (entry.props as Partial<DailyWidgetProps>)?.text != null)) return;
-  module.DailyCheckWidget.updateTimeline([{ date: new Date(), props: { url: Linking.createURL('/') } as DailyWidgetProps }]);
+  if (!entries.some(({ props }) => props != null && ('text' in props || 'session' in props))) return;
+  module.DailyCheckWidget.updateTimeline([{ date: new Date(), props: { url: Linking.createURL('/') } }]);
   kv.remove(WRITTEN_KEY);
   kv.remove(IMPORTED_KEY);
 }
@@ -216,8 +227,16 @@ function queue(work: () => Promise<void>): Promise<void> {
  * Always in that order. Refreshing first would overwrite the entry holding an
  * answer the app has not read yet, and the answer would be lost.
  */
-export function syncWidget(): Promise<void> {
+export function syncWidget(getOutlook: GetOutlook): Promise<void> {
   return queue(async () => {
+    const outlook = getOutlook();
+    if (outlook) {
+      const forecast = programmeTimeline(outlook, Date.now(), Linking.createURL('/'), getLanguage(),
+        !purchases.entitled() && freeAvailable(), FORECAST_DAYS);
+      if (Platform.OS === 'android') await refreshAndroidWidget(forecast);
+      else await refreshWidget(forecast);
+      return;
+    }
     if (currentDay() < 1) return;
     if (Platform.OS === 'android') {
       await refreshAndroidWidget();
@@ -246,7 +265,15 @@ export function resetWidget(): Promise<void> {
  * no timeline to forecast into — the launcher redraws on its own schedule from
  * what was saved, and the app refreshes it on every foreground.
  */
-async function refreshAndroidWidget(now: number = Date.now()): Promise<void> {
+async function refreshAndroidWidget(forecast?: WidgetEntry[]): Promise<void> {
+  if (forecast) {
+    const fingerprint = timelineKey(forecast);
+    if (kv.getString(WRITTEN_KEY) === fingerprint) return;
+    await pushAndroidWidget(forecast, translatorFor(getLanguage())('widget.tapToCheckIn'));
+    kv.set(WRITTEN_KEY, fingerprint);
+    return;
+  }
+  const now = Date.now();
   const links = widgetLinks();
   const props = compact(buildWidgetProps(now, links.checkin, links, weekPlan(now).days));
   const fingerprint = JSON.stringify(props);

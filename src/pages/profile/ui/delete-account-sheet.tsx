@@ -9,6 +9,7 @@ import { clearStory, resetIntake, resetProfile } from '@/entities/profile';
 import { importRetestResults, resetProgramState } from '@/entities/program';
 import { usePassWindow, useSubscription } from '@/entities/purchase';
 import { deleteAccount, resetOnboarding } from '@/entities/session';
+import { resetWidget } from '@/features/home-widget';
 import { clearVoice } from '@/widgets/session-player';
 import { accents, colors, fonts, target, themes } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
@@ -21,6 +22,7 @@ import { SheetScreen } from '@/shared/ui/sheet';
 const ROUTE = 'delete-account';
 
 async function restartAfterDeletion() {
+  await resetWidget();
   kv.clearAll();
   try {
     await reloadAppAsync();

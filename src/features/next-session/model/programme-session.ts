@@ -6,16 +6,38 @@ import { doseSeconds, IMPACT_MOVES } from '@/shared/lib/exercise-dose';
 import { strengthDose, trainingStage } from '@/shared/lib/strength';
 
 import { sessionLimits } from '../limits';
-import { forMovement, recoveryNow } from './programme-recovery';
+import { currentProgramme, forMovement, recoveryNow } from './programme-recovery';
 import type { ReliefSession } from './session';
 import { finished } from './timetable';
 
-export function completedRoutines(now: number) {
-  return sessions().flatMap(s => s.routineId && s.date === todayKey(now) && finished(s) ? [s.routineId] : []);
+export function completedRoutines(now: number, records = sessions()) {
+  const date = todayKey(now);
+  return records.flatMap(s => s.routineId && s.date === date && finished(s) ? [s.routineId] : []);
 }
 
 export function currentSession(programme: Programme, now: number) {
   return nextOf(programme, now, programmeStart(), completedRoutines(now))?.session.id ?? programme.sessions[0].id;
+}
+
+export function programmeOutlook() {
+  const programme = currentProgramme();
+  if (!programme) return null;
+  const started = programmeStart();
+  const records = sessions();
+  return {
+    programme, started,
+    completed: new Set(records.filter(finished).map(record => record.date)),
+    hero(now: number) {
+      const next = nextOf(programme, now, started, completedRoutines(now, records));
+      const id = next?.session.id ?? programme.sessions[0].id;
+      const session = programmeSession(programme, id, now);
+      return {
+        id: session.pick.kind === 'protocol' ? session.pick.id : id,
+        start: next?.start ?? null,
+        minutes: Math.max(1, Math.round(session.seconds / 60)),
+      };
+    },
+  };
 }
 
 export function programmeSession(programme: Programme, requested: SessionId, now: number): ReliefSession {

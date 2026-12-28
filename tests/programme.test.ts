@@ -395,6 +395,21 @@ test('reminders respect completion, consent, danger, and finite free/tip windows
   const tips = programmeReminders(programmeFor(runner), { ...waiting, free: 'used', finishedAt: start });
   expect(tips.map(i => i.dateKey)).toEqual(['2026-12-29', '2026-12-31', '2027-01-04']);
   expect(new Set(tips.map(i => i.body)).size).toBe(3);
+  const used = { ...waiting, free: 'used' as const, finishedAt: start };
+  const sent = (person: Person) => programmeReminders(programmeFor(person), used)
+    .map(({ dateKey, at, title }) => [dateKey, at, title]);
+  const runTip = 'Перед пробежкой: 8 качаний у стены';
+  const neutral = 'Две минуты для стоп';
+  expect(sent({ ...runner, sportAt: { days: [1, 4, 6], minutes: 480 } })).toEqual([
+    ['2026-12-31', 465, runTip], ['2027-01-01', 465, neutral], ['2027-01-04', 465, neutral],
+  ]);
+  expect(sent({ ...profiles[3].person, sportAt: { days: [1], minutes: 1140 } })).toEqual([
+    ['2026-12-31', 1110, neutral], ['2027-01-04', 1110, 'Перед игрой: 8 качаний у стены'],
+  ]);
+  expect(sent({ ...runner, sportAt: { days, minutes: 420 } })).toEqual([
+    ['2026-12-29', 405, runTip], ['2026-12-31', 405, neutral], ['2027-01-04', 405, neutral],
+  ]);
+  expect(sent(profiles[6].person)[0]).toEqual(['2026-12-29', 420, 'До первого шага: 10 секунд']);
 });
 
 test('an untimed free session uses the next non-strength appointment and neutral wording', () => {

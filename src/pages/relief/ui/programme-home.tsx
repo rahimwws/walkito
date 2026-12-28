@@ -85,7 +85,7 @@ export function ProgrammeHome({ programme }: { programme: Programme }) {
   }, [focused]);
   const now = Date.now();
   const { person, tiles } = programme;
-  const { words } = programmeCopy(programme, language, now);
+  const { words } = programmeCopy(programme, language, now, free);
   const id = free ? programme.free.id : currentSession(programme, now);
   const session = programmeSession(programme, id, now);
   const hero = !free && session.pick.kind === 'protocol' ? session.pick.id : id;

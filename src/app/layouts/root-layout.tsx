@@ -37,6 +37,7 @@ import {
 import { AppUpdateHost, updateRestartHoldMs } from '@/features/app-update';
 import { dayOneWentWell, devPreviewOfferWall, useDevOfferWall } from '@/features/first-session';
 import { HomeWidgetSync } from '@/features/home-widget';
+import { programmeOutlook } from '@/features/next-session';
 import { useRenewalAlertSync } from '@/features/renewal-alert';
 import { endResumeActivities } from '@/pages/onboarding';
 import { PassSetPreview } from '@/widgets/pass-checkout';
@@ -473,7 +474,7 @@ function RootLayoutInner() {
               {/* The home-screen widget: reads back answers given on it, then
                   redraws it. A leaf, so a check-in re-renders it alone rather
                   than this whole layout. */}
-              <HomeWidgetSync enabled={onboarded} />
+              <HomeWidgetSync enabled={onboarded} getOutlook={programmeOutlook} />
               {<AppUpdateHost enabled={onboarded} canOffer={homeIsTheirs} />}
               {/* Development only: the end-of-session sheet without finishing a
                   session (`?previewDone`, `?previewDone=stopped`). */}
