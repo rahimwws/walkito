@@ -16,7 +16,7 @@ import {
   type DayOneState,
 } from './day-one';
 import { firstStepPendingAt } from './first-step-push';
-import { CHANNEL_ID, ensureNotificationChannel, notificationsAllowed } from './notifications';
+import { CHANNEL_ID, ensureNotificationChannel, notificationsAllowed, scheduleNotification } from './notifications';
 import { offerPushesAllowed } from './offer-prefs';
 import { reminderEnabled } from './reminder-prefs';
 import { renewalPlan, type ScheduledTrial, type TrialReminder } from './renewal-alert';
@@ -144,7 +144,7 @@ async function reconcileTrial(now: number): Promise<boolean> {
   if (trial !== confirmedTrial || !reminderEnabled('renewal')) return false;
   try {
     cleared = false;
-    await Notifications.scheduleNotificationAsync({
+    await scheduleNotification({
       identifier: TRIAL_ENDING_ID,
       content: { title: message.title, body: message.body, sound: true, data: { kind: TRIAL_ENDING_KIND, at } },
       trigger: {
@@ -231,7 +231,7 @@ export function scheduleDayOneReminders({
       if (which !== 1 && which !== 2) break;
       const message = dayOneMessage(which, name);
       try {
-        await Notifications.scheduleNotificationAsync({
+        await scheduleNotification({
           identifier: DAY_ONE_IDS[which - 1],
           content: {
             title: message.title,

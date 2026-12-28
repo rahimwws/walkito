@@ -5,6 +5,7 @@ export {
   EXPIRY_KIND,
   syncExpiryNotice,
   cancelWinback,
+  clearAccountNotifications,
   notificationsAllowed,
   onNotificationsGranted,
   notificationsAskable,
