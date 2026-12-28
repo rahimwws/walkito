@@ -13,9 +13,8 @@ import { useColorScheme } from '@/shared/lib/theme';
 const IN_MS = 520;
 
 export function ProgrammeOverlay() {
-  const focused = useIsFocused();
   const programme = useProgramme();
-  if (!focused || !programme) return null;
+  if (!programme) return null;
   return (
     <>
       <DoctorWarningHost />

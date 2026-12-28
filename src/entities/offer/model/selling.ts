@@ -1,4 +1,5 @@
 export type Discount = {
+  pending?: 'price' | 'card' | 'push';
   deadline?: number;
   scheduled?: number;
   sentAt?: number;
