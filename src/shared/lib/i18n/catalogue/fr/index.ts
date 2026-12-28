@@ -32,16 +32,16 @@ import { STORY_FR } from './story';
 import { V3_A_FR } from './v3-a';
 import { V3_B_FR } from './v3-b';
 import { V3_C_FR } from './v3-c';
-import { START_EN } from '../en/start';
+import { START_FR } from './start';
 import { V3_D_FR } from './v3-d';
 import { OFFER3_FR } from './offer3';
 import { FIRST72_FR } from './first72';
 import { FIRST_RUN_FR } from './first-run';
-import { sell } from '../en/sell';
+import { sell } from './sell';
 import { paymentCare } from './paymentCare';
 import { trialRecap } from './trialRecap';
 import { renewalAlert } from './renewalAlert';
-import { programme } from '../en/programme';
+import { programme } from './programme';
 import { personalOffer } from './personalOffer';
 import { freeStart } from './freeStart';
 import { trialPath } from './trialPath';
@@ -100,7 +100,7 @@ export const fr: CatalogueFor<'fr'> = {
   ...V3_A_FR,
   ...V3_B_FR,
   ...V3_C_FR,
-  ...START_EN,
+  ...START_FR,
   ...V3_D_FR,
   ...OFFER3_FR,
   ...FIRST72_FR,

@@ -32,16 +32,16 @@ import { STORY_IT } from './story';
 import { V3_A_IT } from './v3-a';
 import { V3_B_IT } from './v3-b';
 import { V3_C_IT } from './v3-c';
-import { START_EN } from '../en/start';
+import { START_IT } from './start';
 import { V3_D_IT } from './v3-d';
 import { OFFER3_IT } from './offer3';
 import { FIRST72_IT } from './first72';
 import { FIRST_RUN_IT } from './first-run';
-import { sell } from '../en/sell';
+import { sell } from './sell';
 import { paymentCare } from './paymentCare';
 import { trialRecap } from './trialRecap';
 import { renewalAlert } from './renewalAlert';
-import { programme } from '../en/programme';
+import { programme } from './programme';
 import { personalOffer } from './personalOffer';
 import { freeStart } from './freeStart';
 import { trialPath } from './trialPath';
@@ -100,7 +100,7 @@ export const it: CatalogueFor<'it'> = {
   ...V3_A_IT,
   ...V3_B_IT,
   ...V3_C_IT,
-  ...START_EN,
+  ...START_IT,
   ...V3_D_IT,
   ...OFFER3_IT,
   ...FIRST72_IT,

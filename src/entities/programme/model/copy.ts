@@ -77,6 +77,10 @@ function clock(value: number) {
   return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, '0')}`;
 }
 
+function lowerInitial(text: string) {
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
 export function loadInFourWeeks(p: Person, perWeek: number, language: Language) {
   const t = translatorFor(language);
   const gym = sportOf(p) === 'gym';
@@ -159,7 +163,7 @@ export function programmeCopy(programme: Programme, language: Language, now = Da
     const title = t('programme.minutes', { name: name(s.id), minutes: minutes(p, s.id, now) });
     const stamped = when && (s.at != null || !['after', 'evening'].includes(s.role));
     const text = !stamped ? moment(s) : s.role === 'morning' || s.role === 'foot' || s.role === 'evening' || s.id === 'strength_start' && s.fromWeek === 1 ? when
-      : t('programme.stamp', { name: when, when: moment(s).toLowerCase() });
+      : t('programme.stamp', { name: when, when: lowerInitial(moment(s)) });
     const detail = s.id === 'strength_start' ? text : stamped ? when : '';
     const growth = progress(p, s.id, t, race, n, language);
     return { id: s.id, title, moment: text.charAt(0).toUpperCase() + text.slice(1),
@@ -233,7 +237,7 @@ export function programmeCopy(programme: Programme, language: Language, now = Da
   if (p.raises != null && p.raises > 0 && !hurtCounting(p) && has('strength') && !seated(p)) {
     const load = t(p.raises < 10 ? 'programme.why.legs' : p.raises > 20 ? sport === 'gym' ? 'programme.why.gymWeight' : 'programme.why.pack' : 'programme.why.single',
       { sets: (race ?? Infinity) < 28 ? 2 : 3 });
-    why.push(t('programme.raises', { count: p.raises, load: load.toLowerCase() }));
+    why.push(t('programme.raises', { count: p.raises, load: lowerInitial(load) }));
     lines.push(t('programme.recount', { count: p.raises }));
   }
   if (canRoll(p) && !seated(p) && p.felt !== 'worse') {
@@ -252,7 +256,7 @@ export function programmeCopy(programme: Programme, language: Language, now = Da
     else why.push(t('programme.stamp', { name: name(lead.id), when: stamp(lead) }));
   }
   if (why.length < 2 && has('foot_balance') && !seated(p)) why.push(t('programme.why.foot'));
-  if (why.length < 2) why.push(t('programme.stamp', { name: name(lead.id), when: moment(lead).toLowerCase() }));
+  if (why.length < 2) why.push(t('programme.stamp', { name: name(lead.id), when: lowerInitial(moment(lead)) }));
   if (why.length < 2) why.push(t('programme.why.calmStart'));
   const goal = spot ? t('programme.goal.answers') : p.job === 'home' ? t('programme.goal.home')
     : sport === 'run' && (p.runGoal === '5k' || p.runGoal === 'half') ? t(`programme.goal.${p.runGoal}`)
