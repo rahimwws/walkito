@@ -1,6 +1,5 @@
 import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
 import { useIsFocused } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
 import { AccessibilityInfo, AppState, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,6 +12,7 @@ import { colors, fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { setSoundPrefs } from '@/shared/lib/sound';
 import { useColorScheme } from '@/shared/lib/theme';
+import { ModalStatusBar } from '@/shared/ui/root-modal';
 
 import { useSessionRun, type SessionViewProps } from '../model/use-session-run';
 import { Coach } from './player/coach';
@@ -130,7 +130,7 @@ function SessionRun(props: SessionViewProps) {
       setFrame({ w: layout.width, h: layout.height });
       measure();
     }} style={styles.root}>
-      <StatusBar style={(betweenMoves || run.celebrating) && scheme === 'light' ? 'dark' : 'light'} />
+      <ModalStatusBar style={(intro || betweenMoves || run.celebrating) && scheme === 'light' ? 'dark' : 'light'} />
       <View
         style={styles.controls}
         pointerEvents={run.resting || run.celebrating ? 'none' : 'auto'}
