@@ -17,7 +17,9 @@ import {
   programmeCopy, requestDoctorWarning, sessionName, stopHeld, type Programme, type SessionId,
 } from '@/entities/programme';
 import { PROTOCOL_ART } from '@/entities/protocols';
-import { askForPlans, requestFreeSession, useEntitled, useFreeAvailable } from '@/entities/purchase';
+import { useDiscount, valid } from '@/entities/offer';
+import { askForPlans, requestFreeSession, requestProgrammeScreen, useEntitled, useFreeAvailable, useFreeSession } from '@/entities/purchase';
+import { deadlineText, useOfferClock } from '@/features/first-session';
 import { currentSession, programmeSession, situationIcon } from '@/features/next-session';
 import { exerciseCovers, fonts, ROUTINE_STILLS } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
@@ -69,6 +71,9 @@ export function ProgrammeHome({ programme }: { programme: Programme }) {
   const { top, bottom } = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
   const { title, open, free, locked } = useCards(programme);
+  const seated = useFreeSession() === 'seated' && locked;
+  const discount = useDiscount();
+  const clock = useOfferClock(discount.deadline);
   const [, tick] = useState(0);
   useEffect(() => {
     if (!focused) return;
@@ -107,15 +112,16 @@ export function ProgrammeHome({ programme }: { programme: Programme }) {
         <Text style={s.words}>{words}</Text>
         <Pressable accessibilityRole="button" onPress={() => open(hero, true)}
           style={({ pressed }) => [s.hero, { minHeight: Math.min(width, 640) - 32 }, pressed && sheet.press]}>
-          <Cover source={art(hero, programme)} />
+          <Cover source={art(seated ? 'flare' : hero, programme)} />
           {!!person.where.length && <View style={s.chip}>
             <HugeiconsIcon icon={Location01Icon} size={19} color="#171719" />
             <Text style={s.meta}>{title('aching')}</Text>
           </View>}
           <View style={[s.caption, fontScale > 1.3 && s.large]}>
             <View style={s.copy}>
-              <Text style={s.move}>{title(hero)}</Text>
-              <Text style={s.meta}>{t('quick.minutes', { count: minutes })}</Text>
+              {!seated && <Text style={s.move}>{title(hero)}</Text>}
+              <Text style={s.meta}>{seated ? t(free ? 'sell.seated' : 'sell.tomorrowSeated')
+                : free ? t('sell.first') : t('quick.minutes', { count: minutes })}</Text>
               {!!person.side && <Text style={s.meta}>{t(`programme.side.${person.side}`)}</Text>}
             </View>
             <View style={s.start}>
@@ -124,6 +130,15 @@ export function ProgrammeHome({ programme }: { programme: Programme }) {
             </View>
           </View>
         </Pressable>
+        {locked && !discount.hidden && discount.price && discount.deadline && valid(discount, clock) && (
+          <Pressable accessibilityRole="button" style={({ pressed }) => [s.moreAction, pressed && sheet.press]}
+            onPress={() => requestProgrammeScreen('card')}>
+            <Text style={s.moreTitle}>{t('sell.card', {
+              price: discount.price, deadline: deadlineText(discount.deadline, clock, language),
+            })}</Text>
+            <HugeiconsIcon icon={ArrowRight01Icon} color={tones.ink} size={20} />
+          </Pressable>
+        )}
         <View style={[s.more, scheme === 'dark' && s.moreDark]}>
           <Pressable accessibilityRole="button" onPress={more} style={({ pressed }) => [s.moreAction, pressed && sheet.press]}>
             <Text style={s.moreTitle}>{t('relief.home.more')}</Text>
