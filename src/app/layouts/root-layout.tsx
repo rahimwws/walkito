@@ -292,7 +292,7 @@ function RootLayoutInner() {
               <Stack screenLayout={({ children }) => (
                 <>
                   {children}
-                  {person && onboarded ? <ProgrammeOverlay /> : offerWall && <OfferWall onClose={closeWall} />}
+                  {!person && offerWall && <OfferWall onClose={closeWall} />}
                 </>
               )}>
                 {/* The two halves of the app are mutually exclusive stacks,
@@ -462,6 +462,7 @@ function RootLayoutInner() {
                 </Stack.Protected>
               </Stack>
               <SchemeStatusBar />
+              {person && onboarded && <ProgrammeOverlay />}
               {/* An over-the-air update or a new App Store build, offered in a
                   sheet, and the "up to date" note after the restart. Mounted
                   with the fonts, so neither draws in a fallback face. Updates
