@@ -1,0 +1,323 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, Modal, Platform, StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+
+import { notificationsAllowed, requestNotificationAccess, setOfferPushes, trialReminderAt } from '@/entities/notifications';
+import {
+  afterFeedback, afterSheet, closesAt, completionOwed, discount, openDiscount, oweCompletion, seen, take, updateDiscount,
+  useDiscount, valid, type Reason, type SellingStep,
+} from '@/entities/offer';
+import { exerciseById } from '@/entities/program';
+import {
+  getPerson, nextOf, programmeCopy, programmeStart, programmeSteps, requestDoctorWarning, sessionName,
+  stopHeld, type Programme, type SessionId,
+} from '@/entities/programme';
+import { PROTOCOLS_BY_ID } from '@/entities/protocols/routines';
+import {
+  OFFERINGS, closePlans, freeAvailable, freeSession, offerSeated, plansRequest, purchases, requestProgrammeScreen,
+  spendSample, useEntitled, usePlansAsked, useProgrammeRequest, type PaywallPeriod, type Plan,
+} from '@/entities/purchase';
+import { deadlineText, useOfferClock } from '@/features/first-session';
+import { freeTrialOf, remindBeforeTrialEnds, renewalOf } from '@/features/home-offer';
+import { useRenewalAlert } from '@/features/renewal-alert';
+import { featureFlag, track } from '@/shared/lib/analytics';
+import { logAppsFlyerEvent } from '@/shared/lib/appsflyer';
+import { useLanguage, useT } from '@/shared/lib/i18n';
+
+import { logPlan, logView, periods, useProgrammeStore } from '../model/programme-store';
+import { receiptFor } from '../model/receipt';
+import { ProgrammeSheet, type Action } from './first-light/programme-sheet';
+import { ProgrammeRun } from './programme-run';
+
+const action = (label: string, run: () => void): Action => ({ label, run });
+
+export function ProgrammeWall({ programme }: { programme: Programme }) {
+  const held = stopHeld(programme.person);
+  const entitled = useEntitled();
+  const request = useProgrammeRequest();
+  const asked = usePlansAsked();
+  const [step, setStep] = useState<SellingStep | null>(null);
+  const [origin, setOrigin] = useState<ReturnType<typeof plansRequest>>(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const submitting = useRef(false);
+  const logged = useRef(false);
+  const reminder = useRenewalAlert();
+  const store = useProgrammeStore(!held && !entitled);
+  const state = useDiscount();
+  const now = useOfferClock(state.deadline);
+  const t = useT();
+  const language = useLanguage();
+  const go = useCallback((target: SellingStep | null) => {
+    setNotice(null);
+    if (target === 'keep') take('keep');
+    if (target === 'done') {
+      oweCompletion(false);
+      if (!take('done')) target = null;
+    }
+    if (target === 'free' && !freeAvailable()) target = null;
+    if (!target) {
+      closePlans();
+      requestProgrammeScreen(null);
+    }
+    setStep(target);
+  }, []);
+
+  useEffect(() => {
+    const show = () => {
+      if (AppState.currentState === 'background') return;
+      const first = take('intro');
+      if (held) {
+        if (asked || request) requestDoctorWarning();
+        go(null);
+        return;
+      }
+      if (step) {
+        if (entitled && !submitting.current && step !== 'paid' && step !== 'play') go(null);
+        return;
+      }
+      if (entitled) {
+        if (request === 'paid') go('paid');
+        return;
+      }
+      if (request === 'push' || request === 'card') {
+        go(valid(discount(), Date.now()) ? request : null);
+      } else if (request === 'free' && freeAvailable()) {
+        go('free');
+      } else if (completionOwed()) {
+        go('done');
+      } else if (asked || request === 'free' || first) {
+        const again = !first;
+        setOrigin(plansRequest());
+        store.select('annual');
+        take('pay');
+        logged.current = false;
+        logView(again, freeSession() === 'used');
+        go(again ? 'again' : 'pay');
+      }
+    };
+    show();
+    const sub = AppState.addEventListener('change', show);
+    return () => sub.remove();
+  }, [held, asked, request, entitled, step, go]);
+
+  const { stock, kind } = store;
+  const plan = stock?.plans[kind];
+  const gift = stock?.gift;
+  const source = step === 'price' || step === 'done' || step === 'card' || step === 'push' ? step : null;
+  const canOffer = !!gift && !state.quiet && (state.deadline == null || valid(state, now));
+  const discounted = !!source && canOffer;
+  const loggedSource = useRef<string | null>(null);
+  useEffect(() => {
+    if ((step === 'pay' || step === 'again') && plan && !logged.current) {
+      logged.current = true;
+      logPlan(plan, kind, step === 'again');
+    }
+    if (step === 'permission' && gift && !state.deadline) openDiscount();
+    if (!source) loggedSource.current = null;
+    if (!source || !discounted || loggedSource.current === source) return;
+    loggedSource.current = source;
+    openDiscount();
+    track('programme_discount', { source, action: 'shown' });
+  }, [step, source, discounted, gift, state.deadline, kind, plan]);
+
+  if (!step || held) return null;
+  const copy = programmeCopy(programme, language, now);
+  const scene = programme.scene;
+  const next = nextOf(programme, now, programmeStart(), freeSession() === 'used' ? [programme.free.id] : []);
+  const id = next?.session.id ?? programme.free.id;
+  const session = sessionName(programme, id, language);
+  const following = next?.start ? t('sell.following', { session, when: deadlineText(next.start, now, language) })
+    : t('sell.followingAny', { session });
+  const close = () => go(null);
+  const exit = action(t('sell.notNow'), close);
+  const home = action(t('sell.keep.later'), close);
+  const submit = async (work: () => Promise<void>) => {
+    if (submitting.current || stopHeld(getPerson())) return;
+    submitting.current = true;
+    setBusy(true);
+    setNotice(null);
+    try {
+      await work();
+    } catch {
+      setNotice(t('offer.storeUnreachable'));
+    } finally {
+      submitting.current = false;
+      setBusy(false);
+    }
+  };
+  const restore = () => void submit(async () => {
+    const result = await purchases.restore();
+    if (result.status === 'restored') go('paid');
+    else setNotice(t(result.status === 'nothing-found' ? 'offer.nothingRestored' : 'offer.restoreFailed'));
+  });
+  const buy = (product: Plan, cut = false) => void submit(async () => {
+    if (product.period === 'pass' || purchases.entitled()) return;
+    if (cut && !valid(discount(), Date.now())) {
+      go('dates');
+      return;
+    }
+    track('paywall_cta_tapped', { offering: cut ? OFFERINGS.offer : product.period === 'annual' ? OFFERINGS.trial : OFFERINGS.standard, plan: product.period });
+    logAppsFlyerEvent('af_initiated_checkout', {
+      af_content_type: product.isLifetime ? 'lifetime' : 'subscription', af_content_id: product.product.id,
+    });
+    const result = await purchases.buy(product);
+    if (result.status === 'purchased') {
+      if (source && discounted) track('programme_discount', { source, action: cut ? 'purchased' : 'trial' });
+      const trial = freeTrialOf(product);
+      if (trial) void remindBeforeTrialEnds(trial, product.priceString, renewalOf(product));
+      go('paid');
+    } else if (result.status === 'cancelled') {
+      if (source && discounted) track('programme_discount', { source, action: 'cancelled' });
+      if ((step === 'pay' || step === 'again') && take('sheet')) go('sheet');
+      else close();
+    } else {
+      setNotice(result.status === 'failed' ? result.message : t(result.status === 'pending' ? 'offer.pending' : 'offer.storeUnreachable'));
+    }
+  });
+  const bill = (period: PaywallPeriod, product: Plan) => receiptFor(period, product, now, language, t,
+    Platform.OS === 'android', reminder.enabled && reminder.allowed ? trialReminderAt : null);
+  const common = { exit, busy, notice };
+  const payment = { ...common, restore };
+  const cancel = (answer: Reason | 'dismissed') => {
+    track('programme_checkout_answered', { answer });
+    track('purchase_cancel_reason', { reason: answer, plan: kind, offering: OFFERINGS.trial });
+    if (answer === 'dismissed') return close();
+    const target = afterSheet(answer, {
+      free: freeAvailable(), kept: seen('keep'), lifetime: !!stock?.plans.lifetime,
+      discount: canOffer && !state.deadline && featureFlag('programme_checkout_discount') !== false,
+    });
+    if (answer === 'price') store.select('annual');
+    go(target);
+  };
+  const feedback = (answer: Parameters<typeof afterFeedback>[0]) => {
+    if (answer === 'hurt') {
+      offerSeated();
+      oweCompletion(false);
+      updateDiscount({ quiet: true });
+    } else if (answer === 'boring') spendSample();
+    else if (step === 'felt') updateDiscount({ quiet: false });
+    go(afterFeedback(answer));
+  };
+  const leave = () => {
+    if (busy) return;
+    if (step === 'sheet') return cancel('dismissed');
+    if (step === 'plans') return go(origin ? 'again' : 'pay');
+    if (step === 'pay' || step === 'again') {
+      track('paywall_dismissed', { offering: OFFERINGS.trial });
+      if (step === 'pay' && freeAvailable() && !seen('keep')) return go('keep');
+    }
+    if (step === 'keep') track('programme_exit_answered', { answer: 'later' });
+    if (step === 'felt') oweCompletion(false);
+    if (source && discounted) {
+      track('programme_discount', { source, action: 'declined' });
+      if (source === 'card' || source === 'push') updateDiscount({ hidden: true });
+    }
+    close();
+  };
+  const render = () => {
+    switch (step) {
+      case 'free':
+      case 'play':
+        return <ProgrammeRun programme={programme} paid={step === 'play'} next={id} go={go} />;
+      case 'paid': {
+        const done = freeSession() === 'used';
+        return <ProgrammeSheet scene={scene} title={t(done ? 'sell.opened' : 'sell.paid')}
+          sub={done ? following : t('sell.paid.body')} exit={action(t('sell.later'), close)}
+          primary={action(t('sell.start'), () => go('play'))} />;
+      }
+      case 'sheet': {
+        const options: Reason[] = ['price', 'subscription', 'charge', 'try', 'other'];
+        return <ProgrammeSheet title={t('sell.sheet')} exit={action(home.label, leave)}
+          answers={options.filter(key => key !== 'try' || freeAvailable()).map(key => action(t(`sell.sheet.${key}`), () => cancel(key)))} />;
+      }
+      case 'keep':
+        return <ProgrammeSheet title={t('sell.keep')} sub={t('sell.keep.body', { goal: copy.goal })} scene={scene}
+          busy={busy} exit={action(home.label, leave)} primary={action(t('sell.keep.try'), () => {
+            track('programme_exit_answered', { answer: 'try' });
+            go('free');
+          })} secondary={(!stock || gift) && !state.deadline ? action(t('sell.keep.tell'), () => void submit(async () => {
+            track('programme_exit_answered', { answer: 'tell' });
+            updateDiscount({ asked: true });
+            if (!(await notificationsAllowed())) return go('permission');
+            setOfferPushes(true);
+            close();
+          })) : undefined} />;
+      case 'permission':
+        return <ProgrammeSheet title={t('sell.permission')} sub={t('sell.permission.body')} busy={busy}
+          exit={action(t('sell.permission.no'), close)} primary={action(t('sell.permission.yes'), () => void submit(async () => {
+            const granted = await requestNotificationAccess();
+            setOfferPushes(granted);
+            if (granted) updateDiscount({ deadline: undefined });
+            close();
+          }))} />;
+      case 'felt':
+        return <ProgrammeSheet title={t('sell.felt')} exit={action(home.label, leave)}
+          answers={(['easy', 'right', 'hard', 'hurt'] as const).map(key => action(t(`sell.felt.${key}`), () => feedback(key)))} />;
+      case 'early':
+        return <ProgrammeSheet title={t('sell.early')} exit={home}
+          answers={(['pain', 'time', 'boring'] as const).map(key => action(t(`sell.early.${key}`), () => feedback(key === 'pain' ? 'hurt' : key)))} />;
+      case 'softer':
+        return <ProgrammeSheet title={t('sell.softer')} sub={t(freeSession() === 'seated' ? 'sell.softer.body' : 'sell.rest')}
+          exit={home} primary={action(t('sell.softer.ok'), close)} />;
+      case 'plans':
+        return <ProgrammeSheet {...common} title={t('paymentCare.otherPlans')} exit={action(t('common.back'), leave)}
+          redeem={purchases.canRedeemCode ? () => void submit(async () => { await purchases.redeemCode(); }) : undefined}
+          options={periods.flatMap(period => {
+            const product = stock?.plans[period];
+            return product ? [{ bill: bill(period, product), selected: kind === period, run: () => {
+              track('paywall_plan_selected', { plan: period, variant: 'yearly' });
+              store.select(period);
+              leave();
+            } }] : [];
+          })} />;
+      case 'once': {
+        const lifetime = stock?.plans.lifetime;
+        if (!lifetime) break;
+        const receipt = bill('lifetime', lifetime);
+        return <ProgrammeSheet {...payment} title={t('sell.once')} sub={t('sell.once.body', { price: receipt.price })}
+          exit={action(t('paymentCare.noThanks'), close)} scene={scene} lines={copy.lines} terms={receipt.terms}
+          primary={action(receipt.action, () => buy(lifetime))} />;
+      }
+    }
+    const annual = stock?.plans.annual;
+    if (discounted && gift) {
+      const deadline = deadlineText(state.deadline ?? closesAt(now), now, language);
+      const price = gift.intro;
+      const full = gift.price;
+      const done = step === 'done';
+      const trial = done && annual?.intro?.kind === 'free-trial' ? bill('annual', annual) : null;
+      const terms = t('sell.deal', { price, full });
+      return <ProgrammeSheet {...payment} title={done ? t('sell.done') : t('sell.discount', { price })}
+        sub={done ? following : t('sell.until', { deadline })} scene={scene}
+        lines={done ? [t('sell.untilDone', { deadline })] : copy.lines}
+        exit={action(step === 'price' ? t('paymentCare.noThanks') : exit.label, leave)}
+        terms={trial ? `${terms} ${t('sell.also', { option: trial.option })}` : terms}
+        primary={action(done ? t('sell.cut', { price, full }) : t('sell.buyYear', { price }), () => buy(gift.plan, true))}
+        secondary={trial && annual ? action(trial.action, () => buy(annual)) : undefined} />;
+    }
+    const again = step === 'again';
+    const key = origin?.routine;
+    const routine = key && (key === 'aching' || Object.hasOwn(PROTOCOLS_BY_ID, key)) ? key as SessionId : null;
+    const title = step === 'done' ? t('sell.done') : step === 'next' ? t('sell.next') : step === 'dates' ? t('sell.dates')
+      : again && origin?.title ? t('sell.again', { session: origin.title }) : copy.title;
+    const sub = step === 'done' ? following : step === 'next' ? t('sell.next.body', { main: session })
+      : step === 'dates' ? undefined : again && origin?.title ? t('sell.again.body') : copy.sub;
+    const lines = again && routine ? programmeSteps(programme.person, routine, now).map(move => exerciseById(move.exerciseId).title) : copy.lines;
+    const receipt = plan && bill(kind, plan);
+    const checkout = step === 'pay' || again;
+    return <ProgrammeSheet {...payment} exit={action(exit.label, leave)} title={title} sub={sub} scene={step === 'dates' ? undefined : scene}
+      lines={checkout ? lines : undefined} terms={receipt?.terms} receipt={receipt ?? undefined} details={step === 'dates'}
+      other={checkout ? () => go('plans') : undefined}
+      notice={notice ?? (!receipt && !store.loading ? t('paymentCare.plansUnavailable') : null)}
+      primary={receipt && plan ? action(receipt.action, () => buy(plan))
+        : action(t(store.loading ? 'offer3.state.loading' : 'offer3.state.retry'), () => void store.reload())} />;
+  };
+  return (
+    <Modal visible animationType="none" statusBarTranslucent onRequestClose={leave}>
+      <GestureHandlerRootView key={step} style={s.full}>{render()}</GestureHandlerRootView>
+    </Modal>
+  );
+}
+
+const s = StyleSheet.create({ full: { flex: 1 } });
