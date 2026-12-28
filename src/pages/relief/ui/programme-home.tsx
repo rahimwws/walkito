@@ -154,7 +154,7 @@ export function ProgrammeHome({ programme }: { programme: Programme }) {
           </ScrollView>
         </View>
         <Text style={s.title}>{t('relief.home.find')}</Text>
-        <Pressable accessibilityRole="button" onPress={more} style={({ pressed }) => [s.secondary, pressed && sheet.press]}>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/relief/where')} style={({ pressed }) => [s.secondary, pressed && sheet.press]}>
           <Cover source={ROUTINE_STILLS[hero === 'post_run' ? 'pre_run_wide' : 'post_run_wide']} />
           <View style={s.caption}>
             <Text style={s.move}>{t('relief.where.title')}</Text>
@@ -215,8 +215,8 @@ const s = StyleSheet.create({
   moreDark: { experimental_backgroundImage: 'linear-gradient(177deg, #353849, #2F3039)' },
   moreAction: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'space-between', minHeight: 52, paddingHorizontal: 16 },
   moreTitle: { ...fonts.medium(18, -0.55), color: tones.ink, flexShrink: 1 },
-  icons: { flexGrow: 1, justifyContent: 'space-between', gap: 10, paddingHorizontal: 16 },
-  round: { width: 50, height: 50, borderRadius: 25, backgroundColor: tones.glass, alignItems: 'center', justifyContent: 'center' },
+  icons: { flexGrow: 1, justifyContent: 'space-between', gap: 8, paddingHorizontal: 16 },
+  round: { width: 44, height: 44, borderRadius: 22, backgroundColor: tones.glass, alignItems: 'center', justifyContent: 'center' },
   secondary: { minHeight: 186, borderRadius: 24, overflow: 'hidden', justifyContent: 'flex-end' },
   lock: { position: 'absolute', right: 8, top: 8, padding: 7, borderRadius: 20, backgroundColor: '#FCFCFF' },
   single: { width: '100%' },

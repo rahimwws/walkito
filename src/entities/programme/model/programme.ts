@@ -2,7 +2,7 @@ import { reliefIdsFor } from '@/entities/leg-zone/relief';
 import { counted, PROTOCOLS_BY_ID, timedStep, type ProtocolStep } from '@/entities/protocols/routines';
 import { HEEL_RAISE_TEMPO, IMPACT_MOVES } from '@/shared/lib/exercise-dose';
 
-import { raceDays, slotOf, spread, week } from './calendar';
+import { raceDays, slotOf, spread, startingStrength, week } from './calendar';
 import type { Person, Programme, ProgrammeSession, SessionId, Weekday } from './types';
 
 export const heelPain = (p: Person) => p.where.includes('heel') || p.where.includes('arch');
@@ -104,7 +104,7 @@ export function programmeFor(person: Person): Programme {
   const sessions: ProgrammeSession[] = [];
   const add = (id: SessionId, role: ProgrammeSession['role'], days: readonly Weekday[] | null = null,
     at: number | null = null, lead = 0, fromWeek: 1 | 2 = 1) => {
-    if (p.minutes === 2 && sessions.length || sessions.some(s => s.id === id)) return;
+    if ((p.minutes === 2 && sessions.length > 0) || sessions.some(s => s.id === id)) return;
     sessions.push({ id, role, days, at, lead, fromWeek });
   };
   const wake = typeof p.wakeAt === 'number' ? p.wakeAt : null;
@@ -122,7 +122,8 @@ export function programmeFor(person: Person): Programme {
     add(before, 'before', game?.days, game?.minutes, gym ? 20 : sport === 'run' ? 15 : 30);
     const free = week.filter(d => !game?.days.includes(d));
     const pool = gym || !free.length ? game?.days ?? [] : free;
-    const strength = game ? spread(pool, allSport(p) ? 2 : p.strengthDays ?? 2, sport === 'run') : null;
+    const strength = !game ? null : pain ? startingStrength(pool, allSport(p) ? 2 : p.strengthDays ?? 3)
+      : spread(pool, allSport(p) ? 2 : p.strengthDays ?? 2, sport === 'run');
     const balance = p.sprain === 'once' || p.sprain === 'often';
     if (pain && !balance) add('post_run', 'after', game?.days);
     add(pain ? 'strength_start' : 'strength', 'strength', strength, game?.minutes == null ? null :
@@ -145,8 +146,10 @@ export function programmeFor(person: Person): Programme {
     if (pain) care();
     if (flat || (!pain && !job)) add('foot_balance', 'foot', any ? spread(any.days, 3) : null, any?.minutes);
     if (pain && !job && !flat) add('flare', 'relief');
-    if (pain) add('strength_start', 'strength', any?.days ?? (wake == null ? null : week), any?.minutes ?? wake, 0, fresh(p) ? 2 : 1);
-    else if (!job || p.minutes === 10) {
+    if (pain) {
+      const at = any?.minutes ?? wake;
+      add('strength_start', 'strength', at == null ? null : startingStrength(any?.days ?? week), at, 0, fresh(p) ? 2 : 1);
+    } else if (p.minutes === 10) {
       const free = week.filter(day => !sessions[0].days?.includes(day));
       add('strength', 'strength', any ? spread(free, 2) : null, any?.minutes);
     }

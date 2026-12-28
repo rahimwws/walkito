@@ -1,4 +1,5 @@
 export const programme = {
+  'programme.why.stretching': 'Растяжку уже пробовали: сила на неделю раньше',
   'programme.push.free.default.title': "Первое занятие ждёт: 2 минуты",
   'programme.push.free.default.text': "Две минуты, и первое сделано.",
   'programme.push.free.run.text': "Сегодня пробежка. Разомнитесь за 15 минут до неё.",
@@ -175,7 +176,7 @@ export const programme = {
   'programme.goal.feet': "ваши стопы",
   'programme.after.run': "После пробежки",
   'programme.quiet': "{name}, спокойно",
-  'programme.sub.care': "{minutes} мин в постели в {time}, сила через день.",
+  'programme.sub.care': "{minutes} мин в постели в {time}, сила {frequency}.",
   'programme.sub.shift': "2 минуты в перерыв, 4 после смены, 2 утром.",
   'programme.sub.run': "Разминка перед каждой пробежкой, сила {frequency}.",
   'programme.sub.sport': "Разминка перед тренировкой, сила {frequency}.",
@@ -192,6 +193,7 @@ export const programme = {
   'programme.afterGym': "Сразу после тренировки",
   'programme.everyOther': "Через день",
   'programme.fromTwo': "Со второй недели, через день",
+  'programme.weekTwo': "Со второй недели",
   'programme.everyMorning': "каждое утро в {time}",
   'programme.at': "{days} в {time}",
   'programme.minutes': "{name} · {minutes} мин",

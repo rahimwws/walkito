@@ -1,7 +1,7 @@
 import type { PlannedItem } from '@/entities/notifications';
 import { todayKey } from '@/entities/program';
 import {
-  appointments, atDay, dayNumber, sessionName, stopHeld,
+  appointments, atDay, dayNumber, reminderCategory, sessionName, sessionReminder, stopHeld,
   type Programme, type ProgrammeSession,
 } from '@/entities/programme';
 import type { FreeSession } from '@/entities/purchase';
@@ -18,12 +18,6 @@ type Options = {
   finishedAt: number | null;
   minutes: (session: ProgrammeSession, day: number) => number;
 };
-
-function category(s: ProgrammeSession) {
-  if (s.role === 'before') return s.lead === 15 ? 'run' : s.lead === 20 ? 'gym' : 'game';
-  if (s.role === 'break') return 'break';
-  return s.id === 'first_steps' ? 'morning' : 'default';
-}
 
 export function programmeReminders(programme: Programme, options: Options): PlannedItem[] {
   const { person, sessions } = programme;
@@ -49,23 +43,15 @@ export function programmeReminders(programme: Programme, options: Options): Plan
         if (used.has(morning)) continue;
         used.add(morning);
         if (start <= now || !entitled(start) || done(session.id, day)) continue;
-        const key = category(session);
-        const name = sessionName(programme, session.id, language);
-        const duration = options.minutes(session, day);
-        const minutes = t('quick.minutes', { count: duration });
-        const title = key === 'default' ? t('programme.push.session.default.title', { session: name })
-          : t(`programme.push.session.${key}.title`);
-        const body = key === 'default' || session.id === 'pre_run_calm' || duration !== (key === 'gym' || key === 'game' ? 3 : 2)
-          ? t('programme.push.session.default.text', { minutes })
-          : t(`programme.push.session.${key}.text`);
-        push(start, session.id, title, body, morning);
+        const { title, text } = sessionReminder(programme, session, language, options.minutes(session, day));
+        push(start, session.id, title, text, morning);
       }
     }
     return items;
   }
   const primary = sessions.find(s => s.id === programme.free.id || s.role === 'before' && programme.free.id === 'strength') ?? sessions[0];
   if (!primary.days?.length || primary.at == null) return [];
-  const key = category(primary);
+  const key = reminderCategory(primary);
   if (free === 'ready' || free === 'seated') {
     const origin = free === 'seated' && finishedAt != null ? atDay(finishedAt, 1) : started;
     let count = 0;
