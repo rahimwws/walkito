@@ -355,9 +355,11 @@ export function useDevLinks(): void {
         }
         const sample = SAMPLE_PARAM.exec(url);
         if (sample != null) {
-          setSamplePrices(sample[1] !== 'off');
-          setSampleSheetCloses(sample[1] === 'cancel' || sample[1] === 'nextcancel');
-          setSampleLineup(sample[1] === 'next' || sample[1] === 'nextcancel');
+          const mode = sample[1];
+          const ineligible = mode === 'ineligible' || mode === 'ineligiblecancel';
+          setSamplePrices(mode !== 'off');
+          setSampleSheetCloses(mode === 'cancel' || mode === 'nextcancel' || mode === 'ineligiblecancel');
+          setSampleLineup(ineligible || mode === 'next' || mode === 'nextcancel', ineligible);
         }
         const monthlyTrial = SAMPLE_MONTHLY_TRIAL_PARAM.exec(url);
         if (monthlyTrial != null) setSampleMonthlyTrial(monthlyTrial[1] !== 'off');
