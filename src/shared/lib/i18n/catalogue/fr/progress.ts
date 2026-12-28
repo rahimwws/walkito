@@ -1,6 +1,20 @@
 /** progress strings, French. Filled per domain; see `../en/core.ts` for the rules. */
 
 export const PROGRESS_FR = {
+  'progress.restore.ask': 'Deux semaines presque sans douleur. On reprend la charge habituelle ?',
+  'progress.restore.hint': 'Si tu n’as pas mal, tu retrouves ton programme complet.',
+  'progress.restore.soreLeg': 'Fais les montées sur la jambe qui te faisait mal. Si tu n’as pas mal, tu retrouves ton programme complet.',
+  'progress.restore.done': 'Tu retrouves ton programme complet',
+  'progress.restore.calm': 'On garde le programme en douceur. On te reposera la question dans deux semaines.',
+  'progress.place.ask': '{place} : troisième fois en deux semaines. On adapte ton programme à cette zone ?',
+  'progress.place.done': 'Ton programme est adapté à cette zone',
+  'progress.place.edit': 'Tu peux le modifier dans Réglages, sous « Où ça fait mal ».',
+  'progress.recount.title': 'Montées sur une jambe',
+  'progress.recount.date': 'Nouveau décompte le {date}',
+  'progress.recount.wait': 'On recomptera plus tard',
+  'progress.recount.count': 'Compter',
+  'progress.recount.ask': 'Quatre semaines ont passé. On recompte tes montées ?',
+  'progress.recount.comparison': 'Avant : {before}. Maintenant : {after}.',
   // ── Range control ────────────────────────────────────────────────────────
   'progress.range7Days': '7 jours',
   'progress.rangeMonth': '1 mois',

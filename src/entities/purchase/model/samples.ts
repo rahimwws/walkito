@@ -48,16 +48,19 @@ export function setSamplePrices(on: boolean): void {
 }
 
 const LINEUP_KEY = 'dev/sampleLineupNext';
+const INELIGIBLE_KEY = 'dev/sampleIneligible';
 
 /** Development only (`?samplePrices=next`, or `=nextcancel`): the line-up
  * being set up rather than today's (yearly $49.99 with its free week,
  * monthly $9.99 with a $4.99 first month, lifetime $99.99), so the paywall
  * can be seen with both. Kept on disk, as the switch itself is, so it holds
  * through the relaunch that refetches the plans. */
-export function setSampleLineup(next: boolean): void {
+export function setSampleLineup(next: boolean, ineligible = false): void {
   if (!__DEV__) return;
   if (next) kv.set(LINEUP_KEY, true);
   else kv.remove(LINEUP_KEY);
+  if (ineligible) kv.set(INELIGIBLE_KEY, true);
+  else kv.remove(INELIGIBLE_KEY);
 }
 
 function nextLineup(): boolean {
@@ -177,7 +180,7 @@ function plan(offering: string, period: PlanPeriod, id: string, usdPrice: number
     billingPeriod: BILLING[period],
     isLifetime: period === 'lifetime',
     isPass: period === 'pass',
-    intro,
+    intro: __DEV__ && kv.getBoolean(INELIGIBLE_KEY) ? null : intro,
   };
 }
 

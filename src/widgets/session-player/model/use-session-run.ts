@@ -33,6 +33,7 @@ import {
   type TimelineReading,
 } from '@/entities/program';
 import { getIntake, useIntake } from '@/entities/profile';
+import { getPerson, recordRecount } from '@/entities/programme';
 import { chooseRest } from '@/features/gentle-day';
 import { stepsFor } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
@@ -47,6 +48,7 @@ import { SessionTimerActivity, type SessionActivityProps } from '../ui/session-a
 import { playCountInCue, stopCountInSounds } from './count-in-sound';
 import { hasInstruction, instructionSpeaking, playInstruction, stopInstruction } from './exercise-voice';
 import type { Feel } from './feel';
+import { recoveryForHealth } from './health-session';
 import { completedBeforeResume, keepStoppedWork } from './rest-care';
 import { clearResume, playlistResumeId, readResume, writeResume } from './session-resume';
 import { latestPain, strengthRun } from './strength';
@@ -291,6 +293,7 @@ export type PlaylistStep = {
 };
 
 export type SessionViewProps = {
+  routineId?: string;
   day: ProgramDay;
   onBack: (left?: SessionLeft) => void;
   /**
@@ -340,6 +343,7 @@ export type SessionViewProps = {
    * comes. Fires once.
    */
   onComplete?: (outcome: SessionOutcome) => void;
+  sample?: { onStart: () => void; onMove: (index: number) => void; onPain: () => void };
   /**
    * Ask "Could you have done 2 more good reps?" in the closing sheet. On for
    * every session — Plan, Home's tasks, the Library — and never after a session
@@ -379,6 +383,7 @@ export type SessionOutcome = {
  */
 export function useSessionRun({
   day,
+  routineId,
   onBack,
   moves: override,
   playlist,
@@ -386,6 +391,7 @@ export function useSessionRun({
   dayOne = false,
   cue,
   onComplete,
+  sample,
   resumeKey,
 }: SessionViewProps) {
   // A fresh record for this run: nothing the last session said carries over.
@@ -538,6 +544,9 @@ export function useSessionRun({
    * that behind the info button. While it is up the count-in waits.
    */
   const [ruleOpen, setRuleOpen] = useState(painRulePending);
+  useEffect(() => {
+    if (!ruleOpen) sample?.onStart();
+  }, [sample, ruleOpen]);
   const [countFrom, setCountFrom] = useState<number | null>(() => (ruleOpen ? null : Date.now()));
   const counting = countFrom != null;
   /**
@@ -610,6 +619,7 @@ export function useSessionRun({
   const answer = (feel: Feel) => {
     if (!question) return;
     strength.answer(question, feel);
+    if (feel === 'hurt' && getPerson()) recordRecount('strengthHurt');
     if (celebrating) setQuestion(null);
   };
   /** The celebration has been closed, and the host told. See its `onClose`. */
@@ -1005,10 +1015,9 @@ export function useSessionRun({
     // was finished.
     setCelebrating(true);
     if (!nothingDone) {
+      const single = (library || dayOne) && playlist?.length === 1 ? exerciseById(playlist[0].exerciseId) : null;
       void saveSessionToHealth({
-        dayNumber: day.day,
-        moves: moves.filter((_, index) => !skippedRef.current.includes(moveIdsRef.current[index])),
-        recovery: day.kind === 'recovery',
+        recovery: recoveryForHealth(routineId, day.kind, single?.category),
         startedAt: startedAt.current,
         endedAt: new Date(),
       });
@@ -1017,7 +1026,7 @@ export function useSessionRun({
     // it fires, and doing that at the instant the clock hits zero would take
     // the celebration off screen before it was drawn. The sheet calls it on the
     // way out instead.
-  }, [progress, deadline, endActivity, activitySnapshot, day, moves, resumeId, setPlaying]);
+  }, [progress, deadline, endActivity, activitySnapshot, day.kind, routineId, library, dayOne, playlist, resumeId, setPlaying]);
 
   /** On to the next move, or the end. No haptic of its own: the count-in's
    * first tick lands on the same instant and says the same thing. */
@@ -1026,12 +1035,13 @@ export function useSessionRun({
     const move = planRef.current[step];
     const id = move?.exercise?.id;
     if (!skipping && id != null) doneMoves.current.add(id);
+    if (!skipping && id != null) sample?.onMove(step);
     const lastMove = step + 1 === planRef.current.length;
     const work = lastMove && timed && id ? strengthWork(id, move.dose) : null;
     setQuestion(strength.advance(work, lastMove, cutShort.current || skipping || !timed));
     if (goTo(step + 1)) return;
     complete();
-  }, [canPlay, goTo, step, complete, strength]);
+  }, [canPlay, goTo, step, complete, strength, sample]);
 
   const [resting, setResting] = useState(false);
   const wasPlaying = useRef(false);
@@ -1064,9 +1074,10 @@ export function useSessionRun({
   const finishRest = useCallback(() => {
     if (!endedRef.current || closedDone.current) return;
     closedDone.current = true;
-    onBack({ move: step + 1, via: 'end' });
+    if (sample) sample.onPain();
+    else onBack({ move: step + 1, via: 'end' });
     chooseRest(todayKey());
-  }, [onBack, step]);
+  }, [onBack, step, sample]);
 
   useEffect(() => {
     if (swapNote == null) return;
@@ -1281,6 +1292,11 @@ export function useSessionRun({
   useEffect(() => {
     saveResume();
   }, [step, playing, saveResume]);
+  useEffect(() => {
+    if (!sample || !running) return;
+    const timer = setInterval(saveResume, 5000);
+    return () => clearInterval(timer);
+  }, [sample, running, saveResume]);
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (next) => {
       if (next !== 'active') saveResume();
@@ -1630,16 +1646,18 @@ export function useSessionRun({
           style: 'destructive',
           onPress: () => {
             setAskingClose(false);
-            endedRef.current = true;
-            strength.finish();
-            clearResume(resumeId);
+            if (!sample) {
+              endedRef.current = true;
+              strength.finish();
+              clearResume(resumeId);
+            }
             leave('end');
           },
         },
       ],
       { cancelable: true, onDismiss: cancel },
     );
-  }, [finished, leave, pauseForQuestion, resumeAfterQuestion, resumeId, t, strength]);
+  }, [finished, leave, pauseForQuestion, resumeAfterQuestion, resumeId, t, strength, sample]);
 
   /** VoiceOver hears each move as it starts: its name, the time on it, and what is next. */
   const announcedFor = useRef<string | null>(null);

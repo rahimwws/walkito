@@ -103,6 +103,14 @@ export type CancelOffer =
   | 'write';
 
 export type AnalyticsEvents = {
+  programme_exit_answered: { answer: 'try' | 'tell' | 'later' };
+  programme_checkout_answered: { answer: 'price' | 'subscription' | 'charge' | 'try' | 'other' | 'dismissed' };
+  programme_discount: { source: 'price' | 'done' | 'card' | 'push'; action: 'shown' | 'declined' | 'purchased' | 'cancelled' | 'trial' };
+  free_session_started: Record<string, never>;
+  free_session_finished: Record<string, never>;
+  free_session_stopped: Record<string, never>;
+  discount_notification_scheduled: Record<string, never>;
+  discount_notification_opened: Record<string, never>;
   // ── Onboarding ───────────────────────────────────────────────────────────
   /** The first screen of the flow appeared. The top of every funnel. `flow`
    * is the arm (`@/shared/lib/onboarding-arm`): the classic flow or v3. Every
@@ -110,15 +118,15 @@ export type AnalyticsEvents = {
   onboarding_started: { flow: OnboardingFlow };
   /** The flow opened on the question it was left on, with the answers kept:
    * a return after the process was dropped, not a second start. */
-  onboarding_resumed: { step: string; index: number };
+  onboarding_resumed: { step: string; index: number; flow?: OnboardingFlow };
   /** A step appeared. `step` is its stable key from `STEPS`, never its title. */
-  onboarding_step_viewed: { step: string; index: number; act: number; kind?: string; of?: number; layout?: 'grouped' };
+  onboarding_step_viewed: { step: string; index: number; act: number; kind?: string; of?: number; layout?: 'grouped'; flow?: OnboardingFlow };
   /** v3: she took her shoe off for the two checks, or said she could not right now. Not health data. */
   onboarding_hands_on: { accepted: boolean };
   /** v3: how the first move ended: finished, ended early, or skipped, with the holds she did. */
   onboarding_first_move: { outcome: 'done' | 'ended_early' | 'skipped'; holds: number };
   /** Only for the few answers that segment a funnel without describing a body. */
-  onboarding_answered: { step: 'source' | 'goal' | 'sport' | 'runner' | 'role'; answer: string };
+  onboarding_answered: { step: 'source' | 'goal' | 'sport' | 'runner' | 'role' | 'came' | 'run_goal' | 'gym_goal' | 'job' | 'loader'; answer: string; flow?: OnboardingFlow };
   /** A reaction to an answer appeared — a full screen or a line said back.
    * Only the reactions whose key says nothing about a body: the name, who
    * they are, the habit and the kit. A reaction's key names the answer that
@@ -172,7 +180,7 @@ export type AnalyticsEvents = {
   /** The onboarding's Live Activity went up on the Lock Screen, after the first answer. */
   onboarding_activity_started: Record<string, never>;
   /** Left the flow — by finishing it, or by the header's Skip. */
-  onboarding_completed: { skipped: boolean; plan_weeks?: number };
+  onboarding_completed: { skipped: boolean; plan_weeks?: number; flow?: OnboardingFlow };
 
   // ── Paywall ──────────────────────────────────────────────────────────────
   /** `after_session`: the view that carries on from the first session done
@@ -688,7 +696,7 @@ export type PaywallPlacement = 'onboarding' | 'after_day1' | 'locked' | 'week';
 
 /** Which onboarding somebody was given: an analytics identifier, as the step
  * keys are. The same values as `OnboardingArm`. */
-export type OnboardingFlow = 'classic' | 'v3';
+export type OnboardingFlow = 'classic' | 'v3' | 'v4';
 
 export type PlanShown = {
   plan: PlanTier;

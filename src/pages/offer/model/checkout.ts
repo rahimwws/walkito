@@ -36,6 +36,20 @@ export function featuredSession(goal: string | undefined, role?: string | null) 
   return 'first_steps';
 }
 
+export function checkoutScene({ paused, routine, goal, role, pain }: {
+  paused: boolean; routine?: string; goal?: string; role?: string | null; pain: boolean;
+}) {
+  if (paused) return 'flare';
+  if (routine === 'aching') return 'first_steps';
+  if (routine === 'first_steps') return 'morning';
+  if (routine) return routine;
+  const session = featuredSession(goal, role);
+  if (session === 'at_work') return 'at_work_standing';
+  if (session === 'pre_run') return session;
+  if (goal === 'mornings' || pain) return 'morning';
+  return 'post_run';
+}
+
 export function checkoutReceipt(kind: PaywallPeriod, plan: Plan, now: number, language: Language, t: Translate, android: boolean) {
   const price = plan.priceString;
   const name = t(kind === 'annual' ? 'offer.plans.yearly' : kind === 'monthly' ? 'offer.plans.monthly'

@@ -1,8 +1,8 @@
 {
   "ios": {
     "CFBundleDisplayName": "Walkito",
-    "NSHealthShareUsageDescription": "walkito legge i tuoi passi, il tuo modo di camminare e il tuo sonno, così il piano parte da quello che hai fatto davvero.",
-    "NSHealthUpdateUsageDescription": "walkito salva le tue sessioni in Salute, così contano per la tua attività.",
+    "NSHealthShareUsageDescription": "Walkito legge i tuoi passi e le ore in piedi per stimare quanto tempo trascorri in piedi ogni giorno.",
+    "NSHealthUpdateUsageDescription": "Walkito salva in Salute le sessioni che completi.",
     "NSMotionUsageDescription": "walkito conta le ore che passi in piedi per ricordarti, dopo tanto tempo, di dedicare un minuto ai tuoi piedi.",
     "NSUserTrackingUsageDescription": "walkito lo usa per capire quali annunci portano persone nell’app. I tuoi dati sulla salute non vengono mai condivisi.",
     "\"SOMETHING OFF?\"": "QUALCOSA NON VA?",

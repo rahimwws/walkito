@@ -1,6 +1,7 @@
 import ArrowDown01Icon from '@hugeicons/core-free-icons/ArrowDown01Icon';
 import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
 import GlobalIcon from '@hugeicons/core-free-icons/GlobalIcon';
+import HealthIcon from '@hugeicons/core-free-icons/HealthIcon';
 import Location01Icon from '@hugeicons/core-free-icons/Location01Icon';
 import Notification01Icon from '@hugeicons/core-free-icons/Notification01Icon';
 import PaintBoardIcon from '@hugeicons/core-free-icons/PaintBoardIcon';
@@ -9,15 +10,17 @@ import VolumeHighIcon from '@hugeicons/core-free-icons/VolumeHighIcon';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react-native';
 import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ConnectHealthButton, useHealthAccess } from '@/features/connect-health';
 import { LanguageOptions } from '@/features/language-switch';
 import { LEGAL, accents, colors, fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { useSheetRoute } from '@/shared/lib/sheet-route';
 import { useColorScheme } from '@/shared/lib/theme';
 import { SIDE } from '@/shared/ui/ref-kit';
+import { ReplayMask } from '@/shared/ui/replay-mask';
 import { Wash, tones } from '@/shared/ui/workout';
 import { AccountBar, ActivityTabs } from '@/widgets/activity';
 
@@ -50,6 +53,8 @@ export function SettingsPage() {
   const router = useRouter();
   const t = useT();
   const danger = accents[useColorScheme()].red.fill;
+  const health = useHealthAccess();
+  const android = Platform.OS === 'android';
   const [remove, setRemove] = useState(false);
   useSheetRoute('delete-account', remove, '/sheet/delete-account', null, () => setRemove(false));
 
@@ -64,10 +69,22 @@ export function SettingsPage() {
         if (tab === 'help') router.navigate({ pathname: '/profile', params: { tab } });
       }} />
       <View style={styles.body}>
-        <Setting icon={Location01Icon} label={t('home.whereItHurts')} onPress={() => router.push({ pathname: '/relief/where', params: { edit: '1' } })} />
+        <Setting icon={Location01Icon} label={t('home.whereItHurts')} onPress={() => router.push({ pathname: '/relief/where', params: { edit: 'programme' } })} />
         <Setting icon={GlobalIcon} label={t('language.title')}><LanguageOptions /></Setting>
         <Setting icon={PaintBoardIcon} label={t('settings.appearance.title')}><AppearanceSettings /></Setting>
         <Setting icon={Notification01Icon} label={t('settings.notifications.title')}><NotificationSettings /></Setting>
+        {health != null && (
+          <Setting icon={HealthIcon} label={t(android ? 'settings.health.android' : 'settings.health.ios')}>
+            <ReplayMask>
+              <View style={styles.health}>
+                <Text style={styles.disclaimer}>{t(android ? 'settings.health.steps' : 'settings.health.stepsAndStand')}</Text>
+                {health === 'never' ? <ConnectHealthButton /> : (
+                  <Text style={styles.disclaimer}>{t(android ? 'settings.health.manageAndroid' : 'settings.health.manageIos')}</Text>
+                )}
+              </View>
+            </ReplayMask>
+          </Setting>
+        )}
         <Setting icon={VolumeHighIcon} label={t('relief.sound')}><SoundSettings /></Setting>
         <SubscriptionSettings />
         <Setting icon={UserIcon} label={t('settings.account.title')}>
@@ -90,6 +107,7 @@ export function SettingsPage() {
 const styles = StyleSheet.create({
   body: { paddingHorizontal: 18, marginHorizontal: SIDE, marginTop: 20, backgroundColor: tones.glass, borderRadius: 22 },
   panel: { paddingVertical: 10, gap: 16 },
+  health: { gap: 14 },
   row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 18 },
   name: { ...fonts.medium(17), color: colors.text, flex: 1 },
   pressed: { opacity: 0.6 },

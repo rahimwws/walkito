@@ -98,6 +98,7 @@ async function readHoursOnFeet(from: Date, to: Date): Promise<DailyMetric[]> {
     });
     const hours = new Map<string, number>();
     for (const g of groups) {
+      if (!g.result.COUNT_TOTAL) continue;
       const key = dayKey(new Date(g.startTime));
       hours.set(key, (hours.get(key) ?? 0) + (g.result.COUNT_TOTAL >= STEPS_PER_ACTIVE_HOUR ? 1 : 0));
     }

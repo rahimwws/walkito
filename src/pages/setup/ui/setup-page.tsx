@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { checkWidgetPresence, requestWidgetPin } from '@/features/home-widget';
 import { SignInOptions, type EmailSheetPreview } from '@/features/sign-in';
-import { healthAvailable, type HealthSummary } from '@/entities/health';
 import { firstName, profileEmail, setProfileEmail, useProfileName } from '@/entities/profile';
 import { isWeekTrial, trialDay, useTrialWindow, useWelcomeOwed } from '@/entities/purchase';
 import { accountSaved, deferAccount, finishSetup, settleAccount, useAccountOwed, useSetupPending } from '@/entities/session';
@@ -17,14 +16,13 @@ import { useColorScheme } from '@/shared/lib/theme';
 import { Action } from '@/shared/ui/dawn';
 
 import { EmailStep } from './email-step';
-import { HealthStep } from './health-step';
 import { TrialStart } from './trial-start';
 import { WidgetGuideArt, WidgetPreview, type GuideStep } from './widget-guide';
 import { WidgetNudgeSheet } from './widget-nudge-sheet';
 
-type SetupStep = 'save' | 'email' | 'health' | 'widget' | GuideStep;
+type SetupStep = 'save' | 'email' | 'widget' | GuideStep;
 
-const ORDER: readonly SetupStep[] = ['save', 'email', 'health', 'widget', 'hold', 'edit', 'search'];
+const ORDER: readonly SetupStep[] = ['save', 'email', 'widget', 'hold', 'edit', 'search'];
 
 /** How often, and how far apart, a widget just added is looked for again. */
 const RECHECKS = 3;
@@ -48,14 +46,13 @@ const GUIDE: Readonly<Record<GuideStep, { title: Key; body: Key; n: number }>> =
 /**
  * What comes after the first purchase and the first session, in order: save
  * the plan to an account, an email address for anyone without a real one on
- * file, Health and the widget, and then Home: setup ends there, with nothing
+ * file and the widget, and then Home: setup ends there, with nothing
  * started for them. Day 1 came first (`useDayOneAhead` holds this back), so
  * each screen is asked of somebody who has already felt the app work.
  *
  * Trimmed to what earns its place: no founders' note and no "Rate Walkito"
  * (the rating is asked after the third finished session), and no watch
- * questions (the watch's sync guide is not part of the first run). Email,
- * Health and the widget are one screen each with a visible "Skip".
+ * questions (the watch's sync guide is not part of the first run).
  *
  * **Signing in is skippable on iPhone only** ("Not now"). On Android it is required: only an account
  * goes on, by Google or an emailed code. If it fails for a reason that is not
@@ -64,11 +61,6 @@ const GUIDE: Readonly<Record<GuideStep, { title: Key; body: Key; n: number }>> =
  * (`deferAccount`). On iPhone, closing Apple's sheet goes on: App Review
  * requires an account to stay optional when what was bought is not tied to one
  * (5.1.1(v), 3.1.2(a)), and the subscription here belongs to the Apple ID.
- *
- * **Health's "Skip" is new** and sits under its button, which still opens the
- * system's own sheet. App Review once rejected a skip beside the onboarding's
- * Health ask (5.1.1(iv)); this one is a plain way past a request that has not
- * been made, so keep an eye on the review notes.
  *
  * The email address step stays optional (5.1.1(x)), and is skipped for
  * anyone whose real address came with signing in.
@@ -97,7 +89,6 @@ function AccountSetup() {
   const name = firstName(useProfileName());
 
   const [step, setStep] = useState<SetupStep | null>(null);
-  const [health, setHealth] = useState<HealthSummary | null>(null);
   /** Google is not on this phone: email is the way in. */
   const [platformShown, setPlatformShown] = useState(true);
   /** Signing in failed for a reason that was not theirs: a way on appears. */
@@ -134,8 +125,6 @@ function AccountSetup() {
       // asked again. Apple's relay address is not one they chose to give.
       case 'email':
         return realEmail(profileEmail());
-      case 'health':
-        return !healthAvailable();
       default:
         return false;
     }
@@ -334,13 +323,6 @@ function AccountSetup() {
 
         {step === 'email' && <EmailStep onDone={next} />}
 
-        {step === 'health' && (
-          <HealthStep name={name} summary={health} onConnected={setHealth} onNext={next} onSkip={() => {
-            track('setup_health_skipped');
-            next();
-          }} />
-        )}
-
         {step === 'widget' && (
           <ScrollView contentContainerStyle={styles.center}>
             <WidgetPreview />
@@ -359,7 +341,6 @@ function AccountSetup() {
         )}
       </Animated.View>
 
-      {/* The bar. Health carries its own button. */}
       {step === 'save' && (
         <View style={styles.bar}>
           {!platformShown && (

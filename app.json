@@ -3,7 +3,7 @@
     "name": "Walkito",
     "slug": "tread",
     "scheme": "walkito",
-    "version": "1.1.10",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -94,8 +94,8 @@
         "@kingstinct/react-native-healthkit",
         {
           "background": true,
-          "NSHealthShareUsageDescription": "walkito reads your steps, walking pattern and sleep so your plan starts from what you have actually been doing.",
-          "NSHealthUpdateUsageDescription": "walkito saves your sessions to Health so they count toward your activity."
+          "NSHealthShareUsageDescription": "Walkito reads your steps and stand hours to estimate how long you spend on your feet each day.",
+          "NSHealthUpdateUsageDescription": "Walkito saves your finished sessions to Health."
         }
       ],
       [

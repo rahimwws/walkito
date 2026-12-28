@@ -1,63 +1,74 @@
 import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { exerciseById } from '@/entities/program';
 import { formatProtocolDuration } from '@/entities/protocols';
 import { isPilot } from '@/features/technique';
-import { colors, fonts, stepsFor } from '@/shared/config';
+import { colors, fonts, stepsFor, v3MaxScale } from '@/shared/config';
 import type { ExerciseSide } from '@/shared/lib/exercise-side';
 import { useT } from '@/shared/lib/i18n';
 import { Action } from '@/shared/ui/dawn';
 import { ExerciseGuide, guideFor } from '@/shared/ui/exercise-guide';
 import { StepArtwork } from '@/shared/ui/step-photos';
 
-import { RoundButton, TITLE_SCALE, ink } from './kit';
+import { introSide } from '../../model/coach';
+import type { PlaylistStep } from '../../model/use-session-run';
+import { RoundButton, ink } from './kit';
 
 export type DayOneIntroProps = {
   visible: boolean;
+  title?: string;
   width: number;
   side?: ExerciseSide;
-  sideText: string | null;
   /** The moves of the session, in order, and the seconds each one runs. */
-  moves: readonly { exerciseId: string; seconds: number }[];
+  moves: readonly PlaylistStep[];
   onBegin: () => void;
   onClose: () => void;
 };
 
-export function DayOneIntro({ visible, moves, width, side, sideText, onBegin, onClose }: DayOneIntroProps) {
+export function DayOneIntro({ visible, title, moves, width, side, onBegin, onClose }: DayOneIntroProps) {
   const t = useT();
   const insets = useSafeAreaInsets();
+  const { fontScale, height } = useWindowDimensions();
+  const artHeight = fontScale > 1 ? Math.round(height * 0.2) : undefined;
+  const inline = fontScale > v3MaxScale.button;
   if (!visible) return null;
   const firstId = moves[0]?.exerciseId ?? '';
+  const feet = introSide(moves[0]);
   const steps = stepsFor(firstId);
   const guide = guideFor(firstId);
   const duration = formatProtocolDuration(t, moves.reduce((sum, move) => sum + move.seconds, 0));
+  const start = (
+    <View style={[!inline && styles.foot, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+      <Action play maxFontSizeMultiplier={v3MaxScale.button} label={t('quick.startDuration', { duration })} onPress={onBegin} />
+    </View>
+  );
   return (
     <View style={styles.root} accessibilityViewIsModal>
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
         <View style={styles.stage}>
-          {guide ? <ExerciseGuide id={firstId} guide={guide} width={width} side={side} />
-            : steps != null && <StepArtwork steps={steps} index={0} width={width} side={isPilot(firstId) ? undefined : side} />}
+          {guide ? <ExerciseGuide id={firstId} guide={guide} width={width} height={artHeight} side={side} />
+            : steps != null && <StepArtwork steps={steps} index={0} width={width} height={artHeight} side={isPilot(firstId) ? undefined : side} />}
           <View style={[styles.bar, { top: insets.top + 8 }]}>
             <RoundButton icon={Cancel01Icon} size={44} label={t('player.close.a11y')} onPress={onClose} />
           </View>
         </View>
-        <Text style={styles.time}>{t('firstRun.session.free')}</Text>
-        <Text accessibilityRole="header" maxFontSizeMultiplier={TITLE_SCALE} style={styles.title}>
-          {t('relief.overview')}
+        <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={styles.time}>{t('firstRun.session.free')}</Text>
+        <Text accessibilityRole="header" maxFontSizeMultiplier={v3MaxScale.display} style={styles.title}>
+          {title ?? t('relief.overview')}
         </Text>
-        {sideText && <Text style={styles.lead}>{sideText}</Text>}
+        {feet && <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={styles.lead}>{t(`programme.side.${feet}`)}</Text>}
         <View style={styles.card}>
           {moves.map((move, index) => {
             const seconds = Math.round(move.seconds);
             return (
               <View key={`${move.exerciseId}-${index}`} style={[styles.move, index > 0 && styles.moveRule]}>
-                <Text style={styles.number}>{index + 1}</Text>
-                <Text style={styles.moveName}>
+                <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={styles.number}>{index + 1}</Text>
+                <Text maxFontSizeMultiplier={v3MaxScale.title} style={styles.moveName}>
                   {exerciseById(move.exerciseId).title}
                 </Text>
-                <Text style={styles.dose}>
+                <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={styles.dose}>
                   {formatProtocolDuration(t, seconds)}
                 </Text>
               </View>
@@ -66,15 +77,14 @@ export function DayOneIntro({ visible, moves, width, side, sideText, onBegin, on
         </View>
 
         <View style={styles.card}>
-          <Text accessibilityRole="header" style={styles.ruleTitle}>
+          <Text accessibilityRole="header" maxFontSizeMultiplier={v3MaxScale.title} style={styles.ruleTitle}>
             {t('player.painRule.title')}
           </Text>
-          <Text style={styles.rule}>{t('player.painRule.body')}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.body} style={styles.rule}>{t('player.painRule.body')}</Text>
         </View>
+        {inline && start}
       </ScrollView>
-      <View style={[styles.foot, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-        <Action play label={t('quick.startDuration', { duration })} onPress={onBegin} />
-      </View>
+      {!inline && start}
     </View>
   );
 }

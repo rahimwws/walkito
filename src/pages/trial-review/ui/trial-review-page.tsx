@@ -16,7 +16,7 @@ import { idleRig } from '@/shared/ui/mascot';
 import { ReplayMask } from '@/shared/ui/replay-mask';
 import { plainOf } from '@/shared/ui/v3/display';
 
-import { currentTrial, recapOf } from '../model/recap';
+import { currentTrial, recapOf, recapSummary } from '../model/recap';
 
 export function TrialReviewPage() {
   const t = useT();
@@ -114,10 +114,7 @@ export function TrialReviewPage() {
             <>
               <View style={[s.card, { marginHorizontal: width < 360 || fontScale > 1.15 ? 0 : 32 }]}>
                 <Text style={s.date}>{t('trialRecap.day', { date: date.format(now), day: trial.day })}</Text>
-                <Text style={s.summary}>{t('trialRecap.summary', {
-                  sessions: t('pages.plan.sessionCount', { count: stats.sessions }),
-                  mornings: t('trialRecap.countMornings', { count: stats.readings.length }),
-                })}</Text>
+                <Text style={s.summary}>{recapSummary(t, stats.sessions, stats.readings.length)}</Text>
               </View>
               {stats.pause && (
                 <View style={s.safety}>

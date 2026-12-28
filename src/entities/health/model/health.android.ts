@@ -1,5 +1,7 @@
 import { TurboModuleRegistry } from 'react-native';
 
+import { kv } from '@/shared/lib/storage';
+
 import { EMPTY_SUMMARY, type HealthAccess, type HealthConnection, type HealthSummary } from './health-types';
 
 export {
@@ -21,32 +23,16 @@ export {
  */
 type HealthConnect = typeof import('react-native-health-connect');
 
-/**
- * The records read, as Health Connect permissions, and what each one is for.
- * Google's Health Connect policy allows only the types a user-facing feature
- * uses, each declared in Play Console with that feature: keep the list, the
- * manifest (`app.json`) and the declaration in step.
- *
- * - Steps: how much you were on your feet, which sets the day's load.
- * - ExerciseSession: your runs and workouts, so a long run means a lighter day.
- * - Distance: how far each run went, the same load in kilometres.
- * - SleepSession: a short night makes the day's session gentler.
- *
- * No heart rate, resting heart rate, active energy or floors: Play rejected
- * 1.0.1 for asking for more than the features use.
- */
-export const READ_TYPES = ['Steps', 'ExerciseSession', 'Distance', 'SleepSession'] as const;
-
-/** Which of today's totals the onboarding card can show here. Health Connect
- * is asked for steps alone; energy and heart rate are iOS's. */
+const ASKED = 'health/connect-asked';
+export const READ_TYPES = ['Steps'] as const;
 export const SUMMARY_FIELDS = ['steps'] as const;
 
 /** Written back: finished sessions, as exercise. */
-const WRITE_RECORDS = ['ExerciseSession'] as const;
+export const WRITE_TYPES = ['ExerciseSession'] as const;
 
 const PERMISSIONS = [
   ...READ_TYPES.map((recordType) => ({ accessType: 'read' as const, recordType })),
-  ...WRITE_RECORDS.map((recordType) => ({ accessType: 'write' as const, recordType })),
+  ...WRITE_TYPES.map((recordType) => ({ accessType: 'write' as const, recordType })),
 ];
 
 /**
@@ -115,8 +101,10 @@ export function onHealthAsked(listener: () => void): () => void {
 export async function requestHealthAccess(): Promise<boolean> {
   const hc = healthConnect();
   if (hc == null || !(await ensureHealthConnect())) return false;
+  if ((await healthAccess()) !== 'never') return true;
   try {
     const granted = await hc.requestPermission(PERMISSIONS);
+    kv.set(ASKED, true);
     for (const listener of askedListeners) listener();
     return granted.some((permission) => 'accessType' in permission && permission.accessType === 'read');
   } catch {
@@ -128,12 +116,11 @@ export async function healthAccess(): Promise<HealthAccess> {
   const hc = healthConnect();
   if (hc == null || !(await ensureHealthConnect())) return 'never';
   try {
+    if (kv.getBoolean(ASKED)) return 'current';
     const granted = await hc.getGrantedPermissions();
-    const reads = new Set(
-      granted.filter((p) => 'accessType' in p && p.accessType === 'read').map((p) => ('recordType' in p ? p.recordType : '')),
-    );
-    if (reads.size === 0) return 'never';
-    return READ_TYPES.every((type) => reads.has(type)) ? 'current' : 'outdated';
+    if (!granted.length) return 'never';
+    kv.set(ASKED, true);
+    return 'current';
   } catch {
     return 'never';
   }

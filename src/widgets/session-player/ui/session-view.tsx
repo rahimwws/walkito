@@ -1,17 +1,18 @@
 import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
 import { useIsFocused } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
 import { AccessibilityInfo, AppState, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { exerciseEquipment } from '@/entities/program';
-import { askForPlans, clearBrowsingLapsed, useLookingAround, useSessionsLocked } from '@/entities/purchase';
+import { stopHeld, usePerson } from '@/entities/programme';
+import { askForPlans, clearBrowsingLapsed, playerAllowed, useEntitled, useLookingAround, useSessionsLocked } from '@/entities/purchase';
 import { markPlayerOpen } from '@/entities/session';
 import { colors, fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { setSoundPrefs } from '@/shared/lib/sound';
 import { useColorScheme } from '@/shared/lib/theme';
+import { ModalStatusBar } from '@/shared/ui/root-modal';
 
 import { useSessionRun, type SessionViewProps } from '../model/use-session-run';
 import { Coach } from './player/coach';
@@ -35,8 +36,12 @@ const HEADER = 60;
 export function SessionView(props: SessionViewProps) {
   const lapsedLock = useSessionsLocked();
   const looking = useLookingAround();
+  const person = usePerson();
   const open = looking ? props.dayOne === true || props.everyone === true : !lapsedLock || props.free === true || props.everyone === true;
-  if (open) return <SessionRun {...props} />;
+  const entitled = useEntitled();
+  if (person) {
+    if (playerAllowed({ held: stopHeld(person), entitled, sample: !!props.sample })) return <SessionRun {...props} />;
+  } else if (open) return <SessionRun {...props} />;
   return <SessionLocked onBack={props.onBack} looking={looking} />;
 }
 
@@ -111,6 +116,7 @@ function SessionRun(props: SessionViewProps) {
   const active = focused && foreground && !menuOpen && !run.askingClose && !run.resting && !run.askingCantDo && !run.ruleOpen && !run.celebrating;
   const { current, finished } = run;
   const betweenMoves = run.breakSegment?.kind === 'rest' && run.breakSegment.betweenMoves && !run.counting;
+  const intro = run.ruleOpen && props.dayOne === true;
   const exerciseId = current?.exercise?.id ?? null;
   const [frame, setFrame] = useState({ w: width, h: height });
   const available = frame.h - floor;
@@ -124,7 +130,7 @@ function SessionRun(props: SessionViewProps) {
       setFrame({ w: layout.width, h: layout.height });
       measure();
     }} style={styles.root}>
-      <StatusBar style={(betweenMoves || run.celebrating) && scheme === 'light' ? 'dark' : 'light'} />
+      <ModalStatusBar style={(intro || betweenMoves || run.celebrating) && scheme === 'light' ? 'dark' : 'light'} />
       <View
         style={styles.controls}
         pointerEvents={run.resting || run.celebrating ? 'none' : 'auto'}
@@ -228,10 +234,10 @@ function SessionRun(props: SessionViewProps) {
 
       <PainRuleSheet visible={run.ruleOpen && props.dayOne !== true} onClose={run.closeRule} />
       <DayOneIntro
-        visible={run.ruleOpen && props.dayOne === true}
+        visible={intro}
+        title={props.sample ? title : undefined}
         width={frame.w}
         side={run.artworkSide}
-        sideText={run.sideText}
         moves={props.playlist ?? []}
         onBegin={run.closeRule}
         onClose={() => onBack({ move: 0, via: 'intro' })}

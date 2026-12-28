@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Platform, View } from 'react-native';
 
 import { cancelComebackPushes } from '@/entities/notifications';
+import { stopHeld, usePerson } from '@/entities/programme';
 import {
   askForPlans,
   clearBrowsingLapsed,
@@ -135,10 +136,11 @@ export function SubscriptionSettings() {
 
   const now = Date.now();
   const passRunning = pass.startsAt != null && pass.expiresAt != null && pass.expiresAt > now;
-  const offersRow = review;
+  const safetyHold = stopHeld(usePerson());
+  const offersRow = review && !safetyHold;
 
   const offersSheet = (
-    <OfferSheet visible={offers} kind="limited" onClose={() => setOffers(false)} pass={sale}>
+    <OfferSheet visible={offers && !safetyHold} kind="limited" onClose={() => setOffers(false)} pass={sale}>
       {checkout.sheet}
     </OfferSheet>
   );
@@ -213,7 +215,7 @@ export function SubscriptionSettings() {
         trailingIcon={ArrowUpRight01Icon}
         onPress={() => void openStoreSubscriptions(null)}
       />
-    ) : (
+    ) : safetyHold ? null : (
       <Row
         key="plans"
         icon={CreditCardIcon}
@@ -246,7 +248,7 @@ export function SubscriptionSettings() {
         trailingIcon={renewing ? ArrowRight01Icon : ArrowUpRight01Icon}
         accessibilityHint={renewing ? undefined : t(Platform.OS === 'ios' ? 'cancel.anywayHintIos' : 'cancel.anywayHintAndroid')}
         onPress={() => {
-          if (renewing) setOpen(true);
+          if (renewing && !safetyHold) setOpen(true);
           else void openStoreSubscriptions(subscription);
         }}
       />,
@@ -289,7 +291,7 @@ export function SubscriptionSettings() {
     <>
       <View>{rows.map((row, index) => <View key={index} style={{ minHeight: 64, justifyContent: 'center' }}>{row}</View>)}</View>
 
-      {held != null && held.kind === 'subscription' && (
+      {!safetyHold && held != null && held.kind === 'subscription' && (
         <CancelFlow
           visible={open}
           held={held}

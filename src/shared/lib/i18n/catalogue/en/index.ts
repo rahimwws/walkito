@@ -30,13 +30,16 @@ import { STORY_EN } from './story';
 import { V3_A_EN } from './v3-a';
 import { V3_B_EN } from './v3-b';
 import { V3_C_EN } from './v3-c';
+import { START_EN } from './start';
 import { V3_D_EN } from './v3-d';
 import { OFFER3_EN } from './offer3';
 import { FIRST72_EN } from './first72';
 import { FIRST_RUN_EN } from './first-run';
+import { sell } from './sell';
 import { paymentCare } from './paymentCare';
 import { trialRecap } from './trialRecap';
 import { renewalAlert } from './renewalAlert';
+import { programme } from './programme';
 import { personalOffer } from './personalOffer';
 import { freeStart } from './freeStart';
 import { trialPath } from './trialPath';
@@ -99,13 +102,16 @@ export const en = {
   ...V3_A_EN,
   ...V3_B_EN,
   ...V3_C_EN,
+  ...START_EN,
   ...V3_D_EN,
   ...OFFER3_EN,
   ...FIRST72_EN,
   ...FIRST_RUN_EN,
+  ...sell,
   ...paymentCare,
   ...trialRecap,
   ...renewalAlert,
+  ...programme,
   ...personalOffer,
   ...freeStart,
   ...trialPath,

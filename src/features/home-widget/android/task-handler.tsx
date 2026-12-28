@@ -14,7 +14,7 @@ export async function widgetTaskHandler({ widgetAction, renderWidget }: WidgetTa
   if (widgetAction === 'WIDGET_DELETED' || widgetAction === 'WIDGET_CLICK') return;
   const props = savedWidgetProps();
   renderWidget(
-    props?.text != null ? (
+    props != null ? (
       <DailyAndroidWidget {...props} />
     ) : (
       <EmptyAndroidWidget label={translatorFor(getLanguage())('widget.tapToCheckIn')} />

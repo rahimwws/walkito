@@ -16,7 +16,7 @@ export const trialRecap = {
   'trialRecap.other': 'Ouvre tes abonnements dans la boutique où tu as souscrit, choisis Walkito et suis les étapes pour résilier.',
   'trialRecap.checking': 'Vérification de ton abonnement',
   'trialRecap.unavailable': 'Impossible de confirmer un essai en cours. Consulte tes abonnements pour vérifier les dates, les frais et les options de résiliation.',
-  'trialRecap.pause': 'Arrêtez les exercices et consultez un médecin.',
+  'trialRecap.pause': 'Arrête les exercices et consulte un médecin.',
   'trialRecap.sessions': 'Séances',
   'trialRecap.mornings': 'Matins',
   'trialRecap.minutes': 'Minutes',

@@ -6,7 +6,8 @@ import { strengthDose } from '@/shared/lib/strength';
 import type { Key } from '@/shared/lib/i18n';
 
 export const PICKED_SETS = ['at_work', 'pre_gym', 'pre_run', 'pre_football', 'pre_tennis', 'strength'] as const;
-export type ProtocolId = 'flare' | 'post_run' | 'morning' | 'first_steps' | (typeof PICKED_SETS)[number];
+export const PROGRAMME_SETS = ['pre_run_calm', 'pre_basketball', 'strength_start', 'balance', 'after_shift', 'foot_balance'] as const;
+export type ProtocolId = 'flare' | 'post_run' | 'morning' | 'first_steps' | (typeof PICKED_SETS)[number] | (typeof PROGRAMME_SETS)[number];
 
 const FREE_PAIN_RELIEF = false;
 
@@ -99,8 +100,20 @@ export const PROTOCOLS_ADVANCE_PROGRAM = false;
 const FLARE_FORBIDS = { loadsFascia: true, standing: true } as const;
 export const FLARE_RULES = FLARE_FORBIDS;
 
-function counted(exerciseId: CountedMove, changes?: { sets?: number; reps?: number }): ProtocolStep {
-  const dose = { ...selectedDose(exerciseId)!, ...changes };
+const programmeDoses = {
+  heel_raise_double: { sets: 3, reps: 10, repSec: 3 },
+  short_foot_seated: { sets: 2, reps: 6, holdSec: 5 },
+  short_foot_double: { sets: 2, reps: 6, holdSec: 5 },
+  short_foot_single: { sets: 2, reps: 6, holdSec: 5 },
+  single_leg_hold: { sets: 2, holdSec: 20 },
+  balance_pillow: { sets: 2, holdSec: 30 },
+  big_toe_lift: { sets: 2, reps: 6, repSec: 3 },
+  band_inversion: { sets: 3, reps: 15, repSec: 3 },
+};
+
+export function counted(exerciseId: CountedMove | keyof typeof programmeDoses, changes?: Partial<PlanDose>): ProtocolStep {
+  const base = selectedDose(exerciseId) ?? programmeDoses[exerciseId as keyof typeof programmeDoses];
+  const dose = { ...base, perSide: dosePerSide(exerciseId), ...changes };
   return { exerciseId, seconds: doseSeconds(dose), switchAtHalf: dose.perSide, dose };
 }
 
@@ -111,6 +124,39 @@ function ankleRocks(reps: 6 | 8): ProtocolStep {
 const march = timedStep('march_heel_raise', 40);
 const splitFive = counted('split_squat', { sets: 1, reps: 5 });
 const sideHops = counted('side_hop_hold', { sets: 1 });
+
+const PERSONAL: readonly Omit<Protocol, 'minutes'>[] = [
+  {
+    id: 'pre_run_calm', position: 'standing', accent: 'teal', free: false,
+    titleKey: 'programme.name.pre_run_calm', cueKey: 'programme.calm',
+    steps: [ankleRocks(8), timedStep('heel_raise_double', 30), timedStep('fascia_stretch', 40)],
+  },
+  {
+    id: 'pre_basketball', position: 'standing', accent: 'blue', free: false,
+    titleKey: 'programme.name.pre_basketball', cueKey: 'relief.warmUp',
+    steps: [march, ankleRocks(6), splitFive, counted('pogo_hops', { sets: 1 }), sideHops, counted('star_reach')],
+  },
+  {
+    id: 'strength_start', position: 'standing', accent: 'violet', free: false,
+    titleKey: 'programme.name.strength_start', cueKey: 'programme.start',
+    steps: [counted('heel_raise_double', { sets: 2 }), counted('short_foot_seated')],
+  },
+  {
+    id: 'balance', position: 'standing', accent: 'blue', free: false,
+    titleKey: 'programme.name.balance', cueKey: 'programme.balance',
+    steps: [counted('single_leg_hold'), counted('star_reach', { sets: 3 })],
+  },
+  {
+    id: 'after_shift', position: 'seated', accent: 'teal', free: false,
+    titleKey: 'programme.name.after_shift', cueKey: 'programme.shift',
+    steps: [timedStep('foot_roll', 120), timedStep('sole_massage', 60), timedStep('fascia_stretch', 60)],
+  },
+  {
+    id: 'foot_balance', position: 'seated', accent: 'blue', free: false,
+    titleKey: 'programme.name.foot_balance', cueKey: 'programme.foot',
+    steps: [counted('big_toe_lift'), counted('short_foot_seated')],
+  },
+];
 
 const WRITTEN: readonly Omit<Protocol, 'minutes'>[] = [
   {
@@ -243,7 +289,7 @@ function withPhotos(protocol: Omit<Protocol, 'minutes'>): Protocol {
 /** The moves a routine is written with and cannot show, for the test that
  * holds the written routines to the photographed set. Empty when nothing is
  * being dropped. */
-export const ROUTINE_STEPS_WITHOUT_PHOTOS: readonly string[] = [...WRITTEN, STARTER_WRITTEN].flatMap((protocol) =>
+export const ROUTINE_STEPS_WITHOUT_PHOTOS: readonly string[] = [...WRITTEN, ...PERSONAL, STARTER_WRITTEN].flatMap((protocol) =>
   protocol.steps.filter((step) => !hasPhotos(step.exerciseId)).map((step) => `${protocol.id}:${step.exerciseId}`),
 );
 
@@ -257,7 +303,7 @@ export const FIRST_STEPS: Protocol = {
 };
 
 export const PROTOCOLS_BY_ID: Readonly<Record<ProtocolId, Protocol>> = Object.fromEntries(
-  [...PROTOCOLS, FIRST_STEPS].map((protocol) => [protocol.id, protocol]),
+  [...PROTOCOLS, ...PERSONAL.map(withPhotos), FIRST_STEPS].map((protocol) => [protocol.id, protocol]),
 ) as Record<ProtocolId, Protocol>;
 
 export function protocolById(id: ProtocolId): Protocol {

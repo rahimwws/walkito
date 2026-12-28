@@ -2,9 +2,10 @@ import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fonts, target, type AccentName } from '@/shared/config';
+import { colors, fonts, target, v3MaxScale, type AccentName } from '@/shared/config';
+import { useSingleColumn } from '@/shared/lib/single-column';
 import type { FluentName } from '@/shared/ui/fluent-icon';
 
 import { RoundArt } from './round-art';
@@ -27,13 +28,13 @@ export type PlainRowProps = {
  * optional chevron and an optional text action. */
 export function PlainRow({ title, detail, emoji, accent = 'violet', onPress, action, children }: PlainRowProps) {
   /** At large text sizes the circle goes above the words, which keep the width. */
-  const stacked = useWindowDimensions().fontScale >= 1.35;
+  const stacked = useSingleColumn();
   const body = (
     <View style={styles.body}>
       {emoji != null && !stacked && <RoundArt emoji={emoji} accent={accent} size={48} />}
       <View style={styles.text}>
-        <Text style={styles.title}>{title}</Text>
-        {detail != null && <Text style={styles.detail}>{detail}</Text>}
+        <Text maxFontSizeMultiplier={v3MaxScale.title} style={styles.title}>{title}</Text>
+        {detail != null && <Text maxFontSizeMultiplier={v3MaxScale.body} style={styles.detail}>{detail}</Text>}
       </View>
       {onPress != null && <HugeiconsIcon icon={ArrowRight01Icon} size={20} color={colors.text3} strokeWidth={2} />}
     </View>
@@ -61,7 +62,7 @@ export function PlainRow({ title, detail, emoji, accent = 'violet', onPress, act
           onPress={action.onPress}
           hitSlop={4}
           style={({ pressed }) => [styles.action, pressed && styles.pressed]}>
-          <Text style={styles.actionText}>{action.label}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.button} style={styles.actionText}>{action.label}</Text>
         </Pressable>
       )}
     </TodayCard>

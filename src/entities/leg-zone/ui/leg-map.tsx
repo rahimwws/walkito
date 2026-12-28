@@ -12,7 +12,6 @@ import Svg, {
   Defs,
   Ellipse,
   G,
-  Image as SvgImage,
   LinearGradient,
   Mask,
   Path,
@@ -26,36 +25,8 @@ import { useT } from '@/shared/lib/i18n';
 import { useColorScheme } from '@/shared/lib/theme';
 
 import { LEG_VIEW, zoneAt, type LegZone } from '../model/leg-zones';
-import { LEG_IMAGE, ZONE_ORDER, ZONE_PATHS } from '../model/leg-anatomy';
+import { ZONE_ORDER, ZONE_PATHS } from '../model/leg-anatomy';
 
-/**
- * Where it hurts, as a leg you can point at.
- *
- * A number says how bad; it cannot say where, and "where" is the thing that
- * separates a heel problem from an achilles one. Asking for it in words means a
- * list of anatomy nobody outside a clinic uses — "plantar fascia insertion" is
- * not a thing a runner picks off a menu — so the question is asked by letting
- * them touch the place.
- *
- * The leg is a render in the style of the exercise clips — white, sculpted,
- * every muscle readable — so the body the user points at here is the same body
- * they watch stretching later.
- *
- * No background of its own. Every other screen in the app lets the navigation
- * theme paint behind it — see the note in AGENTS.md — and the render is cut out
- * on transparency for the same reason. The top of the leg fades out through a
- * mask rather than to a colour, since a fade to a colour would need to know
- * what that colour is.
- */
-
-const LEG = require('@assets/leg-map/leg.webp');
-
-/**
- * How strongly a marked zone takes the colour.
- *
- * Well short of opaque: the render's shading has to come through the tint, or a
- * marked calf turns into a flat red sticker on a sculpted leg.
- */
 const MARK_OPACITY = 0.6;
 
 /** The contact shadow under the foot, per scheme — a white leg on a dark
@@ -174,14 +145,6 @@ export function LegMap({ selected, onToggle, healProgress, healedColor, immediat
       <Ellipse cx={520} cy={1622} rx={330} ry={26} fill="url(#shadow)" />
 
       <G mask="url(#top-fade)">
-        <SvgImage
-          href={LEG}
-          x={LEG_IMAGE.x}
-          y={LEG_IMAGE.y}
-          width={LEG_IMAGE.width}
-          height={LEG_IMAGE.height}
-          opacity={picking ? 0.58 : 1}
-        />
         {ZONE_ORDER.map((zone) => (
           <G key={zone}>
             {picking && zone !== 'ankle' && (

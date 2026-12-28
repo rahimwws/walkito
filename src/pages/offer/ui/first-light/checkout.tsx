@@ -8,15 +8,16 @@ import { AccessibilityInfo, Linking, Platform, Pressable, ScrollView, StyleSheet
 import Animated, { FadeIn, FadeOut, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useIntake } from '@/entities/profile';
+import { leadGoal, useIntake, useStory } from '@/entities/profile';
 import { useGentleDay } from '@/features/gentle-day';
+import { useZones } from '@/features/next-session/zones';
 import { dim, movementPause, out, Sheet } from '@/features/onboarding-offer';
-import { fonts, LEGAL } from '@/shared/config';
+import { fonts, LEGAL, v3MaxScale } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
 import { useHoldLight } from '@/shared/lib/theme';
 import { ReplayMask } from '@/shared/ui/replay-mask';
 
-import { checkoutReceipt } from '../../model/checkout';
+import { checkoutReceipt, checkoutScene } from '../../model/checkout';
 import type { FirstYearOffer } from '../../model/gift';
 import { STORE_PATIENCE_MS, type StoreStateV3 } from '../../model/store-state';
 import type { PlansStepProps } from '../plans-step';
@@ -33,6 +34,7 @@ type Props = Pick<PlansStepProps, 'rows' | 'selected' | 'onSelect' | 'busy' | 'n
   onBack?: () => void;
   inModal: boolean;
   sessionTitle?: string;
+  routine?: string;
 };
 
 function CheckoutScreen() {
@@ -41,7 +43,7 @@ function CheckoutScreen() {
 }
 
 export function Checkout({
-  inModal, sessionTitle,
+  inModal, sessionTitle, routine,
   now, rows, selected, alternative, busy, notice, storeState, onSelect, onBuy, onRetry, onSkip, onBack, onRestore, onRedeemCode,
 }: Props) {
   const t = useT();
@@ -56,7 +58,15 @@ export function Checkout({
   const redeem = useRef(false);
   const [late, setLate] = useState(false);
   const intake = useIntake();
+  const story = useStory();
+  const zones = useZones();
   const paused = useGentleDay() || movementPause(intake) != null;
+  const scene = checkoutScene({
+    paused, routine,
+    goal: story?.goals.length ? leadGoal(story.goals) : intake?.goal ?? undefined,
+    role: intake?.role ?? intake?.sport,
+    pain: zones.length > 0 || !!intake?.morningPain,
+  });
   const android = Platform.OS === 'android';
   const discount = alternative != null;
   const options = rows.flatMap(({ kind, plan }) => plan && !discount
@@ -105,22 +115,22 @@ export function Checkout({
         redeem.current = true;
         setOther(false);
       }}>
-      <Text style={s.legalText}>{t('offer.haveCode')}</Text>
+      <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.legalText}>{t('offer.haveCode')}</Text>
     </Pressable>
   );
   const footer = (
     <View style={[s.footer, { paddingHorizontal: gutter - 1, paddingBottom: Math.max(8, bottom) }]}>
-      {terms && <Text style={s.terms}>{terms}</Text>}
+      {terms && <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={s.terms}>{terms}</Text>}
       <Primary label={action} onPress={receipt ? onBuy : onRetry} disabled={busy || loading || other} />
       <View style={s.legal}>
         <Pressable accessibilityRole="link" style={link} onPress={() => void Linking.openURL(LEGAL.terms).catch(() => {})}>
-          <Text style={s.legalText}>{t('offer3.legal.terms')}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={s.legalText}>{t('offer3.legal.terms')}</Text>
         </Pressable>
         <Pressable accessibilityRole="link" style={link} onPress={() => void Linking.openURL(LEGAL.privacy).catch(() => {})}>
-          <Text style={s.legalText}>{t('offer3.legal.privacy')}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={s.legalText}>{t('offer3.legal.privacy')}</Text>
         </Pressable>
         <Pressable accessibilityRole="button" style={link} disabled={busy} onPress={onRestore}>
-          <Text style={s.legalText}>{t('paymentCare.restore')}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={s.legalText}>{t('paymentCare.restore')}</Text>
         </Pressable>
       </View>
     </View>
@@ -153,35 +163,35 @@ export function Checkout({
           <View style={s.side}>
             <Pressable accessibilityRole="button" disabled={busy} onPress={onSkip}
               style={({ pressed }) => [s.skip, dim({ pressed: pressed || busy })]}>
-              <Text style={s.skipLabel}>{t(discount ? 'paymentCare.noThanks' : 'offer3.notNow')}</Text>
+              <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.skipLabel}>{t(discount ? 'paymentCare.noThanks' : 'offer3.notNow')}</Text>
             </Pressable>
           </View>
         </View>
         <ScrollView ref={scroll} style={s.scroll} contentContainerStyle={s.content} contentInsetAdjustmentBehavior="never"
           onLayout={fitHero ? e => setViewport(e.nativeEvent.layout.height) : undefined}
           showsVerticalScrollIndicator={false}>
-          <CheckoutHero paused={paused} discount={discount} active={!other}
+          <CheckoutHero scene={scene} discount={discount} active={!other}
             availableHeight={fitHero && viewport && body ? viewport - body : undefined} />
           <View style={{ paddingHorizontal: gutter }} onLayout={fitHero ? e => setBody(e.nativeEvent.layout.height) : undefined}>
-            <Animated.Text key={title} entering={reduce ? undefined : FadeIn.duration(160)}
+            <Animated.Text maxFontSizeMultiplier={v3MaxScale.display} key={title} entering={reduce ? undefined : FadeIn.duration(160)}
               exiting={reduce ? undefined : FadeOut.duration(160)} accessibilityRole="header" accessibilityLabel={title}
               style={[s.title, discount && s.giftTitle]}>
               {highlight && at >= 0 ? (
-                <>{title.slice(0, at)}<Text style={s.accent}>{highlight}</Text>{title.slice(at + highlight.length)}</>
+                <>{title.slice(0, at)}<Text maxFontSizeMultiplier={v3MaxScale.display} style={s.accent}>{highlight}</Text>{title.slice(at + highlight.length)}</>
               ) : title}
             </Animated.Text>
-            {subtitle && <Text style={s.subtitle}>{subtitle}</Text>}
-            {paused && !receipt && <Text style={s.subtitle} accessibilityLiveRegion="polite">{fallback}</Text>}
+            {subtitle && <Text maxFontSizeMultiplier={v3MaxScale.body} style={s.subtitle}>{subtitle}</Text>}
+            {paused && !receipt && <Text maxFontSizeMultiplier={v3MaxScale.body} style={s.subtitle} accessibilityLiveRegion="polite">{fallback}</Text>}
             {receipt && (discount ? <GiftCard receipt={receipt} /> : <PlanCard receipt={receipt} busy={busy} onPress={showPlans} />)}
             {showPlans ? (
               <Pressable accessibilityRole="button" accessibilityState={{ expanded: other }} disabled={busy} onPress={showPlans}
                 style={({ pressed }) => [s.other, dim({ pressed })]}>
-                <Text style={s.label}>{t('paymentCare.otherPlans')}</Text>
+                <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.label}>{t('paymentCare.otherPlans')}</Text>
                 <HugeiconsIcon icon={ArrowDown01Icon} size={18} color={c.ink} />
               </Pressable>
             ) : code}
             {receipt && !discount && <ChargeSummary receipt={receipt} />}
-            {notice && <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={s.notice}>{notice}</Text>}
+            {notice && <Text maxFontSizeMultiplier={v3MaxScale.body} accessibilityRole="alert" accessibilityLiveRegion="polite" style={s.notice}>{notice}</Text>}
           </View>
           {inlineFooter && footer}
         </ScrollView>
@@ -207,7 +217,10 @@ export function Checkout({
   );
 }
 
-function Primary({ label, onPress, disabled }: { label: string; onPress: () => void; disabled: boolean }) {
+export function Primary({ label, onPress, disabled, billedPrice }: {
+  label: string; onPress: () => void; disabled: boolean; billedPrice?: string;
+}) {
+  const at = billedPrice ? label.indexOf(billedPrice) : -1;
   const reduce = useReducedMotion();
   const scale = useSharedValue(1);
   const motion = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
@@ -219,7 +232,11 @@ function Primary({ label, onPress, disabled }: { label: string; onPress: () => v
       <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled}
         onPressIn={() => press(0.97)} onPressOut={() => press(1)} onPress={onPress}
         style={({ pressed }) => [s.primary, dim({ pressed: disabled || (reduce && pressed) })]}>
-        <Text style={s.primaryLabel}>{label}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.primaryLabel}>
+          {billedPrice && at >= 0 ? (
+            <>{label.slice(0, at)}<Text maxFontSizeMultiplier={v3MaxScale.button} style={s.billed}>{billedPrice}</Text>{label.slice(at + billedPrice.length)}</>
+          ) : label}
+        </Text>
       </Pressable>
     </Animated.View>
   );
@@ -251,6 +268,7 @@ const s = StyleSheet.create({
   terms: { ...fonts.regular(16, -0.25), lineHeight: 21, color: c.ink, textAlign: 'center', marginBottom: 14 },
   primary: { minHeight: 56, borderRadius: 28, backgroundColor: c.accent, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 12 },
   primaryLabel: { ...fonts.semibold(18, -0.45), textAlign: 'center', color: c.onAccent },
+  billed: fonts.bold(21, -0.5),
   legal: { marginTop: 6, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-evenly', columnGap: 10 },
   link: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' },
   legalText: { ...fonts.regular(16, -0.25), color: c.secondary, textAlign: 'center' },

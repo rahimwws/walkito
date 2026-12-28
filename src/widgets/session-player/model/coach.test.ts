@@ -1,10 +1,19 @@
 import { describe, expect, test } from 'bun:test';
 
-import { coachStepIndex, demonstrationPose, poseAt, sidePrompt, strokeAt } from './coach';
+import { coachStepIndex, demonstrationPose, introSide, poseAt, sidePrompt, strokeAt } from './coach';
 import { COUNT_IN_FROM } from './count-in';
 import { sideAt, sideSwitchAt } from './tempo';
 
 describe('illustrated coach', () => {
+  test('the intro names the prescribed feet, not the first side shown by the player', () => {
+    expect(introSide({ fixedSide: 'left' })).toBe('left');
+    expect(introSide({ fixedSide: 'right' })).toBe('right');
+    expect(sideAt(0, 120).side).toBe('right');
+    expect(introSide({ perSide: true })).toBe('both');
+    expect(introSide({ perSide: false })).toBeNull();
+    expect(introSide()).toBeNull();
+  });
+
   test('the picture and cue use the three written steps, then stay on the hold', () => {
     expect([3, 2, 1, null, null].map((value) => coachStepIndex(3, value, null))).toEqual([0, 1, 2, 2, 2]);
     expect(coachStepIndex(0, 1, null)).toBe(0);

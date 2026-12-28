@@ -7,82 +7,10 @@ import {
 } from '@kingstinct/react-native-healthkit';
 
 import { EMPTY_SUMMARY, type HealthAccess, type HealthConnection, type HealthSummary } from './health-types';
-import { WRITE_TYPES } from './write-back';
 
-/**
- * The three figures the plan actually uses.
- *
- * Deliberately a short list. Every extra type is another switch the user has
- * to grant on Apple's sheet, and a permission screen asking for ten things
- * reads as a data grab — people decline the whole sheet rather than pick
- * through it. Steps and active energy say how much they move; resting heart
- * rate says how well they are recovering.
- */
-/** Which of today's totals the onboarding card can show on this platform. */
-export const SUMMARY_FIELDS = ['steps', 'calories', 'heartRate'] as const;
-
-export const READ_TYPES = [
-  // What the gait signals are built from. Two mobility types, not four: step
-  // length and double-support drive no signal, and an unused scope is a row on
-  // Apple's sheet that costs a grant and buys nothing. Same for distance and
-  // HRV — add them back with the signal that needs them, not before.
-  //
-  // These come from the iPhone itself,
-  // not from a watch — which is why the watch question in onboarding does not
-  // affect this feature at all.
-  'HKQuantityTypeIdentifierWalkingAsymmetryPercentage',
-  'HKQuantityTypeIdentifierWalkingSpeed',
-  // Back with the signals that use them: step length and double support say
-  // a foot is being spared (the stride trend, the Progress gait card), and
-  // distance is the day's load in kilometres (the "why" sheet, the shoes).
-  'HKQuantityTypeIdentifierWalkingStepLength',
-  'HKQuantityTypeIdentifierWalkingDoubleSupportPercentage',
-  'HKQuantityTypeIdentifierDistanceWalkingRunning',
-  // Running form, for runners with a watch (the Progress gait card).
-  'HKQuantityTypeIdentifierRunningGroundContactTime',
-  'HKQuantityTypeIdentifierRunningStrideLength',
-  // Stand hours: standing still at work, which no step count sees.
-  'HKCategoryTypeIdentifierAppleStandHour',
-  // Load.
-  'HKQuantityTypeIdentifierStepCount',
-  // Stairs. The pipeline read this from the start, but it was never asked for —
-  // and a type that is queried and not asked for returns nothing, silently, so
-  // the stairs line on Home could never fire.
-  'HKQuantityTypeIdentifierFlightsClimbed',
-  // Recovery. A watch supplies these; without one they stay null and every
-  // signal that needs them independently declines to speak.
-  'HKQuantityTypeIdentifierRestingHeartRate',
-  'HKCategoryTypeIdentifierSleepAnalysis',
-  'HKWorkoutTypeIdentifier',
-  // The two the onboarding preview reads back to show the connection worked.
-  // Not in the pipeline's own list, but they have to be in the request: a type
-  // that is queried and not asked for returns nothing, and the screen would
-  // report a successful connection as empty.
-  'HKQuantityTypeIdentifierActiveEnergyBurned',
-  'HKQuantityTypeIdentifierHeartRate',
-] as const;
-
-/** Types added since the first read list shipped: flights, then the gait,
- * distance, running form and stand-hour rows. */
-const ADDED_READ_TYPES: ReadonlySet<string> = new Set([
-  'HKQuantityTypeIdentifierFlightsClimbed',
-  'HKQuantityTypeIdentifierWalkingStepLength',
-  'HKQuantityTypeIdentifierWalkingDoubleSupportPercentage',
-  'HKQuantityTypeIdentifierDistanceWalkingRunning',
-  'HKQuantityTypeIdentifierRunningGroundContactTime',
-  'HKQuantityTypeIdentifierRunningStrideLength',
-  'HKCategoryTypeIdentifierAppleStandHour',
-]);
-
-/**
- * The read list as it first shipped.
- *
- * Kept only to answer "has this person been asked before?" for people who
- * connected on an older build: Apple reports `shouldRequest` for the whole set
- * the moment one new type joins it, and the new list alone would make everyone
- * who already answered look like someone who never has.
- */
-const LEGACY_READ_TYPES = READ_TYPES.filter((type) => !ADDED_READ_TYPES.has(type));
+export const WRITE_TYPES = ['HKWorkoutTypeIdentifier', 'HKCategoryTypeIdentifierMindfulSession'] as const;
+export const SUMMARY_FIELDS = ['steps'] as const;
+export const READ_TYPES = ['HKQuantityTypeIdentifierStepCount', 'HKCategoryTypeIdentifierAppleStandHour'] as const;
 
 export {
   EMPTY_SUMMARY,
@@ -115,6 +43,7 @@ export function healthAvailable(): boolean {
  */
 export async function requestHealthAccess(): Promise<boolean> {
   if (!healthAvailable()) return false;
+  if ((await healthAccess()) !== 'never') return true;
   try {
     // Read and write in one sheet, deliberately. Apple presents whatever is
     // asked for as a single list, and a second prompt raised later — after the
@@ -138,8 +67,7 @@ export async function requestHealthAccess(): Promise<boolean> {
  *   background observer registered now would be registered against types the
  *   app has no access to.
  * - `current`: asked, with the list as it is today.
- * - `outdated`: asked on an older build, and the list has grown since. What
- *   was granted then still reads; the new rows need the sheet once more.
+ * - `outdated`: asked before stand hours were included.
  *
  * Says nothing about what was *granted* — Apple will not tell anyone that.
  */
@@ -152,7 +80,7 @@ export async function healthAccess(): Promise<HealthAccess> {
     });
     if (now === AuthorizationRequestStatus.unnecessary) return 'current';
     const before = await getRequestStatusForAuthorization({
-      toRead: LEGACY_READ_TYPES,
+      toRead: ['HKQuantityTypeIdentifierStepCount'],
       toShare: WRITE_TYPES,
     });
     return before === AuthorizationRequestStatus.unnecessary ? 'outdated' : 'never';
@@ -194,9 +122,7 @@ export async function connectHealth(now = Date.now()): Promise<HealthConnection>
   if (!asked) return { outcome: 'declined', summary: EMPTY_SUMMARY };
 
   const summary = await readTodaySummary(now);
-  const anything =
-    summary.steps != null || summary.calories != null || summary.heartRate != null;
-  return { outcome: anything ? 'ready' : 'empty', summary };
+  return { outcome: summary.steps != null ? 'ready' : 'empty', summary };
 }
 
 function startOfToday(now: number): Date {
@@ -205,52 +131,14 @@ function startOfToday(now: number): Date {
   return d;
 }
 
-/**
- * Today's totals, or nulls where nothing is readable.
- *
- * Each type is queried independently and failures are swallowed per-type: a
- * user who shared steps but not heart rate should still see their steps, and
- * one rejected type must not blank the other two.
- */
 export async function readTodaySummary(now = Date.now()): Promise<HealthSummary> {
   if (!healthAvailable()) return EMPTY_SUMMARY;
-
-  // `{ date: { … } }`, not `{ startDate, endDate }`. The flat shape was hidden
-  // behind an `as never` and the library silently ignored it, so "today" was
-  // every step the phone had ever recorded.
   const filter = { date: { startDate: startOfToday(now), endDate: new Date(now) } };
-
-  const [steps, calories, heartRate] = await Promise.all([
-    stat('HKQuantityTypeIdentifierStepCount', 'sum', filter),
-    stat('HKQuantityTypeIdentifierActiveEnergyBurned', 'sum', filter),
-    // An average, not a sum — totalling a day of heart-rate samples is
-    // meaningless, and would read as a five-figure bpm.
-    stat('HKQuantityTypeIdentifierHeartRate', 'average', filter),
-  ]);
-
-  return { steps, calories, heartRate };
-}
-
-async function stat(
-  identifier:
-    | 'HKQuantityTypeIdentifierStepCount'
-    | 'HKQuantityTypeIdentifierActiveEnergyBurned'
-    | 'HKQuantityTypeIdentifierHeartRate',
-  option: 'sum' | 'average',
-  filter: { date: { startDate: Date; endDate: Date } },
-): Promise<number | null> {
   try {
-    const result = await queryStatisticsForQuantity(
-      identifier,
-      [option === 'sum' ? 'cumulativeSum' : 'discreteAverage'],
-      { filter },
-    );
-    const quantity =
-      option === 'sum' ? result.sumQuantity?.quantity : result.averageQuantity?.quantity;
-    return typeof quantity === 'number' && Number.isFinite(quantity)
-      ? Math.round(quantity)
-      : null;
+    const result = await queryStatisticsForQuantity('HKQuantityTypeIdentifierStepCount', ['cumulativeSum'], { filter });
+    const steps = result.sumQuantity?.quantity;
+    return { ...EMPTY_SUMMARY, steps: typeof steps === 'number' && Number.isFinite(steps) ? Math.round(steps) : null };
   } catch {
-    return null;
+    return EMPTY_SUMMARY;
   }
 }

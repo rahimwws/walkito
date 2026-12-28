@@ -1,6 +1,7 @@
 export {
   EMPTY_SUMMARY,
   READ_TYPES,
+  WRITE_TYPES,
   SUMMARY_FIELDS,
   connectHealth,
   healthAccess,
@@ -14,12 +15,8 @@ export {
   type HealthSummary,
 } from './model/health';
 export { suggestedWorkoutTime } from './model/workout-time';
-export {
-  WRITE_TYPES,
-  resetHealthWrites,
-  saveSessionToHealth,
-  type SessionRecord,
-} from './model/write-back';
+export { saveSessionToHealth } from './model/write-back';
+export { resetHealthWrites, type SessionRecord } from './model/session-ledger';
 export {
   BASELINE_DAYS,
   ELEVATED_DAYS,

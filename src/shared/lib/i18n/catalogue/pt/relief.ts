@@ -26,6 +26,7 @@ export const RELIEF_PT = {
   'relief.home.browse': 'Explorar por área',
   'relief.where.title': 'Onde dói agora?',
   'relief.where.subtitle': 'Toque onde dói hoje.',
+  'relief.where.programme': 'Seu programa foi feito para essas áreas. Se nada estiver doendo, desmarque todas.',
   'relief.how.title': 'Como dói?',
   'relief.how.subtitle': 'Escolha a mais parecida.',
   'relief.short.first_steps': 'Primeiros passos',

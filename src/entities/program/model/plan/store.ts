@@ -205,6 +205,7 @@ export type ExerciseOutcome = {
 };
 
 export type SessionRecord = {
+  softened?: boolean;
   id: string;
   /** `YYYY-MM-DD`. */
   date: string;

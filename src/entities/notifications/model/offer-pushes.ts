@@ -16,7 +16,7 @@ import {
   type DayOneState,
 } from './day-one';
 import { firstStepPendingAt } from './first-step-push';
-import { CHANNEL_ID, ensureNotificationChannel, notificationsAllowed } from './notifications';
+import { CHANNEL_ID, canSchedule, ensureNotificationChannel, notificationsAllowed, scheduleNotification } from './notifications';
 import { offerPushesAllowed } from './offer-prefs';
 import { reminderEnabled } from './reminder-prefs';
 import { renewalPlan, type ScheduledTrial, type TrialReminder } from './renewal-alert';
@@ -65,6 +65,12 @@ export async function cancelComebackPushes(): Promise<void> {
 
 export type RenewalPeriod = 'week' | 'month' | 'year';
 export type { TrialReminder };
+
+let trialContext: (at: number, language: Language) => { enabled: boolean; session: string | null } | null = () => null;
+
+export function setTrialContext(context: typeof trialContext) {
+  trialContext = context;
+}
 
 export function trialEndingMessage(expiresAt: number, language: Language = getLanguage()): Message {
   const t = translatorFor(language);
@@ -115,12 +121,16 @@ async function clearTrial(): Promise<false> {
 }
 
 async function reconcileTrial(now: number): Promise<boolean> {
+  if (!canSchedule()) return false;
+  if (trialContext(now, getLanguage())?.enabled === false) return clearTrial();
   const plan = renewalPlan(confirmedTrial, reminderEnabled('renewal'), scheduledTrial(), now);
   if (plan === 'hold') return false;
   if (plan === 'cancel' || !(await notificationsAllowed())) return clearTrial();
 
   const { trial, at } = plan;
   const message = trialEndingMessage(trial.expiresAt);
+  const session = trialContext(at, getLanguage())?.session;
+  if (session) message.body = translatorFor(getLanguage())('programme.push.trial.default.text', { session });
   const requests = await Notifications.getAllScheduledNotificationsAsync();
   const pending = requests.find(({ identifier }) => identifier === TRIAL_ENDING_ID);
   if (trial !== confirmedTrial || !reminderEnabled('renewal')) return false;
@@ -135,7 +145,7 @@ async function reconcileTrial(now: number): Promise<boolean> {
   if (trial !== confirmedTrial || !reminderEnabled('renewal')) return false;
   try {
     cleared = false;
-    await Notifications.scheduleNotificationAsync({
+    await scheduleNotification({
       identifier: TRIAL_ENDING_ID,
       content: { title: message.title, body: message.body, sound: true, data: { kind: TRIAL_ENDING_KIND, at } },
       trigger: {
@@ -222,7 +232,7 @@ export function scheduleDayOneReminders({
       if (which !== 1 && which !== 2) break;
       const message = dayOneMessage(which, name);
       try {
-        await Notifications.scheduleNotificationAsync({
+        await scheduleNotification({
           identifier: DAY_ONE_IDS[which - 1],
           content: {
             title: message.title,

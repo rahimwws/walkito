@@ -2,10 +2,8 @@ import { useIsFocused } from 'expo-router';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AccessibilityInfo, AppState } from 'react-native';
 import {
-  cancelAnimation, Easing, useAnimatedReaction, useReducedMotion, useSharedValue, withTiming,
+  cancelAnimation, Easing, useReducedMotion, useSharedValue, withTiming,
 } from 'react-native-reanimated';
-
-import type { Progress } from './texture';
 
 function subscribe(notify: () => void) {
   const subscription = AppState.addEventListener('change', notify);
@@ -48,15 +46,4 @@ export function useEntrance(duration: number, ready: boolean, visible: boolean, 
     return () => cancelAnimation(time);
   }, [ready, visible, reduced, duration, time]);
   return time;
-}
-
-export function usePose(progress: Progress | undefined, visible: boolean, initial: number) {
-  const pose = useSharedValue(initial);
-  useAnimatedReaction(
-    () => visible ? (progress?.value ?? initial) : null,
-    value => {
-      if (value !== null) pose.value = value;
-    },
-  );
-  return pose;
 }

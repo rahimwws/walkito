@@ -4,7 +4,7 @@ import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { fonts } from '@/shared/config';
+import { fonts, v3MaxScale } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 
 import type { Receipt } from '../../model/checkout';
@@ -25,12 +25,12 @@ export function PlanCard({ receipt, checked, busy, onPress }: {
       </View>
       <View style={s.columns}>
         <View style={s.column}>
-          <Text style={s.name}>{name}</Text>
-          <Text style={[s.detail, selected && s.highlight]}>{detail}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.title} style={s.name}>{name}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={[s.detail, selected && s.highlight]}>{detail}</Text>
         </View>
         <View style={[s.column, s.cost]}>
-          <Text style={s.price}>{price}</Text>
-          <Text style={[s.detail, s.right]}>{caption}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.title} numberOfLines={1} adjustsFontSizeToFit style={s.price}>{price}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={[s.detail, s.right]}>{caption}</Text>
         </View>
       </View>
     </Pressable>
@@ -42,11 +42,11 @@ export function ChargeSummary({ receipt }: { receipt: Receipt }) {
     <View style={s.summary}>
       <View style={s.charge} accessible>
         <HugeiconsIcon icon={SquareUnlock02Icon} size={18} color={c.onAccent} />
-        <Text style={s.when}>{receipt.today}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={s.when}>{receipt.today}</Text>
       </View>
       <View style={s.charge} accessible>
         <HugeiconsIcon icon={Calendar03Icon} size={18} color={c.onAccent} />
-        <Text style={s.when}>{receipt.nextCharge}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={s.when}>{receipt.nextCharge}</Text>
       </View>
     </View>
   );
@@ -56,9 +56,9 @@ export function GiftCard({ receipt }: { receipt: Receipt }) {
   const t = useT();
   return (
     <View style={s.gift} accessible>
-      <Text style={s.regular}>{t('paymentCare.regularYear', { price: receipt.price })}</Text>
-      <Text style={s.amount}>{receipt.due}</Text>
-      <Text style={s.due}>{t('paymentCare.dueNoTrial')}</Text>
+      <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={s.regular}>{t('paymentCare.regularYear', { price: receipt.price })}</Text>
+      <Text maxFontSizeMultiplier={v3MaxScale.display} numberOfLines={1} adjustsFontSizeToFit style={s.amount}>{receipt.due}</Text>
+      <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={s.due}>{t('paymentCare.dueNoTrial')}</Text>
     </View>
   );
 }

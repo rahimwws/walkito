@@ -1,10 +1,13 @@
 export {
   Notifications,
+  CHANNEL_ID,
+  ensureNotificationChannel,
   REFERRAL_KIND,
   WINBACK_KIND,
   EXPIRY_KIND,
   syncExpiryNotice,
   cancelWinback,
+  clearAccountNotifications,
   notificationsAllowed,
   onNotificationsGranted,
   notificationsAskable,
@@ -115,6 +118,7 @@ export {
   takeDayOneTap,
   trialEndingDay,
   trialEndingMessage,
+  setTrialContext,
   type RenewalPeriod,
   type TrialReminder,
 } from './model/offer-pushes';

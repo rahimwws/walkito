@@ -26,6 +26,7 @@ export const RELIEF_RU = {
   'relief.home.browse': 'По области боли',
   'relief.where.title': 'Где болит прямо сейчас?',
   'relief.where.subtitle': 'Отметьте, где болит сегодня.',
+  'relief.where.programme': 'Под эти места собрана ваша программа. Если ничего не болит, снимите отметки.',
   'relief.how.title': 'Как болит?',
   'relief.how.subtitle': 'Выберите самое близкое.',
   'relief.short.first_steps': 'Первые шаги',

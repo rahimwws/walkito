@@ -1,5 +1,6 @@
 import type { PainEntry, SessionRecord } from '@/entities/program';
 import type { Subscription, trialWindow } from '@/entities/purchase';
+import type { Translate } from '@/shared/lib/i18n';
 
 type Trial = NonNullable<ReturnType<typeof trialWindow>>;
 type Renewal = 'on' | 'off' | 'family' | 'unknown';
@@ -69,6 +70,13 @@ export function recapOf(
     minutes += session.minutes;
   }
   return { readings, sessions: counted.size, minutes, pause: pause || rising(readings) };
+}
+
+export function recapSummary(t: Translate, count: number, mornings: number) {
+  const sessions = t('pages.plan.sessionCount', { count });
+  return mornings === 0 ? sessions : t('trialRecap.summary', {
+    sessions, mornings: t('trialRecap.countMornings', { count: mornings }),
+  });
 }
 
 export function chartPoints(readings: readonly Reading[]) {

@@ -30,7 +30,7 @@ import {
   useTrialOnFirstPaywall,
   type PaywallPeriod,
   markWelcomeOwed,
-  plansRequest,
+  programmePlansRequest,
 } from '@/entities/purchase';
 import { firstSession, firstSessionAgain, firstSessionOfferedAgain, useFirstSessionAgain } from '@/entities/session';
 import { dayOneDone } from '@/features/first-session';
@@ -189,7 +189,7 @@ function Paywall({ wall = false, onClose, onboarding = false }: {
     ? checkoutPlans(stock, lineup, Platform.OS === 'ios' ? PRODUCTS : undefined)
     : plansOf(stock, lineup);
   /** Where this view opened, for analytics: settled as it opens. */
-  const [origin] = useState(() => wall ? plansRequest() : null);
+  const [origin] = useState(() => wall ? programmePlansRequest() : null);
   const placement: PaywallPlacement = !wall ? 'onboarding'
     : origin?.from === 'week' || origin?.from === 'after_day1' ? origin.from : 'locked';
 
@@ -744,7 +744,8 @@ function Paywall({ wall = false, onClose, onboarding = false }: {
         <Checkout
           key={alternative ? 'discount' : 'checkout'}
           inModal={wall}
-          sessionTitle={origin?.title}
+          sessionTitle={origin?.target?.title}
+          routine={origin?.target && 'routine' in origin.target ? origin.target.routine : undefined}
           now={now}
           rows={rows}
           selected={tier}

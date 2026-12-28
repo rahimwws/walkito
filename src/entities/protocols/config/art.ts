@@ -1,11 +1,17 @@
 import type { ImageSourcePropType } from 'react-native';
 
-import { ROUTINE_STILLS } from '@/shared/config';
+import { exerciseCovers, ROUTINE_STILLS } from '@/shared/config';
 import type { FluentName } from '@/shared/ui/fluent-icon';
 
 import type { ProtocolId } from '../model/protocols';
 
 export const PROTOCOL_ART: Readonly<Record<ProtocolId, ImageSourcePropType>> = {
+  pre_run_calm: ROUTINE_STILLS.pre_run,
+  pre_basketball: ROUTINE_STILLS.basketball,
+  strength_start: ROUTINE_STILLS.strength,
+  balance: exerciseCovers.single_leg_hold,
+  after_shift: ROUTINE_STILLS.first_steps,
+  foot_balance: ROUTINE_STILLS.first_steps,
   flare: ROUTINE_STILLS.flare,
   pre_run: ROUTINE_STILLS.pre_run,
   pre_gym: ROUTINE_STILLS.pre_gym,
@@ -28,6 +34,12 @@ export const PROTOCOL_ART: Readonly<Record<ProtocolId, ImageSourcePropType>> = {
  * before the first step.
  */
 export const PROTOCOL_ICONS: Readonly<Record<ProtocolId, FluentName>> = {
+  pre_run_calm: 'shoe',
+  pre_basketball: 'bolt',
+  strength_start: 'strength',
+  balance: 'balance',
+  after_shift: 'relief',
+  foot_balance: 'foot',
   flare: 'relief',
   pre_run: 'bolt',
   pre_gym: 'strength',

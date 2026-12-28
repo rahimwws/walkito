@@ -18,6 +18,25 @@ type Pack = 'none' | 'wear' | 'more';
 export type Work = { id: Id; reps: number; pack: Pack };
 export type NextLoad = Work & { lastReps: number };
 
+export function trainingStage(records: readonly {
+  softened?: boolean;
+  feedback: 'easy' | 'ok' | 'hard' | null;
+  inSessionPain: number | null;
+  date: string;
+}[], pain: number | null) {
+  let wins = 0;
+  let last = '';
+  for (const record of records) {
+    if (record.feedback === 'hard' || (record.inSessionPain ?? 0) > 4) {
+      wins = Math.max(0, wins - 1);
+    } else if (!record.softened && record.feedback && last !== record.date) {
+      wins++;
+    }
+    last = record.date;
+  }
+  return (pain ?? 0) > 4 ? 0 : Math.min(2, Math.floor(wins / 3));
+}
+
 function isStrength(id: string): id is Id {
   return Object.hasOwn(limits, id);
 }
@@ -56,6 +75,7 @@ export function useStrengthVersion() {
 
 export function saveLoad(load: NextLoad) {
   kv.set(`strength/${load.id}`, JSON.stringify(load));
+  if (load.id.startsWith('heel_raise_')) kv.set(`strength/savedAt/${load.id}`, Date.now());
   version++;
   for (const listener of listeners) listener();
 }
@@ -64,8 +84,9 @@ export function isCurrentLoad(load: NextLoad) {
   return isStrength(load.id) && kv.getString(`strength/${load.id}`) === JSON.stringify(load);
 }
 
-export function strengthDose(id: string, dose: PlanDose): PlanDose {
+export function strengthDose(id: string, dose: PlanDose, since?: number): PlanDose {
   if (!isStrength(id) || dose.sets < 2) return dose;
+  if (since != null && id.startsWith('heel_raise_') && (kv.getNumber(`strength/savedAt/${id}`) ?? 0) <= since) return dose;
   const raw = kv.getString(`strength/${id}`);
   if (!raw) return dose;
   try {

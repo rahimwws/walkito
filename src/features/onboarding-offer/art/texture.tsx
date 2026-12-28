@@ -6,65 +6,59 @@ import { Image as Still, StyleSheet, View } from 'react-native';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
 import { makeField, type Field } from './field';
-import type { ArtName } from './geometry';
 import { registrations } from './registrations';
 
 export type Progress = Pick<SharedValue<number>, 'value'>;
-type Texture = { image: SkImage; cloud?: SkImage; registered: boolean };
+type Texture = { image: SkImage; registered: boolean };
 
-async function compose(name: ArtName) {
-  const { canvas: [width, height], parts } = registrations[name];
+async function compose() {
+  const { canvas: [width, height], parts } = registrations.gift;
   const layers = await Promise.all(parts.map(async ({ image, rect }) => {
     const decoded = await loadData(image(), data => Skia.Image.MakeImageFromEncoded(data));
-    if (!decoded) throw new Error(`art:decode:${name}`);
+    if (!decoded) throw new Error('art:decode:gift');
     return { decoded, rect };
   }));
   const surface = Skia.Surface.Make(width, height);
-  if (!surface) throw new Error(`art:surface:${name}`);
+  if (!surface) throw new Error('art:surface:gift');
   const canvas = surface.getCanvas();
   canvas.clear(Skia.Color('transparent'));
   let registered = true;
-  let cloud: SkImage | undefined;
-  for (const [index, { decoded, rect: [x, y, w, h] }] of layers.entries()) {
+  for (const { decoded, rect: [x, y, w, h] } of layers) {
     if (decoded.width() !== w || decoded.height() !== h) {
       registered = false;
       canvas.drawImageRect(decoded, Skia.XYWHRect(0, 0, decoded.width(), decoded.height()),
         Skia.XYWHRect(x, y, w, h), Skia.Paint());
-    } else if (name === 'scene' && index === 1) {
-      cloud = decoded;
     } else {
       canvas.drawImage(decoded, x, y);
     }
   }
   const image = surface.makeImageSnapshot();
   surface.dispose();
-  return { image, cloud, registered };
+  return { image, registered };
 }
 
-export function useTexture(name: ArtName | null) {
-  const [state, setState] = useState<{ name: ArtName; texture?: Texture } | null>(null);
+export function useTexture() {
+  const [state, setState] = useState<Texture | null | undefined>(null);
   useEffect(() => {
-    if (!name) return;
     let live = true;
-    void compose(name).then(texture => {
-      if (live) setState({ name, texture });
+    void compose().then(texture => {
+      if (live) setState(texture);
     }).catch(() => {
-      if (live) setState({ name });
+      if (live) setState(undefined);
     });
     return () => { live = false; };
-  }, [name]);
-  return state?.name === name ? state.texture : null;
+  }, []);
+  return state;
 }
 
-export function StaticLayers({ name, x, y, scale }: {
-  name: ArtName;
+export function StaticLayers({ x, y, scale }: {
   x: number;
   y: number;
   scale: number;
 }) {
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {registrations[name].parts.map(({ image, rect: [left, top, width, height] }, i) => (
+      {registrations.gift.parts.map(({ image, rect: [left, top, width, height] }, i) => (
         <Still
           key={i}
           accessible={false}

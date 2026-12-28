@@ -3,9 +3,13 @@ import { AppState } from 'react-native';
 
 import { useHealthSignals } from '@/entities/health';
 import { useLogsVersion, usePlanVersion, useProgramState } from '@/entities/program';
+import { usePerson } from '@/entities/programme';
+import { useEntitled, useFreeAvailable } from '@/entities/purchase';
 import { useLanguage } from '@/shared/lib/i18n';
+import { useStrengthVersion } from '@/shared/lib/strength';
 
 import { checkWidgetPresence } from './presence-tracking';
+import type { GetOutlook } from './programme';
 import { resetWidget, syncWidget, widgetModule } from './sync';
 
 /** How long after a change the widget is synced. */
@@ -28,12 +32,16 @@ const CHANGE_SYNC_MS = 1200;
  * face. The layout itself is registered either way, on mount: without it the
  * extension draws expo-widgets' red "No layout found" box.
  */
-export function useHomeWidget(enabled: boolean): void {
+export function useHomeWidget(enabled: boolean, getOutlook: GetOutlook): void {
   const logs = useLogsVersion();
   const state = useProgramState();
   const plan = usePlanVersion();
   const health = useHealthSignals();
   const language = useLanguage();
+  const person = usePerson();
+  const entitled = useEntitled();
+  const free = useFreeAvailable();
+  const strength = useStrengthVersion();
 
   useEffect(() => {
     widgetModule();
@@ -63,26 +71,26 @@ export function useHomeWidget(enabled: boolean): void {
     }
     if (!synced.current) {
       synced.current = true;
-      void syncWidget();
+      void syncWidget(getOutlook);
       return undefined;
     }
-    const timer = setTimeout(() => void syncWidget(), CHANGE_SYNC_MS);
+    const timer = setTimeout(() => void syncWidget(getOutlook), CHANGE_SYNC_MS);
     return () => clearTimeout(timer);
-  }, [enabled, logs, state, plan, health, language]);
+  }, [enabled, logs, state, plan, health, language, person, entitled, free, strength, getOutlook]);
 
   useEffect(() => {
     if (!enabled) return undefined;
     const foreground = AppState.addEventListener('change', (next) => {
-      if (next === 'active') void syncWidget();
+      if (next === 'active') void syncWidget(getOutlook);
     });
     const presses = widgetModule()?.addUserInteractionListener((event) => {
-      if (event.source === 'DailyCheck') void syncWidget();
+      if (event.source === 'DailyCheck') void syncWidget(getOutlook);
     });
     return () => {
       foreground.remove();
       presses?.remove();
     };
-  }, [enabled]);
+  }, [enabled, getOutlook]);
 }
 
 /**
@@ -93,7 +101,7 @@ export function useHomeWidget(enabled: boolean): void {
  * itself, that was the whole navigation stack re-rendering in the tap that
  * logs an answer, while Home animates it; a leaf re-renders only itself.
  */
-export function HomeWidgetSync({ enabled }: { enabled: boolean }): null {
-  useHomeWidget(enabled);
+export function HomeWidgetSync({ enabled, getOutlook }: { enabled: boolean; getOutlook: GetOutlook }): null {
+  useHomeWidget(enabled, getOutlook);
   return null;
 }

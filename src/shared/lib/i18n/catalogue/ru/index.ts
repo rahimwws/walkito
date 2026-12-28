@@ -32,13 +32,16 @@ import { STORY_RU } from './story';
 import { V3_A_RU } from './v3-a';
 import { V3_B_RU } from './v3-b';
 import { V3_C_RU } from './v3-c';
+import { START_RU } from './start';
 import { V3_D_RU } from './v3-d';
 import { OFFER3_RU } from './offer3';
 import { FIRST72_RU } from './first72';
 import { FIRST_RUN_RU } from './first-run';
+import { sell } from './sell';
 import { paymentCare } from './paymentCare';
 import { trialRecap } from './trialRecap';
 import { renewalAlert } from './renewalAlert';
+import { programme } from './programme';
 import { personalOffer } from './personalOffer';
 import { freeStart } from './freeStart';
 import { trialPath } from './trialPath';
@@ -97,13 +100,16 @@ export const ru: CatalogueFor<'ru'> = {
   ...V3_A_RU,
   ...V3_B_RU,
   ...V3_C_RU,
+  ...START_RU,
   ...V3_D_RU,
   ...OFFER3_RU,
   ...FIRST72_RU,
   ...FIRST_RUN_RU,
+  ...sell,
   ...paymentCare,
   ...trialRecap,
   ...renewalAlert,
+  ...programme,
   ...personalOffer,
   ...freeStart,
   ...trialPath,

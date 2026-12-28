@@ -51,8 +51,7 @@ export function defineOnFeetTask(): void {
  * for, and takes it back from everybody else. Idempotent.
  *
  * The task reads CoreMotion and nothing else, so it is only for a phone that
- * allows Motion & Fitness (asked once, of somebody Health gives no steps:
- * `askMotionIfHealthIsSilent`). It used to be registered for every iPhone at
+ * already allows Motion & Fitness. It used to be registered for every iPhone at
  * every launch, the onboarding's first screen included, and iOS then started
  * the app in the background several times a day to read nothing: each of
  * those launches mounted the whole tree, and analytics counted it as a

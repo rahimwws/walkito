@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import type { Offering, Plan } from '@/entities/purchase';
 import { LANGUAGES, translatorFor } from '@/shared/lib/i18n';
 
-import { checkoutPlans, checkoutReceipt, featuredSession } from './checkout';
+import { checkoutPlans, checkoutReceipt, checkoutScene, featuredSession } from './checkout';
 import { firstYearOffer } from './gift';
 import { appleLineup, firstChoice, shownKinds } from './lineup';
 
@@ -11,6 +11,19 @@ const products = {
   annualTrial: 'walkito_annual_trial', annual: 'walkito_annual', monthly: 'walkito_monthly', lifetime: 'walkito_lifetime',
   monthlyTrial: 'walkito_monthly_trial', annualOffer: 'walkito_annual_offer', lifetimeOffer: 'walkito_lifetime_offer',
 } as const;
+
+test('legacy checkout follows the locked session, then the profile, but never shows activity during a pause', () => {
+  const facts = { paused: false, pain: false };
+  expect(checkoutScene(facts)).toBe('post_run');
+  expect(checkoutScene({ ...facts, pain: true })).toBe('morning');
+  expect(checkoutScene({ ...facts, role: 'running' })).toBe('pre_run');
+  expect(checkoutScene({ ...facts, goal: 'shift' })).toBe('at_work_standing');
+  expect(checkoutScene({ ...facts, role: 'running', routine: 'pre_tennis' })).toBe('pre_tennis');
+  expect(checkoutScene({ ...facts, routine: 'first_steps' })).toBe('morning');
+  expect(checkoutScene({ ...facts, routine: 'aching' })).toBe('first_steps');
+  expect(checkoutScene({ ...facts, paused: true, routine: 'pre_run' })).toBe('flare');
+});
+
 const trial: Plan = {
   product: { id: products.annualTrial, currencyCode: 'USD', price: 59.99, display: '$59.99' },
   period: 'annual', billingPeriod: { unit: 'year', count: 1 }, token: 'trial:annual_trial',

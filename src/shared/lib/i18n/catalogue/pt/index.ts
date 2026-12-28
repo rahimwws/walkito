@@ -32,13 +32,16 @@ import { STORY_PT } from './story';
 import { V3_A_PT } from './v3-a';
 import { V3_B_PT } from './v3-b';
 import { V3_C_PT } from './v3-c';
+import { START_PT } from './start';
 import { V3_D_PT } from './v3-d';
 import { OFFER3_PT } from './offer3';
 import { FIRST72_PT } from './first72';
 import { FIRST_RUN_PT } from './first-run';
+import { sell } from './sell';
 import { paymentCare } from './paymentCare';
 import { trialRecap } from './trialRecap';
 import { renewalAlert } from './renewalAlert';
+import { programme } from './programme';
 import { personalOffer } from './personalOffer';
 import { freeStart } from './freeStart';
 import { trialPath } from './trialPath';
@@ -97,13 +100,16 @@ export const pt: CatalogueFor<'pt'> = {
   ...V3_A_PT,
   ...V3_B_PT,
   ...V3_C_PT,
+  ...START_PT,
   ...V3_D_PT,
   ...OFFER3_PT,
   ...FIRST72_PT,
   ...FIRST_RUN_PT,
+  ...sell,
   ...paymentCare,
   ...trialRecap,
   ...renewalAlert,
+  ...programme,
   ...personalOffer,
   ...freeStart,
   ...trialPath,

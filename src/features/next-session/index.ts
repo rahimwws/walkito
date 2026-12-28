@@ -2,9 +2,13 @@ export { RELIEF_HOWS, reliefFor, situationGroup, type ReliefHow } from './model/
 export { homeChoice, sessionLocked, sessionOf, type ReliefSession } from './model/session';
 export { situationCover, situationIcon } from './ui/situations';
 export { useHomeMoment } from './model/home';
+export { RaiseRecount } from './ui/raise-recount';
 export { isMoment } from './model/timetable';
 export { useReminderAccess } from './model/access';
 export { momentLabel } from './model/resolve';
 export { noteRoutineFinished, scheduledSession, sessionTarget, sessionWindow, stopped } from './model/sessions';
 export { nextAsk, saveTimetable, useTimetable } from './model/store';
-export { NextQuestion, weekday } from './ui/question';
+export { NextQuestion, weekday, ProgrammeQuestion, fieldLabel, programmeFields } from './ui/question';
+export { programmeSession, currentSession, programmeOutlook, completedRoutines, extraWarmups, sessionFromGrid } from './model/programme-session';
+export { askMorningAgain, currentProgramme, useCurrentProgramme } from './model/programme-recovery';
+export { programmeReminders, trialSession } from './model/programme-reminders';

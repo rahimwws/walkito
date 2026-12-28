@@ -2,18 +2,14 @@ import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
 import {
-  healthAccess,
   healthCache,
   onHealthAsked,
   refreshHealth,
-  requestHealthAccess,
-  requestMotionAccess,
   startHealthPipeline,
   todayOnFeetHours,
   type RefreshOptions,
 } from '@/entities/health';
 import { maybeSendOnFeetCheck, maybeSendStepCheck } from '@/entities/notifications';
-import { kv } from '@/shared/lib/storage';
 
 import { registerOnFeetTask } from './on-feet-task';
 import {
@@ -76,26 +72,6 @@ async function afterRefresh(): Promise<void> {
   await maybeSendOnFeetCheck(await todayOnFeetHours(new Date()), Date.now(), AppState.currentState === 'active');
 }
 
-const MOTION_ASKED_KEY = 'health/motion-asked';
-/** Days without a step from Health before the phone's own counter is asked
- * for instead. */
-const NO_STEPS_DAYS = 3;
-
-/**
- * Motion & Fitness, asked once, only for someone Health gives no steps: they
- * were asked for Health and said no to steps (or have no data), and the
- * four-hours push has nothing else to read. Then the background task is
- * registered, which is what reads it.
- */
-async function askMotionIfHealthIsSilent(): Promise<void> {
-  if (AppState.currentState !== 'active' || kv.getBoolean(MOTION_ASKED_KEY) === true) return;
-  if ((await healthAccess()) === 'never') return;
-  const recent = healthCache().days.slice(-NO_STEPS_DAYS);
-  if (recent.some((day) => (day.steps ?? 0) > 0)) return;
-  kv.set(MOTION_ASKED_KEY, true);
-  if (await requestMotionAccess()) await registerOnFeetTask();
-}
-
 const OPTIONS: RefreshOptions = { painNextMorning, onRefreshed: afterRefresh };
 
 /**
@@ -124,23 +100,6 @@ export function useHealthPipeline(): void {
   useEffect(() => startHealthPipeline(OPTIONS), [generation]);
 
   useEffect(() => {
-    /**
-     * Once, in the foreground, for people who connected on an older build.
-     *
-     * The read list grew (stairs), and Apple shows only the new rows. Asked
-     * here rather than never: a type that was not requested reads as nothing
-     * forever, silently. Only when the app is actually in front — a background
-     * wake cannot present a sheet — and only for someone who has already said
-     * yes to the question once.
-     */
-    let cancelled = false;
-    const askAgainIfOutdated = async () => {
-      if (AppState.currentState !== 'active') return;
-      if ((await healthAccess()) !== 'outdated' || cancelled) return;
-      await requestHealthAccess();
-    };
-    void askAgainIfOutdated();
-    void askMotionIfHealthIsSilent();
     void registerOnFeetTask();
 
     // The documented fallback for background delivery, which can be switched
@@ -148,13 +107,8 @@ export function useHealthPipeline(): void {
     // Someone who opens Walkito every morning gets current data either way.
     const sub = AppState.addEventListener('change', (state) => {
       if (state !== 'active') return;
-      void askAgainIfOutdated();
-      void askMotionIfHealthIsSilent();
       void refreshHealth(new Date(), OPTIONS);
     });
-    return () => {
-      cancelled = true;
-      sub.remove();
-    };
+    return () => sub.remove();
   }, []);
 }
