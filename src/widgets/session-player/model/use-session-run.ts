@@ -48,6 +48,7 @@ import { SessionTimerActivity, type SessionActivityProps } from '../ui/session-a
 import { playCountInCue, stopCountInSounds } from './count-in-sound';
 import { hasInstruction, instructionSpeaking, playInstruction, stopInstruction } from './exercise-voice';
 import type { Feel } from './feel';
+import { recoveryForHealth } from './health-session';
 import { completedBeforeResume, keepStoppedWork } from './rest-care';
 import { clearResume, playlistResumeId, readResume, writeResume } from './session-resume';
 import { latestPain, strengthRun } from './strength';
@@ -292,6 +293,7 @@ export type PlaylistStep = {
 };
 
 export type SessionViewProps = {
+  routineId?: string;
   day: ProgramDay;
   onBack: (left?: SessionLeft) => void;
   /**
@@ -381,6 +383,7 @@ export type SessionOutcome = {
  */
 export function useSessionRun({
   day,
+  routineId,
   onBack,
   moves: override,
   playlist,
@@ -1012,10 +1015,9 @@ export function useSessionRun({
     // was finished.
     setCelebrating(true);
     if (!nothingDone) {
+      const single = (library || dayOne) && playlist?.length === 1 ? exerciseById(playlist[0].exerciseId) : null;
       void saveSessionToHealth({
-        dayNumber: day.day,
-        moves: moves.filter((_, index) => !skippedRef.current.includes(moveIdsRef.current[index])),
-        recovery: day.kind === 'recovery',
+        recovery: recoveryForHealth(routineId, day.kind, single?.category),
         startedAt: startedAt.current,
         endedAt: new Date(),
       });
@@ -1024,7 +1026,7 @@ export function useSessionRun({
     // it fires, and doing that at the instant the clock hits zero would take
     // the celebration off screen before it was drawn. The sheet calls it on the
     // way out instead.
-  }, [progress, deadline, endActivity, activitySnapshot, day, moves, resumeId, setPlaying]);
+  }, [progress, deadline, endActivity, activitySnapshot, day.kind, routineId, library, dayOne, playlist, resumeId, setPlaying]);
 
   /** On to the next move, or the end. No haptic of its own: the count-in's
    * first tick lands on the same instant and says the same thing. */

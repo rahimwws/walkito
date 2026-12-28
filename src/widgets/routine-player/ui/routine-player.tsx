@@ -95,6 +95,7 @@ export function RoutinePlayer({ routine: initial, onClose, onCompleted, onFinish
       <GestureHandlerRootView style={[styles.player, { backgroundColor: colors.bg }]}>
         <SessionView
           day={day}
+          routineId={routine.routineId}
           playlist={routine.steps}
           library
           feedback={routine.feedback}

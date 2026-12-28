@@ -56,7 +56,7 @@ export function ProgrammeRun({ programme, paid, next, go, back }: {
   };
   useImperativeHandle(back, () => leave);
   return (
-    <SessionView day={run.day} playlist={run.steps} dayOne={!paid} library={paid} feedback={false} sample={sample}
+    <SessionView day={run.day} routineId={run.routineId} playlist={run.steps} dayOne={!paid} library={paid} feedback={false} sample={sample}
       title={paid ? undefined : seated ? t('sell.seated') : sessionName(programme, programme.free.id, language)}
       resumeKey={paid ? undefined : `programme-sample:${seated ? 'seated' : 'first'}`}
       onBack={leave}

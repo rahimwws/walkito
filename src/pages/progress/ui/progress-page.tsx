@@ -6,6 +6,7 @@ import { Wash } from '@/shared/ui/workout';
 import { Activity, ActivityTabs, AccountBar } from '@/widgets/activity';
 
 import { useSeedDemoTrigger } from '../model/seed-demo';
+import { OnFeetCard } from './on-feet-card';
 
 export function ProgressPage() {
   const router = useRouter();
@@ -20,6 +21,7 @@ export function ProgressPage() {
         if (tab === 'help') router.push({ pathname: '/profile', params: { tab } });
       }} />
       <RaiseRecount />
+      <OnFeetCard />
       <Activity />
       </ScrollView>
     </View>

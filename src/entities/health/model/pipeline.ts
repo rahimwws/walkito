@@ -10,7 +10,7 @@ import {
 } from '@kingstinct/react-native-healthkit';
 
 import { hasDays, mergeDays, recomputeSignals } from './cache';
-import { healthAccess, healthAvailable } from './health';
+import { healthAccess, healthAvailable, READ_TYPES } from './health';
 import type { DailyMetric } from './metrics';
 import { dayKey, foldSleep } from './sleep';
 
@@ -139,11 +139,9 @@ const STAND_HOURS = 'HKCategoryTypeIdentifierAppleStandHour' as const;
 const STOOD = 0;
 
 const SLEEP = 'HKCategoryTypeIdentifierSleepAnalysis' as const;
-const WORKOUTS = 'HKWorkoutTypeIdentifier' as const;
 
 /** Every type a background wake is registered for. */
-export const OBSERVED_TYPES: readonly (QuantitySource['type'] | typeof SLEEP | typeof WORKOUTS)[] =
-  [...QUANTITIES.map((source) => source.type), SLEEP, WORKOUTS];
+export const OBSERVED_TYPES = READ_TYPES;
 
 /** Ninety days on the first run. Enough to seed a 28-day baseline immediately
  * rather than making the user wait a month to be told anything. */
@@ -411,7 +409,7 @@ export function refreshHealth(now = new Date(), options: RefreshOptions = {}): P
 }
 
 async function refreshOnce(now: Date, options: RefreshOptions): Promise<void> {
-  if (!healthAvailable()) return;
+  if ((await healthAccess()) === 'never') return;
   // A locked phone keeps Health encrypted, and every query would fail. Nothing
   // is lost by waiting — the next unlock or wake reads the same window.
   try {
