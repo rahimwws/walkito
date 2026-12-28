@@ -50,13 +50,22 @@ type Props = {
 function Dates({ receipt, details = false }: { receipt: Bill; details?: boolean }) {
   return (
     <View style={details ? s.timeline : s.dates}>
-      {receipt.dates.map((line, i, all) => (
-        <View style={[s.date, details && s.detail]} accessible key={line}>
-          <HugeiconsIcon icon={!i ? LockIcon : i === all.length - 1 ? Calendar03Icon : Notification01Icon}
-            size={details ? 23 : 16} color={c.ink} />
-          <Text style={details ? s.detailText : s.dateText}>{line}</Text>
-        </View>
-      ))}
+      {receipt.dates.map((line, i, all) => {
+        const last = i === all.length - 1;
+        const icon = !i ? LockIcon : last ? Calendar03Icon : Notification01Icon;
+        return (
+          <View style={[s.date, details && s.detail]} accessible key={line}>
+            {details ? <>
+              {!!i && <View style={[s.rail, { top: 0 }]} />}
+              {!last && <View style={[s.rail, { bottom: 0 }]} />}
+              <View style={[s.badge, !i && s.start]}>
+                <HugeiconsIcon icon={icon} size={23} color="#1B4C48" />
+              </View>
+            </> : <HugeiconsIcon icon={icon} size={16} color={c.ink} />}
+            <Text style={details ? s.detailText : s.dateText}>{line}</Text>
+          </View>
+        );
+      })}
       {details && receipt.cancel && <Text style={s.sub}>{receipt.cancel}</Text>}
     </View>
   );
@@ -229,6 +238,9 @@ const s = StyleSheet.create({
   dateText: { ...fonts.regular(17, -0.4), color: c.ink, flexShrink: 1 },
   timeline: { paddingVertical: 16, maxWidth: 315, width: '100%', alignSelf: 'center' },
   detail: { minHeight: 64, gap: 16 },
+  rail: { position: 'absolute', height: '50%', left: 22, width: 2, backgroundColor: c.accent },
+  badge: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#DAF5F1', justifyContent: 'center', alignItems: 'center' },
+  start: { backgroundColor: c.accent },
   detailText: { ...fonts.semibold(21, -0.6), color: c.ink, flexShrink: 1 },
   terms: { ...fonts.regular(16, -0.24), color: c.secondary, lineHeight: 20, textAlign: 'center', marginBottom: 10 },
   notice: { ...fonts.medium(17), color: c.ink, textAlign: 'center', marginBottom: 10 },

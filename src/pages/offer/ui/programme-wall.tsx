@@ -263,7 +263,7 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
             close();
           })) : undefined} />;
       case 'permission':
-        return <ProgrammeFollowup title={t('sell.permission')} sub={t('sell.permission.body')} busy={busy} notice={notice}
+        return <ProgrammeFollowup prompt="permission" title={t('sell.permission')} sub={t('sell.permission.body')} busy={busy} notice={notice}
           exit={action(t('sell.permission.no'), leave)} primary={action(t('sell.permission.yes'), () => void submit(async () => {
             endPermission(await requestNotificationAccess());
             close();
@@ -275,7 +275,7 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
         return <ProgrammeFollowup title={t('sell.early')} exit={home}
           answers={(['pain', 'time', 'boring'] as const).map(key => action(t(`sell.early.${key}`), () => feedback(key === 'pain' ? 'hurt' : key)))} />;
       case 'softer':
-        return <ProgrammeFollowup title={t('sell.softer')} sub={t(freeSession() === 'seated' ? 'sell.softer.body' : 'sell.rest')}
+        return <ProgrammeFollowup prompt="softer" title={t('sell.softer')} sub={t(freeSession() === 'seated' ? 'sell.softer.body' : 'sell.rest')}
           exit={home} primary={action(t('sell.softer.ok'), close)} />;
       case 'plans':
         return <ProgrammeSheet {...common} title={t('paymentCare.otherPlans')} exit={action(t('common.back'), leave)}
