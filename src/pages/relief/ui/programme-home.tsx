@@ -17,14 +17,16 @@ import {
   programmeCopy, requestDoctorWarning, sessionName, stopHeld, type Programme, type SessionId,
 } from '@/entities/programme';
 import { PROTOCOL_ART } from '@/entities/protocols';
-import { askForPlans, requestFreeSession, useEntitled, useFreeAvailable } from '@/entities/purchase';
+import { askForPlans, requestFreeSession, useEntitled, useFreeAvailable, useFreeSession } from '@/entities/purchase';
 import { currentSession, programmeSession, situationIcon } from '@/features/next-session';
-import { exerciseCovers, fonts, ROUTINE_STILLS } from '@/shared/config';
+import { COVER_PAPER, exerciseCovers, fonts, ROUTINE_STILLS } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
 import { useStrengthVersion } from '@/shared/lib/strength';
 import { useColorScheme } from '@/shared/lib/theme';
 import { ReplayMask } from '@/shared/ui/replay-mask';
-import { CircleButton, Cover, sheet, tones, Wash } from '@/shared/ui/workout';
+import { CircleButton, Cover, MovementCover, sheet, tones, Wash } from '@/shared/ui/workout';
+
+import { programmeArt } from '../model/programme-art';
 
 const icons = {
   ...situationIcon, morning: situationIcon.first_steps, pre_basketball: Basketball01Icon,
@@ -32,8 +34,7 @@ const icons = {
   after_shift: Clock01Icon, pre_run_calm: situationIcon.pre_run,
 };
 
-function art(id: SessionId, programme: Programme) {
-  if (id === 'aching') return exerciseCovers.fascia_stretch;
+function art(id: Exclude<SessionId, 'aching'>, programme: Programme) {
   if (id === 'at_work') return ROUTINE_STILLS.at_work_standing;
   if (id === 'first_steps') return ROUTINE_STILLS.morning;
   if (id === 'pre_run_calm') return ROUTINE_STILLS[programme.scene];
@@ -69,6 +70,7 @@ export function ProgrammeHome({ programme }: { programme: Programme }) {
   const { top, bottom } = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
   const { title, open, free, locked } = useCards(programme);
+  const seated = useFreeSession() === 'seated' && locked;
   const [, tick] = useState(0);
   useEffect(() => {
     if (!focused) return;
@@ -89,6 +91,7 @@ export function ProgrammeHome({ programme }: { programme: Programme }) {
   const id = free ? programme.free.id : currentSession(programme, now);
   const session = programmeSession(programme, id, now);
   const hero = !free && session.pick.kind === 'protocol' ? session.pick.id : id;
+  const cover = programmeArt(programme, seated ? 'seated' : free ? programme.free : { id: hero, steps: session.steps }, now);
   const first = person.name.trim().split(/\s+/)[0];
   const hour = new Date(now).getHours();
   const greeting = first && !first.includes('@') && first.length <= 24
@@ -107,7 +110,7 @@ export function ProgrammeHome({ programme }: { programme: Programme }) {
         <Text style={s.words}>{words}</Text>
         <Pressable accessibilityRole="button" onPress={() => open(hero, true)}
           style={({ pressed }) => [s.hero, { minHeight: Math.min(width, 640) - 32 }, pressed && sheet.press]}>
-          <Cover source={art(hero, programme)} />
+          {cover.scene ? <Cover source={art(cover.scene, programme)} /> : <MovementCover id={cover.movement} />}
           {!!person.where.length && <View style={s.chip}>
             <HugeiconsIcon icon={Location01Icon} size={19} color="#171719" />
             <Text style={s.meta}>{title('aching')}</Text>
@@ -157,6 +160,7 @@ export function ProgrammeGrid({ programme }: { programme: Programme }) {
   const { bottom } = useSafeAreaInsets();
   const { title, open, locked } = useCards(programme);
   const single = useWindowDimensions().fontScale > 1.3;
+  const now = Date.now();
   return (
     <ReplayMask style={s.screen}>
       <View style={sheet.nav}>
@@ -165,15 +169,20 @@ export function ProgrammeGrid({ programme }: { programme: Programme }) {
         <View style={sheet.spacer} />
       </View>
       <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.content, sheet.grid, { paddingBottom: bottom + 36 }]}>
-        {programme.tiles.map(id => (
-          <Pressable key={id} accessibilityRole="button" onPress={() => open(id)}
-            style={({ pressed }) => [sheet.item, single && s.single, pressed && sheet.press]}>
-            <Image style={sheet.photo} source={art(id, programme)} />
-            {locked && <View style={s.lock}><HugeiconsIcon icon={LockKeyIcon} size={20} color="#171719" accessibilityLabel={t('quick.locked')} /></View>}
-            <Text style={sheet.body}>{title(id)}</Text>
-            <Text style={sheet.muted}>{t('quick.minutes', { count: Math.max(1, Math.round(programmeSession(programme, id, Date.now()).seconds / 60)) })}</Text>
-          </Pressable>
-        ))}
+        {programme.tiles.map(id => {
+          const session = programmeSession(programme, id, now);
+          const cover = programmeArt(programme, { id, steps: session.steps }, now);
+          return (
+            <Pressable key={id} accessibilityRole="button" onPress={() => open(id)}
+              style={({ pressed }) => [sheet.item, single && s.single, pressed && sheet.press]}>
+              {cover.scene ? <Image style={sheet.photo} source={art(cover.scene, programme)} />
+                : <Image style={[sheet.photo, s.movement]} source={exerciseCovers[cover.movement]} resizeMode="contain" />}
+              {locked && <View style={s.lock}><HugeiconsIcon icon={LockKeyIcon} size={20} color="#171719" accessibilityLabel={t('quick.locked')} /></View>}
+              <Text style={sheet.body}>{title(id)}</Text>
+              <Text style={sheet.muted}>{t('quick.minutes', { count: Math.max(1, Math.round(session.seconds / 60)) })}</Text>
+            </Pressable>
+          );
+        })}
       </ScrollView>
     </ReplayMask>
   );
@@ -203,6 +212,7 @@ const s = StyleSheet.create({
   icons: { flexGrow: 1, justifyContent: 'space-between', gap: 8, paddingHorizontal: 16 },
   round: { width: 44, height: 44, borderRadius: 22, backgroundColor: tones.glass, alignItems: 'center', justifyContent: 'center' },
   secondary: { minHeight: 186, borderRadius: 24, overflow: 'hidden', justifyContent: 'flex-end' },
+  movement: { backgroundColor: COVER_PAPER },
   lock: { position: 'absolute', right: 8, top: 8, padding: 7, borderRadius: 20, backgroundColor: '#FCFCFF' },
   single: { width: '100%' },
 });

@@ -10,6 +10,7 @@ import { trainingStage } from '@/shared/lib/strength';
 import { programmeReminders, trialSession } from '@/features/next-session/model/programme-reminders';
 import { forMovement, recovery } from '@/features/next-session/model/programme-recovery';
 import { exerciseById } from '@/entities/program';
+import { programmeArt } from '@/pages/relief/model/programme-art';
 import { basePerson, profiles } from './programme-people';
 
 const start = new Date(2026, 11, 28, 5).getTime();
@@ -287,6 +288,33 @@ test('a painful try protects work in shoes and delays strength until day three o
   expect(programmeCopy(plan, 'ru', start).sessions[1].week1).toContain('На двух ногах');
   expect(programmeCopy(plan, 'ru', start).lines.join()).not.toContain('0 подъёмов');
   expect(loadInFourWeeks(p, 1, 'ru')).toBe('3×8 на одной ноге');
+});
+
+test('Home and the grid illustrate the first movement of personal relief, including the seated retry', () => {
+  const pain: Person = { ...profiles[6].person, kit: [], firstPain: null };
+  for (const [zone, first] of [
+    ['toes', 'big_toe_lift'], ['achilles', 'heel_raise_seated'], ['heel', 'fascia_stretch'], ['arch', 'fascia_stretch'],
+  ] as const) {
+    const p: Person = { ...pain, where: [zone] };
+    const plan = programmeFor(p);
+    expect(programmeArt(plan, plan.free, start)).toEqual({ movement: first });
+    const steps = programmeSteps(p, 'aching', start);
+    expect(programmeArt(plan, { id: 'aching', steps }, start)).toEqual({ movement: steps[0].exerciseId });
+    expect(programmeArt(plan, 'seated', start)).toEqual({ movement: 'sole_massage' });
+  }
+  const worse: Person = { ...pain, felt: 'worse' };
+  const plan = programmeFor(worse);
+  for (const age of [0, 1, 2]) {
+    const now = atDay(start, age);
+    const steps = programmeSteps(forMovement(worse, recovery(worse, [], []), age), 'first_steps', now);
+    expect(programmeArt(plan, { id: 'first_steps', steps }, now).movement).toBe(age < 2 ? 'sole_massage' : 'fascia_stretch');
+  }
+  const numb = programmeFor({ ...pain, doctorChecked: true, safety: ['numb'], kit: ['ball'] });
+  expect(programmeArt(numb, 'seated', start)).toEqual({ movement: 'sole_massage' });
+  expect(programmeArt(programmeFor(profiles[7].person), 'seated', start)).toEqual({ movement: 'heel_raise_seated' });
+  const run = programmeFor(runner);
+  expect(programmeArt(run, run.free, start)).toEqual({ scene: 'pre_run' });
+  expect(programmeArt(programmeFor({ ...runner, kit: ['ball'] }), 'seated', start)).toEqual({ movement: 'foot_roll' });
 });
 
 test('Achilles avoids loaded ankle rocks, and sore toes avoid pulling back and towel raises', () => {
