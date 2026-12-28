@@ -22,9 +22,9 @@ export const EXERCISE_PHOTOS: Readonly<Record<string, readonly ExerciseStep[]>> 
     { image: require('@assets/exercise-guides/ankle_rocks.webp'), sha256: '7faef810b60db31fc951b5fe58bc11b5c8463356704047e1d9c7013d874e08de', drawnSide: 'right', sideConfidence: 'high', role: 'end', cueKey: 'exercises.ankleRocks.step3' },
   ],
   balance_pillow: [
-    { image: require('@assets/exercise-art/balance_pillow-1.webp'), sha256: '51fe8db2a88d7871478194558ad0e161440e11f332ad0525202475b6e8fb7719', drawnSide: 'both', sideConfidence: 'high', role: 'start', cueKey: 'exercises.balancePillow.step1' },
-    { image: require('@assets/exercise-art/balance_pillow-2.webp'), sha256: 'cb0d49217039787f6e212d715a670f4cc5559f6008ef6de0cbd80b3afc593ad0', drawnSide: 'left', sideConfidence: 'medium', role: 'move', cueKey: 'exercises.balancePillow.step2' },
-    { image: require('@assets/exercise-art/balance_pillow-3.webp'), sha256: 'c62c3bc5b7eb62782d27dbd0b6abad0a849cf3bacac66e68fd05f67fe199e88c', drawnSide: 'left', sideConfidence: 'medium', role: 'hold', cueKey: 'exercises.balancePillow.step3' },
+    { image: require('@assets/exercise-guides/balance_pillow-start.webp'), sha256: 'a65e7826c59bd1bfa99d979c71fee9c276068cc28d25d5f0c2939a66670ab294', drawnSide: 'left', sideConfidence: 'high', role: 'start', cueKey: 'exercises.balancePillow.step1' },
+    { image: require('@assets/exercise-guides/balance_pillow-middle.webp'), sha256: '63042bf9b95a396bb4ba7152e3300a06a7af39e9b0c1afbe4fec372759764182', drawnSide: 'left', sideConfidence: 'high', role: 'move', cueKey: 'exercises.balancePillow.step2' },
+    { image: require('@assets/exercise-guides/balance_pillow.webp'), sha256: 'e16228096fc52089de376504dab554095b3b9d60a44c70ae608ee7fc71b063ae', drawnSide: 'left', sideConfidence: 'high', role: 'hold', cueKey: 'exercises.balancePillow.step3' },
   ],
   band_inversion: [
     { image: require('@assets/exercise-guides/band_inversion-start.webp'), sha256: 'c3106da43fb49c43743d4aff478d0a55de6f81d44239d486821ba1778e273e4c', drawnSide: 'right', sideConfidence: 'high', role: 'start', cueKey: 'exercises.bandInversion.step1' },
@@ -42,9 +42,9 @@ export const EXERCISE_PHOTOS: Readonly<Record<string, readonly ExerciseStep[]>> 
     { image: require('@assets/exercise-guides/big_toe_lift.webp'), sha256: '97151e338383e0cb200ef4fa1dc0a58ae541f6ef9b86006ff15516d3e664cf03', drawnSide: 'left', sideConfidence: 'high', role: 'end', cueKey: 'exercises.bigToeLift.step3' },
   ],
   breathing_reset: [
-    { image: require('@assets/exercise-art/breathing_reset-1.webp'), sha256: '8de0a9e7c05ec165acb1bb80dfddfb90ddf33f71cc255e5c473eebac022fe049', drawnSide: 'none', sideConfidence: 'high', role: 'start', cueKey: 'exercises.breathingReset.step1' },
-    { image: require('@assets/exercise-art/breathing_reset-2.webp'), sha256: '2b7ddb341250d5097eab0dcc2b9440992050421764781215a35d444005eb64e4', drawnSide: 'none', sideConfidence: 'high', role: 'move', cueKey: 'exercises.breathingReset.step2' },
-    { image: require('@assets/exercise-art/breathing_reset-3.webp'), sha256: '732e13e42fd793f65af50cb50475f219fcb93ca3f5453a167e6bc2cbefea3335', drawnSide: 'none', sideConfidence: 'high', role: 'end', cueKey: 'exercises.breathingReset.step3' },
+    { image: require('@assets/exercise-guides/breathing_reset-start.webp'), sha256: 'cec368452cc51dc24a83ccee42cf47c81e49d66501a879274b318533cc347226', drawnSide: 'none', sideConfidence: 'high', role: 'start', cueKey: 'exercises.breathingReset.step1' },
+    { image: require('@assets/exercise-guides/breathing_reset-middle.webp'), sha256: 'cb1f11c162fe76eea0769440ec327f3bfdad2288ef91f87170f21e9fdba13e9d', drawnSide: 'none', sideConfidence: 'high', role: 'move', cueKey: 'exercises.breathingReset.step2' },
+    { image: require('@assets/exercise-guides/breathing_reset.webp'), sha256: 'c3a05b0dd104eb6beb2e62b1157ebda8f62561c5ff93b677002af82e3bd51a51', drawnSide: 'none', sideConfidence: 'high', role: 'end', cueKey: 'exercises.breathingReset.step3' },
   ],
   calf_stretch_bent: [
     { image: require('@assets/exercise-guides/calf_stretch_bent-start.webp'), sha256: 'bc55d117bab1692d41916105a3b8ccfac1dbb98394bad3d0987559d557b85711', drawnSide: 'both', sideConfidence: 'high', role: 'start', cueKey: 'exercises.calfStretchBent.step1' },
@@ -52,14 +52,14 @@ export const EXERCISE_PHOTOS: Readonly<Record<string, readonly ExerciseStep[]>> 
     { image: require('@assets/exercise-guides/calf_stretch_bent.webp'), sha256: 'fd53696632dadb681586837fb56b9ada677f40c91c38f5bbfbda99333932d9a8', drawnSide: 'both', sideConfidence: 'high', role: 'hold', cueKey: 'exercises.calfStretchBent.step3' },
   ],
   calf_stretch_straight: [
-    { image: require('@assets/exercise-art/calf_stretch_straight-1.webp'), sha256: '6b5a501932341f8f25cb843571c520b95f6345bb6e63d83e5c5f19874595770d', drawnSide: 'both', sideConfidence: 'medium', role: 'start', cueKey: 'exercises.calfStretchStraight.step1' },
-    { image: require('@assets/exercise-art/calf_stretch_straight-2.webp'), sha256: '2999983ff65c7a3475190972b7fe05657d0fe3be47c94c67377b635bb8ff4e8e', drawnSide: 'left', sideConfidence: 'low', role: 'move', cueKey: 'exercises.calfStretchStraight.step2' },
-    { image: require('@assets/exercise-art/calf_stretch_straight-3.webp'), sha256: '06d837b76029758ff3883f1073c2b6b53c324f0a229bd16df0007ff7c46bcbc3', drawnSide: 'left', sideConfidence: 'low', role: 'hold', cueKey: 'exercises.calfStretchStraight.step3' },
+    { image: require('@assets/exercise-guides/calf_stretch_straight-start.webp'), sha256: 'f7ed8c02196c3c58360a33ac50836e26f38ae416ecb4779c20a1c348528d0a07', drawnSide: 'right', sideConfidence: 'high', role: 'start', cueKey: 'exercises.calfStretchStraight.step1' },
+    { image: require('@assets/exercise-guides/calf_stretch_straight-middle.webp'), sha256: 'd77ddfd74d7041b66f0a6e6594d96355e6ec813754efbb4002f1f0e3784879ab', drawnSide: 'right', sideConfidence: 'high', role: 'move', cueKey: 'exercises.calfStretchStraight.step2' },
+    { image: require('@assets/exercise-guides/calf_stretch_straight.webp'), sha256: 'a9d3c4fdeb91e356d2d345cab836852f5e6123df1677924aff9b767f4440c88c', drawnSide: 'right', sideConfidence: 'high', role: 'hold', cueKey: 'exercises.calfStretchStraight.step3' },
   ],
   eyes_closed_stand: [
-    { image: require('@assets/exercise-art/eyes_closed_stand-1.webp'), sha256: '090535ee49a3c6d17623ddd648eef413dd32eaef91caf5878477c4a37e2dcc55', drawnSide: 'both', sideConfidence: 'high', role: 'start', cueKey: 'exercises.eyesClosedStand.step1' },
-    { image: require('@assets/exercise-art/eyes_closed_stand-2.webp'), sha256: 'dbba46e3bf1764eac5c07ff671a18bafafd6dfa7b44821b07b25cef9a4d98a07', drawnSide: 'both', sideConfidence: 'high', role: 'hold', cueKey: 'exercises.eyesClosedStand.step2' },
-    { image: require('@assets/exercise-art/eyes_closed_stand-3.webp'), sha256: '3db12b3c5134f9a7c6f855c21577b6f955712990b7258e1d7d63040f6a76b088', drawnSide: 'both', sideConfidence: 'high', role: 'hold', cueKey: 'exercises.eyesClosedStand.step3' },
+    { image: require('@assets/exercise-covers/eyes_closed_stand.webp'), sha256: '2d0511459c004b65fe3f5d30a642267e4d646ad084bc91715f228e2fa93488d6', drawnSide: 'both', sideConfidence: 'high', role: 'start', cueKey: 'exercises.eyesClosedStand.step1' },
+    { image: require('@assets/exercise-covers/eyes_closed_stand.webp'), sha256: '2d0511459c004b65fe3f5d30a642267e4d646ad084bc91715f228e2fa93488d6', drawnSide: 'both', sideConfidence: 'high', role: 'hold', cueKey: 'exercises.eyesClosedStand.step2' },
+    { image: require('@assets/exercise-covers/eyes_closed_stand.webp'), sha256: '2d0511459c004b65fe3f5d30a642267e4d646ad084bc91715f228e2fa93488d6', drawnSide: 'both', sideConfidence: 'high', role: 'hold', cueKey: 'exercises.eyesClosedStand.step3' },
   ],
   fascia_stretch: [
     { image: require('@assets/exercise-art/fascia_stretch-1.webp'), sha256: '28571150636252a346311910c93c58b4e443819b8ae2e754dc42ef81d2379422', drawnSide: 'left', sideConfidence: 'low', role: 'start', cueKey: 'exercises.fasciaStretch.step1' },
@@ -72,14 +72,14 @@ export const EXERCISE_PHOTOS: Readonly<Record<string, readonly ExerciseStep[]>> 
     { image: require('@assets/exercise-art/foot_roll-3.webp'), sha256: '09f2b770a2de360ecf7d68daca0ae1a11d2736c39f3a1dbf2ed46c095be95ea0', drawnSide: 'left', sideConfidence: 'medium', role: 'end', cueKey: 'exercises.footRoll.step3' },
   ],
   heel_drop_straight: [
-    { image: require('@assets/exercise-art/heel_drop_straight-1.webp'), sha256: '00bc6a67b0888360ab668e5d4486304b29d8b81234c059972be59f8d1cdc11cc', drawnSide: 'both', sideConfidence: 'high', role: 'start', cueKey: 'exercises.heelDropStraight.step1' },
-    { image: require('@assets/exercise-art/heel_drop_straight-2.webp'), sha256: '17e3b201a710202c368262c419e94a19f11482e56b598def0361954baad5d949', drawnSide: 'left', sideConfidence: 'low', role: 'move', cueKey: 'exercises.heelDropStraight.step2' },
-    { image: require('@assets/exercise-art/heel_drop_straight-3.webp'), sha256: '2a2bbf425b3a8d3f05ddec4d5a458e9e5b0f1fec4d62110866c4a462ec443c74', drawnSide: 'left', sideConfidence: 'low', role: 'end', cueKey: 'exercises.heelDropStraight.step3' },
+    { image: require('@assets/exercise-guides/heel_drop_straight-raised.webp'), sha256: '86baf8f9334098664c050b93efdf20cf86be0e70c939950a6833adf6d813eb6d', drawnSide: 'left', sideConfidence: 'high', role: 'start', cueKey: 'exercises.heelDropStraight.step1' },
+    { image: require('@assets/exercise-guides/heel_drop_straight-middle.webp'), sha256: 'c4d9dde0efbfc3d691dbf97cea3855689e451b8fa6e554c5f6398bfc757b7c52', drawnSide: 'left', sideConfidence: 'high', role: 'move', cueKey: 'exercises.heelDropStraight.step2' },
+    { image: require('@assets/exercise-guides/heel_drop_straight.webp'), sha256: 'cf8aa0ec6967033160c9bcc99228b7d6214f4b52318a0a8bc8029c359783691c', drawnSide: 'left', sideConfidence: 'high', role: 'end', cueKey: 'exercises.heelDropStraight.step3' },
   ],
   heel_raise_double: [
-    { image: require('@assets/exercise-art/heel_raise_double-1.webp'), sha256: '3a21db07391df80b3e8002c50709a637d101f6fd041a62402c5d18b076ea46dc', drawnSide: 'both', sideConfidence: 'high', role: 'start', cueKey: 'exercises.heelRaiseDouble.step1' },
-    { image: require('@assets/exercise-art/heel_raise_double-2.webp'), sha256: 'ae6c3d8a2dcc8fba5feebd23aae10d544c28421adca4f176c9f415a21d0954bf', drawnSide: 'both', sideConfidence: 'high', role: 'move', cueKey: 'exercises.heelRaiseDouble.step2' },
-    { image: require('@assets/exercise-art/heel_raise_double-3.webp'), sha256: '5ba71636f9597e478b36ced7e6646ed3d1fae84f5f56281a71e716c53893ba68', drawnSide: 'both', sideConfidence: 'high', role: 'end', cueKey: 'exercises.heelRaiseDouble.step3' },
+    { image: require('@assets/exercise-guides/heel_raise_double-start.webp'), sha256: 'ff8f85255ab530393b0d8bbc4d957e9e1c1cdc3c7d840e0dcda4e26283639e09', drawnSide: 'both', sideConfidence: 'high', role: 'start', cueKey: 'exercises.heelRaiseDouble.step1' },
+    { image: require('@assets/exercise-guides/heel_raise_double-middle.webp'), sha256: '0a998296c0824f2818ae650bdd582fa0b6792a426adb899d2e6a534b1fb70b8b', drawnSide: 'both', sideConfidence: 'high', role: 'move', cueKey: 'exercises.heelRaiseDouble.step2' },
+    { image: require('@assets/exercise-guides/heel_raise_double.webp'), sha256: '6c45204f834d615e3a8babd3aa04093b93dc356f1fc7678823c9e767a675ec22', drawnSide: 'both', sideConfidence: 'high', role: 'end', cueKey: 'exercises.heelRaiseDouble.step3' },
   ],
   heel_raise_hold: [
     { image: require('@assets/exercise-art/heel_raise_hold-1.webp'), sha256: '90706e531ccd7c5f16048a389a9806eaea1fd64c181c8a911b6b0f8ea6aab46a', drawnSide: 'both', sideConfidence: 'high', role: 'start', cueKey: 'exercises.heelRaiseHold.step1' },
@@ -87,14 +87,14 @@ export const EXERCISE_PHOTOS: Readonly<Record<string, readonly ExerciseStep[]>> 
     { image: require('@assets/exercise-art/heel_raise_hold-3.webp'), sha256: '4d5557898c07ba8bac43c5b1a12c58211da3b1b393647cc08e44897d282d167c', drawnSide: 'both', sideConfidence: 'high', role: 'hold', cueKey: 'exercises.heelRaiseHold.step3' },
   ],
   heel_raise_plain: [
-    { image: require('@assets/exercise-art/heel_raise_plain-1.webp'), sha256: '3d58f6f50b3075bffa365b8637c738a70290d0c0ac4590b1f0834514cd60382d', drawnSide: 'right', sideConfidence: 'low', role: 'start', cueKey: 'exercises.heelRaisePlain.step1' },
-    { image: require('@assets/exercise-art/heel_raise_plain-2.webp'), sha256: 'f0547ebf2edab836ac5bb9145bd0aa71a90a5aacefb6ca6e7a1f18bc4727e9ca', drawnSide: 'right', sideConfidence: 'low', role: 'move', cueKey: 'exercises.heelRaisePlain.step2' },
-    { image: require('@assets/exercise-art/heel_raise_plain-3.webp'), sha256: 'a74d293e6fca004de5c739a7695c21d4c42beca971265af5a1e2a8f2c2df36fe', drawnSide: 'right', sideConfidence: 'low', role: 'hold', cueKey: 'exercises.heelRaisePlain.step3' },
+    { image: require('@assets/exercise-guides/heel_raise_plain-start.webp'), sha256: '89b2871bd2ab5945899d69e4a34e8b7360a46902a2977fb1c72897d8a8ba459d', drawnSide: 'left', sideConfidence: 'high', role: 'start', cueKey: 'exercises.heelRaisePlain.step1' },
+    { image: require('@assets/exercise-guides/heel_raise_plain-middle.webp'), sha256: '6824b540da90fe33a836ad03cd1715d7117d7c5580c3ad491a1204eeb223538d', drawnSide: 'left', sideConfidence: 'high', role: 'move', cueKey: 'exercises.heelRaisePlain.step2' },
+    { image: require('@assets/exercise-guides/heel_raise_plain.webp'), sha256: '64f9956d4c8fc89160dd2a00a017faf3e6a7db9797932c7c56fe842e31c7c6e3', drawnSide: 'left', sideConfidence: 'high', role: 'hold', cueKey: 'exercises.heelRaisePlain.step3' },
   ],
   heel_raise_seated: [
-    { image: require('@assets/exercise-art/heel_raise_seated-1.webp'), sha256: 'a45e5f8fcb5910ec9f98ace1fdea5a77c7db63fe045a4eee03258c69cdc10f25', drawnSide: 'both', sideConfidence: 'high', role: 'start', cueKey: 'exercises.heelRaiseSeated.step1' },
-    { image: require('@assets/exercise-art/heel_raise_seated-2.webp'), sha256: '46591af0c8b32eeca97c8127561fde0594ce9e002facf09b531eabf0f3b88593', drawnSide: 'both', sideConfidence: 'high', role: 'move', cueKey: 'exercises.heelRaiseSeated.step2' },
-    { image: require('@assets/exercise-art/heel_raise_seated-3.webp'), sha256: 'e8f1dc1b4860365221cee359d2b37447de76f0d5067a0792f26112f0986d2e5c', drawnSide: 'both', sideConfidence: 'high', role: 'end', cueKey: 'exercises.heelRaiseSeated.step3' },
+    { image: require('@assets/exercise-guides/heel_raise_seated-start.webp'), sha256: 'fdb5224c23763099fc500b37484d49f3f9e237c6b8b8b342864b4d12c2465ff9', drawnSide: 'both', sideConfidence: 'high', role: 'start', cueKey: 'exercises.heelRaiseSeated.step1' },
+    { image: require('@assets/exercise-guides/heel_raise_seated-middle.webp'), sha256: '1bc2bbe0e156926f9bce7a05fb321fff28099e1a08288aa3d7cdb4aba502b848', drawnSide: 'both', sideConfidence: 'high', role: 'move', cueKey: 'exercises.heelRaiseSeated.step2' },
+    { image: require('@assets/exercise-guides/heel_raise_seated.webp'), sha256: 'f2dc8737dcdeeef4161bc6cfcc2ad1565b1e70e98e10b288ea576c5815920c51', drawnSide: 'both', sideConfidence: 'high', role: 'end', cueKey: 'exercises.heelRaiseSeated.step3' },
   ],
   heel_raise_towel: [
     { image: require('@assets/exercise-guides/heel_raise_towel-start.webp'), sha256: 'e6d7a301b553e619ed28f1628f101d6e882ae3f192f016e111a44c3e738ea8df', drawnSide: 'left', sideConfidence: 'high', role: 'start', cueKey: 'exercises.heelRaiseTowel.step1' },
@@ -112,19 +112,19 @@ export const EXERCISE_PHOTOS: Readonly<Record<string, readonly ExerciseStep[]>> 
     { image: require('@assets/exercise-guides/hip_abduction.webp'), sha256: '937bffffaabed1b04a3d02befe4ae40d06541c7d8b6abe6e3284cafafd9c8bb6', drawnSide: 'left', sideConfidence: 'high', role: 'end', cueKey: 'exercises.hipAbduction.step3' },
   ],
   knee_to_wall: [
-    { image: require('@assets/exercise-art/knee_to_wall-1.webp'), sha256: 'fb73e45ced9b266923482ad6f99e20f83c66827b08cbac6f8a63c04e8a0928e8', drawnSide: 'right', sideConfidence: 'low', role: 'start', cueKey: 'exercises.kneeToWall.step1' },
-    { image: require('@assets/exercise-art/knee_to_wall-2.webp'), sha256: '81aca5c0d251fe3ccb136d54cb52f4ec9fe6fdbbc5c290af85ed69df35b4374c', drawnSide: 'right', sideConfidence: 'low', role: 'move', cueKey: 'exercises.kneeToWall.step2' },
-    { image: require('@assets/exercise-art/knee_to_wall-3.webp'), sha256: '7224f3e0653cd763dc9dcea670aa39df7150ac0fb34adebf25cf6948da1e37a8', drawnSide: 'right', sideConfidence: 'low', role: 'end', cueKey: 'exercises.kneeToWall.step3' },
+    { image: require('@assets/exercise-guides/knee_to_wall-start.webp'), sha256: '2eb6ab5d75d70cf9dc07991ceca323bf3dd7ce47fad10cb17368cc67e406e94b', drawnSide: 'right', sideConfidence: 'high', role: 'start', cueKey: 'exercises.kneeToWall.step1' },
+    { image: require('@assets/exercise-guides/knee_to_wall-middle.webp'), sha256: '82cad0e27cbd848a655ebdc758c9746ea4e139af910b730776851c21d7d2f97f', drawnSide: 'right', sideConfidence: 'high', role: 'move', cueKey: 'exercises.kneeToWall.step2' },
+    { image: require('@assets/exercise-guides/knee_to_wall.webp'), sha256: '0cb865ffa835747013ab6e80704cd8328996889a7f4ac8e3bc16e6708760f6d0', drawnSide: 'right', sideConfidence: 'high', role: 'end', cueKey: 'exercises.kneeToWall.step3' },
   ],
   pogo_hops: [
-    { image: require('@assets/exercise-art/pogo_hops-1.webp'), sha256: '467f83367d70db918c3cf7b4f5721c78e448f9001bd57858bca87f112e87bb50', drawnSide: 'both', sideConfidence: 'high', role: 'start', cueKey: 'exercises.pogoHops.step1' },
-    { image: require('@assets/exercise-art/pogo_hops-2.webp'), sha256: '34130b853a01829e0012a806cffb03246690903db4b02d5c10c0a307d0125c18', drawnSide: 'both', sideConfidence: 'high', role: 'move', cueKey: 'exercises.pogoHops.step2' },
-    { image: require('@assets/exercise-art/pogo_hops-3.webp'), sha256: 'c91d8ceb652fd68c6827582c196166d9b2ff0de116703cca3ef031833b376163', drawnSide: 'both', sideConfidence: 'high', role: 'end', cueKey: 'exercises.pogoHops.step3' },
+    { image: require('@assets/exercise-guides/pogo_hops-start.webp'), sha256: '364c051016ec42bc500dfd1b9960f21a8ee1fab507441b5d1131f161b732042f', drawnSide: 'both', sideConfidence: 'high', role: 'start', cueKey: 'exercises.pogoHops.step1' },
+    { image: require('@assets/exercise-guides/pogo_hops-middle.webp'), sha256: '4a7f1e399078af4c1ad0d620ad98b8ca5a39677b6e463e99e0a539302ebe9f09', drawnSide: 'both', sideConfidence: 'high', role: 'move', cueKey: 'exercises.pogoHops.step2' },
+    { image: require('@assets/exercise-guides/pogo_hops.webp'), sha256: '454d406ad208f8b135fe8e74073902ab79b632ecad0627f2e4cef17db5f24e22', drawnSide: 'both', sideConfidence: 'high', role: 'end', cueKey: 'exercises.pogoHops.step3' },
   ],
   retest_calf_raise: [
-    { image: require('@assets/exercise-art/retest_calf_raise-1.webp'), sha256: 'e4d4bb24af749a002bb11e12b0e533be6bbdab98f2d278a32957eb4777e859f2', drawnSide: 'left', sideConfidence: 'low', role: 'start', cueKey: 'exercises.retestCalfRaise.step1' },
-    { image: require('@assets/exercise-art/retest_calf_raise-2.webp'), sha256: '085fb53b4edd5121508fb7f88ffe521adb2c218edc86214332fc3d321feb8ff4', drawnSide: 'left', sideConfidence: 'low', role: 'move', cueKey: 'exercises.retestCalfRaise.step2' },
-    { image: require('@assets/exercise-art/retest_calf_raise-3.webp'), sha256: '5e5ced86613f95ed00123808a36b2a0015dc939ef4add7bd14b9247273ec2279', drawnSide: 'left', sideConfidence: 'low', role: 'hold', cueKey: 'exercises.retestCalfRaise.step3' },
+    { image: require('@assets/exercise-guides/retest_calf_raise-start.webp'), sha256: 'b36614ff5d67ebe6384dd89ad72a20454ddfb7b2f934bd8bf7fe22f0a809b67d', drawnSide: 'left', sideConfidence: 'high', role: 'start', cueKey: 'exercises.retestCalfRaise.step1' },
+    { image: require('@assets/exercise-guides/retest_calf_raise-middle.webp'), sha256: '86eefa435ad8c10d98fc06c317b24f2567900da500bf13167f7c6030d931de26', drawnSide: 'left', sideConfidence: 'high', role: 'move', cueKey: 'exercises.retestCalfRaise.step2' },
+    { image: require('@assets/exercise-guides/retest_calf_raise.webp'), sha256: '0394cfb80f7011263fc37e354c19194ef9be238f6fb1bf09eaacb3b66b21d9f0', drawnSide: 'left', sideConfidence: 'high', role: 'hold', cueKey: 'exercises.retestCalfRaise.step3' },
   ],
   short_foot_double: [
     { image: require('@assets/exercise-guides/short_foot_double-start.webp'), sha256: 'c90bd6dc8a24307d73a7516138c0096d248daa1f8fb44d46fb14d234b8462318', drawnSide: 'both', sideConfidence: 'high', role: 'start', cueKey: 'exercises.shortFootDouble.step1' },
@@ -142,24 +142,24 @@ export const EXERCISE_PHOTOS: Readonly<Record<string, readonly ExerciseStep[]>> 
     { image: require('@assets/exercise-guides/short_foot_single.webp'), sha256: '7c7f23fc0a82115aee596ee8a929758edda763396408e66f00f3d60deec26659', drawnSide: 'left', sideConfidence: 'high', role: 'hold', cueKey: 'exercises.shortFootSingle.step3' },
   ],
   single_leg_hold: [
-    { image: require('@assets/exercise-art/single_leg_hold-1.webp'), sha256: 'c7c5bf05ec3a2d271cc8faf099ee178ece4d3222d286433bda5dec0b5f90bb7b', drawnSide: 'both', sideConfidence: 'high', role: 'start', cueKey: 'exercises.singleLegHold.step1' },
-    { image: require('@assets/exercise-art/single_leg_hold-2.webp'), sha256: '209282ae7179d1f972f068fe7867c637f0ef6a7d4f28098046f7b5f4f8af9521', drawnSide: 'left', sideConfidence: 'low', role: 'move', cueKey: 'exercises.singleLegHold.step2' },
-    { image: require('@assets/exercise-art/single_leg_hold-3.webp'), sha256: 'be609f2c68969670ad397095e57e0b6b8d9417af1ed387cc5493f7d081b0d4a4', drawnSide: 'left', sideConfidence: 'low', role: 'hold', cueKey: 'exercises.singleLegHold.step3' },
+    { image: require('@assets/exercise-guides/single_leg_hold-start.webp'), sha256: 'c7f5d15a5545b541cc0f9395176620970bcdcb43673e1c8be8f9069f25d6297e', drawnSide: 'left', sideConfidence: 'high', role: 'start', cueKey: 'exercises.singleLegHold.step1' },
+    { image: require('@assets/exercise-guides/single_leg_hold-middle.webp'), sha256: 'a0086677e9b1409aae7fd56d7aee97d5277e2c1e6372b5569958e7999a4c66c2', drawnSide: 'left', sideConfidence: 'high', role: 'move', cueKey: 'exercises.singleLegHold.step2' },
+    { image: require('@assets/exercise-guides/single_leg_hold.webp'), sha256: 'eba2b78a71664342e27e5da3b0d3ebfddba6e0eb9fb42881c34cc75a2158885d', drawnSide: 'left', sideConfidence: 'high', role: 'hold', cueKey: 'exercises.singleLegHold.step3' },
   ],
   sole_massage: [
-    { image: require('@assets/exercise-art/sole_massage-1.webp'), sha256: '22c503af605c08ea87c783e0d2cd35cd0d7750a9d91554df191216cd7ce18fc0', drawnSide: 'right', sideConfidence: 'medium', role: 'start', cueKey: 'exercises.soleMassage.step1' },
-    { image: require('@assets/exercise-art/sole_massage-2.webp'), sha256: '57ee0a6e0740500f4d09135dd66b46a7de74c4ee9862e03f1ad983588298158c', drawnSide: 'right', sideConfidence: 'medium', role: 'move', cueKey: 'exercises.soleMassage.step2' },
-    { image: require('@assets/exercise-art/sole_massage-3.webp'), sha256: '57d2baa98097e173336fa01ce2318e809a8d39648b5f3e0ee115425355fee433', drawnSide: 'right', sideConfidence: 'medium', role: 'end', cueKey: 'exercises.soleMassage.step3' },
+    { image: require('@assets/exercise-guides/sole_massage-start.webp'), sha256: '266f82b3e19e39493569d71d81cc04c6bb872267d3b4db3e9a34e0649a0da565', drawnSide: 'left', sideConfidence: 'high', role: 'start', cueKey: 'exercises.soleMassage.step1' },
+    { image: require('@assets/exercise-guides/sole_massage-middle.webp'), sha256: '50c8a1eccdea32cbeaaf28da8d85cc1b7db93236ef3ff2a5d8771987115de0d0', drawnSide: 'left', sideConfidence: 'high', role: 'move', cueKey: 'exercises.soleMassage.step2' },
+    { image: require('@assets/exercise-guides/sole_massage.webp'), sha256: '496f452bc380e392734a748cab586fae997ce747311070edf5ce6c42bc73e973', drawnSide: 'left', sideConfidence: 'high', role: 'end', cueKey: 'exercises.soleMassage.step3' },
   ],
   step_down: [
-    { image: require('@assets/exercise-art/step_down-1.webp'), sha256: '73c0c7cd672e94c8eff673029672ac04a7e6628e0599a53b2f4fdfbb1dcd6ae2', drawnSide: 'both', sideConfidence: 'low', role: 'start', cueKey: 'exercises.stepDown.step1' },
-    { image: require('@assets/exercise-art/step_down-2.webp'), sha256: '9acd5ef9ba9668f31c26cd0dd7bcacb95f82eb18e1df3a150eb348fa55bceb72', drawnSide: 'left', sideConfidence: 'low', role: 'move', cueKey: 'exercises.stepDown.step2' },
-    { image: require('@assets/exercise-art/step_down-3.webp'), sha256: '63096a445b7bafccd64e0c7e996601ed4531ec6f2f19731b270e4f0208ba9ddd', drawnSide: 'left', sideConfidence: 'low', role: 'end', cueKey: 'exercises.stepDown.step3' },
+    { image: require('@assets/exercise-guides/step_down-start.webp'), sha256: '29c485a10c984bb5b74ab1afeb0e228f821178f5e7fb2236214e92a7a5923ee3', drawnSide: 'right', sideConfidence: 'high', role: 'start', cueKey: 'exercises.stepDown.step1' },
+    { image: require('@assets/exercise-guides/step_down-middle.webp'), sha256: '1201a72506d607ee1eebc6565110b8fdcefc1b7abd7413e23d3d45156c3cd2f1', drawnSide: 'right', sideConfidence: 'high', role: 'move', cueKey: 'exercises.stepDown.step2' },
+    { image: require('@assets/exercise-guides/step_down.webp'), sha256: '7dad4b0178071d79e8a6b50e3c96caf905dc2f1f48d0a06e4786654780d2a52a', drawnSide: 'right', sideConfidence: 'high', role: 'end', cueKey: 'exercises.stepDown.step3' },
   ],
   tibialis_raise: [
-    { image: require('@assets/exercise-art/tibialis_raise-1.webp'), sha256: '9ba8f2158000aff3cc2f35be714895c33380bda2ba599934d1aa69a9137fb0ea', drawnSide: 'both', sideConfidence: 'high', role: 'start', cueKey: 'exercises.tibialisRaise.step1' },
-    { image: require('@assets/exercise-art/tibialis_raise-2.webp'), sha256: '8ff7f8bf9b0933613e3a3cafdd194d887bee23dc5bf41f0b9f4d1c57231d2f9f', drawnSide: 'both', sideConfidence: 'high', role: 'move', cueKey: 'exercises.tibialisRaise.step2' },
-    { image: require('@assets/exercise-art/tibialis_raise-3.webp'), sha256: '1ceca1f47e6728a660fd64b46e75b7a006a34edbfaa70263be7beac400924be9', drawnSide: 'both', sideConfidence: 'high', role: 'end', cueKey: 'exercises.tibialisRaise.step3' },
+    { image: require('@assets/exercise-guides/tibialis_raise-start.webp'), sha256: '788de59d1e2782dbdc08539cdb45490e69df971b655624349409435562c33fa4', drawnSide: 'both', sideConfidence: 'high', role: 'start', cueKey: 'exercises.tibialisRaise.step1' },
+    { image: require('@assets/exercise-guides/tibialis_raise-middle.webp'), sha256: 'e717b0d39ca170783bc37d63c8d9857575bd3a70f60457f3c0106d5a971e7021', drawnSide: 'both', sideConfidence: 'high', role: 'move', cueKey: 'exercises.tibialisRaise.step2' },
+    { image: require('@assets/exercise-guides/tibialis_raise.webp'), sha256: 'f7ab79113a0ff723d9653cef34b4c5817cca93c7ecaad073a12f7495ce046ba5', drawnSide: 'both', sideConfidence: 'high', role: 'end', cueKey: 'exercises.tibialisRaise.step3' },
   ],
   toe_spread: [
     { image: require('@assets/exercise-guides/toe_spread-start.webp'), sha256: '24ba706e41ed98ff8bb4d4ffc82e7229b225738b70635ecaae8386a3602bd2f2', drawnSide: 'right', sideConfidence: 'high', role: 'start', cueKey: 'exercises.toeSpread.step1' },
@@ -167,9 +167,9 @@ export const EXERCISE_PHOTOS: Readonly<Record<string, readonly ExerciseStep[]>> 
     { image: require('@assets/exercise-guides/toe_spread.webp'), sha256: 'e575f40fda89fc3042b38d1c7292f218502476ca0f30167f5b9f0f2cd545f3bc', drawnSide: 'right', sideConfidence: 'high', role: 'end', cueKey: 'exercises.toeSpread.step3' },
   ],
   towel_scrunch: [
-    { image: require('@assets/exercise-art/towel_scrunch-1.webp'), sha256: '7ba812c18527e03618ce316cdb0eb4bdc245ad9613500fe8cddfb9ebbc1933a6', drawnSide: 'left', sideConfidence: 'medium', role: 'start', cueKey: 'exercises.towelScrunch.step1' },
-    { image: require('@assets/exercise-art/towel_scrunch-2.webp'), sha256: '6c046ee4c41573c0f3924aafca26913ccace86078aff0dd96ed6cf492ef352c8', drawnSide: 'left', sideConfidence: 'medium', role: 'move', cueKey: 'exercises.towelScrunch.step2' },
-    { image: require('@assets/exercise-art/towel_scrunch-3.webp'), sha256: 'd149f503ac448a470e9dfc8a8861e997bf73726dd70cf6842d24b32252d1f3ac', drawnSide: 'left', sideConfidence: 'medium', role: 'end', cueKey: 'exercises.towelScrunch.step3' },
+    { image: require('@assets/exercise-guides/towel_scrunch-start.webp'), sha256: 'f3778996702170515e2956faba2a81539b38deeacab0a13f3267fa55565a4f3b', drawnSide: 'left', sideConfidence: 'high', role: 'start', cueKey: 'exercises.towelScrunch.step1' },
+    { image: require('@assets/exercise-guides/towel_scrunch-middle.webp'), sha256: 'c45047032df2af49e03e38e49aee0509b38a15c7f30e9cde147740a6859600b7', drawnSide: 'left', sideConfidence: 'high', role: 'move', cueKey: 'exercises.towelScrunch.step2' },
+    { image: require('@assets/exercise-guides/towel_scrunch.webp'), sha256: '9d173108c58b5716e291a7eceb0c6d5110b46275fdcd937065d0fed55d5c10e3', drawnSide: 'left', sideConfidence: 'high', role: 'end', cueKey: 'exercises.towelScrunch.step3' },
   ],
   heel_raise_step: [
     { image: require('@assets/exercise-guides/heel_raise_step-start.webp'), sha256: 'e36d3003b5f2db3f4df6c280e9bea30906167d74dcf3dafe4e8efe5fc9eaf9b2', drawnSide: 'left', sideConfidence: 'high', role: 'start', cueKey: 'exercises.heelRaiseStep.step1' },
@@ -213,14 +213,16 @@ export function stepsFor(exerciseId: string): readonly ExerciseStep[] | null {
 }
 
 export const ROUTINE_STILLS: Readonly<Record<string, ImageSourcePropType>> = {
-  pre_gym: require('@assets/quick/pre_gym.jpg'),
-  pre_football: require('@assets/quick/pre_football.jpg'),
-  pre_tennis: require('@assets/quick/pre_tennis.jpg'),
-  strength: require('@assets/quick/strength.jpg'),
+  pre_gym: require('@assets/quick/pre_gym.webp'),
+  pre_football: require('@assets/quick/pre_football.webp'),
+  pre_tennis: require('@assets/quick/pre_tennis.webp'),
+  strength: require('@assets/quick/strength.webp'),
   at_work: require('@assets/quick/at_work.webp'),
   first_steps: require('@assets/quick/first_steps.webp'),
   flare: require('@assets/quick/flare.webp'),
   morning: require('@assets/quick/morning.webp'),
   post_run: require('@assets/quick/post_run.webp'),
   pre_run: require('@assets/quick/pre_run.webp'),
+  pre_run_wide: require('@assets/quick/pre_run_wide.webp'),
+  post_run_wide: require('@assets/quick/post_run_wide.webp'),
 };

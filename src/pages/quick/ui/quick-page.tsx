@@ -18,7 +18,7 @@ import {
 } from '@/entities/program';
 import { askForPlans, browsingLapsed, clearBrowsingLapsed, useEntitled, useLookingAround } from '@/entities/purchase';
 import { clearProtocolRequest, protocolById, routineLocked, useProtocolRequest, type Protocol } from '@/entities/protocols';
-import { exerciseCovers, fonts, hasPhotos } from '@/shared/config';
+import { COVER_PAPER, exerciseCovers, fonts, hasPhotos } from '@/shared/config';
 import { useT, type Translate } from '@/shared/lib/i18n';
 import { useStrengthVersion } from '@/shared/lib/strength';
 import { CircleButton, sheet, tones, Wash } from '@/shared/ui/workout';
@@ -130,8 +130,8 @@ function MoveRow({ move, onPress }: { move: Move; onPress: () => void }) {
         onPress();
       }}
       style={({ pressed }) => [sheet.item, pressed && sheet.press]}>
-      <View style={sheet.photo}>
-        <Image source={exerciseCovers[move.exercise.id]} style={styles.cover} fadeDuration={0} />
+      <View style={[sheet.photo, styles.tile]}>
+        <Image source={exerciseCovers[move.exercise.id]} style={tileCrop(move.exercise.id)} fadeDuration={0} />
       </View>
       <Text style={sheet.body}>{t(move.exercise.titleKey)}</Text>
       <Text style={sheet.muted}>{move.seconds == null ? kind : `${lengthLabel(t, move.seconds)} · ${kind}`}</Text>
@@ -139,8 +139,42 @@ function MoveRow({ move, onPress }: { move: Move; onPress: () => void }) {
   );
 }
 
+const crops: Record<string, [left: number, size: number]> = {
+  band_inversion: [65, 720],
+  big_toe_lift: [8, 920],
+  big_toe_press: [96, 840],
+  calf_stretch_bent: [56, 720],
+  calf_stretch_straight: [50, 720],
+  fascia_stretch: [178, 720],
+  heel_raise_plain: [172, 720],
+  heel_raise_seated: [75, 720],
+  heel_raise_step: [200, 720],
+  heel_raise_towel: [200, 760],
+  heel_toe_walk: [155, 720],
+  hip_abduction: [202, 720],
+  knee_to_wall: [218, 720],
+  retest_calf_raise: [172, 720],
+  short_foot_double: [103, 832],
+  short_foot_seated: [22, 876],
+  short_foot_single: [40, 900],
+  side_hop_hold: [180, 720],
+  sole_massage: [240, 720],
+  split_squat: [91, 816],
+  toe_spread: [26, 900],
+  towel_scrunch: [195, 720],
+};
+
+function tileCrop(id: string) {
+  const [left, size] = crops[id] ?? [120, 720];
+  return {
+    width: `${960 / size * 100}%`,
+    height: `${720 / size * 100}%`,
+    left: `${-left / size * 100}%`,
+  } as const;
+}
+
 const styles = StyleSheet.create({
-  cover: { width: '100%', height: '100%' },
+  tile: { backgroundColor: COVER_PAPER },
   screen: { flex: 1 },
   tabsScroll: { flexGrow: 0 },
   tabs: { paddingHorizontal: 12, paddingBottom: 16, gap: 8 },

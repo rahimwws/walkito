@@ -53,7 +53,7 @@ export function ProfilePage() {
       <ScrollView contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
         showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 20) + 88 }}>
         <View style={{ height: insets.top + 164 }}>
-          <Image accessible={false} source={ROUTINE_STILLS.pre_run} style={styles.image} />
+          <Image accessible={false} source={ROUTINE_STILLS.pre_run_wide} style={styles.image} />
           <View pointerEvents="none" style={[styles.fade, dark && styles.night]} />
           <View style={[styles.actions, { top: insets.top + 6 }]}>
             <CircleButton icon={PencilEdit02Icon} label={t('profile.namePrompt')} onPress={() => setDraft(fullName)} />

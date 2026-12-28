@@ -3,9 +3,8 @@ import MaskedViewBase from '@react-native-masked-view/masked-view';
 import type { ComponentType, ReactElement } from 'react';
 import { Image, Pressable, StyleSheet, View, type ImageSourcePropType, type ViewProps } from 'react-native';
 
-import { colors, derive, exerciseCovers, fonts } from '@/shared/config';
+import { colors, COVER_PAPER, derive, exerciseCovers, fonts } from '@/shared/config';
 import { useColorScheme } from '@/shared/lib/theme';
-import { guideArtwork } from '@/shared/ui/exercise-guide';
 
 const MaskedView = MaskedViewBase as unknown as ComponentType<ViewProps & { maskElement: ReactElement }>;
 
@@ -32,12 +31,9 @@ export function Cover({ source, shade = false }: { source: ImageSourcePropType; 
 
 export function MovementCover({ id, full = false }: { id: string; full?: boolean }) {
   const source = exerciseCovers[id];
-  const guide = guideArtwork(id);
-  const paper = guide && source === guide.poster ? guide.timing.background : null;
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, s.movement, paper && { backgroundColor: paper }]}>
-      {!paper && <Image source={source} blurRadius={34} style={[StyleSheet.absoluteFill, s.image]} accessible={false} />}
-      <MaskedView style={[s.frame, !full && s.raised]} maskElement={<View style={s.mask} />}>
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, s.movement]}>
+      <MaskedView style={[s.frame, !full && s.raised]} maskElement={<View style={full ? s.mask : s.cardMask} />}>
         <Image source={source} style={s.image} resizeMode="contain" accessible={false} />
       </MaskedView>
       <View style={[StyleSheet.absoluteFill, full ? s.darkEdge : s.lightEdge]} />
@@ -76,9 +72,10 @@ export const sheet = StyleSheet.create({
 });
 
 const s = StyleSheet.create({
-  movement: { justifyContent: 'center', alignItems: 'center', overflow: 'hidden', backgroundColor: '#C9C0B6' },
+  movement: { justifyContent: 'center', alignItems: 'center', overflow: 'hidden', backgroundColor: COVER_PAPER },
   frame: { width: '100%', maxHeight: '100%', aspectRatio: 4 / 3 },
-  raised: { marginBottom: '13%' },
+  raised: { position: 'absolute', top: 0 },
+  cardMask: { flex: 1, experimental_backgroundImage: 'linear-gradient(180deg, #000 91%, transparent)' },
   mask: { flex: 1, experimental_backgroundImage: 'linear-gradient(180deg, transparent, #000 9%, #000 91%, transparent)' },
   lightEdge: { experimental_backgroundImage: 'linear-gradient(180deg, #EEECE900 59%, #EEECE9DF 85%, #EEECE9 100%)' },
   darkEdge: { experimental_backgroundImage: 'linear-gradient(180deg, #161315C9, #16131593 24%, #16131500 39%, #16131500 61%, #161315AE 83%, #161315C9)' },

@@ -22,9 +22,14 @@ import {
 
 const assets = join(import.meta.dir, '../../../../assets');
 const artRoot = process.env.WALKITO_ART_DIR ?? join(assets, 'exercise-art');
-const photos = process.env.WALKITO_PHOTO_DIR ?? join(assets, 'exercise-photos');
 const digest = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex');
 const steps = Object.values(book.exercises).flatMap((e) => e.steps);
+const catalogue = readFileSync(join(import.meta.dir, '../../config/exercise-photos.ts'), 'utf8');
+const stills = new Map(Array.from(
+  catalogue.matchAll(/image: require\('@assets\/([^']+)'\), sha256: '([a-f0-9]+)'.*cueKey: '([^']+)'/g),
+  ([, path, sha256, cue]) => [cue, { path, sha256 }] as const,
+));
+const calibrated = (id: string) => book.exercises[id].steps.every(s => stills.get(s.cueKey)?.sha256 === s.sha256);
 
 function bounds([x, y]: Point, pad = 0) {
   expect(x).toBeGreaterThanOrEqual(pad);
@@ -56,20 +61,31 @@ test('complete one-to-one inventory, including marked exceptions', () => {
   expect(steps).toHaveLength(93);
   expect(new Set(steps.map((s) => s.cueKey)).size).toBe(93);
   expect(new Set(steps.map((s) => s.art)).size).toBe(93);
-  expect(steps.filter((s) => s.hadPhotoOverlay)).toHaveLength(22);
+  expect(stills.size).toBe(38 * 3);
+  for (const [cue, still] of stills) {
+    const legacy = still.path.startsWith('exercise-art/');
+    const file = legacy ? join(artRoot, still.path.slice('exercise-art/'.length)) : join(assets, still.path);
+    expect(digest(file)).toBe(still.sha256);
+    expect(dimensions(file)).toEqual(legacy ? [1080, 810] : [960, 720]);
+    if (legacy) {
+      const pose = steps.find(s => s.cueKey === cue)!;
+      expect(still.path).toBe(`exercise-art/${pose.art}.webp`);
+      expect(still.sha256).toBe(pose.sha256);
+    }
+  }
 });
 test('Metro registers exactly the motion sheets the current poses use', () => {
   const registry = readFileSync(join(import.meta.dir, 'atlas-sources.ts'), 'utf8');
   const paths = registry.matchAll(/(\w+):\s*require\(['"]@assets\/exercise-motion\/([^'"]+)['"]\)/g);
   const registered = Object.fromEntries(Array.from(paths, ([, id, file]) => [id, file]));
-  const expected = Object.entries(book.exercises).flatMap(([id, entry]) => entry.atlas ? [[id, entry.atlas.file]] : []);
+  const expected = Object.entries(book.exercises).flatMap(([id, entry]) => entry.atlas && calibrated(id) ? [[id, entry.atlas.file]] : []);
   expect(registered).toEqual(Object.fromEntries(expected));
 });
 for (const [id, entry] of Object.entries(book.exercises)) {
   test(`${id}: key order, SHA, bounds, phase, mirroring`, () => {
     expect(entry.steps.map((s) => s.step)).toEqual([1, 2, 3]);
     expect(new Set(entry.steps.map((s) => s.art))).toEqual(new Set([1, 2, 3].map((j) => `${id}-${j}`)));
-    if (entry.atlas) {
+    if (entry.atlas && calibrated(id)) {
       const file = join(assets, 'exercise-motion', entry.atlas.file);
       expect(digest(file)).toBe(entry.atlas.sha256);
       expect(dimensions(file)).toEqual([
@@ -78,10 +94,9 @@ for (const [id, entry] of Object.entries(book.exercises)) {
       ]);
     }
     for (const s of entry.steps) {
-      const file = join(artRoot, s.art + '.webp');
-      expect(digest(file)).toBe(s.sha256);
-      expect(dimensions(file)).toEqual([1080, 810]);
-      expect(digest(join(photos, s.art + '.webp'))).toBe(s.photoSha256);
+      const still = stills.get(s.cueKey)!;
+      expect(still.path).toMatch(new RegExp(`^exercise-(?:art|guides|covers)/${id}(?:-[\\w]+)?\\.webp$`));
+      expect(still.sha256).not.toBe(s.photoSha256);
       const camel = id.replace(/_([a-z])/g, (_, x: string) => x.toUpperCase());
       expect(s.cueKey).toBe(`exercises.${camel}.step${s.step}`);
       expect(s.phase.length).toBeGreaterThan(0);

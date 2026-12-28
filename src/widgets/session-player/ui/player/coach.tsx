@@ -15,11 +15,11 @@ import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { ReduceMotion, runOnJS, useAnimatedStyle, useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { isPilot, PilotArt } from '@/features/technique';
+import { isPilot } from '@/features/technique';
 import { WorkoutOverview } from '@/features/workout-overview';
 import { DEFAULT_PAPER, EXERCISE_PAPER, fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
@@ -173,7 +173,7 @@ export function Coach({ run, active, hideArt, reduced, width, available, floor, 
       else if (slide.value !== 0 && slide.value !== 1) slide.value = withTiming(expanded ? 1 : 0);
     });
   const id = exercise?.id;
-  const pilot = id != null && isPilot(id);
+  const pilot = id != null && id !== 'heel_raise_plain' && isPilot(id);
   const seconds = current?.seconds ?? 0;
   const tempo = work?.tempo ?? current?.cadence?.tempo ?? exercise?.tempo;
   const start = reading?.segment.start ?? (side?.last ? sideSwitchAt(seconds, tempo) : 0);
@@ -182,15 +182,6 @@ export function Coach({ run, active, hideArt, reduced, width, available, floor, 
   const releasing = !!breakSegment && guide?.timing.stay && priorSegment?.kind === 'work' && priorSegment.reps == null;
   const period = work && !tempo && (work.reps || (guide?.timing.stay && hold))
     ? work.seconds / (work.reps ?? 1) : undefined;
-  const [lo, hi] = frame.window ?? [0, 0];
-  const fraction = useDerivedValue(() => {
-    if (hi <= lo) return 1;
-    return Math.max(0, Math.min(1, (progress.value - lo) / (hi - lo)));
-  });
-  const timedRaise = !reduced && id === 'heel_raise_plain' && frame.side == null
-    && (work?.tempo != null || current?.cadence?.tempo != null);
-  const raisePhase = !counting && !switching && !breakSegment
-    && (frame.phase === 'hold' || (hi > lo && (frame.phase === 'up' || frame.phase === 'down'))) ? frame.phase : undefined;
   const art = exercise && (
     <MotionStage exerciseId={exercise.id} steps={steps} index={frame.index} width={artWidth}
       side={pilot ? null : frame.side} phase={frame.phase} setup={counting || run.resting}
@@ -222,9 +213,7 @@ export function Coach({ run, active, hideArt, reduced, width, available, floor, 
                 <ExerciseGuide key={`${step}:${exercise.id}`} id={exercise.id} guide={guide} side={frame.side}
                   width={artWidth} active={active && !overview} playing={running && (!breakSegment || releasing)}
                   clock={{ progress, seconds, start, tickMs: run.tickMs, pace: { hold, tempo, period, releasing } }} />
-              ) : timedRaise
-                ? <PilotArt id="heel_raise_plain" steps={steps} target={frame.side} width={artWidth} progress={fraction} phase={raisePhase}>{art}</PilotArt>
-                : art}
+              ) : art}
               <View pointerEvents="none" style={[s.edge, { top: 0, experimental_backgroundImage: `linear-gradient(180deg, ${paper}, ${paper}00)` }]} />
               <View pointerEvents="none" style={[s.edge, { bottom: 0, experimental_backgroundImage: `linear-gradient(0deg, ${paper}, ${paper}00)` }]} />
             </Animated.View>

@@ -7,6 +7,14 @@ import { doseTimeline, selectedDose, timelineAt } from '@/shared/lib/exercise-do
 
 import { guideFrame, stepAt, type Timing } from './timing';
 
+test('every guide, including moves outside the library, has a matching drawn cover', () => {
+  const guides = readFileSync(join(import.meta.dir, 'sources.ts'), 'utf8');
+  const covers = readFileSync(join(import.meta.dir, '../../config/exercise-covers.ts'), 'utf8');
+  const ids = [...guides.matchAll(/^  (\w+): \{/gm)].map(([, id]) => id);
+  const drawn = [...covers.matchAll(/^  (\w+): require\('@assets\/exercise-(?:guides|covers)\/\1(?:-start|-middle)?\.webp'\),/gm)];
+  expect(drawn.map(([, id]) => id).sort()).toEqual(ids.sort());
+});
+
 test('counted moves advance once per drawn rep, including both landings or starts in a loop', () => {
   const source = readFileSync(join(import.meta.dir, 'sources.ts'), 'utf8');
   for (const [id, sets, reps, sides, perLoop] of [
