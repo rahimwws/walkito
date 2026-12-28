@@ -3,7 +3,7 @@ import {
 } from '@/entities/program';
 import {
   dayNumber, getProgramme, hurtCounting, programmeFor, programmeStart, protectedFeet, seated as startsSeated,
-  useProgramme, type Person, type Programme,
+  useProgramme, useRecounts, type Person, type Programme,
 } from '@/entities/programme';
 import { kv } from '@/shared/lib/storage';
 import { finished } from './timetable';
@@ -61,6 +61,7 @@ export function currentProgramme() {
 
 export function useCurrentProgramme() {
   useLogsVersion();
+  useRecounts();
   return withBalance(useProgramme());
 }
 

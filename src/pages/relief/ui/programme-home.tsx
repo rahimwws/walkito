@@ -20,7 +20,7 @@ import { PROTOCOL_ART } from '@/entities/protocols';
 import { useDiscount, valid } from '@/entities/offer';
 import { askForPlans, requestFreeSession, requestProgrammeScreen, useEntitled, useFreeAvailable, useFreeSession } from '@/entities/purchase';
 import { deadlineText, useOfferClock } from '@/features/first-session';
-import { currentSession, programmeSession, situationIcon } from '@/features/next-session';
+import { currentSession, programmeSession, RaiseRecount, situationIcon } from '@/features/next-session';
 import { COVER_PAPER, exerciseCovers, fonts, ROUTINE_STILLS } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
 import { useStrengthVersion } from '@/shared/lib/strength';
@@ -132,6 +132,7 @@ export function ProgrammeHome({ programme }: { programme: Programme }) {
             </View>
           </View>
         </Pressable>
+        <RaiseRecount home />
         {locked && !discount.hidden && discount.price && discount.deadline && valid(discount, clock) && (
           <Pressable accessibilityRole="button" style={({ pressed }) => [s.moreAction, pressed && sheet.press]}
             onPress={() => requestProgrammeScreen('card')}>

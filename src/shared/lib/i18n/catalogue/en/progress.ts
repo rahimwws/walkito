@@ -3,6 +3,12 @@
 import type { SourceEntry } from '../entry';
 
 export const PROGRESS_EN = {
+  'progress.recount.title': 'Single-leg heel raises',
+  'progress.recount.date': 'Recount on {date}',
+  'progress.recount.wait': 'We’ll count again later',
+  'progress.recount.count': 'Count',
+  'progress.recount.ask': 'It’s been four weeks. Ready to count your raises?',
+  'progress.recount.comparison': 'Before: {before}. Now: {after}.',
   // ── Range control ────────────────────────────────────────────────────────
   // The three segments across the top. Bare spans, read as a set — which is
   // why they are not the same keys as the window phrases below.

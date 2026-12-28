@@ -1,6 +1,12 @@
 /** progress strings. Filled per domain; see `../en/core.ts` for the rules. */
 
 export const PROGRESS_PT = {
+  'progress.recount.title': 'Elevações de calcanhar em uma perna',
+  'progress.recount.date': 'Nova contagem em {date}',
+  'progress.recount.wait': 'Vamos contar de novo mais tarde',
+  'progress.recount.count': 'Contar',
+  'progress.recount.ask': 'Já se passaram quatro semanas. Vamos contar as elevações de novo?',
+  'progress.recount.comparison': 'Antes: {before}. Agora: {after}.',
   // ── Range control ────────────────────────────────────────────────────────
   'progress.range7Days': '7 dias',
   'progress.rangeMonth': '1 mês',
