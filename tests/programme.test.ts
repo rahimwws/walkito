@@ -8,7 +8,7 @@ import { hasPhotos } from '@/shared/config/photos';
 import { IMPACT_MOVES } from '@/shared/lib/exercise-dose';
 import { trainingStage } from '@/shared/lib/strength';
 import { programmeReminders, trialSession } from '@/features/next-session/model/programme-reminders';
-import { recovery } from '@/features/next-session/model/programme-recovery';
+import { forMovement, recovery } from '@/features/next-session/model/programme-recovery';
 import { exerciseById } from '@/entities/program';
 import { basePerson, profiles } from './programme-people';
 
@@ -83,7 +83,8 @@ test('starting load and six personal sets grow only with comfortable sessions', 
   expect(session({ ...runner, kit: [] }, 'strength')[0]).toBe('heel_raise_plain');
   expect(programmeSteps({ ...runner, raises: 21 }, 'strength', start)[0].dose).toMatchObject({ reps: 8, sets: 3, addWeight: true });
   expect(programmeSteps({ ...runner, raceDate: '2027-01-23' }, 'strength', start)[0].dose?.sets).toBe(2);
-  expect(session(basePerson, 'strength_start', 2)).toContain('heel_raise_towel');
+  expect(session({ ...basePerson, where: ['heel'] }, 'strength_start', 2)).toContain('heel_raise_towel');
+  expect(session(basePerson, 'strength_start', 2)).not.toContain('heel_raise_towel');
   expect(session(basePerson, 'balance', 1)).toContain('balance_pillow');
   expect(session({ ...basePerson, toe: 'yes' }, 'foot_balance')).toContain('short_foot_double');
   expect(session({ ...basePerson, kit: ['band'], flatNow: 'roll' }, 'foot_balance', 2)).toContain('band_inversion');
@@ -230,7 +231,8 @@ test('Achilles, squat and stability plans use their own exercises and sources', 
   expect(copy.why.join()).not.toContain('Первые шаги');
   expect(programmeCopy(programmeFor(achilles), 'ru', start).proof[0].url).toContain('40011018');
   const before = programmeFor({ ...profiles[1].person, where: ['achilles'] });
-  expect(programmeSteps(before.person, 'pre_run_calm', start).map(s => s.seconds)).toEqual([45, 60]);
+  expect(programmeSteps(before.person, 'pre_run_calm', start).map(s => [s.exerciseId, s.seconds]))
+    .toEqual([['heel_raise_seated', 60], ['heel_raise_double', 60]]);
   expect(sessionReminder(before, before.sessions[1], 'ru').text).toContain('2 минуты');
   for (const gymGoal of ['steady', 'squat'] as const) {
     const gym = programmeFor({ ...profiles[5].person, gymGoal, raises: 25 });
@@ -241,6 +243,78 @@ test('Achilles, squat and stability plans use their own exercises and sources', 
     expect(c.why.join()).toContain('с гантелью');
     expect(JSON.stringify(c)).not.toMatch(/рюкзак|выпады/);
   }
+});
+
+test('doctor clearance starts seated and pain ratings cannot clear numb feet or diabetes', () => {
+  const results = [1, 2].map(n => ({ completedAt: atDay(start, n), inSessionPain: null, feedback: 'ok' }));
+  for (const flag of ['numb', 'diabetes', 'calf', 'pop', 'fall'] as const) {
+    const p: Person = { ...profiles[2].person, safety: [flag], doctorChecked: true, kit: ['ball'] };
+    const permanent = flag === 'numb' || flag === 'diabetes';
+    const plan = programmeFor(p);
+    expect(recovery(p, [], []).seated).toBe(true);
+    expect(recovery(p, [], results.slice(0, 1)).seated).toBe(true);
+    expect(recovery(p, [], results).seated).toBe(permanent);
+    const low = recovery(p, [{ score: 0, at: start }], results);
+    expect(low.seated).toBe(permanent);
+    const after = forMovement(p, low, 3);
+    expect(session(after, 'strength')[0]).toBe(permanent ? 'heel_raise_seated' : 'heel_raise_double');
+    expect(plan.tiles).not.toContain('balance');
+    for (const step of [...plan.free.steps, ...plan.tiles.flatMap(id => programmeSteps(p, id, start))]) {
+      expect(exerciseById(step.exerciseId).position).toBe('seated');
+    }
+    if (!permanent) continue;
+    for (const felt of ['worse', 'same'] as const) {
+      const heel = { ...profiles[6].person, safety: p.safety, doctorChecked: true, felt };
+      const care = programmeFor(heel);
+      expect(care.free.steps.map(s => s.exerciseId)).not.toContain('foot_roll');
+      expect(JSON.stringify(programmeCopy(care, 'ru', start))).not.toMatch(/прокат|стоя на двух ногах/i);
+      for (const id of [...care.tiles, 'after_shift'] as const) expect(session(heel, id)).not.toContain('foot_roll');
+    }
+  }
+});
+
+test('a painful try protects work in shoes and delays strength until day three on two legs', () => {
+  const worker = { ...profiles[7].person, felt: 'worse' as const };
+  expect(session(worker, 'at_work')).toEqual(['heel_raise_seated']);
+  expect(programmeFor(worker).free.steps).toEqual(programmeSteps(worker, 'at_work', start));
+  expect(programmeFor(worker).free.steps[0].seconds).toBe(120);
+  const p = { ...runner, felt: 'worse' as const, raises: null };
+  const plan = programmeFor(p);
+  expect(appointments(plan, start, start)).toEqual([]);
+  const state = recovery(p, [], []);
+  const dayThree = forMovement(p, state, 2);
+  expect(session(dayThree, 'strength')[0]).toBe('heel_raise_double');
+  expect(programmeCopy(plan, 'ru', start).sessions[1].week1).toContain('На двух ногах');
+  expect(programmeCopy(plan, 'ru', start).lines.join()).not.toContain('0 подъёмов');
+  expect(loadInFourWeeks(p, 1, 'ru')).toBe('3×8 на одной ноге');
+});
+
+test('Achilles avoids loaded ankle rocks, and sore toes avoid pulling back and towel raises', () => {
+  const job: Person = { ...profiles[7].person, where: ['achilles', 'arch'] };
+  expect(session(job, 'at_work')).toEqual(['heel_raise_double', 'heel_raise_hold', 'heel_raise_seated']);
+  for (const steps of [programmeFor(job).free.steps, ...programmeFor(job).tiles.map(id => programmeSteps(job, id, start, 2))]) {
+    for (const s of steps) expect(s.exerciseId).not.toMatch(/ankle_rocks|fascia_stretch|heel_raise_towel|heel_raise_step/);
+  }
+  for (const zone of ['toes', 'ball'] as const) {
+    const p: Person = { ...profiles[6].person, where: [zone, 'arch'] };
+    for (const id of ['flare', 'aching', 'after_shift', 'post_run', 'strength_start', 'pre_run_calm'] as const) {
+      expect(session(p, id, 2)).not.toContain('fascia_stretch');
+      expect(session(p, id, 2)).not.toContain('heel_raise_towel');
+    }
+    expect(session(p, 'first_steps')).toEqual(['fascia_stretch']);
+    expect(programmeSteps(p, 'strength_start', start, 2)[0].dose).toMatchObject({ sets: 3, reps: 8 });
+    expect(programmeCopy(programmeFor(p), 'ru', start).sessions.at(-1)?.week4).toContain('3×8');
+  }
+  expect(programmeSteps(job, 'strength_start', start, 2)[0].dose).toMatchObject({ sets: 2, reps: 8 });
+});
+
+test('five minutes with a band gives one set per side; standing relief is not labelled seated', () => {
+  const p: Person = { ...profiles[8].person, flatNow: 'roll', minutes: 5, kit: ['band'] };
+  const steps = programmeSteps(p, 'foot_balance', start);
+  expect(steps.at(-1)?.dose).toMatchObject({ sets: 1, reps: 15, perSide: true });
+  expect(steps.reduce((n, step) => n + step.seconds, 0)).toBeLessThan(345);
+  const aching = programmeFor({ ...profiles[6].person, where: ['achilles'], wakeAt: 'varies' });
+  expect(programmeCopy(aching, 'ru', start).sessions[0].moment).not.toContain('сидя');
 });
 
 test('short sessions mention only their own work and use complete phrases', () => {
@@ -321,4 +395,22 @@ test('reminders respect completion, consent, danger, and finite free/tip windows
   const tips = programmeReminders(programmeFor(runner), { ...waiting, free: 'used', finishedAt: start });
   expect(tips.map(i => i.dateKey)).toEqual(['2026-12-29', '2026-12-31', '2027-01-04']);
   expect(new Set(tips.map(i => i.body)).size).toBe(3);
+});
+
+test('an untimed free session uses the next non-strength appointment and neutral wording', () => {
+  const waiting = { ...schedule, entitled: () => false, free: 'ready' as const };
+  const run = programmeFor({ ...profiles[1].person, where: ['achilles'], felt: 'worse', wakeAt: null, long: 'year' });
+  const shift = programmeFor({ ...profiles[7].person, shiftAt: 'varies' });
+  expect(run.free.id).toBe('aching');
+  expect(shift.free.id).toBe('at_work');
+  for (const [p, expected] of [[run, [['2026-12-29', 405], ['2026-12-31', 405]]],
+    [shift, [['2026-12-28', 420], ['2026-12-29', 420]]]] as const) {
+    const pushes = programmeReminders(p, waiting);
+    expect(pushes.map(push => [push.dateKey, push.at] as const)).toEqual([...expected]);
+    for (const push of pushes) {
+      expect(push.moment).toBe('p_free');
+      expect(push.body).toBe('Две минуты, и первое сделано.');
+    }
+  }
+  expect(programmeReminders(programmeFor({ ...run.person, sportAt: 'varies' }), waiting)).toEqual([]);
 });

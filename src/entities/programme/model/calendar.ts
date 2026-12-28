@@ -45,7 +45,7 @@ export function appointments({ person, sessions }: Programme, day: number, start
   return sessions.flatMap(session => {
     if (session.at == null || !session.days?.includes(weekday)) return [];
     if (session.fromWeek === 2 && elapsed < 7) return [];
-    if (session.role === 'strength' && (raceDays(person, day) ?? Infinity) <= 7) return [];
+    if (session.role === 'strength' && (person.felt === 'worse' && elapsed < 2 || (raceDays(person, day) ?? Infinity) <= 7)) return [];
     return [{ session, start: atDay(day, 0, session.at - session.lead) }];
   }).sort((a, b) => a.start - b.start);
 }

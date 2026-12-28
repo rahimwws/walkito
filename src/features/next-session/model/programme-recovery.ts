@@ -1,7 +1,10 @@
 import {
   allLogs, checkInOn, dateKeyForDay, firstStepOn, fromDateKey, painEntriesOn, sessions, todayDayNumber, useLogsVersion,
 } from '@/entities/program';
-import { dayNumber, getProgramme, programmeFor, programmeStart, useProgramme, type Person, type Programme } from '@/entities/programme';
+import {
+  dayNumber, getProgramme, hurtCounting, programmeFor, programmeStart, protectedFeet, seated as startsSeated,
+  useProgramme, type Person, type Programme,
+} from '@/entities/programme';
 import { kv } from '@/shared/lib/storage';
 import { finished } from './timetable';
 
@@ -10,19 +13,29 @@ type Result = { inSessionPain: number | null; completedAt: number; feedback: str
 
 export function recovery(person: Person, readings: readonly Reading[], results: readonly Result[]) {
   const events = [
-    ...readings.map(({ score, at }) => ({ at, score, session: false, hard: false })),
-    ...results.map(r => ({ at: r.completedAt, score: r.inSessionPain, session: true, hard: r.feedback === 'hard' })),
+    ...readings.map(({ score, at }) => ({ at, score, session: false, feedback: null })),
+    ...results.map(r => ({ at: r.completedAt, score: r.inSessionPain, session: true, feedback: r.feedback })),
   ].sort((a, b) => a.at - b.at);
   let latest = person.firstPain;
-  let seated = person.safety.includes('numb') || (latest ?? 0) >= 6;
+  let seated = startsSeated(person);
   let wins = 0;
   for (const event of events) {
     latest = event.score ?? latest;
     if ((latest ?? 0) >= 6) seated = true;
-    if (latest == null || latest > 4 || event.hard) wins = 0;
+    if ((latest ?? 0) > 4 || event.feedback === 'hard' || latest == null && (!person.doctorChecked || !event.feedback)) wins = 0;
     else if (event.session && ++wins >= 2) seated = false;
   }
-  return { latest, seated };
+  return { latest, seated: protectedFeet(person) || seated };
+}
+
+export function forMovement(person: Person, state: ReturnType<typeof recovery>, age: number): Person {
+  return {
+    ...person,
+    firstPain: state.seated ? 6 : state.latest,
+    safety: state.seated ? person.safety : [],
+    raises: hurtCounting(person) ? 0 : person.raises,
+    felt: person.felt === 'worse' && age >= 2 ? null : person.felt,
+  };
 }
 
 export function recoveryNow(person: Person, now: number) {
@@ -36,9 +49,9 @@ export function recoveryNow(person: Person, now: number) {
 function withBalance(plan: Programme | null) {
   if (!plan || !plan.person.sprain || plan.person.sprain === 'no') return plan;
   const { person } = plan;
-  const { latest, seated } = recoveryNow(person, Date.now());
-  if (seated === (person.safety.includes('numb') || (person.firstPain ?? 0) >= 6)) return plan;
-  const updated = programmeFor({ ...person, firstPain: seated ? 6 : latest, safety: person.safety.filter(flag => flag !== 'numb') });
+  const state = recoveryNow(person, Date.now());
+  if (state.seated === startsSeated(person)) return plan;
+  const updated = programmeFor(forMovement(person, state, dayNumber(Date.now()) - dayNumber(programmeStart())));
   return { ...updated, person };
 }
 

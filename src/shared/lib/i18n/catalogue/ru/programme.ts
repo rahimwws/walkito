@@ -1,4 +1,8 @@
 export const programme = {
+  'programme.moment.aching': 'Когда ноет днём',
+  'programme.why.shoesOn': 'Первые два дня на работе: подъёмы пяток сидя, обувь не снимать',
+  'programme.why.staySeated': 'Все занятия сидя или в постели',
+  'programme.why.moreSeated': 'Болит больше года: сила с первой недели, сидя',
   'programme.week1.seated': 'Сидя: обе пятки и короткая стопа',
   'programme.week4.seated': 'Стоя на двух ногах, когда боль станет ниже 6',
   'programme.week4.raises': 'Подъёмы {load}',
