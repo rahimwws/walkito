@@ -18,6 +18,10 @@ export type Input = {
 export type Frame = Input & { id: Step };
 export type Place = { trail: readonly Frame[]; index: number };
 
+export function activityTime(id: Step) {
+  return id === 't_run' || id === 't_play' || id === 't_gym' || id === 't_shift';
+}
+
 export function multiple(id: Step): id is Multi {
   return id === 'where' || id === 'tried' || id === 'safety' || id === 'kit';
 }
@@ -201,7 +205,10 @@ export function edit(place: Place, patch: Input): Place {
   const { index, trail } = place;
   const frame = { ...trail[index], ...patch };
   if (JSON.stringify(frame) === JSON.stringify(trail[index])) return place;
-  return { index, trail: [...trail.slice(0, index), frame] };
+  const updated = [...trail.slice(0, index), frame];
+  const wake = trail[index + 1];
+  if (activityTime(frame.id) && wake?.id === 't_wake') updated.push(wake);
+  return { index, trail: updated };
 }
 
 export function back(place: Place): Place {

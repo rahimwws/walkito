@@ -15,7 +15,7 @@ import {
   type Step,
 } from './flow';
 import { paths } from './paths.test-data';
-import { personOf, raceGroup } from './person';
+import { personOf, raceGroup, startingSlot } from './person';
 
 for (const name of Object.keys(paths) as (keyof typeof paths)[]) {
   test(`${name}: exact route through proof`, () => {
@@ -88,6 +88,31 @@ test('back preserves marks and an edit discards the dependent answers, including
   expect(forward(edit(fromLink, { value: 'other_reason' }))).toEqual(start());
 });
 
+test('wake starts an hour before early sport or work, otherwise at 07:00', () => {
+  for (const [person, step] of [['runner_sore', 't_run'], ['on_feet', 't_shift']]) {
+    const p = preview(`walkito.dev://?person=${person}&onboardingStep=${step}`)!;
+    for (const [minutes, expected] of [[420, 360], [390, 330], [1140, 420], ['varies', 420]] as const) {
+      const activity = minutes === 'varies'
+        ? edit(p, { value: 'varies' })
+        : edit(p, { value: 'set', slot: { days: [2, 4, 6], minutes } });
+      const wake = forward(activity) as Place;
+      expect(wake.trail[wake.index].id).toBe('t_wake');
+      expect(startingSlot(wake, 't_wake').minutes).toBe(expected);
+      expect(personOf(edit(wake, { value: 'set' })).wakeAt).toBe(expected);
+    }
+  }
+});
+
+test('changing a run after Back updates the suggestion but keeps a chosen wake time', () => {
+  const wake = preview('walkito.dev://?person=runner_sore&onboardingStep=t_wake')!;
+  const earlierRun = (p: Place) => forward(edit(back(p), { slot: { days: [2, 4, 6], minutes: 390 } })) as Place;
+  expect(personOf(earlierRun(wake)).wakeAt).toBe(330);
+  const chosen = edit(wake, { slot: { ...startingSlot(wake, 't_wake'), minutes: 315 } });
+  const again = earlierRun(chosen);
+  expect(again.trail[again.index].slot?.minutes).toBe(315);
+  expect(personOf(again).wakeAt).toBe(315);
+});
+
 test('the exact time, count, first pain, opt-ins and limits survive saving', () => {
   const p: Place = JSON.parse(JSON.stringify(example('runner')));
   expect(personOf(p)).toMatchObject({
@@ -96,7 +121,7 @@ test('the exact time, count, first pain, opt-ins and limits survive saving', () 
     reminders: true,
     offers: false,
   });
-  expect(personOf(example('runner_sore'))).toMatchObject({ firstPain: 4, wakeAt: 420, offers: true });
+  expect(personOf(example('runner_sore'))).toMatchObject({ firstPain: 4, wakeAt: 360, offers: true });
   expect(toggle('where', ['heel', 'arch', 'ball'], 'calf')).toHaveLength(3);
   expect(toggle('safety', ['calf'], 'none')).toEqual(['none']);
   expect(toggle('kit', ['none'], 'ball')).toEqual(['ball']);

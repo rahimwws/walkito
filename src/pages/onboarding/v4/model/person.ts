@@ -1,5 +1,5 @@
 import type { Person, Slot, When } from '@/entities/programme';
-import { answers, type Place, type Step } from './flow';
+import { activityTime, answers, type Place, type Step } from './flow';
 
 export const slots = {
   t_run: { days: [2, 4, 6], minutes: 420 },
@@ -11,6 +11,16 @@ export const slots = {
 } satisfies Partial<Record<Step, Slot>>;
 export type TimeStep = keyof typeof slots;
 export const strengthDays = { one: 1, two: 2, three: 3 } as const;
+
+export function startingSlot(place: Place, id: TimeStep): Slot {
+  if (id !== 't_wake') return slots[id];
+  for (const frame of place.trail.slice(0, place.index + 1)) {
+    if (frame.value !== 'set' || !activityTime(frame.id)) continue;
+    const { minutes } = frame.slot ?? slots[frame.id];
+    if (minutes < 8 * 60) return { ...slots.t_wake, minutes: (minutes + 23 * 60) % (24 * 60) };
+  }
+  return slots.t_wake;
+}
 
 export function dayKey(day: Date): string {
   return [
@@ -29,7 +39,7 @@ export function personOf(place: Place): Person {
   const a = answers(place);
   const frame = (id: Step) => place.trail.slice(0, place.index + 1).find((f) => f.id === id);
   const when = (id: TimeStep): When =>
-    a[id] === 'varies' ? 'varies' : a[id] === 'set' ? (frame(id)?.slot ?? slots[id]) : null;
+    a[id] === 'varies' ? 'varies' : a[id] === 'set' ? (frame(id)?.slot ?? startingSlot(place, id)) : null;
   const wake = when('t_wake');
   const hurt = Object.values(a).includes('hurt');
   if (!a.came) throw new Error('missing-goal');
