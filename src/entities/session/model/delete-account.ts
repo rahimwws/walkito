@@ -1,6 +1,6 @@
 import { kv } from '@/shared/lib/storage';
 import { getLanguage, translatorFor } from '@/shared/lib/i18n';
-import { hasBackend, supabase } from '@/shared/lib/supabase';
+import { endDeletedSession, supabase } from '@/shared/lib/supabase';
 
 /** What a deletion attempt can come back as. */
 export type DeleteResult =
@@ -22,26 +22,22 @@ export type DeleteResult =
  * network was down would leave someone who asked to be forgotten looking at
  * their own streak.
  */
-export async function deleteAccount(): Promise<DeleteResult> {
+export async function deleteAccount(clearNotifications: () => Promise<void>): Promise<DeleteResult> {
   let serverMessage: string | null = null;
 
-  if (hasBackend) {
-    const client = supabase;
-    if (client != null) {
-      try {
-        const { error } = await client.rpc('delete_account');
-        if (error != null) serverMessage = error.message;
-        // Sign out regardless. The session's token outlives the row it points
-        // at, and a stale token is how the next launch ends up half-signed-in.
-        await client.auth.signOut().catch(() => {});
-      } catch (error) {
-        serverMessage =
-          error instanceof Error
-            ? error.message
-            : translatorFor(getLanguage())('auth.unreachable');
-      }
+  if (supabase != null) {
+    try {
+      const { error } = await supabase.rpc('delete_account');
+      if (error != null) serverMessage = error.message;
+    } catch (error) {
+      serverMessage =
+        error instanceof Error
+          ? error.message
+          : translatorFor(getLanguage())('auth.unreachable');
     }
   }
+  await endDeletedSession();
+  await clearNotifications().catch(() => {});
 
   // Everything: the programme, the pain log, the streak, the name, the
   // onboarding flag, the health cache, the notification state. Cleared as one

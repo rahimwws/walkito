@@ -1,19 +1,38 @@
+import { reloadAppAsync } from 'expo';
 import * as Haptics from 'expo-haptics';
 import { useNavigation } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Linking, Platform, StyleSheet, Text } from 'react-native';
 
+import { clearAccountNotifications } from '@/entities/notifications';
+import { clearStory, resetIntake, resetProfile } from '@/entities/profile';
+import { importRetestResults, resetProgramState } from '@/entities/program';
 import { usePassWindow, useSubscription } from '@/entities/purchase';
 import { deleteAccount, resetOnboarding } from '@/entities/session';
 import { clearVoice } from '@/widgets/session-player';
 import { accents, colors, fonts, target, themes } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { useSheetHandlers, useSheetRoute } from '@/shared/lib/sheet-route';
+import { kv } from '@/shared/lib/storage';
 import { Button } from '@/shared/ui/button';
 import { PrimaryButton } from '@/shared/ui/primary-button';
 import { SheetScreen } from '@/shared/ui/sheet';
 
 const ROUTE = 'delete-account';
+
+async function restartAfterDeletion() {
+  kv.clearAll();
+  try {
+    await reloadAppAsync();
+  } catch {
+    resetProfile();
+    resetIntake();
+    clearStory();
+    resetProgramState();
+    importRetestResults([]);
+    resetOnboarding();
+  }
+}
 
 /** Where a subscription is cancelled. The store's own page, not ours: deleting
  * a Walkito account cannot touch a subscription Apple or Google bills. */
@@ -63,7 +82,7 @@ export function DeleteAccountSheetScreen() {
   const [problem, setProblem] = useState<string | null>(null);
   /** Deleted: back to the questionnaire once the sheet has gone, so it does
    * not stay up over the onboarding the guard swaps in. */
-  const deleted = useRef(false);
+  const deletion = useRef<ReturnType<typeof deleteAccount> | null>(null);
 
   // No swiping it away halfway through a deletion.
   useEffect(() => {
@@ -72,10 +91,8 @@ export function DeleteAccountSheetScreen() {
 
   useEffect(
     () => () => {
-      // There is no account, no programme and no name left, so Home would
-      // render an empty shell of a screen, and the guard that chooses between
-      // the two stacks is exactly this flag.
-      if (deleted.current) resetOnboarding();
+      void deletion.current?.then(restartAfterDeletion);
+      deletion.current = null;
     },
     [],
   );
@@ -85,26 +102,29 @@ export function DeleteAccountSheetScreen() {
   };
 
   const confirm = async () => {
-    if (busy) return;
+    if (deletion.current) return;
     setBusy(true);
     setProblem(null);
-    const result = await deleteAccount();
+    deletion.current = deleteAccount(clearAccountNotifications);
+    const result = await deletion.current;
     // The cached recordings are files, not storage keys, so the entity's `clearAll`
     // cannot reach them, and an entity may not import the widget that owns
     // them. "Delete everything" has to mean it.
-    clearVoice();
-    setBusy(false);
+    try {
+      clearVoice();
+    } catch {}
+    if (!deletion.current) return;
 
     if (result.status === 'local-only') {
       // Local storage is already cleared at this point, so the sheet cannot
       // pretend nothing happened. It says which half failed, and the user is
       // left signed out with an empty app rather than half-deleted in silence.
+      setBusy(false);
       setProblem(t('profile.deleteLocalOnly'));
       return;
     }
 
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    deleted.current = true;
     navigation.goBack();
   };
 
@@ -116,7 +136,7 @@ export function DeleteAccountSheetScreen() {
         <>
           <PrimaryButton
             label={busy ? t('profile.deleting') : t('profile.deleteConfirm')}
-            disabled={busy}
+            disabled={busy || problem != null}
             // The only red button in the app. Destructive actions are the one
             // place colour is allowed to carry meaning here; everywhere else
             // the rule is that colour never judges.

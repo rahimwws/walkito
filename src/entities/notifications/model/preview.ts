@@ -18,6 +18,7 @@ import {
   ensureNotificationChannel,
   expiryMessage,
   requestNotificationAccess,
+  scheduleNotification,
   winbackMessage,
 } from './notifications';
 import { signalsFor } from './signals';
@@ -214,7 +215,7 @@ export async function previewNotification(
   }
   await ensureNotificationChannel();
   try {
-    await Notifications.scheduleNotificationAsync({
+    await scheduleNotification({
       identifier: `${PREVIEW_KIND}-${name}`,
       content: {
         title: message.title,

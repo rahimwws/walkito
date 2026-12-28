@@ -18,6 +18,7 @@ import { kv } from '@/shared/lib/storage';
  */
 const URL = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+let deletingAccount = false;
 
 /**
  * Supabase's session store, backed by the app's own.
@@ -29,7 +30,7 @@ const ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 const storage = {
   getItem: async (key: string) => kv.getString(key) ?? null,
   setItem: async (key: string, value: string) => {
-    kv.set(key, value);
+    if (!deletingAccount) kv.set(key, value);
   },
   removeItem: async (key: string) => {
     kv.remove(key);
@@ -97,14 +98,24 @@ function secureStore(): SecureStore | null {
   return require('expo-secure-store') as SecureStore;
 }
 
+let keychainWrite = Promise.resolve();
+
 function keepRefreshToken(session: Session | null): void {
   const store = secureStore();
   if (store == null) return;
-  const write =
+  keychainWrite = keychainWrite.then(() =>
     session?.refresh_token != null
       ? store.setItemAsync(KEYCHAIN_KEY, session.refresh_token, { keychainAccessible: store.AFTER_FIRST_UNLOCK })
-      : store.deleteItemAsync(KEYCHAIN_KEY);
-  void write.catch(() => {});
+      : store.deleteItemAsync(KEYCHAIN_KEY),
+  ).catch(() => {});
+}
+
+export async function endDeletedSession(): Promise<void> {
+  deletingAccount = true;
+  forgetIdentity();
+  keepRefreshToken(null);
+  await supabase?.auth.signOut().catch(() => {});
+  await keychainWrite;
 }
 
 /**
@@ -123,6 +134,7 @@ export function signedInBefore(): boolean {
 // Every new or refreshed token replaces the spare, so the one kept is always
 // the one the server will still accept; signing out removes it.
 supabase?.auth.onAuthStateChange((event, session) => {
+  if (deletingAccount) return;
   if (event === 'SIGNED_OUT') {
     keepRefreshToken(null);
     kv.remove(ACCOUNT_KEY);
@@ -159,7 +171,7 @@ async function sessionFromKeychain(client: SupabaseClient): Promise<string | nul
   const store = secureStore();
   if (store == null) return null;
   const token = await store.getItemAsync(KEYCHAIN_KEY).catch(() => null);
-  if (token == null) return null;
+  if (token == null || deletingAccount) return null;
   const { data, error } = await client.auth.refreshSession({ refresh_token: token });
   if (error != null) return null;
   return data.session?.user.id ?? null;
@@ -206,7 +218,7 @@ export async function accountEmail(): Promise<{ email: string; provider: string 
 let signingIn: Promise<string | null> | null = null;
 
 export function currentUserId(): Promise<string | null> {
-  if (supabase == null) return Promise.resolve(null);
+  if (supabase == null || deletingAccount) return Promise.resolve(null);
   if (signingIn != null) return signingIn;
 
   signingIn = (async () => {
@@ -214,13 +226,16 @@ export function currentUserId(): Promise<string | null> {
     if (client == null) return null;
 
     const { data } = await client.auth.getSession();
+    if (deletingAccount) return null;
     if (data.session?.user.id != null) return data.session.user.id;
 
     // A reinstall: the old identity, if the Keychain kept its key.
     const restored = await sessionFromKeychain(client);
+    if (deletingAccount) return null;
     if (restored != null) return restored;
 
     const { data: created, error } = await client.auth.signInAnonymously();
+    if (deletingAccount) return null;
     if (error != null) {
       console.warn('[supabase] anonymous sign-in failed', error.message);
       // Cleared so the next caller retries rather than inheriting one bad

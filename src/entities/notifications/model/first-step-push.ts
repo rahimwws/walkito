@@ -16,7 +16,7 @@ import {
   firstStepOwed,
   firstStepRetimed,
 } from './first-step';
-import { CHANNEL_ID, ensureNotificationChannel, notificationsAllowed } from './notifications';
+import { CHANNEL_ID, ensureNotificationChannel, notificationsAllowed, scheduleNotification } from './notifications';
 import { reminderEnabled } from './reminder-prefs';
 import { wakeMinutes } from './wake';
 
@@ -112,7 +112,7 @@ async function layFirstStep(at: number, ifOwedAt?: number): Promise<boolean> {
     await ensureNotificationChannel();
     await cancelPending();
     if (!stillWanted()) return false;
-    await Notifications.scheduleNotificationAsync({
+    await scheduleNotification({
       identifier: PUSH_ID,
       content: { title: message.title, body: message.body, sound: true, data: { kind: FIRST_STEP_KIND, at } },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(at), channelId: CHANNEL_ID },
@@ -158,7 +158,7 @@ export async function devFirstStep(mode: 'notify' | 'due' | 'ready'): Promise<vo
   await Notifications.requestPermissionsAsync();
   await ensureNotificationChannel();
   const message = firstStepMessage();
-  await Notifications.scheduleNotificationAsync({
+  await scheduleNotification({
     identifier: PUSH_ID,
     content: { title: message.title, body: message.body, sound: true, data: { kind: FIRST_STEP_KIND } },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 5, channelId: CHANNEL_ID },

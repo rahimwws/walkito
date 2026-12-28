@@ -49,7 +49,7 @@ import {
   scheduleFirstStep,
   setFirstStepTime,
 } from './first-step-push';
-import { CHANNEL_ID, ensureNotificationChannel, notificationsAllowed, onNotificationsGranted } from './notifications';
+import { CHANNEL_ID, ensureNotificationChannel, notificationsAllowed, onNotificationsGranted, scheduleNotification } from './notifications';
 import { layTrialReminder, trialEndingDay } from './offer-pushes';
 import { recordOpen } from './opens';
 import { personalWindow, preferPersonal } from './personal-window';
@@ -432,7 +432,7 @@ async function refreshNow(now: number): Promise<PlannedItem[]> {
 
     const id = identifierFor(item);
     try {
-      await Notifications.scheduleNotificationAsync({
+      await scheduleNotification({
         identifier: id,
         content: {
           title: item.title,
@@ -615,7 +615,7 @@ export async function maybeSendStepCheck(
   writeDelivery(recordSent(delivery, STEP_CHECK, dateKey));
   const message = stepsCheckMessage(stepsToday ?? 0, getLanguage());
   try {
-    await Notifications.scheduleNotificationAsync({
+    await scheduleNotification({
       identifier: `steps-${dateKey}`,
       content: {
         title: message.title,
@@ -669,7 +669,7 @@ export async function maybeSendOnFeetCheck(
   writeDelivery(recordSent(delivery, ON_FEET_CHECK, dateKey));
   const message = onFeetMessage(onFeetStreak(hours, now), getLanguage());
   try {
-    await Notifications.scheduleNotificationAsync({
+    await scheduleNotification({
       identifier: `on-feet-${dateKey}`,
       content: {
         title: message.title,
@@ -692,7 +692,7 @@ export async function devPreviewOnFeet(): Promise<void> {
   if (!__DEV__) return;
   await ensureNotificationChannel();
   const message = onFeetMessage(4, getLanguage());
-  await Notifications.scheduleNotificationAsync({
+  await scheduleNotification({
     identifier: 'on-feet-preview',
     content: { title: message.title, body: message.body, data: { kind: ON_FEET_KIND } },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 5, channelId: CHANNEL_ID },

@@ -39,6 +39,30 @@ import { offerPushesAllowed } from './offer-prefs';
  */
 export const CHANNEL_ID = 'reminders';
 
+let deletingAccount = false;
+const scheduling = new Set<Promise<string>>();
+
+export async function scheduleNotification(request: Notifications.NotificationRequestInput): Promise<void> {
+  if (deletingAccount) return;
+  const pending = Notifications.scheduleNotificationAsync(request);
+  scheduling.add(pending);
+  try {
+    await pending;
+  } finally {
+    scheduling.delete(pending);
+  }
+}
+
+export async function clearAccountNotifications(): Promise<void> {
+  deletingAccount = true;
+  await Promise.allSettled(scheduling);
+  await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
+  await Notifications.dismissAllNotificationsAsync().catch(() => {});
+  try {
+    Notifications.clearLastNotificationResponse();
+  } catch {}
+}
+
 let channelReady: Promise<void> | null = null;
 
 /** Creates the channel once per process. Safe to call before every schedule. */
@@ -250,7 +274,7 @@ export async function scheduleWinback(percent: number, name?: string): Promise<b
   const message = winbackMessage(percent, name);
   try {
     // The gift on iPhone; see `attachment.ts`.
-    await Notifications.scheduleNotificationAsync({
+    await scheduleNotification({
       identifier: WINBACK_ID,
       content: {
         title: message.title,
@@ -350,7 +374,7 @@ export async function syncExpiryNotice(endsAt: Date | null): Promise<void> {
   const message = expiryMessage();
   try {
     // The crown and key on iPhone; see `attachment.ts`.
-    await Notifications.scheduleNotificationAsync({
+    await scheduleNotification({
       identifier: EXPIRY_ID,
       content: {
         title: message.title,
