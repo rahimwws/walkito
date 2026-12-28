@@ -63,24 +63,24 @@ export const START_FR = {
   'start.sprain.other_reason': 'Je suis là pour autre chose',
   'start.v_football.title': 'Un tiers de blessures à la cheville en moins',
   'start.v_football.text':
-    'C’est le résultat des équipes qui s’échauffaient avec FIFA 11+. Ton programme reprend ses exercices d’équilibre, ses sauts et ses fentes.',
+    'Chez les équipes qui s’échauffaient avec FIFA 11+ : équilibre, sauts et fentes. Si tu n’as mal nulle part, tu commenceras par là.',
   'start.v_football.small': '3 essais, 3 833 joueurs. Cet échauffement est plus long que le nôtre.',
   'start.v_football.0.title': 'Cheville tordue : le risque de récidive double',
   'start.v_football.0.text':
-    'Avec les exercices d’équilibre, il y a eu presque deux fois moins d’entorses. Ton programme en comprend aussi.',
+    'Avec les exercices d’équilibre, il y a eu presque deux fois moins d’entorses. On en ajoutera à ton programme.',
   'start.v_football.0.small': '765 lycéens qui jouaient au foot ou au basket.',
   'start.v_tennis.title': 'Des sprints plus rapides, des services plus précis',
   'start.v_tennis.text':
-    'C’est l’effet d’un échauffement dynamique par rapport à l’échauffement habituel. Le tien aussi est dynamique : 3 min avant de jouer.',
+    'C’est l’effet d’un échauffement dynamique plutôt que classique. Si tu n’as mal nulle part, tu feras de même : 3 min avant de jouer.',
   'start.v_tennis.small': '12 juniors de haut niveau. L’effet a duré une demi-heure de jeu.',
   'start.v_basketball.title': '36 % de blessures en moins à la cheville et au genou',
   'start.v_basketball.text':
-    'C’est le résultat des équipes qui travaillaient la force, l’équilibre et l’agilité à l’échauffement. Ton programme propose des mouvements similaires.',
+    'Chez les équipes qui travaillaient force, équilibre et agilité à l’échauffement. Si tu n’as mal nulle part, tu commenceras par des gestes similaires.',
   'start.v_basketball.small':
     'Joueurs de 11 à 18 ans, une saison sans cet échauffement et une avec. Il est plus long que le nôtre.',
   'start.v_basketball.0.title': 'Cheville tordue : le risque de récidive double',
   'start.v_basketball.0.text':
-    'Avec les exercices d’équilibre, il y a eu presque deux fois moins d’entorses. Ton programme en comprend aussi.',
+    'Avec les exercices d’équilibre, il y a eu presque deux fois moins d’entorses. On en ajoutera à ton programme.',
   'start.v_basketball.0.small': '765 lycéens qui jouaient au foot ou au basket.',
   'start.gym_goal.title': 'Qu’est-ce qui compte le plus pour toi ?',
   'start.gym_goal.calves': 'Des mollets plus volumineux',
@@ -94,7 +94,7 @@ export const START_FR = {
     '42 femmes, 8 semaines sur machine : moitié basse +15 %, mouvement complet +7 %, moitié haute +3 %.',
   'start.v_gym_squat.title': 'La profondeur du squat se joue à la cheville',
   'start.v_gym_squat.text':
-    'Plus la cheville se pliait, plus le squat était profond. On commence donc par la cheville.',
+    'Plus la cheville se pliait, plus le squat était profond. Si tu n’as mal nulle part, on commencera par là.',
   'start.v_gym_squat.small': '101 personnes en bonne santé.',
   'start.v_gym_steady.title': 'En te penchant en avant : +35 % de charge sur les orteils',
   'start.v_gym_steady.text':
@@ -144,7 +144,7 @@ export const START_FR = {
   'start.flat_now.other_reason': 'Je suis là pour autre chose',
   'start.v_flat.title': 'Un pied plat peut être fort',
   'start.v_flat.text':
-    'Les exercices ont amélioré la force et l’équilibre. On ne te promet pas de changer la forme de tes pieds. Tu suivras tes propres chiffres.',
+    'Les exercices ont amélioré la force et l’équilibre. On ne te promet pas de changer la forme de tes pieds.',
   'start.v_flat.small': 'Synthèse de 13 études.',
   'start.hurts.title': 'As-tu mal quelque part en ce moment ?',
   'start.hurts.yes': 'Oui',

@@ -83,6 +83,23 @@ test('sore toes stay seated, and sport advice describes progression rather than 
   expect(sport.small).toContain('NHS');
 });
 
+test('before the pain question, sport warm-ups are conditional and balance is a future addition', () => {
+  const en = translatorFor('en');
+  for (const id of ['v_football', 'v_basketball', 'v_tennis', 'v_gym_squat'] as const) {
+    const place = at({ id: 'sprain', value: 'no' });
+    expect(words(id, place, ru, '').text).toContain('Если ничего не болит,');
+    expect(words(id, place, en, '').text).toContain('If nothing hurts,');
+    if (id === 'v_football' || id === 'v_basketball') {
+      const sprain = at({ id: 'sprain', value: 'once' });
+      expect(words(id, sprain, ru, '').text).toContain('Добавим');
+      expect(words(id, sprain, en, '').text).toContain('We’ll add');
+    }
+  }
+  const flat = example('flat_no_pain');
+  expect(words('v_flat', flat, ru, '').text).not.toMatch(/числ|цифр/);
+  expect(words('v_flat', flat, en, '').text).not.toContain('numbers');
+});
+
 test('starting weight, race taper, duration and available days follow the plan', () => {
   const gym = at({ id: 'came', value: 'gym' }, { id: 'try_raises', value: 'many', raises: 21 });
   expect(words('v_start', gym, ru, '').text).toContain('гантел');

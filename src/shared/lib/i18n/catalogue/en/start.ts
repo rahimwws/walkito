@@ -63,24 +63,24 @@ export const START_EN = {
   'start.sprain.other_reason': 'I’m here for something else',
   'start.v_football.title': 'A third fewer ankle injuries',
   'start.v_football.text':
-    'In teams that warmed up with FIFA 11+. Your program uses its balance, jumps and lunges.',
+    'In teams that warmed up with FIFA 11+: balance, jumps and lunges. If nothing hurts, that’s where you’ll start.',
   'start.v_football.small': '3 trials, 3,833 players. That warm-up is longer than ours.',
   'start.v_football.0.title': 'One rolled ankle doubles the risk of another',
   'start.v_football.0.text':
-    'With balance exercises, sprains fell by almost half. They’re in your program too.',
+    'With balance exercises, sprains fell by almost half. We’ll add them for you too.',
   'start.v_football.0.small': '765 high-school players, soccer and basketball.',
   'start.v_tennis.title': 'Faster sprints, sharper serves',
   'start.v_tennis.text':
-    'That’s what a moving warm-up did, compared with the usual one. Yours moves too: 3 minutes before you play.',
+    'That’s what a moving warm-up did, compared with the usual one. If nothing hurts, you’ll start with one like it: 3 minutes before you play.',
   'start.v_tennis.small': '12 elite juniors; it lasted for half an hour of play.',
   'start.v_basketball.title': '36% fewer ankle and knee injuries',
   'start.v_basketball.text':
-    'In teams that warmed up with strength, balance and agility. Your program has moves like these.',
+    'In teams that warmed up with strength, balance and agility. If nothing hurts, you’ll start with moves like these.',
   'start.v_basketball.small':
     'Players aged 11 to 18, one season without it and one with it. That warm-up is longer than ours.',
   'start.v_basketball.0.title': 'One rolled ankle doubles the risk of another',
   'start.v_basketball.0.text':
-    'With balance exercises, sprains fell by almost half. They’re in your program too.',
+    'With balance exercises, sprains fell by almost half. We’ll add them for you too.',
   'start.v_basketball.0.small': '765 high-school players, soccer and basketball.',
   'start.gym_goal.title': 'What matters most to you?',
   'start.gym_goal.calves': 'Bigger calves',
@@ -92,7 +92,8 @@ export const START_EN = {
     'The bottom half of the raise built more muscle than the top half. On a step, your heel can drop below the edge.',
   'start.v_gym_calves.small': '42 women, 8 weeks on a machine: bottom +15%, full rep +7%, top +3%.',
   'start.v_gym_squat.title': 'Squat depth starts at the ankle',
-  'start.v_gym_squat.text': 'The further the ankle bent, the deeper the squat. That’s where we start.',
+  'start.v_gym_squat.text':
+    'The further the ankle bent, the deeper the squat. If nothing hurts, that’s where you’ll start.',
   'start.v_gym_squat.small': '101 healthy people.',
   'start.v_gym_steady.title': 'Lean forward: 35% more load on your toes',
   'start.v_gym_steady.text':
@@ -139,8 +140,7 @@ export const START_EN = {
   'start.flat_now.nothing': 'Nothing, I want them stronger',
   'start.flat_now.other_reason': 'I’m here for something else',
   'start.v_flat.title': 'A flat foot can be a strong foot',
-  'start.v_flat.text':
-    'Exercises improved strength and balance. We don’t promise a new foot shape: you’ll track your own numbers.',
+  'start.v_flat.text': 'Exercises improved strength and balance. We don’t promise a new foot shape.',
   'start.v_flat.small': 'A review of 13 studies.',
   'start.hurts.title': 'Does anything hurt right now?',
   'start.hurts.yes': 'Yes',

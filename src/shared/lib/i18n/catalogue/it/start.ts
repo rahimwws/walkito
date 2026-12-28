@@ -63,24 +63,24 @@ export const START_IT = {
   'start.sprain.other_reason': 'Sono qui per un altro motivo',
   'start.v_football.title': 'Infortuni alla caviglia ridotti di un terzo',
   'start.v_football.text':
-    'Nelle squadre che facevano il riscaldamento FIFA 11+. Il tuo piano ne riprende gli esercizi di equilibrio, i salti e gli affondi.',
+    'Nelle squadre che si scaldavano con FIFA 11+: equilibrio, salti e affondi. Se non hai dolori, inizierai da lì.',
   'start.v_football.small': '3 studi sperimentali, 3.833 giocatori. Quel riscaldamento dura più del nostro.',
   'start.v_football.0.title': 'Dopo una storta, il rischio di un’altra raddoppia',
   'start.v_football.0.text':
-    'Con gli esercizi di equilibrio le distorsioni si sono quasi dimezzate. Ci sono anche nel tuo piano.',
+    'Con gli esercizi di equilibrio le distorsioni si sono quasi dimezzate. Li aggiungeremo al tuo piano.',
   'start.v_football.0.small': '765 studenti delle superiori che giocavano a calcio o a basket.',
   'start.v_tennis.title': 'Scatti più veloci, servizi più precisi',
   'start.v_tennis.text':
-    'È il risultato del riscaldamento dinamico rispetto a quello abituale. Anche il tuo è dinamico: 3 minuti prima di giocare.',
+    'È l’effetto del riscaldamento dinamico rispetto al solito. Se non hai dolori, inizierai con uno simile: 3 minuti prima di giocare.',
   'start.v_tennis.small': '12 tennisti juniores di alto livello. L’effetto è durato mezz’ora di gioco.',
   'start.v_basketball.title': 'Il 36% in meno di infortuni a caviglia e ginocchio',
   'start.v_basketball.text':
-    'Nelle squadre che allenavano forza, equilibrio e agilità nel riscaldamento. Il tuo piano include esercizi simili.',
+    'Nelle squadre che allenavano forza, equilibrio e agilità nel riscaldamento. Se non hai dolori, inizierai con movimenti simili.',
   'start.v_basketball.small':
     'Giocatori dagli 11 ai 18 anni. Una stagione senza e una con questo riscaldamento, più lungo del nostro.',
   'start.v_basketball.0.title': 'Dopo una storta, il rischio di un’altra raddoppia',
   'start.v_basketball.0.text':
-    'Con gli esercizi di equilibrio le distorsioni si sono quasi dimezzate. Ci sono anche nel tuo piano.',
+    'Con gli esercizi di equilibrio le distorsioni si sono quasi dimezzate. Li aggiungeremo al tuo piano.',
   'start.v_basketball.0.small': '765 studenti delle superiori che giocavano a calcio o a basket.',
   'start.gym_goal.title': 'Cosa conta di più per te?',
   'start.gym_goal.calves': 'Polpacci più sviluppati',
@@ -92,7 +92,8 @@ export const START_IT = {
     'La metà inferiore del sollevamento ha fatto crescere il muscolo più di quella superiore. Sul gradino il tallone può scendere sotto il bordo.',
   'start.v_gym_calves.small': '42 donne, 8 settimane alla macchina: metà inferiore +15%, movimento completo +7%, metà superiore +3%.',
   'start.v_gym_squat.title': 'La profondità dello squat parte dalla caviglia',
-  'start.v_gym_squat.text': 'Più si piegava la caviglia, più profondo era lo squat. Partiamo da lì.',
+  'start.v_gym_squat.text':
+    'Più si piegava la caviglia, più profondo era lo squat. Se non hai dolori, partiremo da lì.',
   'start.v_gym_squat.small': '101 persone sane.',
   'start.v_gym_steady.title': 'Inclinati in avanti: 35% di carico in più sulle dita',
   'start.v_gym_steady.text':
@@ -140,7 +141,7 @@ export const START_IT = {
   'start.flat_now.other_reason': 'Sono qui per un altro motivo',
   'start.v_flat.title': 'Anche un piede piatto può essere forte',
   'start.v_flat.text':
-    'Gli esercizi hanno migliorato la forza e l’equilibrio. Non ti promettiamo di cambiare la forma dei piedi: seguirai i tuoi progressi con i numeri.',
+    'Gli esercizi hanno migliorato la forza e l’equilibrio. Non ti promettiamo di cambiare la forma dei piedi.',
   'start.v_flat.small': 'Una revisione di 13 studi.',
   'start.hurts.title': 'Ti fa male qualcosa adesso?',
   'start.hurts.yes': 'Sì',

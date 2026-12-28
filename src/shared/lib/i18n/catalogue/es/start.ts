@@ -62,21 +62,24 @@ export const START_ES = {
   'start.sprain.often': 'Más de una vez',
   'start.sprain.other_reason': 'Busco otra cosa',
   'start.v_football.title': 'Un tercio menos de lesiones de tobillo',
-  'start.v_football.text': 'En los equipos que calentaron con FIFA 11+. Tu plan incluye ejercicios de equilibrio, saltos y zancadas de ese calentamiento.',
+  'start.v_football.text':
+    'En equipos que calentaron con FIFA 11+: equilibrio, saltos y zancadas. Si no te duele nada, empezarás por ahí.',
   'start.v_football.small': '3 ensayos, 3833 jugadores. Ese calentamiento dura más que el nuestro.',
   'start.v_football.0.title': 'Una torcedura de tobillo duplica el riesgo de otra',
   'start.v_football.0.text':
-    'Con ejercicios de equilibrio, los esguinces se redujeron casi a la mitad. También están en tu plan.',
+    'Con ejercicios de equilibrio, los esguinces se redujeron casi a la mitad. Los añadiremos a tu plan.',
   'start.v_football.0.small': '765 jugadores de fútbol y baloncesto de secundaria.',
   'start.v_tennis.title': 'Esprints más rápidos, saques más precisos',
-  'start.v_tennis.text': 'Así fue con un calentamiento dinámico frente al habitual. El tuyo también es dinámico: 3 minutos antes de jugar.',
+  'start.v_tennis.text':
+    'Así fue con un calentamiento dinámico frente al habitual. Si no te duele nada, harás uno similar: 3 minutos antes de jugar.',
   'start.v_tennis.small': '12 tenistas juveniles de élite. El efecto duró media hora de juego.',
   'start.v_basketball.title': 'Un 36 % menos de lesiones de tobillo y rodilla',
-  'start.v_basketball.text': 'En los equipos que calentaron con ejercicios de fuerza, equilibrio y agilidad. Tu plan incluye movimientos similares.',
+  'start.v_basketball.text':
+    'En equipos que trabajaron fuerza, equilibrio y agilidad al calentar. Si no te duele nada, empezarás con ejercicios similares.',
   'start.v_basketball.small': 'Jugadores de 11 a 18 años, una temporada sin ese calentamiento y otra con él. Dura más que el nuestro.',
   'start.v_basketball.0.title': 'Una torcedura de tobillo duplica el riesgo de otra',
   'start.v_basketball.0.text':
-    'Con ejercicios de equilibrio, los esguinces se redujeron casi a la mitad. También están en tu plan.',
+    'Con ejercicios de equilibrio, los esguinces se redujeron casi a la mitad. Los añadiremos a tu plan.',
   'start.v_basketball.0.small': '765 jugadores de fútbol y baloncesto de secundaria.',
   'start.gym_goal.title': '¿Qué te importa más?',
   'start.gym_goal.calves': 'Más volumen en las pantorrillas',
@@ -88,7 +91,8 @@ export const START_ES = {
     'La mitad inferior de la elevación generó más músculo que la superior. En un escalón, el talón puede bajar por debajo del borde.',
   'start.v_gym_calves.small': '42 mujeres, 8 semanas en máquina: mitad inferior +15 %, recorrido completo +7 %, mitad superior +3 %.',
   'start.v_gym_squat.title': 'La profundidad de la sentadilla empieza en el tobillo',
-  'start.v_gym_squat.text': 'Cuanto más se flexionaba el tobillo, más profunda era la sentadilla. Empezaremos por ahí.',
+  'start.v_gym_squat.text':
+    'Cuanto más se doblaba el tobillo, más profunda era la sentadilla. Si no te duele nada, empezaremos por ahí.',
   'start.v_gym_squat.small': '101 personas sanas.',
   'start.v_gym_steady.title': 'Inclinarte hacia delante: un 35 % más de carga en los dedos',
   'start.v_gym_steady.text':
@@ -134,7 +138,8 @@ export const START_ES = {
   'start.flat_now.nothing': 'Nada, quiero fortalecerlos',
   'start.flat_now.other_reason': 'Busco otra cosa',
   'start.v_flat.title': 'Un pie plano puede ser fuerte',
-  'start.v_flat.text': 'Los ejercicios mejoraron la fuerza y el equilibrio. No prometemos cambiar la forma de tus pies. Podrás comparar tus resultados en cifras.',
+  'start.v_flat.text':
+    'Los ejercicios mejoraron la fuerza y el equilibrio. No prometemos cambiar la forma de tus pies.',
   'start.v_flat.small': 'Revisión de 13 estudios.',
   'start.hurts.title': '¿Te duele algo ahora?',
   'start.hurts.yes': 'Sí',

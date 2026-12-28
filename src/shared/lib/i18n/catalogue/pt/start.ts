@@ -63,24 +63,24 @@ export const START_PT = {
   'start.sprain.other_reason': 'Vim por outro motivo',
   'start.v_football.title': 'Um terço a menos de lesões no tornozelo',
   'start.v_football.text':
-    'Nas equipes que fizeram o aquecimento FIFA 11+. Seu programa usa os exercícios de equilíbrio, saltos e afundos desse aquecimento.',
+    'Nas equipes que aqueceram com o FIFA 11+: equilíbrio, saltos e afundos. Se nada doer, você começa por aí.',
   'start.v_football.small': '3 estudos, 3.833 jogadores. Esse aquecimento é mais longo que o nosso.',
   'start.v_football.0.title': 'Torcer o tornozelo dobra o risco de outra torção',
   'start.v_football.0.text':
-    'Com exercícios de equilíbrio, as entorses caíram quase pela metade. Seu plano também inclui esses exercícios.',
+    'Com exercícios de equilíbrio, as entorses caíram quase pela metade. Vamos incluir esses exercícios no seu plano.',
   'start.v_football.0.small': '765 jogadores de futebol e basquete do ensino médio.',
   'start.v_tennis.title': 'Arrancadas mais rápidas, saques mais precisos',
   'start.v_tennis.text':
-    'Foi o resultado do aquecimento dinâmico em comparação com o habitual. O seu também é dinâmico: 3 minutos antes de jogar.',
+    'Foi o efeito do aquecimento dinâmico em vez do habitual. Se nada doer, você começa com um parecido: 3 minutos antes de jogar.',
   'start.v_tennis.small': '12 tenistas juvenis de elite. O efeito durou meia hora de jogo.',
   'start.v_basketball.title': '36% menos lesões no tornozelo e no joelho',
   'start.v_basketball.text':
-    'Foi o resultado das equipes que treinaram força, equilíbrio e agilidade no aquecimento. Seu programa tem movimentos parecidos.',
+    'Nas equipes que treinaram força, equilíbrio e agilidade no aquecimento. Se nada doer, você começa com movimentos parecidos.',
   'start.v_basketball.small':
     'Jogadores de 11 a 18 anos, uma temporada sem esse aquecimento e outra com ele. O nosso é mais curto.',
   'start.v_basketball.0.title': 'Torcer o tornozelo dobra o risco de outra torção',
   'start.v_basketball.0.text':
-    'Com exercícios de equilíbrio, as entorses caíram quase pela metade. Seu plano também inclui esses exercícios.',
+    'Com exercícios de equilíbrio, as entorses caíram quase pela metade. Vamos incluir esses exercícios no seu plano.',
   'start.v_basketball.0.small': '765 jogadores de futebol e basquete do ensino médio.',
   'start.gym_goal.title': 'O que mais importa para você?',
   'start.gym_goal.calves': 'Panturrilhas maiores',
@@ -92,7 +92,8 @@ export const START_PT = {
     'A metade inferior da elevação gerou mais ganho muscular que a superior. No degrau, o calcanhar pode descer abaixo da borda.',
   'start.v_gym_calves.small': '42 mulheres, 8 semanas no aparelho: metade inferior +15%, movimento completo +7%, metade superior +3%.',
   'start.v_gym_squat.title': 'A profundidade do agachamento começa no tornozelo',
-  'start.v_gym_squat.text': 'Quanto mais o tornozelo dobrava, mais profundo era o agachamento. Vamos começar por aí.',
+  'start.v_gym_squat.text':
+    'Quanto mais o tornozelo dobrava, mais profundo era o agachamento. Se nada doer, vamos começar por aí.',
   'start.v_gym_squat.small': '101 pessoas saudáveis.',
   'start.v_gym_steady.title': 'Inclinação à frente: 35% mais carga nos dedos dos pés',
   'start.v_gym_steady.text':
@@ -140,7 +141,7 @@ export const START_PT = {
   'start.flat_now.other_reason': 'Vim por outro motivo',
   'start.v_flat.title': 'Um pé chato pode ser forte',
   'start.v_flat.text':
-    'Os exercícios melhoraram a força e o equilíbrio. Não prometemos mudar o formato dos pés. Você vai acompanhar seus próprios números.',
+    'Os exercícios melhoraram a força e o equilíbrio. Não prometemos mudar o formato dos pés.',
   'start.v_flat.small': 'Revisão de 13 estudos.',
   'start.hurts.title': 'Está sentindo alguma dor agora?',
   'start.hurts.yes': 'Sim',

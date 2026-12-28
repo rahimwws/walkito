@@ -63,24 +63,24 @@ export const START_DE = {
   'start.sprain.other_reason': 'Ich bin aus einem anderen Grund hier',
   'start.v_football.title': 'Ein Drittel weniger Verletzungen am Sprunggelenk',
   'start.v_football.text':
-    'Das zeigte sich bei Teams, die sich mit FIFA 11+ aufwärmten. Dein Programm übernimmt daraus Balanceübungen, Sprünge und Ausfallschritte.',
+    'Bei Teams mit dem Aufwärmprogramm FIFA 11+: Balance, Sprünge und Ausfallschritte. Wenn dir nichts wehtut, fängst du damit an.',
   'start.v_football.small': '3 Studien, 3.833 Spielerinnen und Spieler. Das Aufwärmprogramm war länger als unseres.',
   'start.v_football.0.title': 'Einmal umgeknickt? Doppeltes Risiko, wieder umzuknicken',
   'start.v_football.0.text':
-    'Mit Balanceübungen gab es fast halb so viele Verstauchungen. Sie gehören auch zu deinem Programm.',
+    'Mit Balanceübungen gab es fast halb so viele Verstauchungen. Wir nehmen sie in dein Programm auf.',
   'start.v_football.0.small': '765 Jugendliche, die an der Highschool Fußball oder Basketball spielten.',
   'start.v_tennis.title': 'Schnellere Sprints, präzisere Aufschläge',
   'start.v_tennis.text':
-    'Das brachte dynamisches Aufwärmen im Vergleich zum üblichen Aufwärmen. Auch du bleibst dabei in Bewegung: 3 Minuten vor dem Spiel.',
+    'So wirkte dynamisches Aufwärmen im Vergleich zum üblichen. Wenn dir nichts wehtut, startest du ähnlich: 3 Minuten vor dem Spiel.',
   'start.v_tennis.small': '12 aus der Nachwuchselite im Tennis. Der Effekt hielt eine halbe Spielstunde an.',
   'start.v_basketball.title': '36 % weniger Verletzungen an Sprunggelenk und Knie',
   'start.v_basketball.text':
-    'Das zeigte sich bei Teams, die beim Aufwärmen Kraft, Balance und Agilität trainierten. Dein Programm enthält ähnliche Übungen.',
+    'Bei Teams, die beim Aufwärmen Kraft, Balance und Agilität trainierten. Wenn dir nichts wehtut, startest du mit ähnlichen Übungen.',
   'start.v_basketball.small':
     '11- bis 18-Jährige, eine Saison ohne und eine mit diesem Aufwärmprogramm. Es dauerte länger als unseres.',
   'start.v_basketball.0.title': 'Einmal umgeknickt? Doppeltes Risiko, wieder umzuknicken',
   'start.v_basketball.0.text':
-    'Mit Balanceübungen gab es fast halb so viele Verstauchungen. Sie gehören auch zu deinem Programm.',
+    'Mit Balanceübungen gab es fast halb so viele Verstauchungen. Wir nehmen sie in dein Programm auf.',
   'start.v_basketball.0.small': '765 Jugendliche, die an der Highschool Fußball oder Basketball spielten.',
   'start.gym_goal.title': 'Was ist dir am wichtigsten?',
   'start.gym_goal.calves': 'Mehr Wadenumfang',
@@ -92,7 +92,8 @@ export const START_DE = {
     'Die untere Hälfte der Bewegung baute mehr Muskeln auf als die obere. Auf einer Stufe kann die Ferse unter die Kante sinken.',
   'start.v_gym_calves.small': '42 Frauen, 8 Wochen am Gerät: unten +15 %, ganze Bewegung +7 %, oben +3 %.',
   'start.v_gym_squat.title': 'Tiefe Kniebeugen beginnen im Sprunggelenk',
-  'start.v_gym_squat.text': 'Je weiter sich das Sprunggelenk beugen ließ, desto tiefer war die Kniebeuge. Da setzen wir an.',
+  'start.v_gym_squat.text':
+    'Je stärker sich das Sprunggelenk beugte, desto tiefer die Kniebeuge. Wenn dir nichts wehtut, setzen wir da an.',
   'start.v_gym_squat.small': '101 gesunde Personen.',
   'start.v_gym_steady.title': 'Vorgebeugt: 35 % mehr Last auf den Zehen',
   'start.v_gym_steady.text':
@@ -139,8 +140,7 @@ export const START_DE = {
   'start.flat_now.nothing': 'Nichts, ich möchte sie stärken',
   'start.flat_now.other_reason': 'Ich bin aus einem anderen Grund hier',
   'start.v_flat.title': 'Auch ein Plattfuß kann stark sein',
-  'start.v_flat.text':
-    'Übungen verbesserten Kraft und Balance. Eine andere Fußform versprechen wir nicht. Du verfolgst deine eigenen Werte.',
+  'start.v_flat.text': 'Übungen verbesserten Kraft und Balance. Eine andere Fußform versprechen wir nicht.',
   'start.v_flat.small': 'Eine Übersicht über 13 Studien.',
   'start.hurts.title': 'Tut dir gerade etwas weh?',
   'start.hurts.yes': 'Ja',
