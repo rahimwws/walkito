@@ -15,19 +15,19 @@ import {
 } from '@/entities/notifications';
 import { useIntake } from '@/entities/profile';
 import { sessions, todayKey, useLogsVersion, usePlanVersion } from '@/entities/program';
-import { getProgramme, programmeStart, stopHeld, usePerson } from '@/entities/programme';
+import { programmeStart, stopHeld, usePerson } from '@/entities/programme';
 import { useStrengthVersion } from '@/shared/lib/strength';
 import { accessAt, freeFinishedAt, freeSession, purchases, useFreeSession } from '@/entities/purchase';
 import { useCareStreakVisible } from '@/features/care-week';
 import { useGentleDay } from '@/features/gentle-day';
-import { programmeReminders, programmeSession, sessionWindow, trialSession } from '@/features/next-session';
+import { currentProgramme, programmeReminders, programmeSession, sessionWindow, trialSession } from '@/features/next-session';
 import { useZones } from '@/features/next-session/zones';
 import { getLanguage, subscribeToLanguage } from '@/shared/lib/i18n';
 
 // The first week's own pushes (`trial-week.ts`) are for everybody with a plan.
 trialWeekWhen(() => purchases.entitled());
 setSessionWindow((now, days) => {
-  const programme = getProgramme();
+  const programme = currentProgramme();
   if (!programme) return sessionWindow(now, days);
   const records = sessions();
   const items = programmeReminders(programme, {
@@ -41,7 +41,7 @@ setSessionWindow((now, days) => {
 });
 
 setTrialContext((at, language) => {
-  const programme = getProgramme();
+  const programme = currentProgramme();
   return programme && {
     enabled: programme.person.reminders && !stopHeld(programme.person),
     session: trialSession(programme, at, programmeStart(), language),
