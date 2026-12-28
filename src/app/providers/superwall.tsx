@@ -9,6 +9,7 @@ import { SUPERWALL_KEYS, SUPERWALL_ON } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { getLanguage, useLanguage } from '@/shared/lib/i18n';
 import { PaywallApiProvider, type PaywallApi } from '@/shared/lib/paywall';
+import { ShotikAnalytics } from '@shotik/react-native/analytics';
 
 import { paywallPersonalisation } from './superwall-personalisation';
 
@@ -200,6 +201,7 @@ function Bridge({ sdk, children }: { sdk: Sdk; children: ReactNode }) {
       if (!FORWARDED.has(name)) return;
       const paywall = (info.event as { paywallInfo?: { identifier?: string } }).paywallInfo?.identifier;
       track('superwall_event', { event: name, ...(paywall != null ? { paywall } : {}) });
+      if (name === 'paywallOpen' && paywall != null) ShotikAnalytics.paywall(paywall);
     },
   });
 
