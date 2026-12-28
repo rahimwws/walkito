@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import {
-  appointments, atDay, nextOf, programmeCopy, programmeFor, programmeSteps, sessionName, stopHeld,
+  appointments, atDay, nextOf, programmeCopy, programmeFor, programmeSteps, sessionName, sessionReminder, stopHeld,
   type Person, type Weekday,
 } from '@/entities/programme';
 import { PROGRAMME_SETS, PROTOCOLS_BY_ID } from '@/entities/protocols/routines';
@@ -116,6 +116,63 @@ const schedule = {
   started: start, now: start, days: 6, language: 'ru' as const, free: 'old' as const, finishedAt: null,
   entitled: () => true, done: () => false, minutes: () => 2,
 };
+
+test('strength starts on specific non-adjacent days, without a second alternating filter', () => {
+  const care = programmeFor(profiles[6].person);
+  const work = programmeFor(profiles[7].person);
+  const run = programmeFor({ ...profiles[1].person, sportAt: { days: [2, 3, 4, 6, 0], minutes: 540 } });
+  expect(run.sessions.find(s => s.id === 'strength_start')?.days).toEqual([1, 5]);
+  expect(programmeCopy(run, 'ru', start).sessions.at(-1)?.moment).toBe('Пн, Пт · Со второй недели');
+  for (const p of [care, work]) {
+    expect(p.sessions.find(s => s.id === 'strength_start')?.days).toEqual([1, 3, 5]);
+    expect(JSON.stringify(programmeCopy(p, 'ru', start))).not.toMatch(/через день/i);
+    expect(JSON.stringify(programmeCopy(p, 'en', start))).not.toMatch(/every other day/i);
+    for (let i = 0; i < 21; i++) {
+      const expected = (p === care || i >= 7) && [0, 2, 4].includes(i % 7);
+      expect(appointments(p, atDay(start, i), start).some(a => a.session.id === 'strength_start')).toBe(expected);
+    }
+  }
+  expect(programmeCopy(work, 'ru', start).lines[0]).toContain('Пн–Пт в 13:00');
+  expect(programmeCopy(work, 'en', start).lines[0]).toContain('Mon–Fri at 13:00');
+  expect(programmeCopy(care, 'ru', start).why).toContain('Растяжку уже пробовали: сила на неделю раньше');
+  expect(programmeCopy(programmeFor(runner), 'ru', start).why).toContain('14 подъёмов: на одной ноге, 3×8');
+});
+
+test('flat and other: five minutes gives only foot balance, ten adds strength twice', () => {
+  for (const came of ['flat', 'other'] as const) {
+    const person = { ...profiles[8].person, came };
+    const short = programmeFor({ ...person, minutes: 5 });
+    expect(short.sessions.map(s => s.id)).toEqual(['foot_balance']);
+    expect(programmeCopy(short, 'en', start).sub).not.toContain('strength');
+    const long = programmeFor({ ...person, minutes: 10 });
+    expect(long.sessions.map(s => s.id)).toEqual(['foot_balance', 'strength']);
+    expect(long.sessions[1].days).toHaveLength(2);
+  }
+});
+
+test('the reminder example is the reminder sent, with the actual duration', () => {
+  for (const { person } of profiles) {
+    const p = programmeFor(person);
+    for (const language of ['ru', 'en'] as const) {
+      const reminders = programmeReminders(p, { ...schedule, language, minutes: (s, day) =>
+        Math.round(programmeSteps(person, s.id, day).reduce((sum, step) => sum + step.seconds, 0) / 60) });
+      const session = p.sessions[0];
+      const sent = reminders.find(r => r.moment === session.id);
+      expect(sent).toBeDefined();
+      expect(sessionReminder(p, session, language)).toEqual({ title: sent!.title, text: sent!.body });
+    }
+  }
+  const running = programmeFor(runner);
+  const morning = programmeFor(profiles[6].person);
+  expect(sessionReminder(running, running.sessions[0], 'ru')).toEqual({
+    title: 'Пробежка через 15 минут', text: 'Разминка на 2 минуты готова.',
+  });
+  expect(sessionReminder(morning, morning.sessions[0], 'ru')).toEqual({
+    title: 'Доброе утро', text: 'Две минуты до первого шага.',
+  });
+  const both = programmeFor({ ...profiles[6].person, side: 'both' });
+  expect(sessionReminder(both, both.sessions[0], 'ru').text).toContain('5 минут');
+});
 
 test('a week of appointments and the real Saturday session on the trial reminder', () => {
   const weekly = [runner, profiles[2].person, profiles[6].person].map(person =>

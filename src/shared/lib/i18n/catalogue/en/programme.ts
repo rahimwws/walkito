@@ -1,4 +1,5 @@
 export const programme = {
+  'programme.why.stretching': 'You’ve tried stretching: strength starts a week earlier',
   'programme.push.free.default.title': "Your first session is ready: 2 minutes",
   'programme.push.free.default.text': "Two minutes, and the first one is done.",
   'programme.push.free.run.text': "You run today. Warm up 15 minutes before.",
@@ -175,7 +176,7 @@ export const programme = {
   'programme.goal.feet': "your feet",
   'programme.after.run': "After a run",
   'programme.quiet': "{name}, calm",
-  'programme.sub.care': "{minutes} min in bed at {time}, strength every other day.",
+  'programme.sub.care': "{minutes} min in bed at {time}, strength {frequency}.",
   'programme.sub.shift': "2 minutes on your break, 4 after your shift, 2 in the morning.",
   'programme.sub.run': "A warm-up before every run, strength {frequency}.",
   'programme.sub.sport': "A warm-up before training, strength {frequency}.",
@@ -192,6 +193,7 @@ export const programme = {
   'programme.afterGym': "Right after training",
   'programme.everyOther': "Every other day",
   'programme.fromTwo': "From week two, every other day",
+  'programme.weekTwo': "From week two",
   'programme.everyMorning': "every morning at {time}",
   'programme.at': "{days} at {time}",
   'programme.minutes': "{name} · {minutes} min",

@@ -14,6 +14,12 @@ export function spread(pool: readonly Weekday[], count: number, later = false): 
   )[0].map(i => week[i]);
 }
 
+export function startingStrength(pool: readonly Weekday[], count = 3): Weekday[] {
+  const days = spread(pool, count);
+  return days.some(day => days.includes((day + 1) % 7 as Weekday))
+    ? startingStrength(pool, count - 1) : days;
+}
+
 export function dayNumber(at: number) {
   const d = new Date(at);
   return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
@@ -38,8 +44,7 @@ export function appointments({ person, sessions }: Programme, day: number, start
   return sessions.flatMap(session => {
     if (session.at == null || !session.days?.includes(weekday)) return [];
     if (session.fromWeek === 2 && elapsed < 7) return [];
-    if (session.role === 'strength' && (raceDays(person, day) ?? Infinity) < 7) return [];
-    if (session.id === 'strength_start' && !person.sport && elapsed % 2 !== (session.fromWeek - 1)) return [];
+    if (session.role === 'strength' && (raceDays(person, day) ?? Infinity) <= 7) return [];
     return [{ session, start: atDay(day, 0, session.at - session.lead) }];
   }).sort((a, b) => a.start - b.start);
 }
