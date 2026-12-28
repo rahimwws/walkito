@@ -3,17 +3,18 @@ import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Linking, Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
-import { nextOf, programmeCopy, programmeFor, sessionName, type When } from '@/entities/programme';
+import { programmeCopy, programmeFor, type When } from '@/entities/programme';
 import { useLanguage, useT } from '@/shared/lib/i18n';
 import { Action, AnswerRow, Link, aqua, sheet } from '../../v3/ui/question';
 import { options, type Step } from '../model/flow';
 import { personOf } from '../model/person';
+import { reminderExample } from '../model/reminder';
 import { label } from '../model/words';
 import { Art, Screen, s, type Page } from './frame';
 import { timeText } from './inputs';
 
 const scenes: Partial<Record<Step, string>> = {
-  v_heel: 'fascia_stretch',
+  v_heel: 'heel_raise_towel',
   v_spot: 'heel_raise_seated',
   v_softer: 'first_steps',
   v_morning: 'morning',
@@ -58,9 +59,7 @@ export function Value({ place, frame, copy, go }: Page) {
 export function Permission({ place, frame, copy, change, go, busy }: Page) {
   const t = useT();
   const language = useLanguage();
-  const programme = programmeFor(personOf(place));
-  const next = nextOf(programme, Date.now());
-  const scheduled = programme.sessions.some((session) => session.at != null && session.days?.length);
+  const reminder = reminderExample(programmeFor(personOf(place)), language);
   const choice = frame.value ?? 'reminders';
   const reminders = choice === 'both' || choice === 'reminders';
   const offers = choice === 'both' || choice === 'offers';
@@ -68,21 +67,22 @@ export function Permission({ place, frame, copy, change, go, busy }: Page) {
   return (
     <Screen
       title={copy.title}
-      text={scheduled ? copy.text : t('start.push.varies')}
+      text={t(reminder?.timing ?? 'start.push.varies')}
       leading={
-        <View style={[s.well, s.leading]}>
-          <View style={[s.row, { flexWrap: 'wrap', justifyContent: 'space-between' }]}>
-            <Text style={s.bold}>{t('splash.wordmark')}</Text>
-            {next?.start != null && (
+        reminder && (
+          <View style={[s.well, s.leading]}>
+            <View style={[s.row, { flexWrap: 'wrap', justifyContent: 'space-between' }]}>
+              <Text style={s.note}>{t('splash.wordmark')}</Text>
               <Text style={s.note}>
                 {new Intl.DateTimeFormat(language, { weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(
-                  next.start,
+                  reminder.start,
                 )}
               </Text>
-            )}
+            </View>
+            <Text style={s.bold}>{reminder.title}</Text>
+            <Text style={sheet.copy}>{reminder.text}</Text>
           </View>
-          <Text style={sheet.copy}>{sessionName(programme, next?.session.id ?? programme.free.id, language)}</Text>
-        </View>
+        )
       }
       footer={
         <>
@@ -126,7 +126,7 @@ export function Loader({ a, place, copy, go, frame }: Page) {
   }
   const lines = [
     a.sport ? label(t, 'sport', a.sport) : label(t, 'came', person.came),
-    a.dose ? label(t, 'dose', a.dose) : a.minutes && label(t, 'minutes', a.minutes),
+    a.dose ? label(t, 'dose', a.dose, a) : a.minutes && label(t, 'minutes', a.minutes, a),
     [person.sportAt, person.shiftAt, person.anyAt, person.wakeAt].map(schedule).filter(Boolean).join(' · '),
     a.kit?.map((x) => label(t, 'kit', x)).join(', '),
   ];
@@ -135,31 +135,33 @@ export function Loader({ a, place, copy, go, frame }: Page) {
   );
   return (
     <Screen title={copy.title} footer={<Link label={t('start.loader.skip')} onPress={() => go('skip')} />}>
-      <View style={s.list}>
+      <View style={p.summary}>
         {lines.map((text, i) =>
           !text ? null : (
             <Animated.View
               key={i}
               entering={reduce ? undefined : FadeIn.delay(i * 280).duration(200)}
-              style={[s.row, p.line]}
+              style={[s.row, p.line, p.summaryLine]}
             >
               <HugeiconsIcon icon={Tick02Icon} color={aqua} size={20} />
               <Text style={s.note}>{t(`start.loader.line${i as 0 | 1 | 2 | 3}`)}</Text>
-              <Text style={[sheet.copy, sheet.fill, { textAlign: 'right' }]}>{text}</Text>
+              <Text style={[s.note, sheet.fill, p.answer]}>{text}</Text>
             </Animated.View>
           ),
         )}
       </View>
-      <Text style={[sheet.title, { marginTop: 24 }]}>{copy.text}</Text>
-      {sources.map((x) => (
-        <AnswerRow
-          compact
-          key={x}
-          selected={frame.value === x}
-          label={label(t, 'loader', x)}
-          onPress={() => go(x)}
-        />
-      ))}
+      <Text style={[s.bold, { marginTop: 18 }]}>{copy.text}</Text>
+      <View style={p.sources}>
+        {sources.map((x) => (
+          <AnswerRow
+            column
+            key={x}
+            selected={frame.value === x}
+            label={label(t, 'loader', x)}
+            onPress={() => go(x)}
+          />
+        ))}
+      </View>
     </Screen>
   );
 }
@@ -227,6 +229,10 @@ const p = StyleSheet.create({
   range: { height: 8, width: '10%', left: '70%', backgroundColor: aqua },
   pointer: { position: 'absolute', height: 26, width: 4, top: -9, borderRadius: 2, backgroundColor: '#FFF' },
   toggle: { minHeight: 56 },
+  summary: { marginTop: 8 },
+  summaryLine: { minHeight: 38, paddingVertical: 6, gap: 7 },
+  answer: { textAlign: 'right', color: '#F5F5F7' },
+  sources: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 5, marginTop: 10 },
   line: {
     minHeight: 50,
     paddingVertical: 12,

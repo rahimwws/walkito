@@ -115,10 +115,11 @@ type RowProps = ActionProps & {
   multi?: boolean;
   caption?: string;
   compact?: boolean;
+  column?: boolean;
   long?: boolean;
 };
 
-export function AnswerRow({ label, caption, onPress, multi, selected, compact, long }: RowProps) {
+export function AnswerRow({ label, caption, onPress, multi, selected, compact, column, long }: RowProps) {
   const reduce = useReducedMotion();
   const fill = useSharedValue(selected ? 1 : 0);
   useEffect(() => {
@@ -130,11 +131,11 @@ export function AnswerRow({ label, caption, onPress, multi, selected, compact, l
       accessibilityRole={multi ? 'checkbox' : 'radio'}
       accessibilityState={{ checked: selected }}
       onPress={onPress}
-      style={({ pressed }) => [s.row, compact && s.compact, long && s.long, pressed && s.picked]}
+      style={({ pressed }) => [s.row, compact && s.compact, column && s.column, long && s.long, pressed && s.picked]}
     >
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, s.picked, highlight]} />
       <View style={sheet.fill}>
-        <Text style={s.label}>{label}</Text>
+        <Text style={column ? s.columnLabel : s.label}>{label}</Text>
         {caption && <Text style={s.caption}>{caption}</Text>}
       </View>
       <View style={[s.mark, multi && s.box, selected && s.chosen]}>
@@ -193,6 +194,8 @@ const s = StyleSheet.create({
   },
   long: { minHeight: 63 },
   compact: { minHeight: 52, paddingVertical: 6 },
+  column: { width: '49%', minHeight: 48, paddingHorizontal: 5, paddingVertical: 5, gap: 5 },
+  columnLabel: { ...fonts.regular(17, -0.38), lineHeight: 21, color: '#F5F5F7' },
   picked: { backgroundColor: '#302B40', borderRadius: 12 },
   label: { ...fonts.regular(18, -0.38), lineHeight: 24, color: '#F5F5F7' },
   caption: { ...fonts.regular(17, -0.32), color: '#C9C6D2', lineHeight: 23 },

@@ -27,6 +27,8 @@ const toes = (a: Answers) => a.where?.includes('ball') || a.where?.includes('toe
 const athlete = (a: Answers) => a.came === 'run' || a.came === 'play' || a.came === 'gym';
 const match = (s: Answers['sport']) => s === 'football' || s === 'tennis' || s === 'basketball';
 const work = (a: Answers) => a.job && a.job !== 'home';
+export const footBalance = (a: Answers) =>
+  (a.came === 'flat' || a.came === 'other') && !a.where?.length && !a.sport && !a.job;
 const step = (a: Answers) =>
   (athlete(a) && !a.where) || a.minutes === 'm10' || a.came === 'flat' || a.came === 'other';
 const band = (a: Answers) => a.flat_now === 'roll' || a.where?.includes('inner_ankle');
@@ -46,6 +48,7 @@ export function options(id: Step, a: Answers): string[] {
       );
     }
     if (id === 'sport') return match(option as Answers['sport']) || a.came === 'pain';
+    if (id === 'minutes' && footBalance(a)) return option !== 'm2';
     if (id === 'kit')
       return option === 'none' || (option === 'ball' ? heel(a) : option === 'step' ? step(a) : band(a));
     return true;

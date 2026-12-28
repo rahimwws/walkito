@@ -113,7 +113,7 @@ export function Question({ frame, a, copy, go, change }: Page) {
     >
       <View style={grid ? q.grid : s.list}>
         {list.map((x, i) => {
-          const title = label(t, id, x);
+          const title = label(t, id, x, a);
           const selected = multi ? marked.includes(x) : value === x;
           if (!grid)
             return (
