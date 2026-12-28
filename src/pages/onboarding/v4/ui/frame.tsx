@@ -36,6 +36,7 @@ export function Screen({
   title,
   text,
   large,
+  fadeFooter,
 }: {
   children?: ReactNode;
   footer?: ReactNode;
@@ -43,6 +44,7 @@ export function Screen({
   title?: string;
   text?: string;
   large?: boolean;
+  fadeFooter?: boolean;
 }) {
   const { top, bottom } = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -54,7 +56,7 @@ export function Screen({
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           s.body,
-          { paddingTop: height < 720 ? 10 : 22, paddingBottom: footer ? 12 : bottom + 22 },
+          { paddingTop: height < 720 || fadeFooter ? 10 : 22, paddingBottom: fadeFooter ? 36 : footer ? 12 : bottom + 22 },
         ]}
       >
         {leading}
@@ -74,19 +76,25 @@ export function Screen({
         {text && <Text style={large ? s.sub : sheet.hint}>{text}</Text>}
         {children}
       </ScrollView>
-      {footer && <View style={[s.footer, { paddingBottom: Math.max(bottom + 2, 14) }]}>{footer}</View>}
+      {footer && (
+        <View style={[s.footer, { paddingBottom: Math.max(bottom + 2, 14) }]}>
+          {fadeFooter && <View pointerEvents="none" style={s.fade} />}
+          {footer}
+        </View>
+      )}
     </ReplayMask>
   );
 }
 
-export function Art({ scene }: { scene: string }) {
+export function Art({ scene, wide }: { scene: string; wide?: boolean }) {
   const { height } = useWindowDimensions();
+  const picture = wide ? ROUTINE_STILLS[`${scene}_wide`] ?? ROUTINE_STILLS[scene] : ROUTINE_STILLS[scene];
   return (
     <Image
       accessible={false}
-      source={ROUTINE_STILLS[scene] ?? exerciseCovers[scene]}
-      style={[s.art, { height: height < 720 ? 178 : Math.min(308, height * 0.35) }]}
-      resizeMode={ROUTINE_STILLS[scene] ? 'cover' : 'contain'}
+      source={picture ?? exerciseCovers[scene]}
+      style={[s.art, { height: wide ? Math.min(158, height * 0.19) : height < 720 ? 178 : Math.min(308, height * 0.35) }]}
+      resizeMode={picture ? 'cover' : 'contain'}
     />
   );
 }
@@ -111,6 +119,14 @@ export const s = StyleSheet.create({
   wordmark: { ...fonts.bold(37, -1.55), color: '#F5F5F7' },
   metric: { ...fonts.semibold(43, -1.6), lineHeight: 54, color: aqua },
   body: { paddingHorizontal: 16, flexGrow: 1 },
+  fade: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: -32,
+    height: 32,
+    experimental_backgroundImage: 'linear-gradient(180deg, #211D3000, #211D30)',
+  },
   footer: {
     paddingHorizontal: 16,
     paddingTop: 6,

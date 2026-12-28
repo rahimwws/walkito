@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { programmeFor, sessionReminder } from '@/entities/programme';
+import { loadInFourWeeks, programmeFor, sessionReminder } from '@/entities/programme';
 import { translatorFor } from '@/shared/lib/i18n';
-import { example } from './dev';
+import { example, preview } from './dev';
 import { options } from './flow';
 import { personOf } from './person';
 import { reminderExample } from './reminder';
@@ -16,6 +16,7 @@ test('preview matches the actual reminder for the selected moment, not an earlie
     ['football', 'pre_football', 30, 18, 30],
     ['gym', 'pre_gym', 28, 17, 40],
     ['on_feet', 'at_work', 28, 13, 0],
+    ['home', 'after_shift', 28, 20, 0],
     ['woman40', 'first_steps', 28, 7, 0],
     ['flat_no_pain', 'foot_balance', 28, 20, 0],
   ] as const) {
@@ -41,8 +42,17 @@ test('a variable schedule makes no promise, while a run after midnight is announ
 
 test('load choices reflect the equipment and programme, preserving the pain branch', () => {
   const t = translatorFor('ru');
-  expect(label(t, 'dose', 'two', { came: 'gym' })).toBe(t('start.dose.gym.two'));
+  const gym = personOf(example('gym'));
+  const runner = personOf(example('runner'));
+  expect(loadInFourWeeks(gym, 2, 'ru')).toContain('гантел');
+  expect(loadInFourWeeks(runner, 2, 'ru')).toContain('рюкзак');
+  for (const raises of [8, 25]) {
+    expect(loadInFourWeeks({ ...runner, raises }, 2, 'ru')).not.toBe(loadInFourWeeks(runner, 2, 'ru'));
+  }
   expect(label(t, 'dose', 'three', { came: 'run' })).toBe(t('start.dose.three'));
+  expect(label(t, 'minutes', 'm5', { came: 'feet' })).toBe(t('start.minutes.m5'));
+  expect(label(t, 'minutes', 'm5', { came: 'feet', where: ['heel'] })).toBe(t('start.minutes.pain.m5'));
+  expect(label(t, 'minutes', 'm10', { came: 'run', where: ['heel'] })).toBe(t('start.minutes.pain.m10'));
   for (const came of ['flat', 'other'] as const) {
     expect(options('minutes', { came })).toEqual(['m5', 'm10']);
     expect(options('minutes', { came, where: ['heel'] })).toEqual(['m2', 'm5', 'm10']);
@@ -51,4 +61,13 @@ test('load choices reflect the equipment and programme, preserving the pain bran
       expect(plan.sessions.map((s) => s.id)).toEqual(minutes === 5 ? ['foot_balance'] : ['foot_balance', 'strength']);
     }
   }
+});
+
+test('dev links reach the programme with exactly the answers selected on the revised paths', () => {
+  const plan = (name: string) => personOf(preview(`walkito.dev://?person=${name}&onboardingStep=plan`)!);
+  for (const name of ['runner_sore', 'woman40', 'on_feet']) expect(plan(name).minutes).toBe(10);
+  expect(plan('sport_sore')).toMatchObject({ sport: 'tennis', where: ['heel'], minutes: 5 });
+  expect(plan('both_m2')).toMatchObject({ side: 'both', minutes: 2 });
+  expect(plan('home')).toMatchObject({ job: 'home', where: [], anyAt: { days: [1, 3, 5], minutes: 1200 } });
+  expect(plan('heel_8')).toMatchObject({ firstPain: 8, where: ['heel'] });
 });

@@ -4,7 +4,7 @@ import { footBalance, type Answers, type Step } from './flow';
 
 type Plain = Exclude<
   Extract<Key, `start.${string}`>,
-  'start.plan.title' | 'start.week' | 'start.hold' | 'start.reps' | 'start.slot'
+  'start.plan.title' | 'start.week' | 'start.hold' | 'start.reps' | 'start.loader.wake' | 'start.loader.dose'
 >;
 type Words = {
   title: Plain | 'start.plan.title';
@@ -52,9 +52,9 @@ export function words(id: keyof typeof copy, a: Answers, t: Translate, name: str
 }
 
 export function label(t: Translate, id: Step, value: string, a: Answers = {}) {
-  if (id === 'dose' && a.came === 'gym' && (value === 'two' || value === 'three'))
-    return t(`start.dose.gym.${value}`);
-  if (id === 'minutes' && footBalance(a) && (value === 'm5' || value === 'm10'))
-    return t(`start.minutes.foot.${value}`);
+  if (id === 'minutes' && (value === 'm5' || value === 'm10')) {
+    if (a.where?.length) return t(`start.minutes.pain.${value}`);
+    if (footBalance(a)) return t(`start.minutes.foot.${value}`);
+  }
   return t(`start.${id}.${value}` as Plain);
 }

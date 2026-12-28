@@ -6,12 +6,15 @@ import { Image, Pressable, StyleSheet, Text, TextInput, View, useWindowDimension
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { setProfileEmail } from '@/entities/profile';
+import { loadInFourWeeks } from '@/entities/programme';
 import { SignInSheet } from '@/features/sign-in';
 import { exerciseCovers, fonts, ROUTINE_STILLS } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
-import { useT } from '@/shared/lib/i18n';
+import { useLanguage, useT } from '@/shared/lib/i18n';
 import { Action, AnswerRow, Link, aqua, paper, sheet } from '../../v3/ui/question';
+import { choices } from '../model/choices';
 import { multiple, options, toggle } from '../model/flow';
+import { personOf, strengthDays } from '../model/person';
 import { label } from '../model/words';
 import { Screen, s, type Page } from './frame';
 
@@ -54,12 +57,13 @@ function SignIn({ title }: { title: string }) {
   );
 }
 
-export function Question({ frame, a, copy, go, change }: Page) {
+export function Question({ place, frame, a, copy, go, change }: Page) {
   const { id, value } = frame;
   const { height } = useWindowDimensions();
   const { top, bottom } = useSafeAreaInsets();
   const tileHeight = Math.max(94, Math.min(154, (height - top - bottom - (height < 720 ? 282 : 297)) / 4));
   const t = useT();
+  const language = useLanguage();
   const multi = multiple(id);
   const marked = Array.isArray(value) ? value : [];
   const gallery = id === 'came' || id === 'sport';
@@ -70,6 +74,24 @@ export function Question({ frame, a, copy, go, change }: Page) {
     if (multi && x !== 'other_reason') change({ value: toggle(id, marked, x) });
     else go(x);
   };
+  if (id === 'dose') {
+    const person = personOf(place);
+    return (
+      <Screen title={copy.title} text={copy.text}>
+        <View style={s.list}>
+          {choices.dose.map((x) => (
+            <AnswerRow
+              key={x}
+              label={t(`start.dose.${x}`)}
+              trailing={loadInFourWeeks(person, strengthDays[x], language)}
+              selected={value === x}
+              onPress={() => pick(x)}
+            />
+          ))}
+        </View>
+      </Screen>
+    );
+  }
   if (id === 'name') {
     const save = () => {
       if (frame.who?.trim()) go('typed');

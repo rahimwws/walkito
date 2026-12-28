@@ -1,4 +1,4 @@
-export const examples = {
+const walks = {
   runner: {
     entry: 'none',
     came: 'run',
@@ -29,7 +29,7 @@ export const examples = {
     name: 'typed',
     t_run: 'set',
     t_wake: 'set',
-    minutes: 'm5',
+    minutes: 'm10',
     kit: ['ball'],
     push: 'both',
     loader: 'skip',
@@ -109,7 +109,7 @@ export const examples = {
     try_felt: 'easier',
     name: 'typed',
     t_wake: 'set',
-    minutes: 'm5',
+    minutes: 'm10',
     kit: ['ball'],
     push: 'reminders',
     loader: 'facebook',
@@ -132,7 +132,7 @@ export const examples = {
     name: 'typed',
     t_shift: 'set',
     t_wake: 'set',
-    minutes: 'm5',
+    minutes: 'm10',
     kit: ['ball'],
     push: 'reminders',
     loader: 'instagram',
@@ -153,4 +153,20 @@ export const examples = {
     who: 'Ольга',
     raises: null,
   },
+} as const;
+
+export const examples = {
+  ...walks,
+  sport_sore: {
+    ...walks.runner_sore,
+    entry: 'none',
+    came: 'play',
+    sport: 'tennis',
+    sprain: 'no',
+    t_play: 'set',
+    minutes: 'm5',
+  },
+  both_m2: { ...walks.woman40, minutes: 'm2' },
+  home: { ...walks.on_feet, job: 'home', evening: 'fine', try_shoes: 'done', t_any: 'set', minutes: 'm5' },
+  heel_8: { ...walks.woman40, first_pain: 'high' },
 } as const;
