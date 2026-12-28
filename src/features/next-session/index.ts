@@ -9,4 +9,5 @@ export { noteRoutineFinished, scheduledSession, sessionTarget, sessionWindow, st
 export { nextAsk, saveTimetable, useTimetable } from './model/store';
 export { NextQuestion, weekday, ProgrammeQuestion, fieldLabel, programmeFields } from './ui/question';
 export { programmeSession, currentSession } from './model/programme-session';
+export { askMorningAgain } from './model/programme-recovery';
 export { programmeReminders, trialSession } from './model/programme-reminders';

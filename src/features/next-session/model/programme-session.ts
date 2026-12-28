@@ -1,11 +1,12 @@
 import { getIntake } from '@/entities/profile';
-import { gentleDayToday, painEntriesOn, sessions, todayDayNumber, todayKey } from '@/entities/program';
+import { sessions, todayKey } from '@/entities/program';
 import { dayNumber, nextOf, programmeStart, programmeSteps, raceDays, type Programme, type SessionId } from '@/entities/programme';
 import { PROTOCOLS_BY_ID } from '@/entities/protocols/routines';
 import { doseSeconds, IMPACT_MOVES } from '@/shared/lib/exercise-dose';
 import { strengthDose, trainingStage } from '@/shared/lib/strength';
 
 import { sessionLimits } from '../limits';
+import { recoveryNow } from './programme-recovery';
 import type { ReliefSession } from './session';
 import { finished } from './timetable';
 
@@ -21,19 +22,16 @@ export function programmeSession(programme: Programme, requested: SessionId, now
   const { person } = programme;
   const intake = getIntake();
   const limits = sessionLimits(intake, now);
-  const today = todayDayNumber(now);
-  const latest = painEntriesOn(today).at(-1)?.score ?? person.firstPain;
+  const { latest, records, seated } = recoveryNow(person, now);
   const age = dayNumber(now) - dayNumber(programmeStart());
   const strength = requested === 'strength' || requested === 'strength_start';
   const delayed = strength && (age < 7 && programme.sessions.some(s => s.role === 'strength' && s.fromWeek === 2)
     || (raceDays(person, now) ?? Infinity) <= 7);
-  const id = delayed || gentleDayToday(now, intake) || limits.avoidLoad ? 'flare' : requested;
-  const history = sessions().filter(s => s.routineId === id && finished(s));
+  const id = delayed || requested === 'balance' && seated ? 'flare' : requested;
+  const history = records.filter(s => s.routineId === id);
   const level = limits.protectedFeet ? 0 : trainingStage(history, latest);
-  const initialRest = limits.seatedOnly && !person.doctorChecked && !(person.felt === 'worse' && age >= 2);
-  const seated = initialRest || (latest ?? 0) >= 6 || person.safety.includes('numb');
   const adapted = {
-    ...person, firstPain: seated ? 6 : latest,
+    ...person, firstPain: seated ? 6 : latest, safety: seated ? person.safety : person.safety.filter(flag => flag !== 'numb'),
     felt: person.felt === 'worse' && age >= 2 ? null : person.felt,
   };
   const steps = programmeSteps(adapted, id, now, level).flatMap(step => {
