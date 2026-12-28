@@ -22,7 +22,6 @@ import {
 
 const assets = join(import.meta.dir, '../../../../assets');
 const artRoot = process.env.WALKITO_ART_DIR ?? join(assets, 'exercise-art');
-const photos = process.env.WALKITO_PHOTO_DIR ?? join(assets, 'exercise-photos');
 const digest = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex');
 const steps = Object.values(book.exercises).flatMap((e) => e.steps);
 
@@ -56,7 +55,6 @@ test('complete one-to-one inventory, including marked exceptions', () => {
   expect(steps).toHaveLength(93);
   expect(new Set(steps.map((s) => s.cueKey)).size).toBe(93);
   expect(new Set(steps.map((s) => s.art)).size).toBe(93);
-  expect(steps.filter((s) => s.hadPhotoOverlay)).toHaveLength(22);
 });
 test('Metro registers exactly the motion sheets the current poses use', () => {
   const registry = readFileSync(join(import.meta.dir, 'atlas-sources.ts'), 'utf8');
@@ -81,7 +79,6 @@ for (const [id, entry] of Object.entries(book.exercises)) {
       const file = join(artRoot, s.art + '.webp');
       expect(digest(file)).toBe(s.sha256);
       expect(dimensions(file)).toEqual([1080, 810]);
-      expect(digest(join(photos, s.art + '.webp'))).toBe(s.photoSha256);
       const camel = id.replace(/_([a-z])/g, (_, x: string) => x.toUpperCase());
       expect(s.cueKey).toBe(`exercises.${camel}.step${s.step}`);
       expect(s.phase.length).toBeGreaterThan(0);

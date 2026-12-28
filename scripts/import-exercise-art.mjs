@@ -13,6 +13,7 @@ const from = resolve(input);
 const root = fileURLToPath(new URL('../', import.meta.url));
 const destination = join(root, 'assets/exercise-art');
 const catalogue = join(root, 'src/shared/config/exercise-photos.ts');
+const motion = JSON.parse(readFileSync(join(root, 'src/shared/lib/exercise-motion/exercise-motion.json'), 'utf8'));
 const original = readFileSync(catalogue, 'utf8');
 const { items } = JSON.parse(readFileSync(join(from, 'manifest.json'), 'utf8'));
 const batches = new Map();
@@ -46,11 +47,11 @@ for (const [key, item] of Object.entries(items)) {
       (data.toString('ascii', 12, 16) === 'VP8X' && (data[20] & 2) !== 0)) {
     throw new Error(`${name} must be a still 1080x810 WebP`);
   }
-  if (data.equals(readFileSync(join(root, 'assets/exercise-photos', name)))) {
+  const sha256 = createHash('sha256').update(data).digest('hex');
+  if (sha256 === motion.exercises[id]?.steps[step - 1]?.photoSha256) {
     throw new Error(`Refusing to register the original photograph: ${name}`);
   }
   if (!batches.has(id)) batches.set(id, new Map());
-  const sha256 = createHash('sha256').update(data).digest('hex');
   if (item.sha256 != null && item.sha256 !== sha256) throw new Error(`Unreviewed replacement: ${name}`);
   const reviewed = reviewedSides.get(key);
   const side = sideConfidence === 'low' && reviewed?.sha256 === sha256 ? reviewed.side : drawnSide;

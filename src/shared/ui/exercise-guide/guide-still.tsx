@@ -1,6 +1,6 @@
 import { Image, StyleSheet, type ImageStyle, type StyleProp } from 'react-native';
 
-import { stepsFor } from '@/shared/config';
+import { exerciseCovers, stepsFor } from '@/shared/config';
 import { mirroredFor, type ExerciseSide } from '@/shared/lib/exercise-side';
 
 import { guides } from './sources';
@@ -21,7 +21,7 @@ export function GuideStill({ id, side, style, fallback = 'first', resizeMode = '
   const guide = guideArtwork(id);
   const steps = guide ? null : stepsFor(id);
   const step = fallback === 'last' ? steps?.at(-1) : steps?.find(pose => pose.image != null);
-  const source = guide?.poster ?? step?.image;
+  const source = guide ? exerciseCovers[id] ?? guide.poster : step?.image;
   if (source == null) return null;
   const flip = mirroredFor(side, guide?.timing.side ?? step?.drawnSide);
   return (
