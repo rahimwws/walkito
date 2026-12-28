@@ -1,6 +1,6 @@
 import { getIntake } from '@/entities/profile';
 import { sessions, todayKey } from '@/entities/program';
-import { dayNumber, nextOf, programmeStart, programmeSteps, raceDays, type Programme, type SessionId } from '@/entities/programme';
+import { dayNumber, nextOf, programmeStart, programmeSteps, raceDays, type Programme, type RoutineDone, type SessionId } from '@/entities/programme';
 import { PROTOCOLS_BY_ID } from '@/entities/protocols/routines';
 import { doseSeconds, IMPACT_MOVES } from '@/shared/lib/exercise-dose';
 import { strengthDose, trainingStage } from '@/shared/lib/strength';
@@ -10,13 +10,19 @@ import { currentProgramme, forMovement, recoveryNow } from './programme-recovery
 import type { ReliefSession } from './session';
 import { finished } from './timetable';
 
-export function completedRoutines(now: number, records = sessions()) {
-  const date = todayKey(now);
-  return records.flatMap(s => s.routineId && s.date === date && finished(s) ? [s.routineId] : []);
+export function completedRoutines(records = sessions()): RoutineDone {
+  const completed = new Set<string>();
+  for (const record of records) {
+    const id = record.routineId;
+    if (!id || !finished(record)) continue;
+    const date = id === 'strength' || id === 'strength_start' ? todayKey(record.completedAt) : record.date;
+    completed.add(`${date}:${id}`);
+  }
+  return (id, day) => completed.has(`${todayKey(day)}:${id}`);
 }
 
 export function currentSession(programme: Programme, now: number) {
-  return nextOf(programme, now, programmeStart(), completedRoutines(now))?.session.id ?? programme.sessions[0].id;
+  return nextOf(programme, now, programmeStart(), completedRoutines())?.session.id ?? programme.sessions[0].id;
 }
 
 export function programmeOutlook() {
@@ -24,11 +30,12 @@ export function programmeOutlook() {
   if (!programme) return null;
   const started = programmeStart();
   const records = sessions();
+  const done = completedRoutines(records);
   return {
-    programme, started,
+    programme, started, done,
     completed: new Set(records.filter(finished).map(record => record.date)),
     hero(now: number) {
-      const next = nextOf(programme, now, started, completedRoutines(now, records));
+      const next = nextOf(programme, now, started, done);
       const id = next?.session.id ?? programme.sessions[0].id;
       const session = programmeSession(programme, id, now);
       return {

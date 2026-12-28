@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import {
-  appointments, atDay, loadInFourWeeks, nextOf, programmeCopy, programmeFor, programmeSteps, sessionName, sessionReminder, stopHeld,
+  appointments, atDay, dayNumber, loadInFourWeeks, nextOf, programmeCopy, programmeFor, programmeSteps, sessionName, sessionReminder, stopHeld,
   type Person, type Weekday,
 } from '@/entities/programme';
 import { PROGRAMME_SETS, PROTOCOLS_BY_ID } from '@/entities/protocols/routines';
@@ -120,6 +120,44 @@ const schedule = {
   started: start, now: start, days: 6, language: 'ru' as const, free: 'old' as const, finishedAt: null,
   entitled: () => true, done: () => false, minutes: () => 2,
 };
+
+test('early strength cancels only the same and following local day across the calendar and reminders', () => {
+  const sportAt = { days: [1, 4, 6], minutes: 480 } as const;
+  const programme = programmeFor({ ...runner, sportAt });
+  const monday = atDay(start, 0, 16 * 60);
+  const tuesday = atDay(start, 1);
+  const thursday = atDay(start, 3, 465);
+  const friday = atDay(start, 4, 480);
+  const done = (id: string, at: number) => dayNumber(at) === dayNumber(start) && ['pre_run', 'strength'].includes(id);
+  expect(nextOf(programme, monday, start, ['pre_run'])?.start).toBe(atDay(start, 1, 480));
+  expect(nextOf(programme, monday, start, ['pre_run', 'strength'])?.start).toBe(thursday);
+  for (const now of [monday, tuesday]) {
+    expect(nextOf(programme, now, start, done)).toMatchObject({ session: { id: 'pre_run' }, start: thursday });
+    const reminders = programmeReminders(programme, { ...schedule, now, done });
+    expect(reminders.slice(0, 2).map(r => [r.dateKey, r.at, r.moment])).toEqual([
+      ['2026-12-31', 465, 'pre_run'], ['2027-01-01', 480, 'strength'],
+    ]);
+  }
+  expect(trialSession(programme, tuesday, start, 'ru', done)).toBeNull();
+  expect(trialSession(programme, friday, start, 'ru', done)).toBe(sessionName(programme, 'strength', 'ru'));
+  const gym = programmeFor(profiles[5].person);
+  for (const offset of [0, 2, 4]) {
+    const at = atDay(start, offset);
+    const previous = (id: string, day: number) => id === 'strength' && dayNumber(day) === dayNumber(at) - 2;
+    expect(appointments(gym, at, start, previous).map(a => a.session.id)).toEqual(['pre_gym', 'strength']);
+    const today = (id: string, day: number) => id === 'strength' && dayNumber(day) === dayNumber(at);
+    expect(appointments(gym, at, start, today).map(a => a.session.id)).toEqual(['pre_gym']);
+  }
+  const once = programmeFor({ ...profiles[3].person, sportAt });
+  expect(once.sessions.find(s => s.role === 'strength')?.days).toEqual([2]);
+  const starter = (id: string, at: number) => id === 'strength_start' && dayNumber(at) === dayNumber(start);
+  expect(appointments(once, tuesday, start, starter)).toEqual([]);
+  expect(appointments(once, atDay(start, 8), start, starter)[0].session.id).toBe('strength');
+  const care = programmeFor(profiles[6].person);
+  const sunday = (id: string, at: number) => id === 'strength' && dayNumber(at) === dayNumber(start) - 1;
+  expect(appointments(care, start, start, sunday).map(a => a.session.id)).toEqual(['first_steps']);
+  expect(appointments(care, atDay(start, 2), start, sunday).map(a => a.session.id)).toContain('strength_start');
+});
 
 test('strength starts on specific non-adjacent days, without a second alternating filter', () => {
   const care = programmeFor(profiles[6].person);
