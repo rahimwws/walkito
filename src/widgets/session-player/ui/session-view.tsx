@@ -130,7 +130,7 @@ function SessionRun(props: SessionViewProps) {
       setFrame({ w: layout.width, h: layout.height });
       measure();
     }} style={styles.root}>
-      <StatusBar style={(intro || betweenMoves || run.celebrating) && scheme === 'light' ? 'dark' : 'light'} />
+      <StatusBar style={(betweenMoves || run.celebrating) && scheme === 'light' ? 'dark' : 'light'} />
       <View
         style={styles.controls}
         pointerEvents={run.resting || run.celebrating ? 'none' : 'auto'}

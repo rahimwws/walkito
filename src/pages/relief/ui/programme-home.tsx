@@ -59,7 +59,7 @@ function useCards(programme: Programme) {
     if (locked) return askForPlans('routine', { routine: id, title: title(id) });
     router.push({ pathname: '/relief/session', params: { how: id } });
   };
-  return { title, open, free, locked };
+  return { title, open, free, locked, held };
 }
 
 export function ProgrammeHome({ programme }: { programme: Programme }) {
@@ -70,7 +70,7 @@ export function ProgrammeHome({ programme }: { programme: Programme }) {
   const scheme = useColorScheme();
   const { top, bottom } = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
-  const { title, open, free, locked } = useCards(programme);
+  const { title, open, free, locked, held } = useCards(programme);
   const seated = useFreeSession() === 'seated' && locked;
   const discount = useDiscount();
   const clock = useOfferClock(discount.deadline);
@@ -109,7 +109,7 @@ export function ProgrammeHome({ programme }: { programme: Programme }) {
       <ScrollView contentInsetAdjustmentBehavior="never" showsVerticalScrollIndicator={false}
         contentContainerStyle={[s.content, { paddingTop: top + 4, paddingBottom: bottom + 80 }]}>
         <Text style={sheet.heading} accessibilityRole="header">{greeting}</Text>
-        <Text style={s.words}>{words}</Text>
+        <Text style={s.words}>{held ? t('sell.held') : words}</Text>
         <Pressable accessibilityRole="button" disabled={seated && !free} onPress={() => open(hero, true)}
           style={({ pressed }) => [s.hero, { minHeight: Math.min(width, 640) - 32 }, pressed && sheet.press]}>
           <Cover source={art(seated ? 'flare' : hero, programme)} />

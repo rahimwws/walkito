@@ -90,7 +90,7 @@ export {
   lookingAround,
   plansAsked,
   plansRequest,
-  plansRoutine,
+  programmePlansRequest,
   useLookingAround,
   usePlansAsked,
   type PlansAskedFrom,
