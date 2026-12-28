@@ -12,6 +12,7 @@ import {
   type PlanDose,
   type ProgramDay,
 } from '@/entities/program';
+import { programmeHistoryStart } from '@/entities/programme';
 import { askForPlans, finishFreeStart, useLookingAround, type PlansAskedFrom } from '@/entities/purchase';
 import { dropDayOneAsk, requestDayOneStart } from '@/entities/session';
 import { track } from '@/shared/lib/analytics';
@@ -190,7 +191,8 @@ export function leaveDayOneEarly(): void {
  * somebody whose first two minutes were hard is not asked to rate the app.
  */
 export function dayOneWentWell(): boolean {
-  const first = planSessions()[0];
+  const started = programmeHistoryStart();
+  const first = planSessions().find(session => session.completedAt >= started);
   return first != null && first.feedback !== 'hard';
 }
 

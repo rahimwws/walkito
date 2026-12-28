@@ -50,12 +50,13 @@ const db = {
   }),
 };
 mock.module('@/shared/lib/supabase', () => ({ supabase: db, currentUserId: () => 'returning', forgetIdentity() {} }));
-mock.module('@/shared/lib/analytics', () => ({ track() {} }));
+const events: string[] = [];
+mock.module('@/shared/lib/analytics', () => ({ track: (name: string) => events.push(name) }));
 mock.module('@/shared/lib/appsflyer', () => ({ logAppsFlyerEvent() {} }));
 mock.module('@/entities/foot-check', () => ({ setFootCheckMeasured() {} }));
 mock.module('@/entities/health', () => ({ setBilateral() {} }));
 mock.module('@/entities/profile', () => ({ saveIntake() {}, saveStory() {}, setProfileName() {}, getIntake() {}, syncEmailContext() {} }));
-mock.module('@/entities/session', () => ({ completeOnboarding() {}, markFirstSession() {} }));
+mock.module('@/entities/session', () => ({ completeOnboarding() {}, markFirstSession() {}, dropDayOneAsk() {}, requestDayOneStart() {} }));
 const { setWakeMinutes } = await import('@/entities/notifications/model/wake');
 const { saveReminderPreference } = await import('@/entities/notifications/model/reminder-prefs');
 mock.module('@/entities/notifications', () => ({
@@ -132,6 +133,11 @@ if (scenario === 'morning') {
 }
 
 if (restored) {
+  assert.equal(events.includes('session_completed'), false);
+  assert.equal(events.includes('morning_stretch_done'), false);
+  mock.module('@/entities/purchase', () => ({ askForPlans() {}, finishFreeStart() {}, useLookingAround() {} }));
+  const { dayOneWentWell } = await import('@/features/first-session/model/day-one');
+  assert.equal(dayOneWentWell(), scenario === 'legacy');
   assert.equal(programState().startDate, first);
   assert.equal(sessions().length, 3);
   assert.equal(goals()[0].since, first);

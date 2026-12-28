@@ -28,6 +28,10 @@ export function programmeStart() {
   return kv.getNumber('programme/start') ?? Date.now();
 }
 
+export function programmeHistoryStart() {
+  return getPerson() ? programmeStart() : 0;
+}
+
 export function subscribePerson(listener: () => void) {
   listeners.add(listener);
   return () => { listeners.delete(listener); };

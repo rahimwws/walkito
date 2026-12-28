@@ -2,7 +2,7 @@ import type { LegZone } from '@/entities/leg-zone/relief';
 import { getIntake } from '@/entities/profile';
 import { sessions, todayKey } from '@/entities/program';
 import {
-  dailyZones, dayNumber, hasNewPlaces, nextOf, otherWarmups, programmeStart, programmeSteps, raceDays, recounts,
+  dailyZones, dayNumber, hasNewPlaces, nextOf, otherWarmups, programmeHistoryStart, programmeStart, programmeSteps, raceDays, recounts,
   sessionTiles, soreAfterRecount, stopHeld,
   type Programme, type RoutineDone, type SessionId,
 } from '@/entities/programme';
@@ -10,7 +10,7 @@ import { PROTOCOLS_BY_ID } from '@/entities/protocols/routines';
 import { doseSeconds, IMPACT_MOVES } from '@/shared/lib/exercise-dose';
 import { strengthDose, trainingStage } from '@/shared/lib/strength';
 
-import { programmeHistoryStart, sessionLimits } from '../limits';
+import { sessionLimits } from '../limits';
 import { currentProgramme, forMovement, recoveryNow } from './programme-recovery';
 import type { ReliefSession } from './session';
 import { finished } from './timetable';

@@ -606,14 +606,14 @@ export async function restorePlan(): Promise<boolean> {
       painEntries: morning ? [...(morning.painEntries ?? []), ...flares].sort((a, b) => a.at - b.at) : entries,
       painZones: morning?.painZones ?? (row.zones as string[]) ?? [],
       morningStretchDone: row.morning_stretch === true,
-    }, fromDateKey(row.date as string).getTime());
+    }, fromDateKey(row.date as string).getTime(), 'restore');
   }
   for (const s of sessions()) {
     const day = dayFromDate(startDate, s.date);
     if (day < 1) continue;
     const on = fromDateKey(s.date).getTime();
     if (s.source === 'library' || s.source === 'quick') writeLog(day, { libraryDone: true }, on);
-    else writeLog(day, { sessionCompleted: true, completedAt: s.completedAt, exercisesDone: s.exercises.filter((e) => e.status === 'done').map((e) => e.id) }, on);
+    else writeLog(day, { sessionCompleted: true, completedAt: s.completedAt, exercisesDone: s.exercises.filter((e) => e.status === 'done').map((e) => e.id) }, on, 'restore');
   }
 
   // Day numbers on the server count from the start date restored above, so

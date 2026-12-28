@@ -474,13 +474,14 @@ export function writeLog(
   dayNumber: number,
   patch: Partial<Omit<DayLog, 'dayNumber' | 'date'>>,
   now: number = Date.now(),
+  source?: 'restore',
 ): DayLog {
   const existing = logs[dayNumber] ?? emptyLog(dayNumber, toDateKey(new Date(now)));
   const next: DayLog = { ...existing, ...patch };
   // On the transition only. Both the player and Today's ticks write the day
   // repeatedly, and a completion counted once per write would inflate every
   // retention chart built on it.
-  if (next.sessionCompleted && !existing.sessionCompleted) {
+  if (source !== 'restore' && next.sessionCompleted && !existing.sessionCompleted) {
     const block = blockFor(dayNumber, state.planLength);
     track('session_completed', {
       day: dayNumber,
@@ -489,7 +490,7 @@ export function writeLog(
       checkpoint: block?.retestDay === dayNumber,
     });
   }
-  if (next.morningStretchDone && !existing.morningStretchDone) {
+  if (source !== 'restore' && next.morningStretchDone && !existing.morningStretchDone) {
     track('morning_stretch_done', { day: dayNumber });
   }
   logs[dayNumber] = next;

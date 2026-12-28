@@ -2,11 +2,10 @@ import {
   allLogs, checkInOn, dateKeyForDay, firstStepOn, fromDateKey, painEntriesOn, sessions, todayDayNumber, useLogsVersion,
 } from '@/entities/program';
 import {
-  dayNumber, getProgramme, hurtCounting, programmeFor, programmeStart, protectedFeet, seated as startsSeated,
+  dayNumber, getProgramme, hurtCounting, programmeFor, programmeHistoryStart, programmeStart, protectedFeet, seated as startsSeated,
   useProgramme, useRecounts, type Person, type Programme,
 } from '@/entities/programme';
 import { kv } from '@/shared/lib/storage';
-import { programmeHistoryStart } from '../limits';
 import { finished } from './timetable';
 
 type Reading = { score: number; at: number };

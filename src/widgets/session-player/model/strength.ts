@@ -1,8 +1,8 @@
-import { programmeHistoryStart } from '@/features/next-session/limits';
 import type { Intake } from '@/entities/profile';
 import {
   allLogs, dateKeyForDay, fromDateKey, intakeScore, painEntriesOn, sessions, todayDayNumber, toDateKey,
 } from '@/entities/program';
+import { programmeHistoryStart } from '@/entities/programme';
 import { track } from '@/shared/lib/analytics';
 import { isCurrentLoad, nextLoad, saveLoad, type NextLoad, type Work } from '@/shared/lib/strength';
 

@@ -8,12 +8,8 @@ import {
   planSettings,
   todayDayNumber,
 } from '@/entities/program';
-import { getPerson, programmeStart } from '@/entities/programme';
+import { programmeHistoryStart } from '@/entities/programme';
 import { seatedOnlyFor } from '@/entities/relief/safety';
-
-export function programmeHistoryStart() {
-  return getPerson() ? programmeStart() : 0;
-}
 
 export function sessionLimits(intake: Pick<Intake, 'pain' | 'morningPain' | 'safety' | 'completedAt'> | null, now = Date.now()) {
   const day = todayDayNumber(now);
