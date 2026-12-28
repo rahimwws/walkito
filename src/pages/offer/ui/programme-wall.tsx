@@ -21,6 +21,7 @@ import { deadlineText, setCheckingOut, useOfferClock } from '@/features/first-se
 import { freeTrialOf, remindBeforeTrialEnds, renewalOf } from '@/features/home-offer';
 import { programmeSession } from '@/features/next-session';
 import { useRenewalAlert } from '@/features/renewal-alert';
+import { ROUTINE_STILLS } from '@/shared/config';
 import { featureFlag, track } from '@/shared/lib/analytics';
 import { logAppsFlyerEvent } from '@/shared/lib/appsflyer';
 import { useLanguage, useT } from '@/shared/lib/i18n';
@@ -28,6 +29,7 @@ import { useLanguage, useT } from '@/shared/lib/i18n';
 import { logPlan, logView, periods, useProgrammeStore } from '../model/programme-store';
 import { receiptFor } from '../model/receipt';
 import { pendingPrice, useWallStep } from '../model/wall-step';
+import { ProgrammeFollowup } from './first-light/programme-followup';
 import { ProgrammeSheet, type Action } from './first-light/programme-sheet';
 import { ProgrammeRun } from './programme-run';
 
@@ -136,6 +138,7 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
   const scene = programme.scene;
   const next = nextOf(programme, now, programmeStart(), freeSession() === 'used' ? [programme.free.id] : []);
   const id = next?.session.id ?? programme.free.id;
+  const nextScene = ROUTINE_STILLS[id] ? id : scene;
   const session = sessionName(programme, id, language);
   const following = next?.start && next.start >= now ? t('sell.following', { session, when: deadlineText(next.start, now, language) })
     : t('sell.followingAny', { session });
@@ -216,12 +219,11 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
     if (playerBack.current) return playerBack.current();
     if (step === 'permission') endPermission(false);
     if (step === 'sheet') return cancel('dismissed');
-    if (step === 'plans') return go(origin ? 'again' : 'pay');
+    if (step === 'plans' || step === 'keep') return go(origin ? 'again' : 'pay');
     if (step === 'pay' || step === 'again') {
       track('paywall_dismissed', { offering: OFFERINGS.trial });
       if (step === 'pay' && freeAvailable() && !seen('keep')) return go('keep');
     }
-    if (step === 'keep') track('programme_exit_answered', { answer: 'later' });
     if (step === 'felt') oweCompletion(false);
     if (source && discounted) {
       track('programme_discount', { source, action: 'declined' });
@@ -236,18 +238,21 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
         return <ProgrammeRun programme={programme} paid={step === 'play'} next={id} go={go} back={playerBack} />;
       case 'paid': {
         const done = freeSession() === 'used';
-        return <ProgrammeSheet scene={scene} title={t(done ? 'sell.opened' : 'sell.paid')}
+        return <ProgrammeFollowup scene={done ? nextScene : scene} title={t(done ? 'sell.opened' : 'sell.paid')}
           sub={done ? following : t('sell.paid.body')} exit={action(t('sell.later'), close)}
           primary={action(t('sell.start'), () => go('play'))} />;
       }
       case 'sheet': {
         const options: Reason[] = ['price', 'subscription', 'charge', 'try', 'other'];
-        return <ProgrammeSheet title={t('sell.sheet')} exit={action(home.label, leave)}
+        return <ProgrammeFollowup title={t('sell.sheet')} exit={action(home.label, leave)}
           answers={options.filter(key => key !== 'try' || freeAvailable()).map(key => action(t(`sell.sheet.${key}`), () => cancel(key)))} />;
       }
       case 'keep':
-        return <ProgrammeSheet title={t('sell.keep')} sub={t('sell.keep.body', { goal: copy.goal })} scene={scene}
-          busy={busy} exit={action(home.label, leave)} primary={action(t('sell.keep.try'), () => {
+        return <ProgrammeFollowup title={t('sell.keep')} sub={t('sell.keep.body', { goal: copy.goal })} scene={scene}
+          busy={busy} notice={notice} back={leave} exit={action(home.label, () => {
+            track('programme_exit_answered', { answer: 'later' });
+            close();
+          })} primary={action(t('sell.keep.try'), () => {
             track('programme_exit_answered', { answer: 'try' });
             go('free');
           })} secondary={canOffer && !state.deadline ? action(t('sell.keep.tell'), () => void submit(async () => {
@@ -258,19 +263,19 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
             close();
           })) : undefined} />;
       case 'permission':
-        return <ProgrammeSheet title={t('sell.permission')} sub={t('sell.permission.body')} busy={busy}
+        return <ProgrammeFollowup title={t('sell.permission')} sub={t('sell.permission.body')} busy={busy} notice={notice}
           exit={action(t('sell.permission.no'), leave)} primary={action(t('sell.permission.yes'), () => void submit(async () => {
             endPermission(await requestNotificationAccess());
             close();
           }))} />;
       case 'felt':
-        return <ProgrammeSheet title={t('sell.felt')} exit={action(home.label, leave)}
+        return <ProgrammeFollowup title={t('sell.felt')} exit={action(home.label, leave)}
           answers={(['easy', 'right', 'hard', 'hurt'] as const).map(key => action(t(`sell.felt.${key}`), () => feedback(key)))} />;
       case 'early':
-        return <ProgrammeSheet title={t('sell.early')} exit={home}
+        return <ProgrammeFollowup title={t('sell.early')} exit={home}
           answers={(['pain', 'time', 'boring'] as const).map(key => action(t(`sell.early.${key}`), () => feedback(key === 'pain' ? 'hurt' : key)))} />;
       case 'softer':
-        return <ProgrammeSheet title={t('sell.softer')} sub={t(freeSession() === 'seated' ? 'sell.softer.body' : 'sell.rest')}
+        return <ProgrammeFollowup title={t('sell.softer')} sub={t(freeSession() === 'seated' ? 'sell.softer.body' : 'sell.rest')}
           exit={home} primary={action(t('sell.softer.ok'), close)} />;
       case 'plans':
         return <ProgrammeSheet {...common} title={t('paymentCare.otherPlans')} exit={action(t('common.back'), leave)}
@@ -302,8 +307,9 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
       const terms = trial ? t('sell.choice', { price, full, period: trial.detail, renewal: trial.price })
         : t('sell.deal', { price, full });
       return <ProgrammeSheet {...payment} title={done ? t('sell.done') : t('sell.discount', { price })}
-        sub={done ? following : t('sell.until', { deadline })} scene={scene}
-        lines={done ? [t('sell.untilDone', { deadline })] : copy.lines}
+        sub={done ? undefined : t('sell.until', { deadline })} scene={done ? nextScene : scene}
+        previousPrice={done ? undefined : full} lines={done ? undefined : copy.lines}
+        following={done ? following : undefined} until={done ? t('sell.untilDone', { deadline }) : undefined}
         exit={action(step === 'price' ? t('paymentCare.noThanks') : exit.label, leave)}
         terms={terms}
         primary={action(done ? t('sell.cut', { price, full }) : t('sell.buyYear', { price }), () => buy(gift.plan, true))}
@@ -314,12 +320,14 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
     const routine = key && (key === 'aching' || Object.hasOwn(PROTOCOLS_BY_ID, key)) ? key as SessionId : null;
     const title = step === 'done' ? t('sell.done') : step === 'next' ? t('sell.next') : step === 'dates' ? t('sell.dates')
       : again && origin?.title ? t('sell.again', { session: origin.title }) : copy.title;
-    const sub = step === 'done' ? following : step === 'next' ? t('sell.next.body', { main: session })
+    const sub = step === 'done' ? undefined : step === 'next' ? t('sell.next.body', { main: session })
       : step === 'dates' ? undefined : again && origin?.title ? t('sell.again.body') : copy.sub;
     const lines = again && routine ? programmeSession(programme, routine, now).steps.map(move => exerciseById(move.exerciseId).title) : copy.lines;
     const receipt = plan && bill(focusedPlan, plan);
     const checkout = step === 'pay' || again;
-    return <ProgrammeSheet {...payment} exit={action(exit.label, leave)} title={title} sub={sub} scene={step === 'dates' ? undefined : scene}
+    const picture = again && routine && ROUTINE_STILLS[routine] ? routine : step === 'done' ? nextScene : scene;
+    return <ProgrammeSheet {...payment} exit={action(exit.label, leave)} title={title} sub={sub} scene={picture}
+      name={step === 'pay' ? programme.person.name.trim() : undefined} following={step === 'done' ? following : undefined}
       lines={checkout ? lines : undefined} terms={receipt?.terms} receipt={receipt ?? undefined} details={step === 'dates'}
       other={checkout ? () => go('plans') : undefined}
       notice={notice ?? (!receipt && !store.loading ? t('paymentCare.plansUnavailable') : null)}

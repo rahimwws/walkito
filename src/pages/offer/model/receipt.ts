@@ -17,6 +17,7 @@ export function receiptFor(kind: PaywallPeriod, plan: Plan, now: number, languag
   const week = kind === 'annual' && freeDaysOf(kind, plan) === 7;
   return {
     ...receipt,
+    name: kind === 'annual' ? t('homeOffer.tab.year') : kind === 'monthly' ? t('homeOffer.tab.month') : receipt.name,
     action: week ? t('sell.week') : receipt.action,
     terms: trial && kind === 'annual' && !android ? t('sell.trial', { price: plan.priceString }) : receipt.terms,
     dates: [

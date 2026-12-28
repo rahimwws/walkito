@@ -1,0 +1,103 @@
+import ArrowLeft01Icon from '@hugeicons/core-free-icons/ArrowLeft01Icon';
+import { HugeiconsIcon } from '@hugeicons/react-native';
+import { StatusBar } from 'expo-status-bar';
+import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { dim, mint } from '@/features/onboarding-offer';
+import { fonts, ROUTINE_STILLS } from '@/shared/config';
+import { useT } from '@/shared/lib/i18n';
+import { REPLAY_MASK } from '@/shared/ui/replay-mask';
+
+import { Primary } from './checkout';
+import type { Action } from './programme-sheet';
+
+type Props = {
+  title: string;
+  sub?: string;
+  scene?: string;
+  exit: Action;
+  back?: () => void;
+  primary?: Action;
+  secondary?: Action;
+  answers?: Action[];
+  busy?: boolean;
+  notice?: string | null;
+};
+
+export function ProgrammeFollowup({ title, sub, scene, exit, back, primary, secondary, answers, busy = false, notice }: Props) {
+  const t = useT();
+  const { height, width, fontScale } = useWindowDimensions();
+  const { top, bottom, left, right } = useSafeAreaInsets();
+  const compact = height < 750;
+  const picture = scene && ROUTINE_STILLS[scene];
+  const side = compact ? 14 : 16;
+  return (
+    <Animated.View entering={FadeIn.duration(160).reduceMotion(ReduceMotion.System)}
+      style={[s.page, { paddingTop: top + 4, paddingLeft: left + side, paddingRight: right + side }]} {...REPLAY_MASK}>
+      <StatusBar style="light" />
+      <View style={s.frame}>
+        <View style={s.header}>
+          <Pressable accessibilityRole="button" accessibilityLabel={back ? t('common.back') : exit.label}
+            disabled={busy} onPress={back ?? exit.run} style={({ pressed }) => [s.back, dim({ pressed })]}>
+            <HugeiconsIcon icon={ArrowLeft01Icon} size={20} color="#FFFFFF" />
+          </Pressable>
+          <View style={s.track}><View style={s.progress} /></View>
+        </View>
+        <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={{
+          flexGrow: 1, paddingTop: compact ? 16 : 26, paddingBottom: Math.max(bottom, 12),
+        }}>
+          {!!picture && <Image source={picture} resizeMode="cover" style={[s.picture, {
+            height: compact ? 178 : Math.min(width - side * 2, height * 0.39), marginBottom: compact ? 16 : 26,
+          }]} />}
+          <Text accessibilityRole="header" style={answers ? s.question : fontScale > 2 ? s.large : compact ? s.short : s.title}>{title}</Text>
+          {!!sub && <Text style={s.body}>{sub}</Text>}
+          {answers && <View style={s.answers}>
+            {answers.map(({ label, run }) => (
+              <Pressable key={label} accessibilityRole="button" disabled={busy} onPress={run}
+                style={({ pressed }) => [s.answer, compact && s.compact, pressed && s.pressed]}>
+                <Text style={s.label}>{label}</Text>
+                <View style={s.circle} />
+              </Pressable>
+            ))}
+          </View>}
+          {primary && <View style={s.actions}>
+            {!!notice && <Text accessibilityLiveRegion="polite" style={s.body}>{notice}</Text>}
+            <Primary label={busy ? t('offer3.cta.busy') : primary.label} onPress={primary.run} disabled={busy} />
+            {[secondary, exit].map(item => item && (
+              <Pressable key={item.label} accessibilityRole="button" disabled={busy} onPress={item.run}
+                style={({ pressed }) => [s.link, dim({ pressed })]}>
+                <Text style={s.linkText}>{item.label}</Text>
+              </Pressable>
+            ))}
+          </View>}
+        </ScrollView>
+      </View>
+    </Animated.View>
+  );
+}
+
+const s = StyleSheet.create({
+  page: { flex: 1, backgroundColor: '#211D30' },
+  frame: { flex: 1, width: '100%', maxWidth: 588, alignSelf: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 48 },
+  back: { width: 44, height: 44, borderRadius: 22, borderColor: '#FFFFFF62', borderWidth: 1, justifyContent: 'center', alignItems: 'center' },
+  track: { flex: 1, height: 3, backgroundColor: '#40394E', borderRadius: 2 },
+  progress: { width: '91%', height: 3, backgroundColor: mint, borderRadius: 2 },
+  picture: { width: '100%', borderRadius: 22, borderCurve: 'continuous' },
+  title: { ...fonts.display(36, -1.15), lineHeight: 41, color: '#F5F5F7' },
+  short: { ...fonts.display(30, -1), lineHeight: 35, color: '#F5F5F7' },
+  large: { ...fonts.display(22, -0.55), lineHeight: 26, color: '#F5F5F7' },
+  body: { ...fonts.regular(18, -0.35), lineHeight: 25, marginTop: 14, color: '#F5F5F7' },
+  question: { ...fonts.regular(23, -0.55), lineHeight: 28, color: '#F5F5F7' },
+  answers: { marginTop: 24, gap: 5 },
+  answer: { flexDirection: 'row', alignItems: 'center', padding: 12, minHeight: 66, gap: 14, borderRadius: 12 },
+  compact: { minHeight: 52, paddingVertical: 6 },
+  pressed: { backgroundColor: '#302B40' },
+  label: { ...fonts.regular(18, -0.38), lineHeight: 24, color: '#F5F5F7', flex: 1 },
+  circle: { height: 22, width: 22, borderRadius: 11, borderWidth: 1, borderColor: '#918CA1' },
+  actions: { flexGrow: 1, justifyContent: 'flex-end', paddingTop: 18, gap: 6 },
+  link: { minHeight: 44, justifyContent: 'center', alignItems: 'center' },
+  linkText: { ...fonts.regular(17, -0.3), color: '#F5F5F7', textAlign: 'center' },
+});
