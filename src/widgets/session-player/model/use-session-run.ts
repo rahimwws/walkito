@@ -340,7 +340,7 @@ export type SessionViewProps = {
    * comes. Fires once.
    */
   onComplete?: (outcome: SessionOutcome) => void;
-  sample?: { onMove: (index: number) => void; onPain: () => void };
+  sample?: { onStart: () => void; onMove: (index: number) => void; onPain: () => void };
   /**
    * Ask "Could you have done 2 more good reps?" in the closing sheet. On for
    * every session — Plan, Home's tasks, the Library — and never after a session
@@ -540,6 +540,9 @@ export function useSessionRun({
    * that behind the info button. While it is up the count-in waits.
    */
   const [ruleOpen, setRuleOpen] = useState(painRulePending);
+  useEffect(() => {
+    if (!ruleOpen) sample?.onStart();
+  }, [sample, ruleOpen]);
   const [countFrom, setCountFrom] = useState<number | null>(() => (ruleOpen ? null : Date.now()));
   const counting = countFrom != null;
   /**

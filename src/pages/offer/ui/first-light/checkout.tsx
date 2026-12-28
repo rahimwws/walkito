@@ -207,7 +207,7 @@ export function Checkout({
   );
 }
 
-function Primary({ label, onPress, disabled }: { label: string; onPress: () => void; disabled: boolean }) {
+export function Primary({ label, onPress, disabled }: { label: string; onPress: () => void; disabled: boolean }) {
   const reduce = useReducedMotion();
   const scale = useSharedValue(1);
   const motion = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
