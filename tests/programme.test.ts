@@ -297,7 +297,9 @@ test('Home and the grid illustrate the first movement of personal relief, includ
   ] as const) {
     const p: Person = { ...pain, where: [zone] };
     const plan = programmeFor(p);
-    expect(programmeArt(plan, plan.free, start)).toEqual({ movement: first });
+    expect(plan.free.steps[0].exerciseId).toBe(first);
+    expect(programmeArt(plan, plan.free, start)).toEqual(plan.free.id === 'aching'
+      ? { movement: first } : { scene: 'first_steps' });
     const steps = programmeSteps(p, 'aching', start);
     expect(programmeArt(plan, { id: 'aching', steps }, start)).toEqual({ movement: steps[0].exerciseId });
     expect(programmeArt(plan, 'seated', start)).toEqual({ movement: 'sole_massage' });
@@ -306,11 +308,22 @@ test('Home and the grid illustrate the first movement of personal relief, includ
   const plan = programmeFor(worse);
   for (const age of [0, 1, 2]) {
     const now = atDay(start, age);
-    const steps = programmeSteps(forMovement(worse, recovery(worse, [], []), age), 'first_steps', now);
-    expect(programmeArt(plan, { id: 'first_steps', steps }, now).movement).toBe(age < 2 ? 'sole_massage' : 'fascia_stretch');
+    const adapted = forMovement(worse, recovery(worse, [], []), age);
+    const steps = programmeSteps(adapted, 'aching', now);
+    expect(programmeArt(plan, { id: 'aching', steps }, now).movement).toBe(age < 2 ? 'sole_massage' : 'fascia_stretch');
+    expect(programmeArt(plan, { id: 'first_steps', steps: programmeSteps(adapted, 'first_steps', now) }, now))
+      .toEqual({ scene: 'first_steps' });
   }
   const numb = programmeFor({ ...pain, doctorChecked: true, safety: ['numb'], kit: ['ball'] });
   expect(programmeArt(numb, 'seated', start)).toEqual({ movement: 'sole_massage' });
+  const gym = programmeFor({ ...profiles[5].person, where: ['achilles'], felt: 'worse' });
+  for (const programme of [numb, plan, gym]) {
+    for (const id of programme.tiles) {
+      if (id === 'aching') continue;
+      const steps = programmeSteps(programme.person, id, start);
+      expect(programmeArt(programme, { id, steps }, start)).toEqual({ scene: id });
+    }
+  }
   expect(programmeArt(programmeFor(profiles[7].person), 'seated', start)).toEqual({ movement: 'heel_raise_seated' });
   const run = programmeFor(runner);
   expect(programmeArt(run, run.free, start)).toEqual({ scene: 'pre_run' });
