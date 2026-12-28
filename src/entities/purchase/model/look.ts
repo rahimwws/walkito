@@ -44,8 +44,7 @@ export function useLookingAround(): boolean {
  * the once-only offer after Day 1. */
 export type PlansAskedFrom = AnalyticsEvents['locked_plans_opened']['from'];
 type PlansTarget = { title: string } & ({ routine: string } | { exercise: string });
-type PlansRequest = { from: PlansAskedFrom; title?: string };
-let routine: string | undefined;
+type PlansRequest = { from: PlansAskedFrom; target?: PlansTarget };
 
 let asked: PlansRequest | null = null;
 const askedListeners = new Set<() => void>();
@@ -62,18 +61,12 @@ export function askForPlans(from: PlansAskedFrom, target?: PlansTarget): void {
   if (target && 'exercise' in target) track('locked_plans_opened', { from, exercise: target.exercise });
   else if (target && target.routine !== 'aching' && target.routine !== 'flare') track('locked_plans_opened', { from, routine: target.routine });
   else track('locked_plans_opened', { from });
-  routine = target && 'routine' in target ? target.routine : undefined;
-  setAsked({ from, title: target?.title });
+  setAsked({ from, target });
 }
 
 /** Closed without buying, or bought: back to where they were. */
 export function closePlans(): void {
-  routine = undefined;
   setAsked(null);
-}
-
-export function plansRoutine() {
-  return routine;
 }
 
 export function plansAsked(): boolean {
@@ -81,7 +74,11 @@ export function plansAsked(): boolean {
 }
 
 /** What raised the plans that are up, or null when none are. */
-export function plansRequest(): PlansRequest | null {
+export function plansRequest() {
+  return asked && { from: asked.from, title: asked.target?.title };
+}
+
+export function programmePlansRequest() {
   return asked;
 }
 
