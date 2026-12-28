@@ -1,5 +1,5 @@
 export type * from './model/types';
-export { dailyZones, saveDailyZones, sessionTiles, useDailyZones } from './model/daily-zones';
+export { dailyZones, hasNewPlaces, saveDailyZones, sessionTiles, useDailyZones } from './model/daily-zones';
 export { programmeFor, programmeSteps, hurtCounting, protectedFeet, seated } from './model/programme';
 export { nextOf, appointments, appointmentEnd, atDay, dayNumber, raceDays } from './model/calendar';
 export { recounts, recordRecount, soreAfterRecount, useRecounts, type Recounts } from './model/recounts';
