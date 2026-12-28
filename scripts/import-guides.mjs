@@ -16,6 +16,12 @@ const index = JSON.parse(readFileSync(join(source, 'index.json'), 'utf8'));
 const guides = {};
 const corrected = new Set(['short_foot_seated', 'short_foot_double', 'short_foot_single', 'big_toe_lift',
   'band_inversion', 'heel_raise_towel', 'hip_abduction', 'toe_spread', 'calf_stretch_bent', 'ankle_rocks']);
+const fallbackFrames = {
+  balance_pillow: 45, breathing_reset: 110, calf_stretch_straight: 60,
+  heel_drop_straight: 70, heel_raise_double: 31, heel_raise_plain: 45,
+  heel_raise_seated: 36, knee_to_wall: 33, pogo_hops: 11, retest_calf_raise: 16,
+  single_leg_hold: 40, sole_massage: 55, step_down: 49, tibialis_raise: 27, towel_scrunch: 28,
+};
 const digest = file => createHash('sha256').update(readFileSync(file)).digest('hex');
 const run = (command, ...args) => execFileSync(command, args, { encoding: 'utf8' });
 const ffmpeg = (...args) => run('ffmpeg', '-v', 'error', '-y', '-threads', '1', '-filter_threads', '1', ...args);
@@ -108,17 +114,23 @@ try {
   const rows = ids.map(id => {
     for (const ext of ['mp4', 'webp']) copyFileSync(join(temp, `${id}.${ext}`), join(output, `${id}.${ext}`));
     copyFileSync(join(temp, `${id}-start.webp`), join(output, `${id}-start.webp`));
-    if (corrected.has(id)) {
+    if (corrected.has(id) || Object.hasOwn(fallbackFrames, id)) {
       const { steps, side, top } = guides[id];
-      const middle = id === 'toe_spread' ? 58 : id === 'ankle_rocks' ? 28 : steps[1];
-      if (steps[0] !== 0 || middle >= top[0] || (id === 'toe_spread' ? steps[2] !== 50 : steps[2] !== top[0])) {
+      const middle = fallbackFrames[id] ?? (id === 'toe_spread' ? 58 : id === 'ankle_rocks' ? 28 : steps[1]);
+      if (steps[0] !== 0 || middle >= top[0] || (corrected.has(id) && steps[2] !== (id === 'toe_spread' ? 50 : top[0]))) {
         throw new Error(`Check corrected stills for ${id}`);
       }
-      ffmpeg('-i', join(source, id, 'guide.mp4'), '-vf', `select=eq(n\\,${middle})`, '-frames:v', '1', join(temp, 'middle.png'));
-      run('cwebp', '-quiet', '-q', '92', join(temp, 'middle.png'), '-o', join(output, `${id}-middle.webp`));
+      const first = id === 'heel_drop_straight' ? '-raised' : '-start';
+      const stills = new Map([['-middle', middle]]);
+      if (first === '-raised') stills.set(first, 45);
+      for (const [suffix, frame] of stills) {
+        const movie = corrected.has(id) ? join(source, id, 'guide.mp4') : join(output, `${id}.mp4`);
+        ffmpeg('-i', movie, '-vf', `select=eq(n\\,${frame})`, '-frames:v', '1', join(temp, 'still.png'));
+        run('cwebp', '-quiet', '-q', '92', join(temp, 'still.png'), '-o', join(output, `${id}${suffix}.webp`));
+      }
       let n = 0;
-      drawings = drawings.replace(new RegExp(`image: require\\('@assets/(?:exercise-art|exercise-guides)/${id}(?:-[123]|-start|-middle)?\\.webp'\\), sha256: '[a-f0-9]+', drawnSide: '\\w+', sideConfidence: '\\w+'`, 'g'), () => {
-        const name = `${id}${['-start', '-middle', ''][n++]}.webp`;
+      drawings = drawings.replace(new RegExp(`image: require\\('@assets/(?:exercise-art|exercise-guides)/${id}(?:-[123]|-start|-raised|-middle)?\\.webp'\\), sha256: '[a-f0-9]+', drawnSide: '\\w+', sideConfidence: '\\w+'`, 'g'), () => {
+        const name = `${id}${[first, '-middle', ''][n++]}.webp`;
         return `image: require('@assets/exercise-guides/${name}'), sha256: '${digest(join(output, name))}', drawnSide: '${side}', sideConfidence: 'high'`;
       });
       if (n !== 3) throw new Error(`Missing stills for ${id}`);

@@ -122,7 +122,7 @@ export function ReliefPage() {
         <Text style={s.title}>{t('relief.home.find')}</Text>
         <Pressable accessibilityRole="button" onPress={() => urgent ? edit() : router.push('/relief/where')}
           style={({ pressed }) => [s.secondary, pressed && sheet.press]}>
-          <Cover source={ROUTINE_STILLS[how === 'post_run' ? 'pre_run' : 'post_run']} />
+          <Cover source={ROUTINE_STILLS[how === 'post_run' ? 'pre_run_wide' : 'post_run_wide']} />
           <View style={s.pick}>
             <Text style={s.move}>{t('relief.where.title')}</Text>
             <View style={s.next}><HugeiconsIcon icon={ArrowRight01Icon} size={24} color="#171719" /></View>
@@ -154,7 +154,7 @@ const s = StyleSheet.create({
   startText: { ...fonts.medium(17, -0.4), color: '#FFF', textAlign: 'center' },
   meta: { ...fonts.regular(17, -0.35), color: '#171719' },
   location: { position: 'absolute', top: 16, left: 16, flexDirection: 'row', alignItems: 'center', maxWidth: '90%', borderRadius: 17,
-    paddingRight: 13, backgroundColor: '#FFFFFFBD', gap: 7, minHeight: 36 },
+    paddingRight: 13, backgroundColor: '#FCFCFF', gap: 7, minHeight: 36 },
   pin: { height: 36, width: 36, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FCFCFF' },
   locationText: { ...fonts.medium(17, -0.5), color: '#171719', flexShrink: 1 },
   more: { marginTop: 8, borderRadius: 24, borderCurve: 'continuous', overflow: 'hidden', paddingVertical: 16,

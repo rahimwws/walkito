@@ -13,19 +13,8 @@ import { ZONE_LABEL_KEYS } from '@/entities/leg-zone';
 import { exerciseById } from '@/entities/program';
 import type { ReliefHow, ReliefSession } from '@/features/next-session';
 import { useZones } from '@/features/next-session/zones';
-import { colors, fonts, stepsFor } from '@/shared/config';
+import { colors, exerciseCovers, fonts } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
-
-const art: Record<string, number> = {
-  fascia_stretch: require('@assets/relief/fascia_stretch.webp'),
-  short_foot_seated: require('@assets/relief/short_foot_seated.webp'),
-  big_toe_lift: require('@assets/relief/big_toe_lift.webp'),
-  ankle_rocks: require('@assets/exercise-guides/ankle_rocks.webp'),
-  band_inversion: require('@assets/relief/band_inversion.webp'),
-  calf_stretch_bent: require('@assets/relief/calf_stretch_bent.webp'),
-  calf_stretch_straight: require('@assets/relief/calf_stretch_straight.webp'),
-  foot_roll: require('@assets/relief/foot_roll.webp'),
-};
 
 const cards = {
   first_steps: '#FF672C',
@@ -86,7 +75,7 @@ function Option({ item, selected, last, width, open, row, choose, start }: Optio
   const label = t(key === 'first_steps' || key === 'flare' || key === 'at_work' ? `relief.short.${key}` : `relief.how.${key}`);
   const duration = t('session.minutes', { count: Math.round(session.seconds / 60) });
   const move = session.steps[0];
-  const picture = art[move.exerciseId] ?? stepsFor(move.exerciseId)?.[0]?.image;
+  const picture = exerciseCovers[move.exerciseId];
   const size = Math.min(width * 0.48, open - 112);
   const expanded = useDerivedValue(() => withTiming(selected ? 1 : 0, {
     duration: 340, easing: Easing.bezier(0.22, 1, 0.36, 1), reduceMotion: ReduceMotion.System,

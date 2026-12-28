@@ -318,7 +318,7 @@ export function TestRunner({
                   ) : (
                     <Image
                       source={TEST_PICTURES[kind].full}
-                      style={[{ width: stageWidth, height: stageHeight }, mirroredFor(side) && styles.mirrored]}
+                      style={[{ width: stageWidth, height: stageHeight }, mirroredFor(side, TEST_PICTURES[kind].side) && styles.mirrored]}
                       resizeMode="contain"
                       accessibilityIgnoresInvertColors
                     />

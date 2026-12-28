@@ -10,8 +10,8 @@ import { draw } from '../model/draw';
 import { type Id, mayDraw, type Phase, topology } from '../model/motion';
 import { matchesPilot } from '../model/registration';
 
-const masters: Record<Id, number> = {
-  heel_raise_plain: require('@assets/exercise-motion/technique/raise.webp'),
+const masters: Record<Id, number | null> = {
+  heel_raise_plain: null,
   foot_roll: require('@assets/exercise-motion/technique/roll.webp'),
   fascia_stretch: require('@assets/exercise-art/fascia_stretch-3.webp'),
 };
@@ -27,7 +27,7 @@ type Props = {
 };
 
 export function registeredPilot(id: Id, steps: readonly ExerciseStep[]) {
-  return matchesPilot(id, steps) && steps.every((_, i) => stageArt(id, i, 'pose', steps, true) != null);
+  return masters[id] != null && matchesPilot(id, steps) && steps.every((_, i) => stageArt(id, i, 'pose', steps, true) != null);
 }
 
 export function PilotArt(props: Props) {
@@ -40,18 +40,16 @@ export function PilotArt(props: Props) {
 function Images(props: Props) {
   const { id } = props;
   const master = useImage(masters[id]);
-  const stance = useImage(id === 'heel_raise_plain' ? require('@assets/exercise-motion/atlases/heel_raise_plain.webp') : null);
-  const loaded = master?.width() === 1080 && master.height() === (id === 'fascia_stretch' ? 810 : 1140)
-    && (id !== 'heel_raise_plain' || (stance?.width() === 2688 && stance.height() === 2016));
+  const loaded = master?.width() === 1080 && master.height() === (id === 'fascia_stretch' ? 810 : 1140);
   return (
     <View style={{ width: props.width, height: props.width * 0.75 }}>
-      {loaded && <Mesh {...props} master={master} stance={stance} />}
+      {loaded && <Mesh {...props} master={master} />}
       {(!loaded || !props.phase) && <View style={[StyleSheet.absoluteFill, { backgroundColor: '#F8F4ED' }]}>{props.children}</View>}
     </View>
   );
 }
 
-function Mesh({ id, width, phase, progress, master, stance, target }: Props & { master: SkImage; stance: SkImage | null }) {
+function Mesh({ id, width, phase, progress, master, target }: Props & { master: SkImage }) {
   const net = useMemo(() => topology(id), [id]);
   const initial = id === 'heel_raise_plain' ? 'up' : id === 'foot_roll' ? 'outbound' : 'enter';
   const picture = useDerivedValue(() => {
@@ -60,7 +58,7 @@ function Mesh({ id, width, phase, progress, master, stance, target }: Props & { 
     canvas.drawColor(Skia.Color('#F8F4ED'));
     draw(canvas, {
       id, phase: phase ?? initial, phaseProgress: phase ? progress.value : 0,
-      target, sideVerified: false, registered: true, master, stance, net,
+      target, sideVerified: false, registered: true, master, stance: null, net,
     });
     const result = recorder.finishRecordingAsPicture();
     recorder.dispose();
