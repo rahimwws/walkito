@@ -68,7 +68,7 @@ export function ProgressHeader({
 
 type ActionProps = { label: string; onPress: () => void; disabled?: boolean };
 
-export function Action({ label, onPress, disabled }: ActionProps) {
+export function Action({ label, onPress, disabled, primary }: ActionProps & { primary?: boolean }) {
   const reduce = useReducedMotion();
   const down = useSharedValue(1);
   const motion = useAnimatedStyle(() => ({ transform: [{ scale: reduce ? 1 : down.value }] }));
@@ -86,12 +86,12 @@ export function Action({ label, onPress, disabled }: ActionProps) {
         onPressOut={() => {
           down.value = withTiming(1, { duration: 110 });
         }}
-        style={[s.action, disabled && s.dim]}
+        style={[s.action, primary && s.primary, disabled && s.dim]}
       >
         <Text maxFontSizeMultiplier={1.4} style={s.next}>
           {label}
         </Text>
-        <HugeiconsIcon icon={ArrowRight01Icon} size={19} color={onMint} />
+        {!primary && <HugeiconsIcon icon={ArrowRight01Icon} size={19} color={onMint} />}
       </Pressable>
     </Animated.View>
   );
@@ -233,6 +233,7 @@ const s = StyleSheet.create({
     backgroundColor: aqua,
   },
   next: { ...fonts.medium(18, -0.35), color: onMint, flexShrink: 1, textAlign: 'center' },
+  primary: { minHeight: 56, justifyContent: 'center' },
   dim: { opacity: 0.36 },
   link: { minHeight: 44, justifyContent: 'center', alignItems: 'center', marginTop: 6 },
   linkLabel: { ...fonts.regular(17, -0.3), color: '#F5F5F7', textAlign: 'center' },
