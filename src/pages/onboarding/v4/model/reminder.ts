@@ -20,7 +20,7 @@ export function reminderExample(programme: Programme, language: Language, now = 
         (session.role === 'before' || session.role === 'break') &&
         !upcoming.some((a) => a.start === start && a.session.role === 'morning'),
     ) ??
-    upcoming.find(({ session }) => session.role === 'morning' || session.role === 'foot') ??
+    upcoming.find(({ session }) => session.role === 'morning' || session.role === 'evening' || session.role === 'foot') ??
     upcoming[0];
   if (!moment) return null;
   const { session, start } = moment;

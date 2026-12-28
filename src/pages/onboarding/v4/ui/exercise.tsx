@@ -35,10 +35,40 @@ export const moves = {
 
 function Count({ frame, change, go }: Page) {
   const t = useT();
-  const count = frame.raises ?? 0;
-  const adjust = (delta: number) => {
-    void Haptics.selectionAsync();
-    change({ raises: Math.max(0, Math.min(999, count + delta)) });
+  const focused = useIsFocused();
+  const [digits, setDigits] = useState(String(frame.raises ?? 10));
+  const count = Number(digits);
+  const repeat = useRef<ReturnType<typeof setInterval> | null>(null);
+  function stop() {
+    if (repeat.current != null) clearInterval(repeat.current);
+    repeat.current = null;
+  }
+  useEffect(() => {
+    if (!focused) return;
+    const listener = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') stop();
+    });
+    return () => {
+      stop();
+      listener.remove();
+    };
+  }, [focused]);
+  const save = (value: string) => {
+    setDigits(value);
+    change({ raises: value ? Number(value) : undefined });
+  };
+  const adjust = (delta: number, hold = false) => {
+    stop();
+    let n = count;
+    const tick = () => {
+      const next = Math.max(0, Math.min(999, n + delta));
+      if (next === n) return stop();
+      n = next;
+      void Haptics.selectionAsync();
+      save(String(n));
+    };
+    if (hold) repeat.current = setInterval(tick, 105);
+    tick();
   };
   return (
     <Screen
@@ -46,6 +76,7 @@ function Count({ frame, change, go }: Page) {
       footer={
         <Action
           label={t('start.name.typed')}
+          disabled={!digits}
           onPress={() => go(count < 10 ? 'few' : count <= 20 ? 'mid' : 'many', { raises: count })}
         />
       }
@@ -56,26 +87,28 @@ function Count({ frame, change, go }: Page) {
           accessibilityLabel={t('start.less')}
           style={e.adjust}
           onPress={() => adjust(-1)}
+          onLongPress={() => adjust(-1, true)}
+          onPressOut={stop}
         >
           <HugeiconsIcon icon={MinusSignIcon} size={26} color={aqua} />
         </Pressable>
         <TextInput
-          style={[s.big, sheet.fill]}
+          style={[s.big, sheet.fill, { minWidth: 0 }]}
           accessibilityLabel={t('start.count')}
           keyboardType="number-pad"
           maxLength={3}
           maxFontSizeMultiplier={1.25}
-          value={frame.raises == null ? '' : String(frame.raises)}
-          placeholder={String(0)}
-          placeholderTextColor="#C9C6D2"
+          value={digits}
           selectTextOnFocus
-          onChangeText={(v) => change({ raises: v ? Number(v.replace(/\D/g, '')) : undefined })}
+          onChangeText={(v) => save(v.replace(/\D/g, ''))}
         />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('start.more')}
           style={e.adjust}
           onPress={() => adjust(1)}
+          onLongPress={() => adjust(1, true)}
+          onPressOut={stop}
         >
           <HugeiconsIcon icon={Add01Icon} size={26} color={aqua} />
         </Pressable>

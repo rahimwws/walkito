@@ -58,7 +58,7 @@ export function ProgressHeader({
         style={[s.track, light && s.lightTrack]}
         accessible
         accessibilityRole="progressbar"
-        accessibilityValue={{ min: 1, now: at, max: of }}
+        accessibilityValue={{ min: 0, now: at, max: of }}
       >
         <Animated.View style={[s.progress, light && s.lightProgress, fill]} />
       </View>
@@ -114,12 +114,13 @@ type RowProps = ActionProps & {
   selected: boolean;
   multi?: boolean;
   caption?: string;
+  trailing?: string;
   compact?: boolean;
   column?: boolean;
   long?: boolean;
 };
 
-export function AnswerRow({ label, caption, onPress, multi, selected, compact, column, long }: RowProps) {
+export function AnswerRow({ label, caption, trailing, onPress, multi, selected, compact, column, long }: RowProps) {
   const reduce = useReducedMotion();
   const fill = useSharedValue(selected ? 1 : 0);
   useEffect(() => {
@@ -134,10 +135,12 @@ export function AnswerRow({ label, caption, onPress, multi, selected, compact, c
       style={({ pressed }) => [s.row, compact && s.compact, column && s.column, long && s.long, pressed && s.picked]}
     >
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, s.picked, highlight]} />
-      <View style={sheet.fill}>
-        <Text style={column ? s.columnLabel : s.label}>{label}</Text>
-        {caption && <Text style={s.caption}>{caption}</Text>}
-      </View>
+      {!trailing && (
+        <View style={sheet.fill}>
+          <Text style={column ? s.columnLabel : s.label}>{label}</Text>
+          {caption && <Text style={s.caption}>{caption}</Text>}
+        </View>
+      )}
       <View style={[s.mark, multi && s.box, selected && s.chosen]}>
         {selected && (
           <Animated.View entering={reduce ? undefined : FadeIn.duration(180)}>
@@ -145,6 +148,12 @@ export function AnswerRow({ label, caption, onPress, multi, selected, compact, c
           </Animated.View>
         )}
       </View>
+      {trailing && (
+        <>
+          <Text style={s.label}>{label}</Text>
+          <Text style={[s.label, sheet.fill, { textAlign: 'right' }]}>{trailing}</Text>
+        </>
+      )}
     </Pressable>
   );
 }

@@ -1,13 +1,14 @@
 import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
 import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
-import { Linking, Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Image, Linking, Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
-import { programmeCopy, programmeFor, type When } from '@/entities/programme';
+import { loadInFourWeeks, programmeCopy, programmeFor, weekdays, type When } from '@/entities/programme';
+import { fonts, v3Palette } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
 import { Action, AnswerRow, Link, aqua, sheet } from '../../v3/ui/question';
-import { options, type Step } from '../model/flow';
-import { personOf } from '../model/person';
+import { footBalance, options, type Step } from '../model/flow';
+import { personOf, strengthDays } from '../model/person';
 import { reminderExample } from '../model/reminder';
 import { label } from '../model/words';
 import { Art, Screen, s, type Page } from './frame';
@@ -70,17 +71,20 @@ export function Permission({ place, frame, copy, change, go, busy }: Page) {
       text={t(reminder?.timing ?? 'start.push.varies')}
       leading={
         reminder && (
-          <View style={[s.well, s.leading]}>
-            <View style={[s.row, { flexWrap: 'wrap', justifyContent: 'space-between' }]}>
-              <Text style={s.note}>{t('splash.wordmark')}</Text>
-              <Text style={s.note}>
-                {new Intl.DateTimeFormat(language, { weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(
-                  reminder.start,
-                )}
-              </Text>
+          <View accessible style={[s.row, p.notification]}>
+            <Image source={require('@assets/icon-small.webp')} accessible={false} style={p.icon} />
+            <View style={sheet.fill}>
+              <View style={p.notificationTop}>
+                <Text style={p.notificationTitle}>{t('splash.wordmark')}</Text>
+                <Text style={p.time}>
+                  {new Intl.DateTimeFormat(language, { weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(
+                    reminder.start,
+                  )}
+                </Text>
+              </View>
+              <Text style={p.notificationTitle}>{reminder.title}</Text>
+              <Text style={p.notificationBody}>{reminder.text}</Text>
             </View>
-            <Text style={s.bold}>{reminder.title}</Text>
-            <Text style={sheet.copy}>{reminder.text}</Text>
           </View>
         )
       }
@@ -115,18 +119,27 @@ export function Permission({ place, frame, copy, change, go, busy }: Page) {
 
 export function Loader({ a, place, copy, go, frame }: Page) {
   const t = useT();
+  const language = useLanguage();
   const reduce = useReducedMotion();
   const person = personOf(place);
   function schedule(slot: When | number) {
     if (slot == null) return null;
     if (slot === 'varies') return t('start.varies');
-    if (typeof slot === 'number') return timeText(slot);
-    const days = slot.days.map((d) => t(`programme.day.${d}`)).join(', ');
-    return t('start.slot', { days, time: timeText(slot.minutes) });
+    if (typeof slot === 'number') return t('start.loader.wake', { time: timeText(slot) });
+    return t('programme.at', { days: weekdays(slot.days, t), time: timeText(slot.minutes) });
   }
+  const load = () => {
+    if (a.dose)
+      return t('start.loader.dose', {
+        frequency: t(`start.dose.${a.dose}`),
+        load: loadInFourWeeks(person, strengthDays[a.dose], language),
+      });
+    if (a.minutes === 'm10' && footBalance(a)) return t('start.loader.foot');
+    return a.minutes && label(t, 'minutes', a.minutes, a);
+  };
   const lines = [
     a.sport ? label(t, 'sport', a.sport) : label(t, 'came', person.came),
-    a.dose ? label(t, 'dose', a.dose, a) : a.minutes && label(t, 'minutes', a.minutes, a),
+    load(),
     [person.sportAt, person.shiftAt, person.anyAt, person.wakeAt].map(schedule).filter(Boolean).join(' · '),
     a.kit?.map((x) => label(t, 'kit', x)).join(', '),
   ];
@@ -150,7 +163,7 @@ export function Loader({ a, place, copy, go, frame }: Page) {
           ),
         )}
       </View>
-      <Text style={[s.bold, { marginTop: 18 }]}>{copy.text}</Text>
+      <Text style={[s.bold, { marginTop: 14 }]}>{copy.text}</Text>
       <View style={p.sources}>
         {sources.map((x) => (
           <AnswerRow
@@ -191,24 +204,23 @@ export function Programme({ place, frame, copy, go, busy }: Page) {
       </Screen>
     );
   return (
-    <Screen
-      title={copy.title}
-      text={content.title}
-      large
-      footer={footer}
-      leading={
-        <View style={s.leading}>
-          <Art scene={programme.scene} />
-        </View>
-      }
-    >
-      <View style={s.list}>
+    <Screen footer={footer} fadeFooter>
+      <Art scene={programme.scene} wide />
+      <Text accessibilityRole="header" style={p.planTitle}>{copy.title}</Text>
+      <Text style={p.goal}>{content.title}</Text>
+      <View style={p.sessions}>
         {content.sessions.map(({ title, moment, week1, week4, id }) => (
-          <View key={id} style={s.well}>
-            <Text style={s.bold}>{title}</Text>
-            <Text style={sheet.copy}>{moment}</Text>
-            {week1 && <Text style={s.note}>{t('start.week', { week: 1, load: week1 })}</Text>}
-            {week4 && <Text style={s.note}>{t('start.week', { week: 4, load: week4 })}</Text>}
+          <View key={id} style={[s.well, p.session]}>
+            <Text style={p.sessionTitle}>{title}</Text>
+            <Text style={s.note}>{moment}</Text>
+            {week1 && week4 && week1 !== week4 ? (
+              <>
+                <Text style={s.note}>{t('start.week', { week: 1, load: week1 })}</Text>
+                <Text style={s.note}>{t('start.week', { week: 4, load: week4 })}</Text>
+              </>
+            ) : (
+              (week1 || week4) && <Text style={s.note}>{week1 || week4}</Text>
+            )}
           </View>
         ))}
       </View>
@@ -229,10 +241,21 @@ const p = StyleSheet.create({
   range: { height: 8, width: '10%', left: '70%', backgroundColor: aqua },
   pointer: { position: 'absolute', height: 26, width: 4, top: -9, borderRadius: 2, backgroundColor: '#FFF' },
   toggle: { minHeight: 56 },
+  notification: { backgroundColor: v3Palette.line, borderRadius: 24, padding: 15, marginTop: 18, marginBottom: 32 },
+  icon: { width: 44, height: 44, borderRadius: 11, borderCurve: 'continuous' },
+  notificationTop: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 8 },
+  notificationTitle: { ...fonts.semibold(17, -0.35), color: v3Palette.ink, lineHeight: 21 },
+  notificationBody: { ...fonts.regular(17, -0.35), color: v3Palette.ink, lineHeight: 21 },
+  time: { ...fonts.regular(17, -0.3), color: v3Palette.inkMuted, lineHeight: 21 },
+  planTitle: { ...fonts.semibold(27, -0.8), lineHeight: 31, color: '#F5F5F7', marginTop: 14 },
+  goal: { ...fonts.medium(19, -0.35), color: aqua, marginTop: 5 },
+  sessions: { gap: 8, marginTop: 14 },
+  session: { paddingHorizontal: 14, paddingVertical: 11, gap: 3 },
+  sessionTitle: { ...fonts.semibold(18, -0.35), color: '#F5F5F7', lineHeight: 22 },
   summary: { marginTop: 8 },
-  summaryLine: { minHeight: 38, paddingVertical: 6, gap: 7 },
+  summaryLine: { minHeight: 36, paddingVertical: 5, gap: 7 },
   answer: { textAlign: 'right', color: '#F5F5F7' },
-  sources: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 5, marginTop: 10 },
+  sources: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 2, marginTop: 8 },
   line: {
     minHeight: 50,
     paddingVertical: 12,

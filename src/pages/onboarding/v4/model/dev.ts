@@ -18,7 +18,7 @@ type Example = Answers & { who: string; raises: number | null };
 
 function input(id: Step, sample: Example, value: Input['value']): Input {
   if (id === 'name') return { value, who: sample.who };
-  if (id === 'first_pain') return { value, pain: value === 'mid' ? 4 : value === 'low' ? 2 : 7 };
+  if (id === 'first_pain') return { value, pain: value === 'mid' ? 4 : value === 'low' ? 2 : 8 };
   if (id === 'try_raises' && value !== 'skip') return { value, raises: sample.raises ?? 8 };
   if (id === 'run_date' && value !== 'none') {
     const date = new Date();

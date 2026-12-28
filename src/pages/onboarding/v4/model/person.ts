@@ -10,6 +10,7 @@ export const slots = {
   t_any: { days: [1, 3, 5], minutes: 1200 },
 } satisfies Partial<Record<Step, Slot>>;
 export type TimeStep = keyof typeof slots;
+export const strengthDays = { one: 1, two: 2, three: 3 } as const;
 
 export function dayKey(day: Date): string {
   return [
@@ -60,7 +61,7 @@ export function personOf(place: Place): Person {
     shiftAt: when('t_shift'),
     anyAt: when('t_any'),
     wakeAt: wake === 'varies' ? wake : (wake?.minutes ?? null),
-    strengthDays: a.dose ? ({ one: 1, two: 2, three: 3 } as const)[a.dose] : null,
+    strengthDays: a.dose ? strengthDays[a.dose] : null,
     minutes: a.minutes ? ({ m2: 2, m5: 5, m10: 10 } as const)[a.minutes] : null,
     kit: a.kit?.filter((x) => x !== 'none') ?? null,
     reminders: a.push === 'both' || a.push === 'reminders',
