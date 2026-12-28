@@ -98,16 +98,28 @@ export function Permission({ place, frame, copy, change, go, busy }: Page) {
       <View style={s.list}>
         {(['reminders', 'offers'] as const).map((key) => {
           const title = t(`start.push.${key}`);
+          const checked = key === 'reminders' ? reminders : offers;
+          const update = (value: boolean) => (key === 'reminders' ? set(value, offers) : set(reminders, value));
           return (
             <View key={key} style={[s.row, p.toggle]}>
-              <Text style={[sheet.copy, sheet.fill]}>{title}</Text>
-              <Switch
+              <Pressable
+                style={StyleSheet.absoluteFill}
+                accessibilityRole="switch"
                 accessibilityLabel={title}
+                aria-checked={checked}
                 disabled={busy}
-                value={key === 'reminders' ? reminders : offers}
-                trackColor={{ true: aqua }}
-                onValueChange={(value) => (key === 'reminders' ? set(value, offers) : set(reminders, value))}
+                onPress={() => update(!checked)}
               />
+              <Text aria-hidden pointerEvents="none" style={[sheet.copy, sheet.fill]}>{title}</Text>
+              <View aria-hidden>
+                <Switch
+                  style={{ alignSelf: 'center' }}
+                  disabled={busy}
+                  value={checked}
+                  trackColor={{ true: aqua }}
+                  onValueChange={update}
+                />
+              </View>
             </View>
           );
         })}
