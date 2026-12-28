@@ -6,11 +6,21 @@ import { example } from './dev';
 import { next, type Answers, type Frame, type Place } from './flow';
 import { doseOptions, doseText, minuteLabel, minuteOptions } from './load';
 import { personOf } from './person';
-import { words } from './words';
+import { signInStatus, words } from './words';
 
 const ru = translatorFor('ru');
 const now = new Date(2026, 11, 28, 12).getTime();
 const at = (...trail: Frame[]): Place => ({ trail, index: trail.length - 1 });
+
+test('only a signed-in account replaces the first question’s sign-in link', () => {
+  const t = translatorFor('en');
+  const email = 'review@example.com';
+  expect(signInStatus(t, 'signed-in', email)).toBe('Signed in · review@example.com');
+  expect(signInStatus(ru, 'signed-in', '')).toBe('Вход выполнен');
+  for (const outcome of [null, 'unavailable', 'cancelled', 'failed'] as const) {
+    expect(signInStatus(t, outcome, email)).toBeNull();
+  }
+});
 
 test('every value screen with a citation opens its source, including alternate studies', () => {
   for (const id of Object.keys(copy) as (keyof typeof copy)[]) {

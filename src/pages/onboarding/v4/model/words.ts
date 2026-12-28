@@ -1,3 +1,4 @@
+import type { SignInOutcome } from '@/features/sign-in';
 import type { Key, Translate } from '@/shared/lib/i18n';
 import { copy } from './copy';
 import { answers, type Place, type Step } from './flow';
@@ -99,4 +100,10 @@ export function words(id: keyof typeof copy, place: Place, t: Translate, name: s
 
 export function label(t: Translate, id: Step, value: string) {
   return t(`start.${id}.${value}` as Plain);
+}
+
+export function signInStatus(t: Translate, outcome: SignInOutcome | null, email: string) {
+  if (outcome !== 'signed-in') return null;
+  const status = t('settings.account.signedIn');
+  return email ? `${status} · ${email}` : status;
 }

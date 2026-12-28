@@ -1,22 +1,24 @@
 import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
-import { useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { useIsFocused } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Image, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { setProfileEmail } from '@/entities/profile';
+import { setProfileEmail, useProfileEmail } from '@/entities/profile';
 import { loadInFourWeeks } from '@/entities/programme';
-import { SignInSheet } from '@/features/sign-in';
+import { SignInSheet, type SignInOutcome } from '@/features/sign-in';
 import { exerciseCovers, fonts, ROUTINE_STILLS, v3MaxScale } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useLanguage, useT } from '@/shared/lib/i18n';
 import { useSingleColumn } from '@/shared/lib/single-column';
+import { signedInBefore, supabase } from '@/shared/lib/supabase';
 import { Action, AnswerRow, Link, aqua, paper, sheet } from '../../v3/ui/question';
 import { multiple, options, toggle } from '../model/flow';
 import { doseOptions, minuteLabel, minuteOptions, nearRace } from '../model/load';
 import { personOf, strengthDays } from '../model/person';
-import { label } from '../model/words';
+import { label, signInStatus } from '../model/words';
 import { Screen, s, type Page } from './frame';
 
 const scenes: Record<string, string> = {
@@ -32,22 +34,47 @@ const scenes: Record<string, string> = {
   basketball: 'basketball',
 };
 
+const savedSignIn = (): SignInOutcome | null => signedInBefore() ? 'signed-in' : null;
+
 function SignIn({ title }: { title: string }) {
+  const t = useT();
+  const focused = useIsFocused();
   const [visible, setVisible] = useState(false);
+  const [outcome, setOutcome] = useState(savedSignIn);
+  const status = signInStatus(t, outcome, useProfileEmail());
+  const announce = useRef(false);
+  useEffect(() => {
+    const auth = supabase?.auth.onAuthStateChange(() => setOutcome(savedSignIn()));
+    return () => auth?.data.subscription.unsubscribe();
+  }, []);
+  useEffect(() => {
+    if (!focused || visible || !announce.current || !status) return;
+    announce.current = false;
+    AccessibilityInfo.announceForAccessibilityWithOptions(status, { queue: true });
+  }, [focused, visible, status]);
   return (
     <>
-      <Link
-        label={title}
-        onPress={() => {
-          track('sign_in_opened', { from: 'intro' });
-          setVisible(true);
-        }}
-      />
+      {status ? (
+        <View style={q.status}>
+          <Text numberOfLines={1} maxFontSizeMultiplier={v3MaxScale.button} style={q.statusText}>{status}</Text>
+        </View>
+      ) : (
+        <Link
+          label={title}
+          onPress={() => {
+            track('sign_in_opened', { from: 'intro' });
+            setVisible(true);
+          }}
+        />
+      )}
       <SignInSheet
         visible={visible}
         onClose={() => setVisible(false)}
-        onSignedIn={({ email }) => {
+        onSignedIn={({ outcome, email }) => {
           setVisible(false);
+          if (outcome !== 'signed-in') return;
+          announce.current = true;
+          setOutcome(outcome);
           if (email != null) {
             setProfileEmail(email, 'onboarding');
             track('sign_in_completed', { method: 'email', status: 'signed-in' });
@@ -219,6 +246,8 @@ export function Question({ place, frame, a, copy, go, change }: Page) {
 }
 
 const q = StyleSheet.create({
+  status: { minHeight: 44, justifyContent: 'center', marginTop: 6 },
+  statusText: { ...fonts.regular(17, -0.3), color: '#C9C6D2', textAlign: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 18 },
   tile: {
     width: '48.4%',
