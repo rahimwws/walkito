@@ -2,6 +2,7 @@ export { RELIEF_HOWS, reliefFor, situationGroup, type ReliefHow } from './model/
 export { homeChoice, sessionLocked, sessionOf, type ReliefSession } from './model/session';
 export { situationCover, situationIcon } from './ui/situations';
 export { useHomeMoment } from './model/home';
+export { RaiseRecount } from './ui/raise-recount';
 export { isMoment } from './model/timetable';
 export { useReminderAccess } from './model/access';
 export { momentLabel } from './model/resolve';

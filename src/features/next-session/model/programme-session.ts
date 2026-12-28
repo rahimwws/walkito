@@ -1,6 +1,9 @@
 import { getIntake } from '@/entities/profile';
 import { sessions, todayKey } from '@/entities/program';
-import { dayNumber, nextOf, programmeStart, programmeSteps, raceDays, type Programme, type RoutineDone, type SessionId } from '@/entities/programme';
+import {
+  dayNumber, nextOf, programmeStart, programmeSteps, raceDays, soreAfterRecount,
+  type Programme, type RoutineDone, type SessionId,
+} from '@/entities/programme';
 import { PROTOCOLS_BY_ID } from '@/entities/protocols/routines';
 import { doseSeconds, IMPACT_MOVES } from '@/shared/lib/exercise-dose';
 import { strengthDose, trainingStage } from '@/shared/lib/strength';
@@ -53,14 +56,15 @@ export function programmeSession(programme: Programme, requested: SessionId, now
   const limits = sessionLimits(intake, now);
   const { latest, records, seated } = recoveryNow(person, now);
   const age = dayNumber(now) - dayNumber(programmeStart());
+  const adapted = forMovement(person, { latest, seated }, age);
+  if (soreAfterRecount(now)) adapted.felt = 'worse';
   const strength = requested === 'strength' || requested === 'strength_start';
-  const delayed = strength && (person.felt === 'worse' && age < 2
+  const delayed = strength && (adapted.felt === 'worse'
     || age < 7 && programme.sessions.some(s => s.role === 'strength' && s.fromWeek === 2)
     || (raceDays(person, now) ?? Infinity) <= 7);
   const id = delayed || requested === 'balance' && seated ? 'flare' : requested;
   const history = records.filter(s => s.routineId === id);
   const level = limits.protectedFeet ? 0 : trainingStage(history, latest);
-  const adapted = forMovement(person, { latest, seated }, age);
   const steps = programmeSteps(adapted, id, now, level).flatMap(step => {
     if ((limits.avoidImpact || limits.protectedFeet) && IMPACT_MOVES.has(step.exerciseId)) return [];
     if (limits.protectedFeet && ['star_reach', 'balance_pillow'].includes(step.exerciseId)) return [];
