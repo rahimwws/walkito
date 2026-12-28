@@ -34,6 +34,12 @@ function IOSFullScreenModal({ shown, ...props }: ModalProps & { shown: boolean }
   );
 }
 
+export function FullScreenModal(props: Omit<ModalProps, 'presentationStyle' | 'onShow'>) {
+  const [shown, setShown] = useState(false);
+  if (Platform.OS !== 'ios') return <Modal {...props} presentationStyle="fullScreen" />;
+  return <IOSFullScreenModal {...props} presentationStyle="fullScreen" shown={shown} onShow={() => setShown(true)} />;
+}
+
 export function RootModal(props: Omit<ModalProps, 'visible' | 'onShow'>) {
   const presentation = useRootPresentation(useRootNavigationState(), useIsNavigating(), dismiss);
   if (!presentation) return null;

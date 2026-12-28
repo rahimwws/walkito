@@ -8,7 +8,11 @@ const { renderToStaticMarkup } = require('react-dom/server');
 const events: string[] = [];
 let view: SessionViewProps;
 let swipe: () => void;
+mock.module('expo-router', () => ({ router: {}, useRootNavigationState() {}, unstable_useIsNavigating() {} }));
+mock.module('expo-status-bar', () => ({ StatusBar() {} }));
 mock.module('react-native', () => ({
+  Platform: { OS: 'android' },
+  StatusBar() {},
   StyleSheet: { create: Object },
   Modal: ({ onRequestClose, children }: { onRequestClose: () => void; children: ReactNode }) => { swipe = onRequestClose; return children; },
 }));
