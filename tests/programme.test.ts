@@ -201,6 +201,61 @@ test('week four is the last completed raise dose after comfortable sessions', ()
   expect(programmeCopy(soon, 'ru', start).sessions[1].week4).toBeNull();
 });
 
+test('the days chosen for home and foot balance bound every strength appointment', () => {
+  for (const came of ['feet', 'other', 'flat'] as const) {
+    for (let mask = 1; mask < 128; mask++) {
+      const available = days.filter((_, i) => (mask & 1 << i) !== 0);
+      const p = programmeFor({ ...basePerson, came, job: came === 'feet' ? 'home' : null, minutes: 10,
+        anyAt: { days: available, minutes: 1200 } });
+      const foot = p.sessions.find(s => s.id === 'foot_balance')!.days!;
+      const strength = p.sessions.find(s => s.id === 'strength')!.days!;
+      expect(strength.every(day => available.includes(day))).toBe(true);
+      expect(strength).toHaveLength(Math.min(2, available.length));
+      expect(strength.filter(day => !foot.includes(day))).toHaveLength(Math.min(2, available.length - foot.length));
+    }
+  }
+});
+
+test('Achilles, squat and stability plans use their own exercises and sources', () => {
+  const achilles = { ...profiles[6].person, where: ['achilles'] as const };
+  for (const id of ['flare', 'after_shift'] as const) {
+    expect(session(achilles, id)).toContain('heel_raise_seated');
+    expect(session(achilles, id)).not.toContain('fascia_stretch');
+  }
+  const ankle = programmeFor({ ...achilles, where: ['inner_ankle'] });
+  const copy = programmeCopy(ankle, 'ru', start);
+  expect(copy.title).toBe('Программа для голеностопа');
+  expect(copy.goal).toBe('ваши ответы');
+  expect(copy.proof[1].url).toContain('dynamichealth.nhs.uk');
+  expect(copy.why.join()).not.toContain('Первые шаги');
+  expect(programmeCopy(programmeFor(achilles), 'ru', start).proof[0].url).toContain('40011018');
+  const before = programmeFor({ ...profiles[1].person, where: ['achilles'] });
+  expect(programmeSteps(before.person, 'pre_run_calm', start).map(s => s.seconds)).toEqual([45, 60]);
+  expect(sessionReminder(before, before.sessions[1], 'ru').text).toContain('2 минуты');
+  for (const gymGoal of ['steady', 'squat'] as const) {
+    const gym = programmeFor({ ...profiles[5].person, gymGoal, raises: 25 });
+    const c = programmeCopy(gym, 'ru', start);
+    expect(c.proof[0].url).toContain(gymGoal === 'steady' ? 'PMC13090714' : 'PMC4415844');
+    expect(c.proof[1].url).toContain('PMC10784881');
+    expect(c.sessions[1].week4).toStartWith('Подъёмы');
+    expect(c.why.join()).toContain('с гантелью');
+    expect(JSON.stringify(c)).not.toMatch(/рюкзак|выпады/);
+  }
+});
+
+test('short sessions mention only their own work and use complete phrases', () => {
+  const p = programmeFor({ ...profiles[7].person, minutes: 2, shiftAt: { days: [1, 2, 5, 6], minutes: 120 } });
+  const c = programmeCopy(p, 'ru', start);
+  expect(c.why.join()).not.toMatch(/постели|после смены/);
+  expect(c.lines[0]).toContain('Пн, Вт, Пт, Сб в 2:00');
+  const morning = programmeCopy(programmeFor({ ...profiles[6].person, firstPain: 8 }), 'ru', start);
+  expect(morning.sub).toContain('2 минуты в постели');
+  expect(morning.sessions.at(-1)?.week1).toBe('Сидя: обе пятки и короткая стопа');
+  expect(morning.sessions.at(-1)?.week4).toContain('Стоя на двух ногах');
+  const daily = programmeFor({ ...runner, sportAt: { days, minutes: 1080 } });
+  expect(programmeCopy(daily, 'ru', start).lines[0]).toContain('каждый день в 18:00');
+});
+
 test('flat and other: five minutes gives only foot balance, ten adds strength twice', () => {
   for (const came of ['flat', 'other'] as const) {
     const person = { ...profiles[8].person, came };

@@ -1,7 +1,7 @@
 import {
-  allLogs, checkInOn, dateKeyForDay, firstStepOn, fromDateKey, painEntriesOn, sessions, todayDayNumber,
+  allLogs, checkInOn, dateKeyForDay, firstStepOn, fromDateKey, painEntriesOn, sessions, todayDayNumber, useLogsVersion,
 } from '@/entities/program';
-import { dayNumber, programmeStart, type Person } from '@/entities/programme';
+import { dayNumber, getProgramme, programmeFor, programmeStart, useProgramme, type Person, type Programme } from '@/entities/programme';
 import { kv } from '@/shared/lib/storage';
 import { finished } from './timetable';
 
@@ -31,6 +31,24 @@ export function recoveryNow(person: Person, now: number) {
     .flatMap(day => painEntriesOn(day).map(entry => ({ score: entry.score, at: entry.at || fromDateKey(dateKeyForDay(day)).getTime() })));
   const records = sessions().filter(s => s.completedAt <= now && finished(s));
   return { records, ...recovery(person, readings, records) };
+}
+
+function withBalance(plan: Programme | null) {
+  if (!plan || !plan.person.sprain || plan.person.sprain === 'no') return plan;
+  const { person } = plan;
+  const { latest, seated } = recoveryNow(person, Date.now());
+  if (seated === (person.safety.includes('numb') || (person.firstPain ?? 0) >= 6)) return plan;
+  const updated = programmeFor({ ...person, firstPain: seated ? 6 : latest, safety: person.safety.filter(flag => flag !== 'numb') });
+  return { ...updated, person };
+}
+
+export function currentProgramme() {
+  return withBalance(getProgramme());
+}
+
+export function useCurrentProgramme() {
+  useLogsVersion();
+  return withBalance(useProgramme());
 }
 
 export function askMorningAgain(now: number) {

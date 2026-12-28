@@ -15,12 +15,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ZONE_LABEL_KEYS } from '@/entities/leg-zone';
 import { exerciseById, logPain, settleOffset, todayDayNumber, useLogsVersion } from '@/entities/program';
 import {
-  doctorCleared, sessionName, stopHeld, useProgramme, type Programme, type SessionId,
+  doctorCleared, sessionName, stopHeld, type Programme, type SessionId,
 } from '@/entities/programme';
 import { askForPlans, useEntitled } from '@/entities/purchase';
 import { PICKED_SETS } from '@/entities/protocols/routines';
 import { DoctorWarning } from '@/features/doctor-warning';
-import { askMorningAgain, currentSession, programmeSession } from '@/features/next-session';
+import { askMorningAgain, currentSession, programmeSession, useCurrentProgramme } from '@/features/next-session';
 import { DoctorCheckButton } from '@/features/safety-check';
 import { isPilot } from '@/features/technique';
 import { WorkoutOverview } from '@/features/workout-overview';
@@ -37,7 +37,7 @@ import { HelpsRow } from './helps-row';
 import { useReliefSession } from './use-relief-session';
 
 export function ReliefSessionPage() {
-  const programme = useProgramme();
+  const programme = useCurrentProgramme();
   return programme ? <ProgrammeCard programme={programme} /> : <LegacyCard />;
 }
 
