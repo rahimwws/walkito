@@ -1,4 +1,4 @@
-import { mock } from 'bun:test';
+import { mock, setSystemTime } from 'bun:test';
 import assert from 'node:assert/strict';
 import { profiles } from './programme-people';
 
@@ -63,6 +63,7 @@ const { scheduleNotification, clearAccountNotifications } = await import('@/enti
 const onboarding = await import('@/entities/session/model/onboarding');
 const deletion = await import('@/entities/session/model/delete-account');
 const now = Date.now();
+setSystemTime(now);
 const runner = { ...profiles[1].person, firstPain: 8 };
 const footballer = profiles[2].person;
 savePerson(runner);

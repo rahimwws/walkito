@@ -2,24 +2,27 @@ import type { Intake } from '@/entities/profile';
 import {
   FIRST_WEEK_DAYS,
   IN_SESSION_STOP_PAIN,
+  dateKeyForDay,
   intakeScore,
   painEntriesOn,
   planSettings,
-  programState,
   todayDayNumber,
 } from '@/entities/program';
+import { programmeHistoryStart } from '@/entities/programme';
 import { seatedOnlyFor } from '@/entities/relief/safety';
 
 export function sessionLimits(intake: Pick<Intake, 'pain' | 'morningPain' | 'safety' | 'completedAt'> | null, now = Date.now()) {
   const day = todayDayNumber(now);
+  const started = programmeHistoryStart();
+  const first = started ? todayDayNumber(started) : 1;
   const settings = planSettings();
-  const settling = day <= FIRST_WEEK_DAYS;
+  const settling = day - first < FIRST_WEEK_DAYS;
   const protectedFeet = settings.protectFeet || !!intake?.safety?.some(answer => answer === 'numb' || answer === 'diabetes');
   const pain: number[] = [];
-  for (let n = Math.max(1, day - 13); n <= day; n++) {
-    const readings = painEntriesOn(n);
-    if (n === 1 && !readings.some(entry => entry.kind !== 'flare')) {
-      const baseline = intakeScore(intake, programState().startDate, null);
+  for (let n = Math.max(first, day - 13); n <= day; n++) {
+    const readings = painEntriesOn(n).filter(entry => entry.at >= started);
+    if (n === first && !readings.some(entry => entry.kind !== 'flare')) {
+      const baseline = intakeScore(intake, dateKeyForDay(first), null);
       if (baseline != null) pain.push(baseline);
     }
     for (const entry of readings) pain.push(entry.score);

@@ -81,6 +81,7 @@ export type DayLog = {
    * Every reading, including this one, is also in `painEntries`.
    */
   painMorning: number | null;
+  onboardingMorning?: true;
   morningStretchDone: boolean;
   sessionCompleted: boolean;
   /** Ended on a mid-session pain report. Still counts as completed. */
@@ -441,6 +442,23 @@ export function allLogs(): Readonly<Record<number, DayLog>> {
   return logs;
 }
 
+function saveLogs(): void {
+  logsVersion += 1;
+  kv.set(LOGS_KEY, JSON.stringify(logs));
+  for (const listener of logSubscribers) listener();
+}
+
+export function restoreProgramStart(startDate: string): void {
+  const local = Object.values(logs);
+  for (const log of local) delete logs[log.dayNumber];
+  for (const log of local) {
+    const dayNumber = daysBetween(startDate, log.date) + 1;
+    if (dayNumber >= 1) logs[dayNumber] = { ...log, dayNumber };
+  }
+  setProgramState({ startDate });
+  if (local.length) saveLogs();
+}
+
 export function resetProgramState(): void {
   markSchemaCurrent();
   state = seeded(Date.now());
@@ -456,13 +474,14 @@ export function writeLog(
   dayNumber: number,
   patch: Partial<Omit<DayLog, 'dayNumber' | 'date'>>,
   now: number = Date.now(),
+  source?: 'restore',
 ): DayLog {
   const existing = logs[dayNumber] ?? emptyLog(dayNumber, toDateKey(new Date(now)));
   const next: DayLog = { ...existing, ...patch };
   // On the transition only. Both the player and Today's ticks write the day
   // repeatedly, and a completion counted once per write would inflate every
   // retention chart built on it.
-  if (next.sessionCompleted && !existing.sessionCompleted) {
+  if (source !== 'restore' && next.sessionCompleted && !existing.sessionCompleted) {
     const block = blockFor(dayNumber, state.planLength);
     track('session_completed', {
       day: dayNumber,
@@ -471,13 +490,11 @@ export function writeLog(
       checkpoint: block?.retestDay === dayNumber,
     });
   }
-  if (next.morningStretchDone && !existing.morningStretchDone) {
+  if (source !== 'restore' && next.morningStretchDone && !existing.morningStretchDone) {
     track('morning_stretch_done', { day: dayNumber });
   }
   logs[dayNumber] = next;
-  logsVersion += 1;
-  kv.set(LOGS_KEY, JSON.stringify(logs));
-  for (const listener of logSubscribers) listener();
+  saveLogs();
   return next;
 }
 
@@ -517,15 +534,17 @@ export function logPain(
   zones: readonly string[] = [],
   now: number = Date.now(),
   question?: PainEntry['question'],
+  source?: 'onboarding',
 ): DayLog {
   const existing = logs[dayNumber];
   const prior = entriesOf(existing);
   const index = prior.findIndex((entry) => entry.kind !== 'flare');
   const previous = prior[index];
   const asked = question ?? previous?.question;
+  const beforeProgramme = previous && previous.at < (kv.getNumber('programme/start') ?? 0);
   const entry: PainEntry = {
     score,
-    at: previous == null || (previous.at === 0 && question != null) ? now : previous.at,
+    at: previous == null || beforeProgramme || (previous.at === 0 && question != null) ? now : previous.at,
     ...(asked != null ? { question: asked } : {}),
     ...(zones.length > 0 ? { zones: [...zones] } : {}),
   };
@@ -534,7 +553,8 @@ export function logPain(
   // or the zones — see the note at the top of `shared/lib/analytics`.
   track('checkin_logged', { day: dayNumber, entries_today: entries.length, kind: index < 0 ? 'checkin' : 'edit' });
 
-  const log = writeLog(dayNumber, { painEntries: entries, painMorning: score, painZones: [...zones] }, now);
+  const onboardingMorning = source === 'onboarding' && previous == null ? true : undefined;
+  const log = writeLog(dayNumber, { painEntries: entries, painMorning: score, painZones: [...zones], onboardingMorning }, now);
   // Straight up rather than after the debounce: a check-in answered from the
   // widget or just before the phone is locked is otherwise the one write that
   // never reaches the server that day.

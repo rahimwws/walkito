@@ -2,7 +2,7 @@ import {
   allLogs, checkInOn, dateKeyForDay, firstStepOn, fromDateKey, painEntriesOn, sessions, todayDayNumber, useLogsVersion,
 } from '@/entities/program';
 import {
-  dayNumber, getProgramme, hurtCounting, programmeFor, programmeStart, protectedFeet, seated as startsSeated,
+  dayNumber, getProgramme, hurtCounting, programmeFor, programmeHistoryStart, programmeStart, protectedFeet, seated as startsSeated,
   useProgramme, useRecounts, type Person, type Programme,
 } from '@/entities/programme';
 import { kv } from '@/shared/lib/storage';
@@ -40,9 +40,11 @@ export function forMovement(person: Person, state: ReturnType<typeof recovery>, 
 
 export function recoveryNow(person: Person, now: number) {
   const today = todayDayNumber(now);
+  const started = programmeHistoryStart();
   const readings = Object.keys(allLogs()).map(Number).filter(day => day <= today)
-    .flatMap(day => painEntriesOn(day).map(entry => ({ score: entry.score, at: entry.at || fromDateKey(dateKeyForDay(day)).getTime() })));
-  const records = sessions().filter(s => s.completedAt <= now && finished(s));
+    .flatMap(day => painEntriesOn(day).map(entry => ({ score: entry.score, at: entry.at || fromDateKey(dateKeyForDay(day)).getTime() })))
+    .filter(entry => entry.at >= started);
+  const records = sessions().filter(s => s.completedAt >= started && s.completedAt <= now && finished(s));
   return { records, ...recovery(person, readings, records) };
 }
 

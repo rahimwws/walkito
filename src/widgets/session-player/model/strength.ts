@@ -2,17 +2,19 @@ import type { Intake } from '@/entities/profile';
 import {
   allLogs, dateKeyForDay, fromDateKey, intakeScore, painEntriesOn, sessions, todayDayNumber, toDateKey,
 } from '@/entities/program';
+import { programmeHistoryStart } from '@/entities/programme';
 import { track } from '@/shared/lib/analytics';
 import { isCurrentLoad, nextLoad, saveLoad, type NextLoad, type Work } from '@/shared/lib/strength';
 
 import { feedbackOf, feelForAnalytics, type Feel } from './feel';
 
 export function latestPain(intake: Pick<Intake, 'completedAt' | 'pain' | 'morningPain'> | null) {
+  const started = programmeHistoryStart();
   const today = todayDayNumber();
   const day = Object.keys(allLogs()).map(Number).filter(d => d <= today && painEntriesOn(d).length).at(-1);
-  const reading = day == null ? null : painEntriesOn(day).at(-1);
+  const reading = day == null ? null : painEntriesOn(day).filter(entry => entry.at >= started).at(-1);
   const at = day == null ? intake?.completedAt ?? 0 : reading?.at || fromDateKey(dateKeyForDay(day)).getTime();
-  const session = sessions().reverse().find(s => s.inSessionPain != null && s.completedAt > at);
+  const session = sessions().reverse().find(s => s.inSessionPain != null && s.completedAt >= started && s.completedAt > at);
   return session?.inSessionPain ?? reading?.score ?? (intake ? intakeScore(intake, toDateKey(new Date(intake.completedAt)), null) : null);
 }
 

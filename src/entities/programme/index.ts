@@ -6,5 +6,5 @@ export { recounts, recordRecount, soreAfterRecount, useRecounts, type Recounts }
 export { loadInFourWeeks, programmeCopy, reminderCategory, sessionName, sessionReminder, startsInBed, weekdays } from './model/copy';
 export {
   savePerson, getPerson, usePerson, getProgramme, useProgramme, subscribePerson,
-  programmeStart, stopHeld, doctorCleared, requestDoctorWarning, subscribeDoctorWarning,
+  programmeStart, programmeHistoryStart, stopHeld, doctorCleared, requestDoctorWarning, subscribeDoctorWarning,
 } from './model/store';

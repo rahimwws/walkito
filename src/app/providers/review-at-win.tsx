@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { goals, milestoneOwed, retestResults, sessions, usePlanVersion, useStreak, type Goal } from '@/entities/program';
+import { programmeHistoryStart } from '@/entities/programme';
 import {
   THIRD_SESSION,
   askAtThirdSession,
@@ -74,7 +75,10 @@ const THIRD_SESSION_DELAY_MS = 2500;
 export function useReviewOnThirdSession(ready: boolean): void {
   const planVersion = usePlanVersion();
   const finished = useMemo(
-    () => sessions().length,
+    () => {
+      const started = programmeHistoryStart();
+      return sessions().filter(session => session.completedAt >= started).length;
+    },
     // The session list is a store read in place; its version is what moves.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [planVersion],

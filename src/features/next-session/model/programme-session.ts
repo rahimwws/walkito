@@ -2,7 +2,7 @@ import type { LegZone } from '@/entities/leg-zone/relief';
 import { getIntake } from '@/entities/profile';
 import { sessions, todayKey } from '@/entities/program';
 import {
-  dailyZones, dayNumber, hasNewPlaces, nextOf, otherWarmups, programmeStart, programmeSteps, raceDays, recounts,
+  dailyZones, dayNumber, hasNewPlaces, nextOf, otherWarmups, programmeHistoryStart, programmeStart, programmeSteps, raceDays, recounts,
   sessionTiles, soreAfterRecount, stopHeld,
   type Programme, type RoutineDone, type SessionId,
 } from '@/entities/programme';
@@ -16,10 +16,11 @@ import type { ReliefSession } from './session';
 import { finished } from './timetable';
 
 export function completedRoutines(records = sessions()): RoutineDone {
+  const started = programmeHistoryStart();
   const completed = new Set<string>();
   for (const record of records) {
     const id = record.routineId;
-    if (!id || !finished(record)) continue;
+    if (!id || record.completedAt < started || !finished(record)) continue;
     const date = id === 'strength' || id === 'strength_start' ? todayKey(record.completedAt) : record.date;
     completed.add(`${date}:${id}`);
   }

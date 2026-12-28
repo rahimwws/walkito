@@ -14,7 +14,8 @@ function waitingForRecovery(person: Person, now: number, data: Recounts) {
   if (feelings().some(entry => entry.feeling === 'worse' && entry.at <= now && recent(entry.at))) return true;
   const { seated, latest } = recoveryNow(person, now);
   if (seated || (latest ?? 0) > 4) return true;
-  const strength = sessions().filter(s => s.completedAt <= now && s.source !== 'test'
+  const started = programmeStart();
+  const strength = sessions().filter(s => s.completedAt >= started && s.completedAt <= now && s.source !== 'test'
     && (s.routineId === 'strength' || s.routineId === 'strength_start')
     && (finished(s) || s.feedback === 'hard' || (s.inSessionPain ?? 0) > 4))
     .sort((a, b) => b.completedAt - a.completedAt)[0];
