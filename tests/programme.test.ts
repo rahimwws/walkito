@@ -19,6 +19,13 @@ const runner = profiles[0].person;
 const session = (p: Person, id: Parameters<typeof programmeSteps>[1], level = 0) =>
   programmeSteps(p, id, start, level).map(s => s.exerciseId);
 
+test('German programme details keep nouns capitalised inside a phrase', () => {
+  const copy = programmeCopy(programmeFor(runner), 'de', start);
+  expect(copy.sessions[0].moment).toContain('Lauf');
+  expect(copy.sessions[1].moment).toContain('Woche');
+  expect(copy.why.join(' ')).toContain('auf einem Bein');
+});
+
 for (const example of profiles) {
   test(`${example.id}: sessions, Home order, free session and price copy`, () => {
     const plan = programmeFor(example.person);
