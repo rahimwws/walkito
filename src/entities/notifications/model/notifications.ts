@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 
 import { setPerson, track, type NotificationPlacement, type NotificationsPermission } from '@/shared/lib/analytics';
 import { getLanguage, translatorFor } from '@/shared/lib/i18n';
+import { kv } from '@/shared/lib/storage';
 import { currentUserId, supabase } from '@/shared/lib/supabase';
 
 import type { Message } from './copy';
@@ -42,8 +43,12 @@ export const CHANNEL_ID = 'reminders';
 let deletingAccount = false;
 const scheduling = new Set<Promise<string>>();
 
+export function canSchedule(): boolean {
+  return !deletingAccount && kv.getBoolean('session/onboarded') === true;
+}
+
 export async function scheduleNotification(request: Notifications.NotificationRequestInput): Promise<void> {
-  if (deletingAccount) return;
+  if (!canSchedule()) return;
   const pending = Notifications.scheduleNotificationAsync(request);
   scheduling.add(pending);
   try {

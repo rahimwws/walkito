@@ -49,7 +49,7 @@ import {
   scheduleFirstStep,
   setFirstStepTime,
 } from './first-step-push';
-import { CHANNEL_ID, ensureNotificationChannel, notificationsAllowed, onNotificationsGranted, scheduleNotification } from './notifications';
+import { CHANNEL_ID, canSchedule, ensureNotificationChannel, notificationsAllowed, onNotificationsGranted, scheduleNotification } from './notifications';
 import { layTrialReminder, trialEndingDay } from './offer-pushes';
 import { recordOpen } from './opens';
 import { personalWindow, preferPersonal } from './personal-window';
@@ -389,6 +389,10 @@ let refreshQueue: Promise<unknown> = Promise.resolve();
 const REPORTABLE: ReadonlySet<NotificationKind> = new Set(['trial', 'session', 'retest', 'winback', 'checkin', 'streak', 'block']);
 
 async function refreshNow(now: number): Promise<PlannedItem[]> {
+  if (!canSchedule()) {
+    await clearAll();
+    return [];
+  }
   const personalProgramme = kv.contains('programme/person');
   if (personalProgramme || !reminderEnabled('morning')) await cancelFirstStep();
   if (!(await notificationsAllowed())) {
@@ -583,7 +587,7 @@ async function standDownToday(now: number): Promise<void> {
 export async function maybeSendStepCheck(
   now: number = Date.now(),
 ): Promise<StepCheckBlocked | 'sent' | 'not-allowed' | 'failed'> {
-  if (kv.contains('programme/person')) return 'not-allowed';
+  if (!canSchedule() || kv.contains('programme/person')) return 'not-allowed';
   const date = new Date(now);
   const dateKey = toDateKey(date);
   const signals = healthSignals();
@@ -646,7 +650,7 @@ export async function maybeSendOnFeetCheck(
   now: number = Date.now(),
   appActive = false,
 ): Promise<OnFeetCheckBlocked | 'sent' | 'not-allowed' | 'failed' | 'in-app'> {
-  if (kv.contains('programme/person')) return 'not-allowed';
+  if (!canSchedule() || kv.contains('programme/person')) return 'not-allowed';
   if (appActive) return 'in-app';
   const date = new Date(now);
   const dateKey = toDateKey(date);

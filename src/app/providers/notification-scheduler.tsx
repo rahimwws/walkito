@@ -18,6 +18,7 @@ import { sessions, todayKey, useLogsVersion, usePlanVersion } from '@/entities/p
 import { programmeStart, stopHeld, usePerson } from '@/entities/programme';
 import { useStrengthVersion } from '@/shared/lib/strength';
 import { accessAt, freeFinishedAt, freeSession, purchases, useFreeSession } from '@/entities/purchase';
+import { useOnboarded } from '@/entities/session';
 import { useCareStreakVisible } from '@/features/care-week';
 import { useGentleDay } from '@/features/gentle-day';
 import { currentProgramme, programmeReminders, programmeSession, sessionWindow, trialSession } from '@/features/next-session';
@@ -70,6 +71,7 @@ export function useNotificationScheduler(): void {
    * moment onboarding finishes.
    */
   const intake = useIntake();
+  const onboarded = useOnboarded();
   const person = usePerson();
   const free = useFreeSession();
   useEffect(() => {
@@ -79,8 +81,8 @@ export function useNotificationScheduler(): void {
   const restOn = useGentleDay() ? todayKey() : null;
   setAudience({ sport: intake?.sport ?? null, showStreak, restOn });
   useEffect(() => {
-    if (intake != null && AppState.currentState !== 'background') void onAppOpen();
-  }, [intake]);
+    if (onboarded && intake != null && AppState.currentState !== 'background') void onAppOpen();
+  }, [onboarded, intake]);
 
   // A session finished (or a log written) while the app is open: the window is
   // laid again, since the first week's pushes are timed from the last session
