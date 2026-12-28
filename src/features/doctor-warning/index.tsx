@@ -3,6 +3,7 @@ import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { doctorCleared, stopHeld, subscribeDoctorWarning, usePerson } from '@/entities/programme';
+import { acknowledgeDoctorCheck } from '@/entities/profile';
 import { v3Palette, v3Type } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { V3Button } from '@/shared/ui/v3/button';
@@ -18,7 +19,10 @@ export function DoctorWarning({ onDismiss, onCleared }: Props) {
         <Text style={s.body}>{t('programme.doctor.text')}</Text>
       </View>
       <V3Button label={t('programme.doctor.ok')} onPress={onDismiss} />
-      <V3Button variant="ghost" label={t('programme.doctor.cleared')} onPress={onCleared} />
+      <V3Button variant="ghost" label={t('programme.doctor.cleared')} onPress={() => {
+        acknowledgeDoctorCheck();
+        onCleared();
+      }} />
     </ScrollView>
   );
 }

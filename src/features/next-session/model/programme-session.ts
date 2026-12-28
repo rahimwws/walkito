@@ -33,7 +33,7 @@ export function programmeSession(programme: Programme, requested: SessionId, now
   const seated = limits.seatedOnly && !person.doctorChecked || (latest ?? 0) >= 6 || person.safety.includes('numb');
   const adapted = {
     ...person, firstPain: seated ? 6 : latest,
-    felt: person.felt === 'worse' && history.some(s => s.feedback === 'ok' || s.feedback === 'easy') ? null : person.felt,
+    felt: person.felt === 'worse' && age >= 2 ? null : person.felt,
   };
   const steps = programmeSteps(adapted, id, now, level).flatMap(step => {
     if ((limits.avoidImpact || limits.protectedFeet) && IMPACT_MOVES.has(step.exerciseId)) return [];

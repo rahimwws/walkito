@@ -1,13 +1,11 @@
 import { translatorFor, type Language, type Translate } from '@/shared/lib/i18n';
 import { atDay, raceDays, week } from './calendar';
-import { allSport, fresh, heelPain, seated, sore, sportOf } from './programme';
+import { allSport, fresh, heelPain, programmeSteps, seated, sore, sportOf } from './programme';
 import type { Person, Programme, ProgrammeCopy, ProgrammeSession, SessionId, Weekday } from './types';
 
-const minutes = {
-  first_steps: 2, morning: 5, flare: 3, aching: 3, at_work: 2, after_shift: 4, foot_balance: 4,
-  pre_run: 2, pre_run_calm: 2, pre_football: 3, pre_tennis: 3, pre_basketball: 3, pre_gym: 3,
-  post_run: 3, strength: 15, strength_start: 6, balance: 5,
-};
+function minutes(p: Person, id: SessionId, now: number) {
+  return Math.max(1, Math.round(programmeSteps(p, id, now).reduce((sum, step) => sum + step.seconds, 0) / 60));
+}
 
 export function sessionName({ person: p }: Programme, id: SessionId, language: Language) {
   const t = translatorFor(language);
@@ -73,6 +71,7 @@ export function programmeCopy(programme: Programme, language: Language, now = Da
   const name = (id: SessionId) => sessionName(programme, id, language);
   const stamp = (s: ProgrammeSession) => {
     if (!s.days?.length) return '';
+    if (s.id === 'strength_start' && !sport) return '';
     if (s.role === 'morning' && s.at != null && s.days.length === 7) return t('programme.everyMorning', { time: clock(s.at) });
     const days = week.filter(d => s.days?.includes(d)).map(day => t(`programme.day.${day}`)).join(', ');
     if (s.at == null || s.role === 'strength' || s.role === 'balance') return days;
@@ -92,18 +91,19 @@ export function programmeCopy(programme: Programme, language: Language, now = Da
   };
   const rows = sessions.map(s => {
     const when = stamp(s);
-    const title = t('programme.minutes', { name: name(s.id), minutes: seated(p) || p.felt === 'worse' ? 2 : minutes[s.id] });
+    const title = t('programme.minutes', { name: name(s.id), minutes: minutes(p, s.id, now) });
     const stamped = when && !['after', 'evening'].includes(s.role);
     const text = !stamped ? moment(s) : s.role === 'morning' || s.role === 'foot' ? when
       : t('programme.stamp', { name: when, when: moment(s) });
+    const detail = s.id === 'strength_start' && !sport ? moment(s) : stamped ? when : '';
     return { id: s.id, title, moment: text, ...progress(p, s.id, t, race, n) ?? { week1: null, week4: null },
-      line: stamped ? t('programme.stamp', { name: title, when }) : title };
+      line: detail ? t('programme.stamp', { name: title, when: detail }) : title };
   });
   const lines = rows.map(row => row.line);
   const why: string[] = [];
   const key = sport === 'run' && sore(p) ? 'soreRun' : sport ?? (job ? 'shift' : sore(p) ? 'care' : 'feet');
   let title = t(`programme.title.${key}`);
-  let sub = key === 'care' ? typeof p.wakeAt === 'number' ? t('programme.sub.care', { time: clock(p.wakeAt) }) : moment(sessions[0])
+  let sub = key === 'care' ? typeof p.wakeAt === 'number' ? t('programme.sub.care', { time: clock(p.wakeAt), minutes: minutes(p, 'first_steps', now) }) : moment(sessions[0])
     : key === 'run' ? t('programme.sub.run', { frequency }) : t(`programme.sub.${key}`);
   if (key === 'run' && p.runGoal && p.runGoal !== '10k') {
     title = p.runGoal === '5k' ? title.replace('10', '5') : t(`programme.run_goal.${p.runGoal}`);
@@ -115,7 +115,8 @@ export function programmeCopy(programme: Programme, language: Language, now = Da
   else if (sport && sport !== 'run' && (sport === 'gym' ? n !== 3 || p.gymGoal !== 'calves' : !sessions.some(s => s.id === 'balance') && sport !== 'tennis')) {
     sub = t('programme.sub.sport', { frequency });
   }
-  if (sessions.length === 1 || job && (!heelPain(p) || p.job === 'home') || key === 'care' && !heelPain(p)) sub = rows[0].moment;
+  if (sessions.length === 1 || job && (!heelPain(p) || p.job === 'home' || minutes(p, 'first_steps', now) !== 2)
+    || key === 'care' && !heelPain(p) || key === 'feet' && lead.days?.length !== 3) sub = rows[0].moment;
   if (p.felt === 'worse' || seated(p)) why.push(sub = t(p.felt === 'worse' ? 'programme.why.worse' : 'programme.why.seated'));
   if (race && p.runGoal) why.push(t('programme.weeks', { goal: t(`programme.run_goal.${p.runGoal}`), count: Math.ceil(race / 7) }));
   if (p.firstPain != null) why.push(t('programme.why.pain', { pain: p.firstPain }));
@@ -132,7 +133,7 @@ export function programmeCopy(programme: Programme, language: Language, now = Da
   if (p.raises != null && strength && p.gymGoal !== 'steady') {
     const load = t(p.raises < 10 ? 'programme.why.legs' : p.raises > 20 ? 'programme.why.pack' : 'programme.why.single',
       { sets: (race ?? Infinity) < 28 ? 2 : 3 });
-    why.push(t('programme.raises', { count: p.raises, load }));
+    why.push(t('programme.raises', { count: p.raises, load: load.toLowerCase() }));
     lines.push(t('programme.recount', { count: p.raises }));
   }
   if (stamp(lead)) {
@@ -144,7 +145,7 @@ export function programmeCopy(programme: Programme, language: Language, now = Da
   let words = title;
   if (sport === 'run' && race && race > 0) words = t('programme.countdown', { count: race });
   else if (key === 'feet') words = t(p.toe === 'yes' ? 'programme.standing' : 'programme.sitting');
-  else if (key === 'care' && heelPain(p)) words = t('programme.morning');
+  else if (key === 'care' && heelPain(p)) words = t('programme.morning', { minutes: minutes(p, 'first_steps', now) });
   else if (sport !== 'run' && lead.days && lead.at != null && ['break', 'before'].includes(lead.role)) {
     for (let i = 0; i <= 7; i++) {
       const at = atDay(now, i, lead.at);
