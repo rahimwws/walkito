@@ -34,7 +34,7 @@ export const sell = {
   'sell.next.body': "That was the start. Next in your program: {main}.",
   'sell.again': "“{session}” is part of your program",
   'sell.again.body': "It opens with the rest of your sessions.",
-  'sell.extra': "“{session}” and your whole programme",
+  'sell.extra': "“{session}” and your whole program",
   'sell.extra.body': "It all opens together.",
   'sell.paid': "You’re in. Let’s do the first session",
   'sell.paid.body': "It takes 2 minutes.",

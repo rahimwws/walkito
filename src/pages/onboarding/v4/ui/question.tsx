@@ -12,8 +12,8 @@ import { exerciseCovers, fonts, ROUTINE_STILLS } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useLanguage, useT } from '@/shared/lib/i18n';
 import { Action, AnswerRow, Link, aqua, paper, sheet } from '../../v3/ui/question';
-import { choices } from '../model/choices';
 import { multiple, options, toggle } from '../model/flow';
+import { doseOptions, minuteLabel, minuteOptions, nearRace } from '../model/load';
 import { personOf, strengthDays } from '../model/person';
 import { label } from '../model/words';
 import { Screen, s, type Page } from './frame';
@@ -74,18 +74,25 @@ export function Question({ place, frame, a, copy, go, change }: Page) {
     if (multi && x !== 'other_reason') change({ value: toggle(id, marked, x) });
     else go(x);
   };
-  if (id === 'dose') {
+  if (id === 'dose' || id === 'minutes') {
     const person = personOf(place);
+    const rows = id === 'dose'
+      ? doseOptions(person).map((x) => ({
+          value: x,
+          label: t(`start.dose.${x}`),
+          trailing: nearRace(person) ? undefined : loadInFourWeeks(person, strengthDays[x], language),
+        }))
+      : minuteOptions(person).map((x) => ({ value: x, label: minuteLabel(person, x, t), trailing: undefined }));
     return (
       <Screen title={copy.title} text={copy.text}>
         <View style={s.list}>
-          {choices.dose.map((x) => (
+          {rows.map((row) => (
             <AnswerRow
-              key={x}
-              label={t(`start.dose.${x}`)}
-              trailing={loadInFourWeeks(person, strengthDays[x], language)}
-              selected={value === x}
-              onPress={() => pick(x)}
+              key={row.value}
+              label={row.label}
+              trailing={row.trailing}
+              selected={value === row.value}
+              onPress={() => pick(row.value)}
             />
           ))}
         </View>
@@ -135,7 +142,7 @@ export function Question({ place, frame, a, copy, go, change }: Page) {
     >
       <View style={grid ? q.grid : s.list}>
         {list.map((x, i) => {
-          const title = label(t, id, x, a);
+          const title = label(t, id, x);
           const selected = multi ? marked.includes(x) : value === x;
           if (!grid)
             return (

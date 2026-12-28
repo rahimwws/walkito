@@ -2,7 +2,7 @@ export const sell = {
   'sell.sheet': 'Es wurde nichts abgebucht. Was hat dich abgehalten?',
   'sell.sheet.price': 'Zu teuer',
   'sell.sheet.subscription': 'Ich möchte kein Abo',
-  'sell.sheet.charge': 'Wann wird abgebucht?',
+  'sell.sheet.charge': 'Unklar, wann abgebucht wird',
   'sell.sheet.try': 'Ich möchte es erst ausprobieren',
   'sell.sheet.other': 'Etwas anderes',
   'sell.keep': 'Ohne Programm gehen?',

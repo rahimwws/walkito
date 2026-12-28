@@ -8,7 +8,7 @@ export const tomorrowCare = {
   'nextSession.save': 'Me le rappeler',
   'nextSession.before': 'Me prévenir {minutes} min avant',
   'nextSession.remove': 'Désactiver le rappel',
-  'nextSession.quiet': 'Choisissez un rappel avant {time}.',
+  'nextSession.quiet': 'Choisis un rappel avant {time}.',
   'tomorrowCare.summary': '{date} · {minutes} min',
   'tomorrowCare.nextKind': 'Jour {day} · {kind}',
   'tomorrowCare.title': 'Demain, quand tu t’assoiras au bord du lit',

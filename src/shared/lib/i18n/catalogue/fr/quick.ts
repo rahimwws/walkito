@@ -23,9 +23,9 @@ export const QUICK_FR = {
   'quick.morning.title': 'Avant ton premier pas',
 
   'quick.flare.cue': 'En douceur. C’est pour soulager, pas pour s’entraîner.',
-  'quick.preRun.cue': 'Commencez doucement. Accélérez peu à peu.',
+  'quick.preRun.cue': 'Commence doucement. Accélère peu à peu.',
   'quick.postRun.cue': 'Tiens chaque étirement. Sans à-coups.',
-  'quick.atWork.cue': 'Gardez vos chaussures.',
+  'quick.atWork.cue': 'Garde tes chaussures.',
   'quick.morning.cue': 'Avant que ton pied touche le sol. Tiens 10 secondes, relâche, 10 fois par pied.',
 
   // Position names, gender-neutral rather than «assis/debout».
@@ -41,7 +41,7 @@ export const QUICK_FR = {
   'quick.positionLabel': 'Position',
 
   'quick.start': 'Commencer',
-  'quick.paused': 'Remettez cet exercice à plus tard. Essayez une séance en position assise.',
+  'quick.paused': 'Remets cet exercice à plus tard. Essaie une séance en position assise.',
   'quick.switch': 'Change de jambe',
   'quick.done.title': 'Terminé.',
   'quick.done.body': {
@@ -59,11 +59,11 @@ export const QUICK_FR = {
   'quick.kicker': 'Routine',
   'quick.whyTitle': 'Pourquoi ça aide',
   'quick.flare.why':
-    'En position assise, vous pouvez étirer doucement la plante du pied sans prendre appui dessus.',
-  'quick.preRun.why': 'Échauffez chevilles, genoux et hanches avant de courir.',
+    'En position assise, tu peux étirer doucement la plante du pied sans prendre appui dessus.',
+  'quick.preRun.why': 'Échauffe chevilles, genoux et hanches avant de courir.',
   'quick.postRun.why':
     'Après une course, mollets et voûtes se tendent. Des étirements lents et tenus, tant que le corps est encore chaud, les aident à se relâcher.',
-  'quick.atWork.why': 'Bougez les pieds et les chevilles sans vous déchausser.',
+  'quick.atWork.why': 'Bouge les pieds et les chevilles sans te déchausser.',
   'quick.morning.why':
     'Les premiers pas de la journée sont souvent les plus durs. Étirer la voûte avant de te lever lui donne un départ en douceur.',
   'quick.moves': { one: '{count} exercice', other: '{count} exercices' },

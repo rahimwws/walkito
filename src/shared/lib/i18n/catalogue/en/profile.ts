@@ -40,7 +40,7 @@ export const PROFILE_EN = {
   // not a literal type, and `satisfies` would widen it to `string` and take
   // the placeholder inference in `translate.ts` with it.
   'profile.deleteBlurb':
-    'This removes your programme, your pain log, your streak and your invite code, from this device and from our servers. It cannot be undone.',
+    'This removes your program, your pain log, your streak and your invite code, from this device and from our servers. It cannot be undone.',
   /** Shown to a subscriber only. Apple's guidance for apps that sell
    * auto-renewing subscriptions: say that billing goes on, and how to stop it. */
   'profile.deleteSubscription':
@@ -64,7 +64,7 @@ export const PROFILE_EN = {
   'profile.resetA11y': 'Reset to the first screen',
   'profile.resetAlertTitle': 'Start from the first screen?',
   'profile.resetAlertBody':
-    'Clears onboarding, the programme, the pain log and the cached clips on this device. Your account and invite code stay. Development only.',
+    'Clears onboarding, the program, the pain log and the cached clips on this device. Your account and invite code stay. Development only.',
   'profile.resetCancel': 'Cancel',
   'profile.resetConfirm': 'Reset',
   // The dev-only row that reopens the founder's note. Translated like any

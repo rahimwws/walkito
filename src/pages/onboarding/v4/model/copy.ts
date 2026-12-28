@@ -90,6 +90,8 @@ export const copy = {
     variants: [
       { title: 'start.v_heel.0.title', text: 'start.v_heel.0.text' },
       { title: 'start.v_heel.1.title', text: 'start.v_heel.1.text', small: 'start.v_heel.1.small' },
+      { title: 'start.v_heel.2.title', text: 'start.v_heel.2.text' },
+      { title: 'start.v_heel.0.title', text: 'start.v_heel.3.text' },
     ],
   },
   v_spot: { title: 'start.v_spot.title', text: 'start.v_spot.text', small: 'start.v_spot.small' },
@@ -113,7 +115,7 @@ export const copy = {
   v_softer: {
     title: 'start.v_softer.title',
     text: 'start.v_softer.text',
-    variants: [{ text: 'start.v_softer.0.text' }],
+    variants: [{ text: 'start.v_softer.0.text' }, { text: 'start.v_softer.1.text' }],
   },
   v_morning: { title: 'start.v_morning.title', text: 'start.v_morning.text', small: 'start.v_morning.small' },
   try_raises: { title: 'start.try_raises.title', text: 'start.try_raises.text', button: 'start.try_raises.button' },
@@ -121,13 +123,22 @@ export const copy = {
     title: 'start.v_start.title',
     text: 'start.v_start.text',
     small: 'start.v_start.small',
-    variants: [{ text: 'start.v_start.0.text' }, { text: 'start.v_start.1.text' }],
+    variants: [
+      { text: 'start.v_start.0.text' },
+      { text: 'start.v_start.1.text' },
+      { text: 'start.v_start.2.text' },
+      { text: 'start.v_start.3.text' },
+    ],
   },
   try_toe: { title: 'start.try_toe.title', text: 'start.try_toe.text' },
   v_toe: {
     title: 'start.v_toe.title',
     text: 'start.v_toe.text',
-    variants: [{ title: 'start.v_toe.0.title', text: 'start.v_toe.0.text' }],
+    variants: [
+      { title: 'start.v_toe.0.title', text: 'start.v_toe.0.text' },
+      { title: 'start.v_toe.1.title', text: 'start.v_toe.1.text' },
+      { title: 'start.v_toe.2.title', text: 'start.v_toe.2.text' },
+    ],
   },
   try_shoes: { title: 'start.try_shoes.title', text: 'start.try_shoes.text', button: 'start.try_shoes.button' },
   v_work: { title: 'start.v_work.title', text: 'start.v_work.text' },
