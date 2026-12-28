@@ -1,86 +1,55 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import Svg, { Line, Rect } from 'react-native-svg';
 
 import {
   ON_FEET_WEEK_MIN_DAYS,
-  connectHealth,
-  healthAccess,
   healthCache,
   onFeetWeek,
-  onHealthAsked,
   useHealthSignals,
   type OnFeetWeek,
 } from '@/entities/health';
 import { todayKey } from '@/entities/program';
-import { bitepal, colors, fonts } from '@/shared/config';
+import { usePerson } from '@/entities/programme';
+import { ConnectHealthButton, useHealthAccess } from '@/features/connect-health';
+import { colors, fonts } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useLanguage, useT } from '@/shared/lib/i18n';
-import { Action } from '@/shared/ui/dawn';
 import { ReplayMask } from '@/shared/ui/replay-mask';
+import { tones } from '@/shared/ui/workout';
 
 import { formatDateKey, formatNumber } from '../model/format';
 import { useDevOnFeetWeek } from '../model/on-feet-dev';
-import { Meta, NUMBER_SCALE, SLOT_SCALE, Section } from './kit';
+import { showOnFeet } from '../model/on-feet-visibility';
+import { NUMBER_SCALE, SLOT_SCALE } from './kit';
 
 const BARS_HEIGHT = 112;
-const TAG_ROOM = 30;
 const TICKS_HEIGHT = 28;
-const TICK_WIDTH = 48;
 /** The scale never tops out under this many hours, so a quiet week draws as
  * a quiet week rather than as seven tall bars. */
 const SCALE_MIN_HOURS = 8;
 const STUB_HEIGHT = 4;
 
-/**
- * "Your week on your feet" as BitePal's steps card (#99): about how long a day
- * as the big number, today's steps from Health under it with the shoe on its
- * round icon, then the last seven days as thin bars with the average across
- * them, today's in its colour, and the busiest day in a sentence. An estimate,
- * so it says "about" and where it comes from. Before two days of readings it
- * says what will appear; when Health was never asked it offers the request the
- * setup makes. Masked from recordings and never sent anywhere.
- */
 export function OnFeetCard() {
   const t = useT();
   const language = useLanguage();
+  const person = usePerson();
+  const access = useHealthAccess();
   useHealthSignals();
   const dev = useDevOnFeetWeek();
+  if (!showOnFeet(person?.job, access)) return null;
+  const offerConnect = __DEV__ && dev != null ? dev === 'connect' : access === 'never';
   const days = healthCache().days;
   const today = todayKey();
   const week = onFeetWeek(days, today);
-  const steps = days.find((day) => day.date === today)?.steps ?? null;
-
-  const [asked, setAsked] = useState<boolean | null>(days.length > 0 ? true : null);
-  const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    let alive = true;
-    void healthAccess().then((access) => {
-      if (alive) setAsked(access !== 'never');
-    });
-    const off = onHealthAsked(() => setAsked(true));
-    return () => {
-      alive = false;
-      off();
-    };
-  }, []);
-
-  const drawn = (!__DEV__ || dev == null) && week.readings >= ON_FEET_WEEK_MIN_DAYS;
-  const offerConnect = __DEV__ && dev != null ? dev === 'connect' : asked === false;
+  const steps = offerConnect ? null : days.find((day) => day.date === today)?.steps ?? null;
+  const drawn = !offerConnect && (!__DEV__ || dev == null) && week.readings >= ON_FEET_WEEK_MIN_DAYS;
   const android = Platform.OS === 'android';
-
-  const connect = async () => {
-    if (busy) return;
-    setBusy(true);
-    const result = await connectHealth();
-    setBusy(false);
-    if (result.outcome !== 'unavailable') setAsked(true);
-    track('on_feet_connect_tapped', { outcome: result.outcome });
-  };
 
   return (
     <ReplayMask>
-      <Section title={t('progress.onFeet.title')}>
+      <View style={styles.card}>
+        <Text accessibilityRole="header" style={styles.title}>{t('progress.onFeet.title')}</Text>
         {drawn ? (
           <Week week={week} steps={steps} />
         ) : (
@@ -94,15 +63,11 @@ export function OnFeetCard() {
             </Text>
             {steps != null && <Steps value={formatNumber(steps, language, 0)} />}
             {offerConnect && (
-              <Action
-                label={android ? t('progress.onFeet.connectCtaAndroid') : t('progress.onFeet.connectCtaIos')}
-                onPress={connect}
-                disabled={busy}
-              />
+              <ConnectHealthButton onResult={(outcome) => track('on_feet_connect_tapped', { outcome })} />
             )}
           </View>
         )}
-      </Section>
+      </View>
     </ReplayMask>
   );
 }
@@ -140,67 +105,67 @@ function Week({ week, steps }: { week: OnFeetWeek; steps: number | null }) {
         <Text style={styles.big} maxFontSizeMultiplier={NUMBER_SCALE}>
           {t('progress.onFeet.average', { hours: whole(average) })}
         </Text>
-        <Meta>{t('progress.onFeet.averageCaption')}</Meta>
+        <Text style={styles.body}>{t('progress.onFeet.averageCaption')}</Text>
       </View>
       {steps != null && <Steps value={formatNumber(steps, language, 0)} />}
 
-      <View style={styles.chart} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
-        {width > 0 && (
-          <>
-            <View style={styles.bars} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <Svg width={width} height={BARS_HEIGHT}>
-                {week.days.map((day, i) => (
-                  <Rect key={'t' + day.date} x={cx(i) - barW / 2} y={0} width={barW} height={BARS_HEIGHT} rx={barW / 2} fill={bitepal.track} />
-                ))}
-                {week.days.map((day, i) => {
-                  const h = day.hours == null || day.hours <= 0 ? STUB_HEIGHT : heightOf(day.hours);
-                  return (
-                    <Rect
-                      key={day.date}
-                      x={cx(i) - barW / 2}
-                      y={BARS_HEIGHT - h}
-                      width={barW}
-                      height={h}
-                      rx={Math.min(barW, h) / 2}
-                      fill={day.today ? colors.accent : colors.text3}
-                      fillOpacity={day.today ? 1 : 0.55}
-                    />
-                  );
-                })}
-                <Line x1={0} x2={width} y1={averageY} y2={averageY} stroke={colors.text3} strokeWidth={1.5} strokeDasharray="4 5" />
-              </Svg>
-              <View pointerEvents="none" style={[styles.tag, { top: Math.max(-TAG_ROOM + 2, averageY - 30) }]}>
-                <Text style={styles.tagText} maxFontSizeMultiplier={SLOT_SCALE}>
-                  {t('progress.onFeet.avgTag')}
-                </Text>
+      <View style={styles.chart} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Text style={[styles.tagText, { top: averageY - 12 }]} maxFontSizeMultiplier={SLOT_SCALE}>
+          {t('progress.onFeet.avgTag')}
+        </Text>
+        <View style={styles.plot} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+          {width > 0 && (
+            <>
+              <View style={styles.bars}>
+                <Svg width={width} height={BARS_HEIGHT}>
+                  {week.days.map((day, i) => (
+                    <Rect key={'t' + day.date} x={cx(i) - barW / 2} y={0} width={barW} height={BARS_HEIGHT} rx={barW / 2} fill={colors.separator} />
+                  ))}
+                  {week.days.map((day, i) => {
+                    const h = day.hours == null || day.hours <= 0 ? STUB_HEIGHT : heightOf(day.hours);
+                    return (
+                      <Rect
+                        key={day.date}
+                        x={cx(i) - barW / 2}
+                        y={BARS_HEIGHT - h}
+                        width={barW}
+                        height={h}
+                        rx={Math.min(barW, h) / 2}
+                        fill={day.today ? colors.accent : colors.text3}
+                        fillOpacity={day.today ? 1 : 0.55}
+                      />
+                    );
+                  })}
+                  <Line x1={0} x2={width} y1={averageY} y2={averageY} stroke={colors.text3} strokeWidth={1.5} strokeDasharray="4 5" />
+                </Svg>
               </View>
-            </View>
-            <View style={styles.ticks} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              {week.days.map((day, i) => (
-                <Text
-                  key={day.date}
-                  numberOfLines={1}
-                  maxFontSizeMultiplier={SLOT_SCALE}
-                  style={[styles.tick, day.today && styles.tickLit, { left: Math.max(0, Math.min(width - TICK_WIDTH, cx(i) - TICK_WIDTH / 2)) }]}>
-                  {formatDateKey(day.date, language, 'weekday')}
-                </Text>
-              ))}
-            </View>
-            <View
-              style={styles.a11yList}
-              accessible
-              accessibilityLabel={week.days
-                .map((day) => {
-                  const weekday = formatDateKey(day.date, language, 'weekdayName');
-                  return day.hours == null
-                    ? t('progress.onFeet.dayEmptyA11y', { weekday })
-                    : t('progress.onFeet.dayA11y', { weekday, hours: whole(day.hours) });
-                })
-                .join('. ')}
-            />
-          </>
-        )}
+              <View style={styles.ticks}>
+                {week.days.map((day) => (
+                  <Text
+                    key={day.date}
+                    numberOfLines={1}
+                    maxFontSizeMultiplier={SLOT_SCALE}
+                    style={[styles.tick, day.today && styles.tickLit]}>
+                    {formatDateKey(day.date, language, 'weekday')}
+                  </Text>
+                ))}
+              </View>
+            </>
+          )}
+        </View>
       </View>
+      <View
+        style={styles.a11yList}
+        accessible
+        accessibilityLabel={week.days
+          .map((day) => {
+            const weekday = formatDateKey(day.date, language, 'weekdayName');
+            return day.hours == null
+              ? t('progress.onFeet.dayEmptyA11y', { weekday })
+              : t('progress.onFeet.dayA11y', { weekday, hours: whole(day.hours) });
+          })
+          .join('. ')}
+      />
 
       {week.busiest != null && week.busiest.hours != null && (
         <Text style={styles.sentence}>
@@ -210,25 +175,27 @@ function Week({ week, steps }: { week: OnFeetWeek; steps: number | null }) {
           })}
         </Text>
       )}
-      <Meta>{t('progress.onFeet.note')}</Meta>
+      <Text style={styles.body}>{t('progress.onFeet.note')}</Text>
     </>
   );
 }
 
 const styles = StyleSheet.create({
+  card: { marginHorizontal: 16, marginTop: 12, padding: 16, gap: 10, backgroundColor: tones.glass, borderRadius: 18, borderCurve: 'continuous' },
+  title: { ...fonts.semibold(17, -0.35), color: tones.ink },
   body: { ...fonts.regular(17), color: colors.text2 },
   wait: { gap: 14 },
-  big: { ...fonts.bold(40, -1), color: colors.text },
-  steps: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, minHeight: 48 },
+  big: { ...fonts.regular(30, -1), color: tones.ink, fontVariant: ['tabular-nums'] },
+  steps: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 },
   stepsLabel: { ...fonts.regular(17), color: colors.text, flexShrink: 1 },
-  stepsValue: { ...fonts.semibold(19), color: colors.text, fontVariant: ['tabular-nums'] },
-  chart: { paddingTop: TAG_ROOM },
+  stepsValue: { ...fonts.semibold(21), color: colors.text, fontVariant: ['tabular-nums'] },
+  chart: { flexDirection: 'row', gap: 6, paddingTop: 10, alignItems: 'flex-start' },
+  plot: { flex: 1 },
   bars: { height: BARS_HEIGHT },
-  tag: { position: 'absolute', left: 0 },
-  tagText: { ...fonts.medium(15), color: colors.text2 },
-  ticks: { height: TICKS_HEIGHT, marginTop: 8 },
-  tick: { ...fonts.regular(15), color: colors.text2, position: 'absolute', width: TICK_WIDTH, textAlign: 'center' },
-  tickLit: { ...fonts.semibold(15), color: colors.text },
+  tagText: { ...fonts.medium(17), color: tones.muted, lineHeight: 24 },
+  ticks: { flexDirection: 'row', height: TICKS_HEIGHT, marginTop: 8 },
+  tick: { ...fonts.regular(17), color: colors.text2, flex: 1, textAlign: 'center' },
+  tickLit: { ...fonts.semibold(17), color: colors.text },
   a11yList: { position: 'absolute', width: 1, height: 1, opacity: 0 },
   sentence: { ...fonts.regular(17), color: colors.text },
 });

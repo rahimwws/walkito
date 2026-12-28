@@ -83,6 +83,7 @@ export function DayOneSession({ run, onClose, onCompleted }: DayOneSessionProps)
         {run != null && (
           <SessionView
             day={run.day}
+            routineId={run.routineId}
             playlist={run.steps}
             title={t('relief.tab')}
             free
