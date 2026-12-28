@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { dim } from '@/features/onboarding-offer';
-import { fonts, LEGAL, ROUTINE_STILLS } from '@/shared/config';
+import { fonts, LEGAL, ROUTINE_STILLS, v3MaxScale } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { REPLAY_MASK } from '@/shared/ui/replay-mask';
 import { ModalStatusBar } from '@/shared/ui/root-modal';
@@ -62,11 +62,11 @@ function Dates({ receipt, details = false }: { receipt: Bill; details?: boolean 
                 <HugeiconsIcon icon={icon} size={23} color="#1B4C48" />
               </View>
             </> : <HugeiconsIcon icon={icon} size={16} color={c.ink} />}
-            <Text style={details ? s.detailText : s.dateText}>{line}</Text>
+            <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={details ? s.detailText : s.dateText}>{line}</Text>
           </View>
         );
       })}
-      {details && receipt.cancel && <Text style={s.sub}>{receipt.cancel}</Text>}
+      {details && receipt.cancel && <Text maxFontSizeMultiplier={v3MaxScale.body} style={s.sub}>{receipt.cancel}</Text>}
     </View>
   );
 }
@@ -83,14 +83,14 @@ function SelectedPlan({ receipt, other, busy, compact }: {
         <View style={s.check}><HugeiconsIcon icon={Tick02Icon} size={16} color={c.onAccent} strokeWidth={2.4} /></View>
         <View style={s.columns}>
           <View style={s.column}>
-            <Text style={s.planTitle}>{receipt.name}</Text>
-            <Text style={s.planNote}>{receipt.detail}</Text>
+            <Text maxFontSizeMultiplier={v3MaxScale.title} style={s.planTitle}>{receipt.name}</Text>
+            <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={s.planNote}>{receipt.detail}</Text>
           </View>
-          <Text style={s.price}>{receipt.price}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.title} numberOfLines={1} adjustsFontSizeToFit style={s.price}>{receipt.price}</Text>
         </View>
       </View>
       <View style={s.other}>
-        <Text style={s.linkText}>{label}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.linkText}>{label}</Text>
         <HugeiconsIcon icon={ArrowDown01Icon} size={18} color={c.ink} />
       </View>
     </Pressable>
@@ -105,34 +105,37 @@ export function ProgrammeSheet({
   const { width, height, fontScale } = useWindowDimensions();
   const { top, bottom, left, right } = useSafeAreaInsets();
   const compact = height < 750;
-  const inline = height < 600 || fontScale > 1.12 || !!notice;
+  const inline = height < 600 || !!notice;
+  const expanded = fontScale > 1;
   const gutter = compact ? 14 : 20;
   const special = !other && !details;
   const [area, setArea] = useState(height);
   const [body, setBody] = useState(0);
   const ideal = top + (special ? (compact ? 145 : 220) : (compact ? 86 : 152));
-  const art = inline ? ideal : Math.min(ideal, Math.max(top + 56, Math.floor(area - body)));
+  const art = expanded ? top + 56 : inline ? ideal : Math.min(ideal, Math.max(top + 56, Math.floor(area - body)));
   const side = Math.min(width - left - right, 620);
+  const plan = receipt && other && <SelectedPlan receipt={receipt} other={other} busy={busy} compact={compact} />;
+  const dates = receipt && !details && <Dates receipt={receipt} />;
   const footer = (
-    <View style={[s.footer, { paddingHorizontal: gutter, paddingBottom: Math.max(bottom, 4) }]}>
-      {receipt && other && <SelectedPlan receipt={receipt} other={other} busy={busy} compact={compact} />}
+    <View style={[s.footer, expanded && s.divider, { paddingHorizontal: gutter, paddingBottom: Math.max(bottom, 4) }]}>
+      {!expanded && plan}
       <View style={s.space} />
-      {receipt && !details && <Dates receipt={receipt} />}
-      {!!notice && <Text accessibilityLiveRegion="polite" style={s.notice}>{notice}</Text>}
-      {!!terms && <Text style={s.terms}>{terms}</Text>}
+      {!expanded && dates}
+      {!!notice && <Text maxFontSizeMultiplier={v3MaxScale.body} accessibilityLiveRegion="polite" style={s.notice}>{notice}</Text>}
+      {!!terms && <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.terms}>{terms}</Text>}
       {primary && <Primary label={busy ? t('offer3.cta.busy') : primary.label} onPress={primary.run} disabled={busy} />}
       {secondary && <Pressable accessibilityRole="button" disabled={busy} onPress={secondary.run} style={link}>
-        <Text style={s.linkText}>{secondary.label}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.linkText}>{secondary.label}</Text>
       </Pressable>}
       {restore && <View style={s.legal}>
         <Pressable accessibilityRole="link" style={link} onPress={() => void Linking.openURL(LEGAL.terms)}>
-          <Text style={s.small}>{t('offer3.legal.terms')}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={s.small}>{t('offer3.legal.terms')}</Text>
         </Pressable>
         <Pressable accessibilityRole="link" style={link} onPress={() => void Linking.openURL(LEGAL.privacy)}>
-          <Text style={s.small}>{t('offer3.legal.privacy')}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={s.small}>{t('offer3.legal.privacy')}</Text>
         </Pressable>
         <Pressable accessibilityRole="button" style={link} disabled={busy} onPress={restore}>
-          <Text style={s.small}>{t('paymentCare.restore')}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={s.small}>{t('paymentCare.restore')}</Text>
         </Pressable>
       </View>}
     </View>
@@ -157,36 +160,38 @@ export function ProgrammeSheet({
             </>}
             <Pressable accessibilityRole="button" disabled={busy} onPress={exit.run}
               style={({ pressed }) => [s.exit, dim({ pressed })]}>
-              <Text style={s.linkText}>{exit.label}</Text>
+              <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.linkText}>{exit.label}</Text>
             </Pressable>
           </View>
           <View onLayout={event => setBody(event.nativeEvent.layout.height)}
             style={{ paddingHorizontal: gutter, paddingTop: compact ? 7 : special ? 24 : 10 }}>
-            {!!name && <Text style={s.name}>{name}</Text>}
+            {expanded && plan}
+            {!!name && <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={s.name}>{name}</Text>}
             <View style={s.headline}>
-              <Text accessibilityRole="header" style={[s.title, compact && s.compact, fontScale > 2 && s.large]}>{title}</Text>
-              {!!previousPrice && <Text style={s.previous}>{previousPrice}</Text>}
+              <Text maxFontSizeMultiplier={v3MaxScale.display} accessibilityRole="header" style={[s.title, compact && s.compact]}>{title}</Text>
+              {!!previousPrice && <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={s.previous}>{previousPrice}</Text>}
             </View>
-            {!!sub && <Text style={s.sub}>{sub}</Text>}
+            {!!sub && <Text maxFontSizeMultiplier={v3MaxScale.body} style={s.sub}>{sub}</Text>}
             {!!lines?.length && <View style={[s.list, compact && s.tight]}>
               {lines.map((line, i) => (
                 <View style={s.line} key={i}>
                   <HugeiconsIcon icon={Tick02Icon} size={18} strokeWidth={2} color="#38716B" />
-                  <Text style={s.item}>{line}</Text>
+                  <Text maxFontSizeMultiplier={v3MaxScale.body} style={s.item}>{line}</Text>
                 </View>
               ))}
             </View>}
             {following && <View style={s.rules}>
               {[following, until].map((line, i) => line && <View style={s.rule} key={line}>
                 <HugeiconsIcon icon={i ? Clock01Icon : LockIcon} size={21} color={c.dot} />
-                <Text style={s.ruleText}>{line}</Text>
+                <Text maxFontSizeMultiplier={v3MaxScale.body} style={s.ruleText}>{line}</Text>
               </View>)}
             </View>}
             {details && receipt && <Dates receipt={receipt} details />}
+            {expanded && dates}
             {options && <View style={s.answers}>
               {options.map(({ bill, selected, run }) => <PlanCard key={bill.name} receipt={bill} checked={selected} busy={busy} onPress={run} />)}
               {redeem && <Pressable accessibilityRole="button" style={link} disabled={busy} onPress={redeem}>
-                <Text style={s.linkText}>{t('offer.haveCode')}</Text>
+                <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.linkText}>{t('offer.haveCode')}</Text>
               </Pressable>}
             </View>}
           </View>
@@ -211,7 +216,6 @@ const s = StyleSheet.create({
   headline: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'baseline', columnGap: 10, rowGap: 4 },
   title: { ...fonts.bold(30, -1.12), color: c.ink, textAlign: 'center', lineHeight: 34, maxWidth: '100%' },
   compact: { ...fonts.bold(26, -0.85), lineHeight: 29 },
-  large: { ...fonts.bold(22, -0.6), lineHeight: 26 },
   previous: { ...fonts.regular(21, -0.5), color: c.secondary, textDecorationLine: 'line-through' },
   sub: { ...fonts.regular(17, -0.4), color: c.secondary, marginTop: 6, lineHeight: 21, textAlign: 'center' },
   list: { paddingTop: 13, paddingBottom: 16, gap: 6 },
@@ -223,6 +227,7 @@ const s = StyleSheet.create({
   rule: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 13, borderBottomColor: c.divider, borderBottomWidth: 1 },
   ruleText: { ...fonts.regular(17, -0.35), lineHeight: 22, color: c.ink, flexShrink: 1 },
   footer: { flexGrow: 1 },
+  divider: { borderTopColor: c.divider, borderTopWidth: 1, paddingTop: 10 },
   space: { flexGrow: 1 },
   plan: { minHeight: 79, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 18, backgroundColor: c.white, borderWidth: 2, borderColor: '#76D8D0' },
   shortPlan: { minHeight: 68, paddingVertical: 7 },
@@ -231,7 +236,7 @@ const s = StyleSheet.create({
   column: { maxWidth: '100%', gap: 2 },
   planTitle: { ...fonts.semibold(19, -0.55), color: c.ink },
   planNote: { ...fonts.regular(17, -0.4), color: c.ink },
-  price: { ...fonts.bold(25, -0.85), color: c.ink, marginLeft: 'auto', flexShrink: 1 },
+  price: { ...fonts.bold(25, -0.85), color: c.ink, marginLeft: 'auto', maxWidth: '100%' },
   other: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, minHeight: 45 },
   dates: { borderTopWidth: 1, borderColor: c.divider, flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 5, justifyContent: 'space-evenly', paddingVertical: 9 },
   date: { flexDirection: 'row', gap: 5, alignItems: 'center', maxWidth: '100%' },

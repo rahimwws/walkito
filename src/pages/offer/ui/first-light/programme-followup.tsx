@@ -6,7 +6,7 @@ import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dim, mint, onMint } from '@/features/onboarding-offer';
-import { exerciseCovers, fonts, ROUTINE_STILLS } from '@/shared/config';
+import { exerciseCovers, fonts, ROUTINE_STILLS, v3MaxScale } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { REPLAY_MASK } from '@/shared/ui/replay-mask';
 import { ModalStatusBar } from '@/shared/ui/root-modal';
@@ -58,45 +58,45 @@ export function ProgrammeFollowup({ title, sub, scene, prompt, exit, back, prima
             <Image source={require('@assets/icon-small.webp')} accessible={false} style={s.icon} />
             <View style={s.banner}>
               <View style={s.brand}>
-                <Text style={s.app}>{t('splash.wordmark')}</Text>
-                <Text style={s.time}>{t('onboarding.notify.bannerTime')}</Text>
+                <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={s.app}>{t('splash.wordmark')}</Text>
+                <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={s.time}>{t('onboarding.notify.bannerTime')}</Text>
               </View>
-              <Text style={s.app}>{t('sell.offers')}</Text>
+              <Text maxFontSizeMultiplier={v3MaxScale.title} style={s.app}>{t('sell.offers')}</Text>
             </View>
           </View>}
-          <Text accessibilityRole="header" style={answers ? s.question : permission ? s.permission
+          <Text maxFontSizeMultiplier={answers ? v3MaxScale.title : v3MaxScale.display} accessibilityRole="header" style={answers ? s.question : permission ? s.permission
             : fontScale > 2 ? s.large : compact ? s.short : s.title}>{title}</Text>
-          {!!sub && <Text style={s.body}>{sub}</Text>}
+          {!!sub && <Text maxFontSizeMultiplier={v3MaxScale.body} style={s.body}>{sub}</Text>}
           {answers && <View style={s.answers}>
             {answers.map(({ label, run }) => (
               <Pressable key={label} accessibilityRole="button" disabled={busy} onPress={run}
                 style={({ pressed }) => [s.answer, compact && s.compact, pressed && s.pressed]}>
-                <Text style={s.label}>{label}</Text>
+                <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.label}>{label}</Text>
                 <View style={s.circle} />
               </Pressable>
             ))}
           </View>}
           {primary && prompt && <View style={s.actions}>
-            {!!notice && <Text accessibilityLiveRegion="polite" style={s.body}>{notice}</Text>}
+            {!!notice && <Text maxFontSizeMultiplier={v3MaxScale.body} accessibilityLiveRegion="polite" style={s.body}>{notice}</Text>}
             <View style={s.prompt}>
               {permission && <Pressable accessibilityRole="button" disabled={busy} onPress={exit.run}
                 style={({ pressed }) => [s.link, dim({ pressed })]}>
-                <Text style={s.linkText}>{exit.label}</Text>
+                <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.linkText}>{exit.label}</Text>
               </Pressable>}
               <Pressable accessibilityRole="button" disabled={busy} onPress={primary.run}
                 style={({ pressed }) => [s.next, dim({ pressed: busy || pressed })]}>
-                <Text style={s.nextLabel}>{primary.label}</Text>
+                <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.nextLabel}>{primary.label}</Text>
                 <HugeiconsIcon icon={ArrowRight01Icon} size={19} color={onMint} />
               </Pressable>
             </View>
           </View>}
           {primary && !prompt && <View style={s.actions}>
-            {!!notice && <Text accessibilityLiveRegion="polite" style={s.body}>{notice}</Text>}
+            {!!notice && <Text maxFontSizeMultiplier={v3MaxScale.body} accessibilityLiveRegion="polite" style={s.body}>{notice}</Text>}
             <Primary label={busy ? t('offer3.cta.busy') : primary.label} onPress={primary.run} disabled={busy} />
             {[secondary, exit].map(item => item && (
               <Pressable key={item.label} accessibilityRole="button" disabled={busy} onPress={item.run}
                 style={({ pressed }) => [s.link, dim({ pressed })]}>
-                <Text style={s.linkText}>{item.label}</Text>
+                <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.linkText}>{item.label}</Text>
               </Pressable>
             ))}
           </View>}
