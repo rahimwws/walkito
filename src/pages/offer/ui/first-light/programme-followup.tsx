@@ -1,12 +1,13 @@
 import ArrowLeft01Icon from '@hugeicons/core-free-icons/ArrowLeft01Icon';
+import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { StatusBar } from 'expo-status-bar';
 import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { dim, mint } from '@/features/onboarding-offer';
-import { fonts, ROUTINE_STILLS } from '@/shared/config';
+import { dim, mint, onMint } from '@/features/onboarding-offer';
+import { exerciseCovers, fonts, ROUTINE_STILLS } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { REPLAY_MASK } from '@/shared/ui/replay-mask';
 
@@ -17,6 +18,7 @@ type Props = {
   title: string;
   sub?: string;
   scene?: string;
+  prompt?: 'permission' | 'softer';
   exit: Action;
   back?: () => void;
   primary?: Action;
@@ -26,12 +28,13 @@ type Props = {
   notice?: string | null;
 };
 
-export function ProgrammeFollowup({ title, sub, scene, exit, back, primary, secondary, answers, busy = false, notice }: Props) {
+export function ProgrammeFollowup({ title, sub, scene, prompt, exit, back, primary, secondary, answers, busy = false, notice }: Props) {
   const t = useT();
   const { height, width, fontScale } = useWindowDimensions();
   const { top, bottom, left, right } = useSafeAreaInsets();
   const compact = height < 750;
-  const picture = scene && ROUTINE_STILLS[scene];
+  const picture = prompt === 'softer' ? exerciseCovers.sole_massage : scene && ROUTINE_STILLS[scene];
+  const permission = prompt === 'permission';
   const side = compact ? 14 : 16;
   return (
     <Animated.View entering={FadeIn.duration(160).reduceMotion(ReduceMotion.System)}
@@ -51,7 +54,18 @@ export function ProgrammeFollowup({ title, sub, scene, exit, back, primary, seco
           {!!picture && <Image source={picture} resizeMode="cover" style={[s.picture, {
             height: compact ? 178 : Math.min(width - side * 2, height * 0.39), marginBottom: compact ? 16 : 26,
           }]} />}
-          <Text accessibilityRole="header" style={answers ? s.question : fontScale > 2 ? s.large : compact ? s.short : s.title}>{title}</Text>
+          {permission && <View style={s.notification} accessible>
+            <Image source={require('@assets/icon-small.webp')} accessible={false} style={s.icon} />
+            <View style={s.banner}>
+              <View style={s.brand}>
+                <Text style={s.app}>{t('splash.wordmark')}</Text>
+                <Text style={s.time}>{t('onboarding.notify.bannerTime')}</Text>
+              </View>
+              <Text style={s.app}>{t('sell.offers')}</Text>
+            </View>
+          </View>}
+          <Text accessibilityRole="header" style={answers ? s.question : permission ? s.permission
+            : fontScale > 2 ? s.large : compact ? s.short : s.title}>{title}</Text>
           {!!sub && <Text style={s.body}>{sub}</Text>}
           {answers && <View style={s.answers}>
             {answers.map(({ label, run }) => (
@@ -62,7 +76,21 @@ export function ProgrammeFollowup({ title, sub, scene, exit, back, primary, seco
               </Pressable>
             ))}
           </View>}
-          {primary && <View style={s.actions}>
+          {primary && prompt && <View style={s.actions}>
+            {!!notice && <Text accessibilityLiveRegion="polite" style={s.body}>{notice}</Text>}
+            <View style={s.prompt}>
+              {permission && <Pressable accessibilityRole="button" disabled={busy} onPress={exit.run}
+                style={({ pressed }) => [s.link, dim({ pressed })]}>
+                <Text style={s.linkText}>{exit.label}</Text>
+              </Pressable>}
+              <Pressable accessibilityRole="button" disabled={busy} onPress={primary.run}
+                style={({ pressed }) => [s.next, dim({ pressed: busy || pressed })]}>
+                <Text style={s.nextLabel}>{primary.label}</Text>
+                <HugeiconsIcon icon={ArrowRight01Icon} size={19} color={onMint} />
+              </Pressable>
+            </View>
+          </View>}
+          {primary && !prompt && <View style={s.actions}>
             {!!notice && <Text accessibilityLiveRegion="polite" style={s.body}>{notice}</Text>}
             <Primary label={busy ? t('offer3.cta.busy') : primary.label} onPress={primary.run} disabled={busy} />
             {[secondary, exit].map(item => item && (
@@ -91,13 +119,23 @@ const s = StyleSheet.create({
   large: { ...fonts.display(22, -0.55), lineHeight: 26, color: '#F5F5F7' },
   body: { ...fonts.regular(18, -0.35), lineHeight: 25, marginTop: 14, color: '#F5F5F7' },
   question: { ...fonts.regular(23, -0.55), lineHeight: 28, color: '#F5F5F7' },
+  permission: { ...fonts.semibold(29, -0.85), lineHeight: 34, color: '#F5F5F7' },
+  notification: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#E1E0E4', borderRadius: 24, padding: 15, marginTop: 18, marginBottom: 32 },
+  icon: { width: 44, height: 44, borderRadius: 11 },
+  banner: { flex: 1, gap: 3 },
+  brand: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', columnGap: 8 },
+  app: { ...fonts.semibold(17, -0.35), lineHeight: 21, color: '#211D30' },
+  time: { ...fonts.regular(17, -0.3), lineHeight: 21, color: '#55515F' },
   answers: { marginTop: 24, gap: 5 },
   answer: { flexDirection: 'row', alignItems: 'center', padding: 12, minHeight: 66, gap: 14, borderRadius: 12 },
   compact: { minHeight: 52, paddingVertical: 6 },
   pressed: { backgroundColor: '#302B40' },
-  label: { ...fonts.regular(18, -0.38), lineHeight: 24, color: '#F5F5F7', flex: 1 },
+  label: { ...fonts.regular(18, -0.38), lineHeight: 24, color: '#F5F5F7', flex: 1, minWidth: 0 },
   circle: { height: 22, width: 22, borderRadius: 11, borderWidth: 1, borderColor: '#918CA1' },
   actions: { flexGrow: 1, justifyContent: 'flex-end', paddingTop: 18, gap: 6 },
+  prompt: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'center', justifyContent: 'flex-end' },
+  next: { flexDirection: 'row', maxWidth: '100%', minHeight: 50, alignItems: 'center', borderRadius: 30, gap: 13, paddingVertical: 10, paddingHorizontal: 21, backgroundColor: mint },
+  nextLabel: { ...fonts.medium(18, -0.35), color: onMint, flexShrink: 1, textAlign: 'center' },
   link: { minHeight: 44, justifyContent: 'center', alignItems: 'center' },
   linkText: { ...fonts.regular(17, -0.3), color: '#F5F5F7', textAlign: 'center' },
 });
