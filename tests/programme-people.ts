@@ -46,7 +46,7 @@ export const profiles = [
   },
   {
     id: 'runner_sore',
-    person: { ...basePerson, came: 'run', sport: 'run', name: 'Нина', runGoal: '10k', raceDate: '2027-02-07', where: ['heel'], side: 'left', firstPain: 5, long: 'months', tried: [], felt: 'easier', safety: ['none'], wakeAt: 420, sportAt: {days: [2, 4, 6], minutes: 420}, minutes: 5, kit: ['ball'], raises: null },
+    person: { ...basePerson, came: 'run', sport: 'run', name: 'Нина', runGoal: '10k', raceDate: '2027-02-07', where: ['heel'], side: 'left', firstPain: 5, long: 'months', tried: [], felt: 'easier', safety: ['none'], wakeAt: 420, sportAt: {days: [2, 4, 6], minutes: 420}, minutes: 10, kit: ['ball'], raises: null },
     sets: ['first_steps', 'pre_run_calm', 'post_run', 'strength_start'],
     tiles: ['first_steps', 'pre_run_calm', 'flare', 'post_run', 'aching', 'strength_start', 'at_work'],
     free: 'pre_run_calm',
@@ -86,7 +86,7 @@ export const profiles = [
   },
   {
     id: 'woman40',
-    person: { ...basePerson, came: 'pain', sport: null, name: 'Анна', where: ['heel'], side: 'left', firstPain: 5, long: 'year', tried: ['insoles', 'stretching'], felt: 'easier', safety: ['none'], wakeAt: 420, minutes: 5, kit: ['ball'], raises: null },
+    person: { ...basePerson, came: 'pain', sport: null, name: 'Анна', where: ['heel'], side: 'left', firstPain: 5, long: 'year', tried: ['insoles', 'stretching'], felt: 'easier', safety: ['none'], wakeAt: 420, minutes: 10, kit: ['ball'], raises: null },
     sets: ['first_steps', 'flare', 'strength_start'],
     tiles: ['first_steps', 'flare', 'aching', 'strength_start', 'at_work', 'post_run'],
     free: 'first_steps',
@@ -94,7 +94,7 @@ export const profiles = [
   },
   {
     id: 'on_feet',
-    person: { ...basePerson, came: 'feet', sport: null, name: 'Лиза', where: ['heel'], side: 'left', firstPain: 5, long: 'months', tried: ['shoes'], felt: 'same', safety: ['none'], wakeAt: 420, job: 'cafe', shiftHours: 'h8', evening: 'foot', shiftAt: {days: [1, 2, 3, 4, 5], minutes: 780}, minutes: 5, kit: ['ball'], raises: null },
+    person: { ...basePerson, came: 'feet', sport: null, name: 'Лиза', where: ['heel'], side: 'left', firstPain: 5, long: 'months', tried: ['shoes'], felt: 'same', safety: ['none'], wakeAt: 420, job: 'cafe', shiftHours: 'h8', evening: 'foot', shiftAt: {days: [1, 2, 3, 4, 5], minutes: 780}, minutes: 10, kit: ['ball'], raises: null },
     sets: ['at_work', 'after_shift', 'first_steps', 'strength_start'],
     tiles: ['at_work', 'after_shift', 'flare', 'first_steps', 'strength_start', 'aching'],
     free: 'at_work',
