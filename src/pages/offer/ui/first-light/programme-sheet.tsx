@@ -33,6 +33,7 @@ type Props = {
   following?: string;
   until?: string;
   previousPrice?: string;
+  billedPrice?: string;
   exit: Action;
   primary?: Action;
   secondary?: Action;
@@ -98,7 +99,7 @@ function SelectedPlan({ receipt, other, busy, compact }: {
 }
 
 export function ProgrammeSheet({
-  title, name, sub, scene, lines, previousPrice, following, until, exit, primary, secondary, receipt,
+  title, name, sub, scene, lines, previousPrice, billedPrice, following, until, exit, primary, secondary, receipt,
   options, other, details, terms, notice, busy = false, restore, redeem,
 }: Props) {
   const t = useT();
@@ -123,7 +124,8 @@ export function ProgrammeSheet({
       {!expanded && dates}
       {!!notice && <Text maxFontSizeMultiplier={v3MaxScale.body} accessibilityLiveRegion="polite" style={s.notice}>{notice}</Text>}
       {!!terms && <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.terms}>{terms}</Text>}
-      {primary && <Primary label={busy ? t('offer3.cta.busy') : primary.label} onPress={primary.run} disabled={busy} />}
+      {primary && <Primary label={busy ? t('offer3.cta.busy') : primary.label} onPress={primary.run} disabled={busy}
+        billedPrice={expanded ? billedPrice : undefined} />}
       {secondary && <Pressable accessibilityRole="button" disabled={busy} onPress={secondary.run} style={link}>
         <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.linkText}>{secondary.label}</Text>
       </Pressable>}

@@ -5,12 +5,13 @@ import Svg, { Path } from 'react-native-svg';
 
 import { colors, fonts } from '@/shared/config';
 
-export function Action({ label, onPress, play, disabled, style }: {
+export function Action({ label, onPress, play, disabled, style, maxFontSizeMultiplier }: {
   label: string;
   onPress: () => void;
   play?: boolean;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
+  maxFontSizeMultiplier?: number;
 }) {
   const scale = useSharedValue(1);
   const feedback = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
@@ -29,7 +30,7 @@ export function Action({ label, onPress, play, disabled, style }: {
         onPress={() => { void Haptics.selectionAsync(); onPress(); }}
         style={({ pressed }) => [s.action, disabled && s.disabled, pressed && s.pressed]}>
         {play && <Svg width={19} height={20} viewBox="0 0 19 20"><Path fill={colors.onAccent} d="M3 3Q3 0 6 1.5L17 8Q20 10 17 12L6 18.5Q3 20 3 17Z" /></Svg>}
-        <Text style={s.label}>{label}</Text>
+        <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={s.label}>{label}</Text>
       </Pressable>
     </Animated.View>
   );

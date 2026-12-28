@@ -30,7 +30,7 @@ type Props = {
 
 export function ProgrammeFollowup({ title, sub, scene, prompt, exit, back, primary, secondary, answers, busy = false, notice }: Props) {
   const t = useT();
-  const { height, width, fontScale } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
   const { top, bottom, left, right } = useSafeAreaInsets();
   const compact = height < 750;
   const picture = prompt === 'softer' ? exerciseCovers.sole_massage : scene && ROUTINE_STILLS[scene];
@@ -65,7 +65,7 @@ export function ProgrammeFollowup({ title, sub, scene, prompt, exit, back, prima
             </View>
           </View>}
           <Text maxFontSizeMultiplier={answers ? v3MaxScale.title : v3MaxScale.display} accessibilityRole="header" style={answers ? s.question : permission ? s.permission
-            : fontScale > 2 ? s.large : compact ? s.short : s.title}>{title}</Text>
+            : compact ? s.short : s.title}>{title}</Text>
           {!!sub && <Text maxFontSizeMultiplier={v3MaxScale.body} style={s.body}>{sub}</Text>}
           {answers && <View style={s.answers}>
             {answers.map(({ label, run }) => (
@@ -116,7 +116,6 @@ const s = StyleSheet.create({
   picture: { width: '100%', borderRadius: 22, borderCurve: 'continuous' },
   title: { ...fonts.display(36, -1.15), lineHeight: 41, color: '#F5F5F7' },
   short: { ...fonts.display(30, -1), lineHeight: 35, color: '#F5F5F7' },
-  large: { ...fonts.display(22, -0.55), lineHeight: 26, color: '#F5F5F7' },
   body: { ...fonts.regular(18, -0.35), lineHeight: 25, marginTop: 14, color: '#F5F5F7' },
   question: { ...fonts.regular(23, -0.55), lineHeight: 28, color: '#F5F5F7' },
   permission: { ...fonts.semibold(29, -0.85), lineHeight: 34, color: '#F5F5F7' },

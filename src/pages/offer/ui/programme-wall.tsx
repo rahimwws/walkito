@@ -337,6 +337,7 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
         following={done ? following : undefined} until={done ? t('sell.untilDone', { deadline }) : undefined}
         exit={action(step === 'price' ? t('paymentCare.noThanks') : exit.label, leave)}
         terms={terms}
+        billedPrice={done ? price : undefined}
         primary={action(done ? t('sell.cut', { price, full }) : t('sell.buyYear', { price }), () => buy(gift.plan, true))}
         secondary={trial && annual ? action(trial.action, () => buy(annual)) : undefined} />;
     }

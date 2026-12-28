@@ -6,13 +6,14 @@ import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import { loadInFourWeeks, programmeCopy, programmeFor, protectedFeet, weekdays, type When } from '@/entities/programme';
 import { fonts, v3Palette, v3MaxScale } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
+import { useSingleColumn } from '@/shared/lib/single-column';
 import { Action, AnswerRow, Link, aqua, sheet } from '../../v3/ui/question';
 import { options, type Step } from '../model/flow';
 import { minuteLabel, nearRace } from '../model/load';
 import { personOf, strengthDays } from '../model/person';
 import { reminderExample } from '../model/reminder';
 import { label } from '../model/words';
-import { Art, Screen, s, useSingleColumn, type Page } from './frame';
+import { Art, Screen, s, type Page } from './frame';
 import { timeText } from './inputs';
 
 const scenes: Partial<Record<Step, string>> = {

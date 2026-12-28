@@ -217,7 +217,10 @@ export function Checkout({
   );
 }
 
-export function Primary({ label, onPress, disabled }: { label: string; onPress: () => void; disabled: boolean }) {
+export function Primary({ label, onPress, disabled, billedPrice }: {
+  label: string; onPress: () => void; disabled: boolean; billedPrice?: string;
+}) {
+  const at = billedPrice ? label.indexOf(billedPrice) : -1;
   const reduce = useReducedMotion();
   const scale = useSharedValue(1);
   const motion = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
@@ -229,7 +232,11 @@ export function Primary({ label, onPress, disabled }: { label: string; onPress: 
       <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled}
         onPressIn={() => press(0.97)} onPressOut={() => press(1)} onPress={onPress}
         style={({ pressed }) => [s.primary, dim({ pressed: disabled || (reduce && pressed) })]}>
-        <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.primaryLabel}>{label}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.primaryLabel}>
+          {billedPrice && at >= 0 ? (
+            <>{label.slice(0, at)}<Text maxFontSizeMultiplier={v3MaxScale.button} style={s.billed}>{billedPrice}</Text>{label.slice(at + billedPrice.length)}</>
+          ) : label}
+        </Text>
       </Pressable>
     </Animated.View>
   );
@@ -261,6 +268,7 @@ const s = StyleSheet.create({
   terms: { ...fonts.regular(16, -0.25), lineHeight: 21, color: c.ink, textAlign: 'center', marginBottom: 14 },
   primary: { minHeight: 56, borderRadius: 28, backgroundColor: c.accent, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 12 },
   primaryLabel: { ...fonts.semibold(18, -0.45), textAlign: 'center', color: c.onAccent },
+  billed: fonts.bold(21, -0.5),
   legal: { marginTop: 6, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-evenly', columnGap: 10 },
   link: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' },
   legalText: { ...fonts.regular(16, -0.25), color: c.secondary, textAlign: 'center' },

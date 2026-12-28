@@ -11,12 +11,13 @@ import { SignInSheet } from '@/features/sign-in';
 import { exerciseCovers, fonts, ROUTINE_STILLS, v3MaxScale } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useLanguage, useT } from '@/shared/lib/i18n';
+import { useSingleColumn } from '@/shared/lib/single-column';
 import { Action, AnswerRow, Link, aqua, paper, sheet } from '../../v3/ui/question';
 import { multiple, options, toggle } from '../model/flow';
 import { doseOptions, minuteLabel, minuteOptions, nearRace } from '../model/load';
 import { personOf, strengthDays } from '../model/person';
 import { label } from '../model/words';
-import { Screen, s, useSingleColumn, type Page } from './frame';
+import { Screen, s, type Page } from './frame';
 
 const scenes: Record<string, string> = {
   pain: 'morning',

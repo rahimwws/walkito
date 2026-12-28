@@ -18,7 +18,7 @@ import { useLogsVersion } from '@/entities/program';
 import { atDay, getPerson, recordRecount, usePerson, useRecounts, type Person } from '@/entities/programme';
 import { askForPlans, purchases, useEntitled } from '@/entities/purchase';
 import { useFeelings } from '@/entities/relief';
-import { colors, COVER_PAPER, derive, exerciseCovers, fonts } from '@/shared/config';
+import { colors, COVER_PAPER, derive, exerciseCovers, fonts, v3MaxScale } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
 import { ExerciseGuide, guideFor } from '@/shared/ui/exercise-guide';
 import { ReplayMask } from '@/shared/ui/replay-mask';
@@ -83,29 +83,29 @@ function Recount({ person, home }: { person: Person; home: boolean }) {
     {home ? status.prompt && (
       <View style={s.prompt}>
         <Pressable accessibilityRole="button" style={({ pressed }) => [s.ask, pressed && sheet.press]} onPress={start}>
-          <Text style={s.label}>{t('progress.recount.ask')}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.label}>{t('progress.recount.ask')}</Text>
           <HugeiconsIcon icon={ArrowRight01Icon} size={20} color={tones.ink} />
         </Pressable>
         <CircleButton icon={Cancel01Icon} label={t('start.push.no')} onPress={later} clear />
       </View>
     ) : (
       <ReplayMask style={s.card}>
-        <Text style={s.label}>{t('progress.recount.title')}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.title} style={s.label}>{t('progress.recount.title')}</Text>
         <View style={s.summary}>
           <View style={s.values} accessible accessibilityLabel={previous == null ? String(value)
             : t('progress.recount.comparison', { before: previous, after: value })}>
             {previous != null && <>
-              <Text style={[s.number, s.previous]}>{previous}</Text>
+              <Text maxFontSizeMultiplier={v3MaxScale.display} style={[s.number, s.previous]}>{previous}</Text>
               <HugeiconsIcon icon={ArrowRight02Icon} color={tones.muted} size={26} />
             </>}
-            <Text style={s.number}>{value}</Text>
+            <Text maxFontSizeMultiplier={v3MaxScale.display} style={s.number}>{value}</Text>
           </View>
           {action === 'wait' || action === 'hold' ? (
-            <Text style={sheet.muted}>{action === 'wait' ? date(status.due) : t('progress.recount.wait')}</Text>
+            <Text maxFontSizeMultiplier={v3MaxScale.body} style={sheet.muted}>{action === 'wait' ? date(status.due) : t('progress.recount.wait')}</Text>
           ) : (
             <Pressable accessibilityRole="button" style={({ pressed }) => [s.count, pressed && sheet.press]} onPress={start}>
               {action === 'unlock' && <HugeiconsIcon icon={LockKeyIcon} size={18} color={colors.bg} />}
-              <Text style={sheet.buttonText}>{t('progress.recount.count')}</Text>
+              <Text maxFontSizeMultiplier={v3MaxScale.button} style={sheet.buttonText}>{t('progress.recount.count')}</Text>
             </Pressable>
           )}
         </View>
@@ -140,29 +140,29 @@ function Counter({ person, save, later }: { person: Person; save: (answer: numbe
       <ScrollView contentContainerStyle={[s.content, { paddingTop: top + 4 }]} keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false}>
         <Pressable accessibilityRole="button" style={({ pressed }) => [s.later, pressed && sheet.press]} onPress={later}>
-          <Text style={sheet.muted}>{t('start.push.no')}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.button} style={sheet.muted}>{t('start.push.no')}</Text>
         </Pressable>
         <View style={s.art}>
           {guide ? <ExerciseGuide id="retest_calf_raise" guide={guide} width={w} height={h} playing side={person.side} />
             : <Image source={exerciseCovers.retest_calf_raise} resizeMode="contain" style={{ width: w, height: h }} />}
         </View>
-        <Text accessibilityRole="header" style={s.title}>{t('start.try_raises.title')}</Text>
-        <Text style={s.hint}>{t('start.try_raises.text')}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.title} accessibilityRole="header" style={s.title}>{t('start.try_raises.title')}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.body} style={s.hint}>{t('start.try_raises.text')}</Text>
         <View style={s.counter}>
           <CircleButton icon={MinusSignIcon} label={t('start.less')} onPress={() => adjust(-1)} />
-          <TextInput accessibilityLabel={t('start.count')} value={digits} placeholder={String(0)} placeholderTextColor={tones.muted}
+          <TextInput maxFontSizeMultiplier={v3MaxScale.display} accessibilityLabel={t('start.count')} value={digits} placeholder={String(0)} placeholderTextColor={tones.muted}
             keyboardType="number-pad" selectTextOnFocus
-            maxLength={3} maxFontSizeMultiplier={1.25} onChangeText={v => setDigits(v.replace(/\D/g, ''))} style={[s.big, s.input]} />
+            maxLength={3} onChangeText={v => setDigits(v.replace(/\D/g, ''))} style={[s.big, s.input]} />
           <CircleButton icon={Add01Icon} label={t('start.more')} onPress={() => adjust(1)} />
         </View>
       </ScrollView>
       <View style={[s.footer, { paddingBottom: Math.max(bottom, 12) }]}>
         <Pressable style={({ pressed }) => [s.hurt, pressed && sheet.press]} accessibilityRole="button" onPress={() => save('hurt')}>
-          <Text style={s.label}>{t('start.hurt')}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.label}>{t('start.hurt')}</Text>
         </Pressable>
         <Pressable accessibilityRole="button" style={({ pressed }) => [sheet.button, (pressed || !digits) && sheet.press]}
           disabled={!digits} onPress={() => save(Number(digits))}>
-          <Text style={sheet.buttonText}>{t('common.done')}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.button} style={sheet.buttonText}>{t('common.done')}</Text>
         </Pressable>
       </View>
     </KeyboardAvoidingView>
@@ -175,21 +175,21 @@ function RecountResult({ result, date, close }: { result: Result; date: string; 
   const { before, after } = result;
   return <>
     <ScrollView contentContainerStyle={[s.content, s.result, { paddingTop: top + 16 }]}>
-      <Text style={s.label} accessibilityRole="header">{t('progress.recount.title')}</Text>
-      <Text style={s.big}>{after}</Text>
+      <Text maxFontSizeMultiplier={v3MaxScale.title} style={s.label} accessibilityRole="header">{t('progress.recount.title')}</Text>
+      <Text maxFontSizeMultiplier={v3MaxScale.display} style={s.big}>{after}</Text>
       {after >= before && <>
         <View style={s.ruler}>
           <View style={s.range} />
           <View style={[s.pointer, { left: `${Math.min(99, after / 30 * 100)}%` }]} />
         </View>
-        <Text style={[sheet.muted, s.rangeLabel]}>{t('start.range')}</Text>
-        <Text style={s.title}>{t('progress.recount.comparison', { before, after })}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={[sheet.muted, s.rangeLabel]}>{t('start.range')}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.title} style={s.title}>{t('progress.recount.comparison', { before, after })}</Text>
       </>}
-      <Text style={s.hint}>{date}</Text>
+      <Text maxFontSizeMultiplier={v3MaxScale.body} style={s.hint}>{date}</Text>
     </ScrollView>
     <View style={[s.footer, { paddingBottom: Math.max(bottom, 12) }]}>
       <Pressable accessibilityRole="button" style={({ pressed }) => [sheet.button, pressed && sheet.press]} onPress={close}>
-        <Text style={sheet.buttonText}>{t('common.done')}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.button} style={sheet.buttonText}>{t('common.done')}</Text>
       </Pressable>
     </View>
   </>;

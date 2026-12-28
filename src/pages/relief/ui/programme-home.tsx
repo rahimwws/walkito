@@ -21,8 +21,9 @@ import { useDiscount, valid } from '@/entities/offer';
 import { askForPlans, requestFreeSession, requestProgrammeScreen, useEntitled, useFreeAvailable, useFreeSession } from '@/entities/purchase';
 import { deadlineText, useOfferClock } from '@/features/first-session';
 import { currentSession, programmeSession, RaiseRecount, situationIcon } from '@/features/next-session';
-import { COVER_PAPER, exerciseCovers, fonts, ROUTINE_STILLS } from '@/shared/config';
+import { COVER_PAPER, exerciseCovers, fonts, ROUTINE_STILLS, v3MaxScale } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
+import { useSingleColumn } from '@/shared/lib/single-column';
 import { useStrengthVersion } from '@/shared/lib/strength';
 import { useColorScheme } from '@/shared/lib/theme';
 import { ReplayMask } from '@/shared/ui/replay-mask';
@@ -72,7 +73,9 @@ export function ProgrammeHome({ programme }: { programme: Programme }) {
   const focused = useIsFocused();
   const scheme = useColorScheme();
   const { top, bottom } = useSafeAreaInsets();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const stacked = useSingleColumn();
+  const side = Math.min(width, 640) - 32;
   const { title, open, free, locked, held, tiles, marks } = useCards(programme);
   const seated = useFreeSession() === 'seated' && locked;
   const discount = useDiscount();
@@ -113,25 +116,26 @@ export function ProgrammeHome({ programme }: { programme: Programme }) {
       <Wash />
       <ScrollView contentInsetAdjustmentBehavior="never" showsVerticalScrollIndicator={false}
         contentContainerStyle={[s.content, { paddingTop: top + 4, paddingBottom: bottom + 80 }]}>
-        <Text style={sheet.heading} accessibilityRole="header">{greeting}</Text>
-        <Text style={s.words}>{held ? t('sell.held') : words}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.display} style={sheet.heading} accessibilityRole="header">{greeting}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.body} style={s.words}>{held ? t('sell.held') : words}</Text>
         <Pressable accessibilityRole="button" disabled={seated && !free} onPress={() => open(hero, true)}
-          style={({ pressed }) => [s.hero, { minHeight: Math.min(width, 640) - 32 }, pressed && sheet.press]}>
+          style={({ pressed }) => [s.hero, { minHeight: stacked ? Math.min(side, height * 0.45) : side },
+            stacked && s.shortHero, pressed && sheet.press]}>
           {cover.scene ? <Cover source={art(cover.scene, programme)} /> : <MovementCover id={cover.movement} />}
           {!!person.where.length && <View style={s.chip}>
             <HugeiconsIcon icon={Location01Icon} size={19} color="#171719" />
-            <Text style={s.meta}>{title('aching', true)}</Text>
+            <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={s.meta}>{title('aching', true)}</Text>
           </View>}
-          <View style={[s.caption, fontScale > 1.3 && s.large]}>
+          <View style={[s.caption, stacked && s.large]}>
             <View style={s.copy}>
-              <Text style={s.move}>{seated ? t('sell.seated') : title(hero, true)}</Text>
-              <Text style={s.meta}>{seated && !free ? t('sell.tomorrowSeated')
+              <Text maxFontSizeMultiplier={v3MaxScale.title} style={s.move}>{seated ? t('sell.seated') : title(hero, true)}</Text>
+              <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={s.meta}>{seated && !free ? t('sell.tomorrowSeated')
                 : free ? t('sell.first') : t('quick.minutes', { count: minutes })}</Text>
-              {!!person.side && <Text style={s.meta}>{t(`programme.side.${person.side}`)}</Text>}
+              {!!person.side && <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={s.meta}>{t(`programme.side.${person.side}`)}</Text>}
             </View>
             <View style={s.start}>
               {lock ? <HugeiconsIcon icon={LockKeyIcon} size={21} color="#FFF" accessibilityLabel={t('quick.locked')} />
-                : <Text style={s.startText}>{t('quick.start')}</Text>}
+                : <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.startText}>{t('quick.start')}</Text>}
             </View>
           </View>
         </Pressable>
@@ -139,7 +143,7 @@ export function ProgrammeHome({ programme }: { programme: Programme }) {
         {locked && !discount.hidden && discount.price && discount.deadline && valid(discount, clock) && (
           <Pressable accessibilityRole="button" style={({ pressed }) => [s.moreAction, pressed && sheet.press]}
             onPress={() => requestProgrammeScreen('card')}>
-            <Text style={s.moreTitle}>{t('sell.card', {
+            <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.moreTitle}>{t('sell.card', {
               price: discount.price, deadline: deadlineText(discount.deadline, clock, language),
             })}</Text>
             <HugeiconsIcon icon={ArrowRight01Icon} color={tones.ink} size={20} />
@@ -147,7 +151,7 @@ export function ProgrammeHome({ programme }: { programme: Programme }) {
         )}
         <View style={[s.more, scheme === 'dark' && s.moreDark]}>
           <Pressable accessibilityRole="button" onPress={more} style={({ pressed }) => [s.moreAction, pressed && sheet.press]}>
-            <Text style={s.moreTitle}>{t('relief.home.more')}</Text>
+            <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.moreTitle}>{t('relief.home.more')}</Text>
             <HugeiconsIcon icon={ArrowRight01Icon} size={20} color={tones.ink} />
           </Pressable>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.icons}>
@@ -159,11 +163,11 @@ export function ProgrammeHome({ programme }: { programme: Programme }) {
             ))}
           </ScrollView>
         </View>
-        <Text style={s.title}>{t('relief.home.find')}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.title} style={s.title}>{t('relief.home.find')}</Text>
         <Pressable accessibilityRole="button" onPress={() => router.push('/relief/where')} style={({ pressed }) => [s.secondary, pressed && sheet.press]}>
           <Cover source={ROUTINE_STILLS[hero === 'post_run' ? 'pre_run_wide' : 'post_run_wide']} />
           <View style={s.caption}>
-            <Text style={s.move}>{t('relief.where.title')}</Text>
+            <Text maxFontSizeMultiplier={v3MaxScale.title} style={s.move}>{t('relief.where.title')}</Text>
             <View style={s.round}><HugeiconsIcon icon={ArrowRight01Icon} size={24} color="#171719" /></View>
           </View>
         </Pressable>
@@ -177,13 +181,13 @@ export function ProgrammeGrid({ programme }: { programme: Programme }) {
   const router = useRouter();
   const { bottom } = useSafeAreaInsets();
   const { title, open, locked, tiles, marks } = useCards(programme);
-  const single = useWindowDimensions().fontScale > 1.3;
+  const single = useSingleColumn();
   const now = Date.now();
   return (
     <ReplayMask style={s.screen}>
       <View style={sheet.nav}>
         <CircleButton icon={Cancel01Icon} label={t('common.close')} onPress={() => router.back()} />
-        <Text style={sheet.title} accessibilityRole="header">{t('relief.home.more')}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.title} style={sheet.title} accessibilityRole="header">{t('relief.home.more')}</Text>
         <View style={sheet.spacer} />
       </View>
       <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.content, sheet.grid, { paddingBottom: bottom + 36 }]}>
@@ -196,8 +200,8 @@ export function ProgrammeGrid({ programme }: { programme: Programme }) {
               {cover.scene ? <Image style={sheet.photo} source={art(cover.scene, programme)} />
                 : <Image style={[sheet.photo, s.movement]} source={exerciseCovers[cover.movement]} resizeMode="contain" />}
               {locked && <View style={s.lock}><HugeiconsIcon icon={LockKeyIcon} size={20} color="#171719" accessibilityLabel={t('quick.locked')} /></View>}
-              <Text style={sheet.body}>{title(id)}</Text>
-              <Text style={sheet.muted}>{t('quick.minutes', { count: Math.max(1, Math.round(session.seconds / 60)) })}</Text>
+              <Text maxFontSizeMultiplier={v3MaxScale.title} style={sheet.body}>{title(id)}</Text>
+              <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={sheet.muted}>{t('quick.minutes', { count: Math.max(1, Math.round(session.seconds / 60)) })}</Text>
             </Pressable>
           );
         })}
@@ -213,6 +217,7 @@ const s = StyleSheet.create({
   words: { ...sheet.body, marginTop: 8, marginBottom: 20 },
   title: { ...sheet.section, marginTop: 32, marginBottom: 15 },
   hero: { borderRadius: 24, borderCurve: 'continuous', overflow: 'hidden', justifyContent: 'flex-end', paddingTop: 144 },
+  shortHero: { paddingTop: 96 },
   caption: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, gap: 12 },
   large: { flexDirection: 'column', alignItems: 'flex-start', backgroundColor: '#EEECE9EF' },
   copy: { flexShrink: 1, gap: 4 },

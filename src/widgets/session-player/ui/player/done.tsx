@@ -2,7 +2,7 @@ import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
@@ -11,7 +11,7 @@ import { useIntake } from '@/entities/profile';
 import { todayKey } from '@/entities/program';
 import { rateRelief, type Feeling } from '@/entities/relief';
 import { NextQuestion, nextAsk, stopped } from '@/features/next-session';
-import { colors, fonts } from '@/shared/config';
+import { colors, fonts, v3MaxScale } from '@/shared/config';
 import { useT, type Key } from '@/shared/lib/i18n';
 import { holdReview } from '@/shared/lib/review';
 import { useTokens } from '@/shared/lib/theme';
@@ -66,9 +66,10 @@ type Phase = 'did' | 'rate' | 1 | 3;
  * The end of a session, as Alan ends one: "You did it" over the mascot, then
  * how the foot feels now on a three-stop line, then the next session.
  */
-export function Done({ visible, moves, minutes, exerciseIds = [], preview = false, early = false, partial = false, feedback = false, startedAt, onClose, strength }: DoneProps) {
+export function Done({ visible, moves, minutes, exerciseIds = [], preview = false, early = false, partial = false, feedback = false, startedAt, onClose, strength, dayOne }: DoneProps) {
   const t = useT();
   const insets = useSafeAreaInsets();
+  const { fontScale } = useWindowDimensions();
   const care = showFinishCare({ moves, early, preview });
   const [mounted, setMounted] = useState(false);
   const [phase, setPhase] = useState<Phase>('did');
@@ -97,6 +98,7 @@ export function Done({ visible, moves, minutes, exerciseIds = [], preview = fals
 
   const rates = feedback && !early && moves > 0;
   const summary = strength && (strength.question || strength.changes.length) ? strength : null;
+  const compact = summary || (dayOne && fontScale > 1);
   const afterRate = () => {
     const ask = care && feedback && !partial && !stopped() ? nextAsk() : null;
     if (ask) setPhase(ask);
@@ -115,16 +117,16 @@ export function Done({ visible, moves, minutes, exerciseIds = [], preview = fals
     <Animated.View style={[styles.host, hostStyle]}>
       {phase === 'did' && (
         <View style={[styles.fill, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) }]}>
-          <ScrollView style={styles.did} contentContainerStyle={summary && styles.compact}>
-            <View style={summary ? styles.smallHero : styles.hero}>
+          <ScrollView style={styles.did} contentContainerStyle={compact && styles.compact}>
+            <View style={compact ? styles.smallHero : styles.hero}>
               <Glow />
-              <MascotStill rig={celebrateRig} size={summary ? 160 : 230} />
+              <MascotStill rig={celebrateRig} size={compact ? 160 : 230} />
             </View>
             <View style={styles.didText}>
-              <Text style={styles.didTitle} accessibilityRole="header" maxFontSizeMultiplier={TITLE_SCALE}>
+              <Text style={styles.didTitle} accessibilityRole="header" maxFontSizeMultiplier={dayOne ? v3MaxScale.title : TITLE_SCALE}>
                 {early ? t('widgets.sessionStoppedTitle') : t('relief.done.title')}
               </Text>
-              <Text style={styles.didLine}>{early ? t('widgets.sessionStoppedBlurb') : t('relief.done.minutes', { minutes })}</Text>
+              <Text style={styles.didLine} maxFontSizeMultiplier={dayOne ? v3MaxScale.body : undefined}>{early ? t('widgets.sessionStoppedBlurb') : t('relief.done.minutes', { minutes })}</Text>
             </View>
             {summary && <StrengthSummary {...summary} />}
           </ScrollView>

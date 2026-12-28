@@ -18,11 +18,6 @@ export type Page = {
   busy: boolean;
 };
 
-export function useSingleColumn() {
-  const { width, fontScale } = useWindowDimensions();
-  return fontScale > (width < 400 ? 1.1 : 1.3);
-}
-
 export function Entry({ onPress }: { onPress: () => void }) {
   const t = useT();
   return (
