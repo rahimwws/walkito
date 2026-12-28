@@ -6,15 +6,22 @@ import { raceDays, slotOf, spread, startingStrength, week } from './calendar';
 import type { Person, Programme, ProgrammeSession, SessionId, Weekday } from './types';
 
 export const heelPain = (p: Person) => p.where.includes('heel') || p.where.includes('arch');
-export const seated = (p: Person) => p.safety.includes('numb') || (p.firstPain ?? 0) >= 6;
+export const protectedFeet = (p: Person) => p.safety.includes('numb') || p.safety.includes('diabetes');
+export const seated = (p: Person) => p.safety.some(flag => flag !== 'none') || (p.firstPain ?? 0) >= 6;
 export const sore = (p: Person) => p.where.length > 0;
+export const soreToes = (p: Person) => p.where.includes('toes') || p.where.includes('ball');
+export const towelAllowed = (p: Person) => heelPain(p) && !soreToes(p) && !p.where.includes('achilles');
+export const canRoll = (p: Person) => !!p.kit?.includes('ball') && !protectedFeet(p);
+export const hurtCounting = (p: Person) => p.felt === 'worse' && !sore(p) && !!sportOf(p);
+export const startsOnTwo = (p: Person) => hurtCounting(p) || p.raises != null && p.raises < 10;
 export const fresh = (p: Person) => p.long === 'weeks' || p.long === 'months';
 export const sportOf = (p: Person) => p.sport ?? (p.came === 'run' || p.came === 'gym' ? p.came : null);
 export const allSport = (p: Person) => sportOf(p) !== 'gym' && slotOf(p.sportAt)?.days.length === 7;
 const warm = { run: 'pre_run', football: 'pre_football', basketball: 'pre_basketball', tennis: 'pre_tennis', gym: 'pre_gym' } as const;
 
-function gentle(p: Person) {
-  return p.kit?.includes('ball') ? [timedStep('foot_roll', 60), timedStep('sole_massage', 60)]
+function gentle(p: Person, id: SessionId) {
+  if (id === 'at_work') return [timedStep('heel_raise_seated', 120)];
+  return canRoll(p) ? [timedStep('foot_roll', 60), timedStep('sole_massage', 60)]
     : [timedStep('sole_massage', 120)];
 }
 
@@ -36,32 +43,35 @@ function sittingSteps(p: Person, id: SessionId) {
 }
 
 export function programmeSteps(p: Person, id: SessionId, now: number, level = 0): readonly ProtocolStep[] {
-  if (p.felt === 'worse') return gentle(p);
+  if (p.felt === 'worse') return gentle(p, id);
   const achilles = p.where.includes('achilles');
   const gym = sportOf(p) === 'gym';
   const band = p.kit?.includes('band') && (p.flatNow === 'roll' || p.where.includes('inner_ankle'));
   let steps = id === 'aching' ? reliefIdsFor(p.where).map(key => timedStep(key, 60)) : PROTOCOLS_BY_ID[id].steps;
   if (seated(p) && id !== 'first_steps' && id !== 'morning') {
     steps = sittingSteps(p, id);
+  } else if (id === 'at_work' && achilles) {
+    steps = ['heel_raise_double', 'heel_raise_hold', 'heel_raise_seated'].map(move => timedStep(move, 45));
   } else if (id.startsWith('pre_')) {
-    if (sore(p)) steps = heelPain(p) && !achilles ? PROTOCOLS_BY_ID.pre_run_calm.steps
+    if (achilles) steps = [timedStep('heel_raise_seated', 60), timedStep('heel_raise_double', 60)];
+    else if (sore(p)) steps = heelPain(p) ? PROTOCOLS_BY_ID.pre_run_calm.steps
       : [PROTOCOLS_BY_ID.pre_run_calm.steps[0], timedStep('heel_raise_double', 60)];
     else if (p.runGoal === 'back' && id === 'pre_run') steps = [timedStep('march_heel_raise', 60), counted('ankle_rocks', { sets: 1 })];
-  } else if (id === 'after_shift' && !p.kit?.includes('ball')) {
+  } else if (id === 'after_shift' && !canRoll(p)) {
     steps = [timedStep('sole_massage', 120), timedStep(achilles ? 'heel_raise_seated' : 'fascia_stretch', 120)];
   } else if (id === 'post_run' && achilles) steps = reliefIdsFor(['achilles']).map(key => timedStep(key, 60));
   else if (id === 'strength') {
-    const raise = p.raises != null && p.raises < 10 && level === 0 ? 'heel_raise_double'
+    const raise = startsOnTwo(p) && level === 0 ? 'heel_raise_double'
       : achilles || (!gym && !p.kit?.includes('step')) ? 'heel_raise_plain' : 'heel_raise_step';
     const sets = (raceDays(p, now) ?? Infinity) < 28 ? 2 : 3;
     steps = [counted(raise, { sets, reps: 8, addWeight: (p.raises ?? 0) >= 21 }), ...steps.slice(1).map(step =>
       sets === 2 && step.exerciseId === 'tibialis_raise' ? counted('tibialis_raise', { sets }) : step)];
-    if (gym && p.gymGoal === 'squat') steps = [counted('ankle_rocks'), ...steps];
+    if (gym && p.gymGoal === 'squat' && !achilles) steps = [counted('ankle_rocks'), ...steps];
     if (gym && p.gymGoal === 'steady') steps = [steps[0], counted('big_toe_press'), counted('single_leg_hold'), counted('star_reach')];
     steps = steps.map((step, i) => i === steps.length - 1 ? step : { ...step, restAfter: 20, seconds: step.seconds - (step.restAfter ?? 0) + 20 });
   } else if (id === 'strength_start') {
-    const raise = level >= 2 && !achilles ? counted('heel_raise_towel') : level >= 1
-      ? counted(!achilles && p.kit?.includes('step') ? 'heel_raise_step' : 'heel_raise_plain', { sets: 2 })
+    const raise = level >= 2 && towelAllowed(p) ? counted('heel_raise_towel') : level >= 1
+      ? counted(!achilles && p.kit?.includes('step') ? 'heel_raise_step' : 'heel_raise_plain', { sets: level >= 2 && !achilles ? 3 : 2, reps: 8 })
       : counted('heel_raise_double', { sets: 2, tempo: HEEL_RAISE_TEMPO });
     steps = [raise, counted('short_foot_seated')];
   } else if (id === 'foot_balance') {
@@ -72,13 +82,16 @@ export function programmeSteps(p: Person, id: SessionId, now: number, level = 0)
     const hold = level >= 1 ? counted('balance_pillow') : counted('single_leg_hold');
     steps = [{ ...hold, restAfter: 20, seconds: hold.seconds + 20 }, ...steps.slice(1)];
   }
-  if (band && !seated(p) && (id === 'foot_balance' || id === 'strength_start')) steps = [...steps, counted('band_inversion')];
+  if (band && !seated(p) && (id === 'foot_balance' || id === 'strength_start')) {
+    steps = [...steps, counted('band_inversion', { sets: p.minutes === 5 ? 1 : 3 })];
+  }
   const seen = new Set<string>();
   return steps.flatMap(step => {
-    if (achilles && (id === 'after_shift' || id === 'flare') && step.exerciseId === 'fascia_stretch') {
-      step = timedStep('heel_raise_seated', step.seconds);
+    if (step.exerciseId === 'fascia_stretch') {
+      if (achilles) step = timedStep('heel_raise_seated', id === 'first_steps' ? 120 : step.seconds);
+      else if (soreToes(p) && id !== 'first_steps') step = timedStep('short_foot_seated', step.seconds);
     }
-    if (step.exerciseId === 'foot_roll' && !p.kit?.includes('ball')) step = timedStep('sole_massage', step.seconds);
+    if (step.exerciseId === 'foot_roll' && !canRoll(p)) step = timedStep('sole_massage', step.seconds);
     if (step.exerciseId === 'band_inversion' && !band) return [];
     if (sore(p) && IMPACT_MOVES.has(step.exerciseId)) return [];
     if (seen.has(step.exerciseId)) return [];
@@ -86,7 +99,7 @@ export function programmeSteps(p: Person, id: SessionId, now: number, level = 0)
     if ((id === 'first_steps' || id === 'flare' || id === 'aching') && step.switchAtHalf && p.side && p.side !== 'both') {
       return { ...step, fixedSide: p.side, switchAtHalf: false, seconds: id === 'first_steps' ? step.seconds / 2 : step.seconds };
     }
-    if (id === 'first_steps' && p.minutes === 2) return { ...step, seconds: step.seconds / 2 };
+    if (id === 'first_steps' && p.minutes === 2 && step.switchAtHalf) return { ...step, seconds: step.seconds / 2 };
     return step;
   });
 }
@@ -94,7 +107,7 @@ export function programmeSteps(p: Person, id: SessionId, now: number, level = 0)
 function freeFor(p: Person, first: SessionId): Programme['free'] {
   const sport = sportOf(p);
   const free = (steps: readonly ProtocolStep[], id = first) => ({ id, steps });
-  if (p.felt === 'worse') return free(gentle(p));
+  if (p.felt === 'worse') return free(gentle(p, first));
   if (seated(p)) {
     const steps = programmeSteps(p, first, 0).slice(0, 2);
     return free(steps.map(step => ({ ...timedStep(step.exerciseId, 120 / steps.length), fixedSide: step.fixedSide,
@@ -109,7 +122,7 @@ function freeFor(p: Person, first: SessionId): Programme['free'] {
     return free([timedStep('heel_raise_step', 128)], 'strength');
   }
   if (first === 'pre_gym') return free([...steps.slice(0, 2), steps[3]]);
-  if (first === 'at_work') return free([steps[0], timedStep('big_toe_press', 40), timedStep('ankle_rocks', 40)]);
+  if (first === 'at_work') return free([steps[0], ...steps.slice(1).map(step => timedStep(step.exerciseId, 40))]);
   if (first === 'pre_run') return free(steps.slice(0, 3));
   if (first === 'pre_football' || first === 'pre_basketball' || first === 'pre_tennis') {
     return free([steps[0], first === 'pre_tennis' ? steps[2] : steps[1], steps.find(s => s.exerciseId === 'star_reach')!]);

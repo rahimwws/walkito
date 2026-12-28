@@ -1,4 +1,8 @@
 export const programme = {
+  'programme.moment.aching': 'When it aches during the day',
+  'programme.why.shoesOn': 'First two days at work: seated heel raises with your shoes on',
+  'programme.why.staySeated': 'All sessions sitting down or in bed',
+  'programme.why.moreSeated': 'Sore for over a year: seated strength from week one',
   'programme.week1.seated': 'Seated: both heels and short foot',
   'programme.week4.seated': 'Standing on both feet when pain drops below 6',
   'programme.week4.raises': 'Heel raises {load}',

@@ -1,11 +1,11 @@
 import { translatorFor, type Language, type Translate } from '@/shared/lib/i18n';
 import { nextLoad, trainingStage, type Work } from '@/shared/lib/strength';
 import { atDay, raceDays, week } from './calendar';
-import { allSport, fresh, heelPain, programmeSteps, seated, sore, sportOf } from './programme';
+import { allSport, canRoll, fresh, heelPain, hurtCounting, programmeSteps, protectedFeet, seated, sore, sportOf, startsOnTwo, towelAllowed } from './programme';
 import type { Person, Programme, ProgrammeCopy, ProgrammeSession, SessionId, Weekday } from './types';
 
 function minutes(p: Person, id: SessionId, now: number) {
-  const ongoing = p.felt === 'worse' ? { ...p, felt: null } : p;
+  const ongoing = p.felt === 'worse' ? { ...p, felt: null, raises: hurtCounting(p) ? 0 : p.raises } : p;
   return Math.max(1, Math.round(programmeSteps(ongoing, id, now).reduce((sum, step) => sum + step.seconds, 0) / 60));
 }
 
@@ -80,10 +80,10 @@ function clock(value: number) {
 export function loadInFourWeeks(p: Person, perWeek: number, language: Language) {
   const t = translatorFor(language);
   const gym = sportOf(p) === 'gym';
-  const light = p.raises != null && p.raises < 10;
+  const light = startsOnTwo(p);
   const history = [];
   let work: Work = { id: gym || p.kit?.includes('step') ? 'heel_raise_step' : 'heel_raise_plain',
-    reps: 8, pack: (p.raises ?? 0) > 20 ? 'wear' : 'none' };
+    reps: 8, pack: !light && (p.raises ?? 0) > 20 ? 'wear' : 'none' };
   let heavier = false;
   for (let i = 1; i < 4 * perWeek; i++) {
     if (!light || trainingStage(history, 0) > 0) {
@@ -99,11 +99,11 @@ export function loadInFourWeeks(p: Person, perWeek: number, language: Language) 
 function progress(p: Person, id: SessionId, t: Translate, days: number | null, frequency: number, language: Language) {
   if (seated(p)) return id === 'strength_start' ? {
     week1: t(fresh(p) ? 'programme.week1.strength_start.soreRun' : 'programme.week1.seated'),
-    week4: t('programme.week4.seated'),
+    week4: protectedFeet(p) ? t('programme.week1.seated') : t('programme.week4.seated'),
   } : null;
   if (id === 'strength_start') return {
     week1: t(fresh(p) ? 'programme.week1.strength_start.soreRun' : 'programme.week1.strength_start.care'),
-    week4: p.where.includes('achilles') ? t('programme.why.single', { sets: 2 }) : t('programme.week4.strength_start.care'),
+    week4: towelAllowed(p) ? t('programme.week4.strength_start.care') : t('programme.why.single', { sets: p.where.includes('achilles') ? 2 : 3 }),
   };
   if (id === 'balance') return { week1: t('programme.week1.balance.default'), week4: t('programme.week4.balance.default') };
   if (id === 'foot_balance') return {
@@ -112,7 +112,7 @@ function progress(p: Person, id: SessionId, t: Translate, days: number | null, f
   };
   if (id !== 'strength') return null;
   const gym = sportOf(p) === 'gym';
-  const light = p.raises != null && p.raises < 10;
+  const light = startsOnTwo(p);
   const start = light ? t('programme.why.legs', { sets: 3 }) : gym && (p.raises ?? 0) >= 21
     ? t('programme.why.gymWeight', { sets: 3 }) : t((p.raises ?? 0) >= 21
       ? 'programme.week1.strength.tennis' : gym ? 'programme.week1.strength.gym' : 'programme.week1.strength.run');
@@ -148,7 +148,8 @@ export function programmeCopy(programme: Programme, language: Language, now = Da
       case 'strength_start': return fromWeek === 2 ? days ? t('programme.weekTwo') : t('programme.fromTwo', { frequency }) : frequency;
       case 'after_shift': return p.job === 'home' ? t('programme.end') : t('programme.moment.after_shift');
       case 'foot_balance': return t('programme.frequency.3');
-      case 'aching': case 'morning': return t('programme.moment.flare');
+      case 'aching': return t(seated(p) ? 'programme.moment.flare' : 'programme.moment.aching');
+      case 'morning': return t('programme.moment.flare');
       case 'post_run': return t(sport === 'run' ? 'programme.afterRun' : sport === 'gym' ? 'programme.afterGym' : 'programme.afterGame');
       default: return t(`programme.moment.${id}`);
     }
@@ -184,16 +185,16 @@ export function programmeCopy(programme: Programme, language: Language, now = Da
   }
   if (allSport(p)) sub = t('programme.sub.after');
   else if (sore(p) && sport) sub = t('programme.sub.soreRun');
-  else if (sport && sport !== 'run' && (sport === 'gym' ? n !== 3 || p.gymGoal !== 'calves' || (p.raises ?? 10) < 10 : !sessions.some(s => s.id === 'balance') && sport !== 'tennis')) {
+  else if (sport && sport !== 'run' && (sport === 'gym' ? n !== 3 || p.gymGoal !== 'calves' || startsOnTwo(p) || seated(p) : !sessions.some(s => s.id === 'balance') && sport !== 'tennis')) {
     sub = t('programme.sub.sport', { frequency });
   }
   if (sessions.length === 1 || job && (!heelPain(p) || p.job === 'home' || minutes(p, 'first_steps', now) !== 2)
     || key === 'feet' && lead.days?.length !== 3) sub = rows[0].moment;
   if (spot) sub = t('programme.sub.soreRun');
-  if (p.felt === 'worse') why.push(t(p.kit?.includes('ball') ? 'programme.why.worse' : 'programme.why.massage'));
+  if (p.felt === 'worse') why.push(t(has('at_work') ? 'programme.why.shoesOn' : canRoll(p) ? 'programme.why.worse' : 'programme.why.massage'));
   const tried = heelPain(p) ? 'fascia_stretch' : p.where.includes('toes') || p.where.includes('ball') ? 'big_toe_lift' : 'heel_raise_seated';
   if (p.felt === 'easier' && programmeSteps(p, sessions[0].id, now)[0].exerciseId === tried) why.push(t('programme.why.easier'));
-  if (seated(p)) why.push(t('programme.why.seated'));
+  if (seated(p)) why.push(t(protectedFeet(p) ? 'programme.why.staySeated' : 'programme.why.seated'));
   if (p.firstPain && has('first_steps')) why.push(t('programme.why.pain', { pain: p.firstPain }));
   if (has('at_work')) why.push(t(p.shiftHours === 'h5' || p.shiftHours === 'h12' ? `programme.why.${p.shiftHours}` :
     p.shiftHours === 'h8' ? 'programme.why.work' : 'programme.why.day'));
@@ -205,7 +206,7 @@ export function programmeCopy(programme: Programme, language: Language, now = Da
   }
   if (strength && p.long) {
     why.push(t(p.long === 'weeks' ? 'programme.why.weeks' : p.long === 'months' ? 'programme.why.fresh' :
-      p.long === 'more' ? 'programme.why.more' : heelPain(p) ? 'programme.why.care' : 'programme.why.year'));
+      p.long === 'more' ? seated(p) ? 'programme.why.moreSeated' : 'programme.why.more' : heelPain(p) ? 'programme.why.care' : 'programme.why.year'));
   }
   if (strength) {
     if (p.tried.includes('stretching')) why.push(t(!fresh(p) && heelPain(p) ? 'programme.why.stretching' : 'programme.why.triedStretch'));
@@ -217,7 +218,7 @@ export function programmeCopy(programme: Programme, language: Language, now = Da
   if (race && p.runGoal && strength) why.push(t('programme.weeks', { goal: t(`programme.run_goal.${p.runGoal}`), count: Math.ceil(race / 7) }));
   if (has('balance')) why.push(t(p.sprain === 'once' ? 'programme.why.sprain' : 'programme.why.often'));
   if (!sore(p) && !seated(p) && (sport === 'tennis' || sport === 'basketball' ||
-    sport === 'gym' && p.gymGoal === 'calves' && (p.raises ?? 10) >= 10)) why.push(t(`programme.why.${sport}`));
+    sport === 'gym' && p.gymGoal === 'calves' && !startsOnTwo(p))) why.push(t(`programme.why.${sport}`));
   if (has('strength') && !seated(p) && (p.gymGoal === 'squat' || p.gymGoal === 'steady')) why.push(t(`programme.why.${p.gymGoal}`));
   if (has('foot_balance')) {
     if (p.flatNow === 'roll') why.push(t(!seated(p) && p.kit?.includes('band') ? 'programme.why.band' : 'programme.why.roll'));
@@ -229,20 +230,20 @@ export function programmeCopy(programme: Programme, language: Language, now = Da
     if (p.toe && !seated(p)) why.push(t(p.toe === 'yes' ? 'programme.why.toeYes' : p.toe === 'little' ? 'programme.toe' : 'programme.why.toeNo'));
     if (key === 'feet' && strength) why.push(t('programme.flat'));
   }
-  if (p.raises != null && has('strength') && !seated(p)) {
+  if (p.raises != null && p.raises > 0 && !hurtCounting(p) && has('strength') && !seated(p)) {
     const load = t(p.raises < 10 ? 'programme.why.legs' : p.raises > 20 ? sport === 'gym' ? 'programme.why.gymWeight' : 'programme.why.pack' : 'programme.why.single',
       { sets: (race ?? Infinity) < 28 ? 2 : 3 });
     why.push(t('programme.raises', { count: p.raises, load: load.toLowerCase() }));
     lines.push(t('programme.recount', { count: p.raises }));
   }
-  if (p.kit?.includes('ball') && !seated(p) && p.felt !== 'worse') {
+  if (canRoll(p) && !seated(p) && p.felt !== 'worse') {
     if (has('flare') || has('after_shift')) why.push(t('programme.why.ball'));
     else if (programme.tiles.includes('flare') && sessions.length > 1) why.push(t('programme.why.rollLater'));
   }
   if (p.kit && strength && !seated(p) && sport !== 'gym' && !p.where.includes('achilles')) {
     const step = p.kit.includes('step');
     const line = t(!step ? 'programme.why.floor' :
-      strength.id === 'strength_start' || (p.raises ?? 10) < 10 ? 'programme.why.stepLater' : 'programme.why.step');
+      strength.id === 'strength_start' || startsOnTwo(p) ? 'programme.why.stepLater' : 'programme.why.step');
     why.splice(step ? Math.min(why.length, 4) : why.length, 0, line);
   }
   if (stamp(lead)) {

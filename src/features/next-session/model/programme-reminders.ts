@@ -1,7 +1,7 @@
 import type { PlannedItem } from '@/entities/notifications';
 import { todayKey } from '@/entities/program';
 import {
-  appointments, atDay, dayNumber, reminderCategory, sessionName, sessionReminder, stopHeld,
+  appointments, atDay, dayNumber, reminderCategory, seated, sessionName, sessionReminder, stopHeld,
   type Programme, type ProgrammeSession,
 } from '@/entities/programme';
 import type { FreeSession } from '@/entities/purchase';
@@ -50,21 +50,23 @@ export function programmeReminders(programme: Programme, options: Options): Plan
     return items;
   }
   const primary = sessions.find(s => s.id === programme.free.id || s.role === 'before' && programme.free.id === 'strength') ?? sessions[0];
-  if (!primary.days?.length || primary.at == null) return [];
+  const fallback = !primary.days?.length || primary.at == null;
   const key = reminderCategory(primary);
   if (free === 'ready' || free === 'seated') {
     const origin = free === 'seated' && finishedAt != null ? atDay(finishedAt, 1) : started;
     let count = 0;
     for (let offset = 0; offset <= 14 && count < 2; offset++) {
       const day = atDay(origin, offset);
-      const at = appointments(programme, day, started).find(a => a.session.id === primary.id)?.start;
-      if (at == null || at <= origin) continue;
+      const at = appointments(programme, day, started).find(a => a.start > origin &&
+        (fallback ? a.session.role !== 'strength' : a.session.id === primary.id))?.start;
+      if (at == null) continue;
       count++;
       if (!done(primary.id, day)) push(at, 'p_free', t('programme.push.free.default.title'),
-        t(`programme.push.free.${free === 'seated' || primary.id !== programme.free.id ? 'default' : key}.text`));
+        t(`programme.push.free.${fallback || free === 'seated' || primary.id !== programme.free.id ? 'default' : key}.text`));
     }
   } else if (free === 'used' && finishedAt != null && dayNumber(now) <= dayNumber(finishedAt) + 7) {
-    const calm = person.safety.includes('numb') || (person.firstPain ?? 0) >= 6 || person.felt === 'worse';
+    if (primary.at == null || !primary.days?.length) return [];
+    const calm = seated(person) || person.felt === 'worse' || person.where.includes('achilles');
     for (const [i, day] of [1, 3, 7].entries()) {
       const at = atDay(finishedAt, day, primary.at - primary.lead);
       const specific = !calm && i === 0 && key !== 'default';
