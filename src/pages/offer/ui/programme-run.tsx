@@ -8,7 +8,7 @@ import { dayOneRun, finishDayOne } from '@/features/first-session';
 import { noteRoutineFinished, programmeSession } from '@/features/next-session';
 import { track } from '@/shared/lib/analytics';
 import { useLanguage, useT } from '@/shared/lib/i18n';
-import { timedPlaylist } from '@/widgets/routine-player';
+import { finishRoutine, timedPlaylist } from '@/widgets/routine-player';
 import { SessionView } from '@/widgets/session-player';
 
 import { freeSteps } from '../model/free-steps';
@@ -23,15 +23,14 @@ export function ProgrammeRun({ programme, paid, next, go, back }: {
   const [run] = useState(() => {
     const { day, date } = dayOneRun();
     const now = Date.now();
-    const following = paid && freeSession() === 'used';
-    const id = following ? next : programme.free.id;
-    const steps = timedPlaylist(following
-      ? programmeSession(programme, id, now).steps : freeSteps(programme, seated, now));
+    const following = paid && freeSession() === 'used' ? programmeSession(programme, next, now) : null;
+    const id = following?.pick.kind === 'protocol' ? following.pick.id : following ? 'aching' : programme.free.id;
+    const steps = timedPlaylist(following?.steps ?? freeSteps(programme, seated, now));
     const minutes = Math.max(1, Math.round(steps.reduce((total, step) => total + step.seconds, 0) / 60));
     return { date, day: { ...day, minutes }, routineId: seated ? undefined : id, steps, minutes };
   });
   const started = useRef(false);
-  const finished = useRef(false);
+  const finished = useRef<boolean | null>(null);
   const sample = useMemo(() => paid ? undefined : {
     onStart: () => {
       if (started.current) return;
@@ -59,16 +58,19 @@ export function ProgrammeRun({ programme, paid, next, go, back }: {
       title={paid ? undefined : seated ? t('sell.seated') : sessionName(programme, programme.free.id, language)}
       resumeKey={paid ? undefined : `programme-sample:${seated ? 'seated' : 'first'}`}
       onBack={leave}
-      onComplete={({ skipped }) => {
-        if (finished.current || (!paid && freeFinishedAt() == null)) return;
-        finished.current = finishDayOne(run, skipped);
-        if (!finished.current) return;
-        noteRoutineFinished(run.routineId, run.date ?? todayKey());
-        if (paid) spendSample();
-        else {
-          track('free_session_finished');
-          if (!seen('done')) oweCompletion(true);
+      onComplete={outcome => {
+        if (finished.current != null || (!paid && freeFinishedAt() == null)) return;
+        const date = run.date ?? todayKey();
+        if (paid) {
+          finished.current = finishRoutine(run, date, outcome);
+          if (finished.current) spendSample();
+          return;
         }
+        finished.current = finishDayOne(run, outcome.skipped);
+        if (!finished.current) return;
+        if (!outcome.early && !outcome.skipped.length) noteRoutineFinished(run.routineId, date);
+        track('free_session_finished');
+        if (!seen('done')) oweCompletion(true);
       }}
       onFinish={() => {
         if (!finished.current) return leave();

@@ -17,15 +17,18 @@ mock.module('@/widgets/session-player', () => ({ SessionView: (props: SessionVie
 mock.module('@/shared/lib/theme', () => ({ useColorScheme: () => 'light' }));
 mock.module('@/shared/lib/analytics', () => ({ track: (name: string) => events.push(name) }));
 mock.module('@/entities/session', () => ({ markDayOneOpen() {}, dropDayOneAsk() {}, requestDayOneStart() {} }));
-mock.module('@/entities/purchase', () => ({ askForPlans() {}, useLookingAround() {}, finishFreeStart() {} }));
+const purchase = await import('@/entities/purchase/model/free-session');
+mock.module('@/entities/purchase', () => ({ ...purchase, askForPlans() {}, useLookingAround() {}, finishFreeStart() {} }));
+mock.module('@/entities/profile', () => ({ getIntake: () => null }));
 mock.module('@/entities/notifications', () => ({ refresh() {} }));
 mock.module('@/features/next-session/model/access', () => ({ reminderAccess() {} }));
 const program = await import('@/entities/program');
 const first = await import('@/features/first-session/model/day-one');
 const reminders = await import('@/features/next-session/model/sessions');
+const personal = await import('@/features/next-session/model/programme-session');
 const { nextAsk, noteAsk } = await import('@/features/next-session/model/store');
 mock.module('@/features/first-session', () => first);
-mock.module('@/features/next-session', () => reminders);
+mock.module('@/features/next-session', () => ({ ...reminders, ...personal }));
 mock.module('@/shared/config', () => ({ colors: {}, palette: { light: {} } }));
 const { DayOneSession } = await import('@/widgets/day-one-session');
 const { RoutinePlayer } = await import('@/widgets/routine-player');
@@ -93,3 +96,57 @@ assert.equal(count('session_completed'), 1);
 assert.equal(count('library_routine_completed'), 4);
 swipe!();
 assert.equal(program.sessions().length, 5);
+
+setSystemTime(new Date(2026, 11, 28, 6));
+const { profiles } = await import('./programme-people');
+const { programmeFor, savePerson } = await import('@/entities/programme');
+const { strengthRun } = await import('@/widgets/session-player/model/strength');
+const { strengthWork } = await import('@/shared/lib/strength');
+const { ProgrammeRun } = await import('@/pages/offer/ui/programme-run');
+const programme = programmeFor(profiles[0].person);
+savePerson(programme.person);
+function openProgramme(paid: boolean) {
+  program.beginSession();
+  renderToStaticMarkup(createElement(ProgrammeRun, { programme, paid, next: 'strength', go() {}, back: null }));
+  return view;
+}
+
+const sample = openProgramme(false);
+sample.sample!.onStart();
+sample.playlist!.forEach((_, i) => sample.sample!.onMove(i));
+sample.onComplete!(outcome);
+sample.onFinish!(outcome);
+assert.equal(purchase.freeSession(), 'used');
+assert.deepEqual(personal.completedRoutines(Date.now()), ['pre_run']);
+const freeRecord = program.sessions().at(-1);
+const paid = openProgramme(true);
+const moves = paid.playlist!;
+const work = strengthWork(moves[0].exerciseId, moves[0].dose);
+assert.ok(work);
+const weights = strengthRun(() => null);
+weights.advance(work, false, false);
+weights.answer(work, 'easy');
+weights.finish();
+paid.onComplete!(outcome);
+paid.onComplete!(outcome);
+paid.onFinish!(outcome);
+const history = program.sessions().filter(s => s.date === program.todayKey());
+assert.equal(history.length, 2);
+assert.deepEqual(history[0], freeRecord);
+assert.deepEqual(history.map(s => [s.source, s.minutes]), [['plan', 2], ['library', 15]]);
+assert.deepEqual(history[1].exercises, moves.map(move => ({ id: move.exerciseId, status: 'done' })));
+assert.deepEqual(personal.completedRoutines(Date.now()), ['pre_run', 'strength']);
+assert.equal(reminders.finishedMoment(), 'strength');
+assert.equal(personal.programmeSession(programme, 'strength', Date.now()).steps[0].dose?.reps, work.reps + 2);
+
+reminders.noteRoutineFinished(undefined, program.todayKey());
+for (const early of [false, true]) {
+  const before = program.sessions().length;
+  const run = openProgramme(true);
+  const skipped = early ? [] : [moves[0].exerciseId];
+  run.onComplete!({ early, skipped });
+  run.onComplete!({ early, skipped });
+  assert.equal(program.sessions().length, before + 1);
+  assert.equal(program.sessions().at(-1)?.exercises[0].status, early ? 'done' : 'skipped');
+  assert.equal(reminders.finishedMoment(), null);
+}

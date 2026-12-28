@@ -8,7 +8,7 @@ import { noteRoutineFinished } from '@/features/next-session';
 import { colors } from '@/shared/config';
 import { moveKeys } from '@/shared/lib/exercise-dose';
 import { useModalDismissal } from '@/shared/lib/use-modal-dismissal';
-import { SessionView, type PlaylistStep } from '@/widgets/session-player';
+import { SessionView, type PlaylistStep, type SessionOutcome } from '@/widgets/session-player';
 
 /** What the player runs: a Library routine, or the relief flow's list by spot. */
 export type PlayableRoutine = {
@@ -28,6 +28,33 @@ export function timedPlaylist(steps: readonly ProtocolStep[]) {
   return steps.map(({ exerciseId, seconds, switchAtHalf, fixedSide, dose, restAfter }) => dose
     ? { ...playlistOf([{ id: exerciseId, dose }])[0], seconds, restAfter }
     : { exerciseId, seconds, perSide: switchAtHalf === true, fixedSide });
+}
+
+export function finishRoutine(
+  routine: Pick<PlayableRoutine, 'routineId' | 'steps' | 'minutes'>,
+  date: string,
+  { skipped, early }: SessionOutcome,
+) {
+  const keys = moveKeys(routine.steps.map(step => step.exerciseId));
+  const completed = routine.steps.filter((_, i) => !skipped.includes(keys[i]));
+  if (completed.length === 0) return false;
+  recordSession({
+    date,
+    source: 'library',
+    ...(routine.routineId != null ? { routineId: routine.routineId } : {}),
+    minutes: skipped.length === 0 ? routine.minutes : Math.max(1, Math.round(completed.reduce((sum, step) => sum + step.seconds, 0) / 60)),
+    exercises: routine.steps.map((step, i) =>
+      skipped.includes(keys[i])
+        ? { id: step.exerciseId, status: 'skipped' as const, skippedForToday: true as const }
+        : { id: step.exerciseId, status: 'done' as const },
+    ),
+    feedback: null,
+    inSessionPain: null,
+    completedAt: Date.now(),
+  });
+  if (early || skipped.length > 0) return false;
+  noteRoutineFinished(routine.routineId, date);
+  return true;
 }
 
 type Props = {
@@ -74,29 +101,11 @@ export function RoutinePlayer({ routine: initial, onClose, onCompleted, onFinish
           free={routine.free}
           everyone={routine.everyone}
           onBack={close}
-          onComplete={({ skipped, early }) => {
+          onComplete={outcome => {
             if (status.current !== 'playing') return;
             status.current = 'partial';
-            const keys = moveKeys(routine.steps.map(step => step.exerciseId));
-            const completed = routine.steps.filter((_, i) => !skipped.includes(keys[i]));
-            if (completed.length === 0) return;
-            recordSession({
-              date,
-              source: 'library',
-              ...(routine.routineId != null ? { routineId: routine.routineId } : {}),
-              minutes: skipped.length === 0 ? routine.minutes : Math.max(1, Math.round(completed.reduce((sum, step) => sum + step.seconds, 0) / 60)),
-              exercises: routine.steps.map((step, i) =>
-                skipped.includes(keys[i])
-                  ? { id: step.exerciseId, status: 'skipped' as const, skippedForToday: true as const }
-                  : { id: step.exerciseId, status: 'done' as const },
-              ),
-              feedback: null,
-              inSessionPain: null,
-              completedAt: Date.now(),
-            });
-            if (early || skipped.length > 0) return;
+            if (!finishRoutine(routine, date, outcome)) return;
             status.current = 'finished';
-            noteRoutineFinished(routine.routineId, date);
             onCompleted?.();
           }}
           onFinish={close}
