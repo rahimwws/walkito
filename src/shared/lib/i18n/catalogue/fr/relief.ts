@@ -26,6 +26,7 @@ export const RELIEF_FR = {
   'relief.home.browse': 'Par zone',
   'relief.where.title': 'Où as-tu mal maintenant ?',
   'relief.where.subtitle': 'Touche là où ça fait mal.',
+  'relief.where.programme': 'Ton programme est adapté à ces zones. Si tu n’as mal nulle part, décoche-les.',
   'relief.how.title': 'Comment ça fait mal ?',
   'relief.how.subtitle': 'Choisis la plus proche.',
   'relief.short.first_steps': 'Premiers pas',

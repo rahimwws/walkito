@@ -25,7 +25,7 @@ function gentle(p: Person, id: SessionId) {
     : [timedStep('sole_massage', 120)];
 }
 
-function sittingSteps(p: Person, id: SessionId) {
+function sittingSteps(p: Person, id: SessionId, target: Person['where']) {
   const raise = 'heel_raise_seated';
   const relief = p.where.includes('achilles') ? raise : 'fascia_stretch';
   if (id === 'strength_start' || id === 'strength') return [timedStep(raise, 110), counted('short_foot_seated')];
@@ -33,7 +33,7 @@ function sittingSteps(p: Person, id: SessionId) {
   if (id === 'at_work') return [timedStep(raise, 120)];
   if (id.startsWith('pre_')) return [timedStep(raise, 60), timedStep(relief === raise ? 'sole_massage' : relief, 60)];
   if (id === 'aching') {
-    const moves = reliefIdsFor(p.where).filter(move =>
+    const moves = reliefIdsFor(target).filter(move =>
       [raise, 'fascia_stretch', 'short_foot_seated', 'big_toe_lift'].includes(move)
       || move === 'band_inversion' && p.kit?.includes('band'));
     return (moves.length ? moves : [raise]).map(move => timedStep(move, moves.length > 1 ? 60 : 120));
@@ -42,14 +42,15 @@ function sittingSteps(p: Person, id: SessionId) {
   return [timedStep('sole_massage', seconds), timedStep(relief, seconds)];
 }
 
-export function programmeSteps(p: Person, id: SessionId, now: number, level = 0): readonly ProtocolStep[] {
+export function programmeSteps(p: Person, id: SessionId, now: number, level = 0, target = p.where): readonly ProtocolStep[] {
   if (p.felt === 'worse') return gentle(p, id);
   const achilles = p.where.includes('achilles');
   const gym = sportOf(p) === 'gym';
   const band = p.kit?.includes('band') && (p.flatNow === 'roll' || p.where.includes('inner_ankle'));
-  let steps = id === 'aching' ? reliefIdsFor(p.where).map(key => timedStep(key, 60)) : PROTOCOLS_BY_ID[id].steps;
+  const spots = achilles ? p.where : target;
+  let steps = id === 'aching' ? reliefIdsFor(spots).map(key => timedStep(key, 60)) : PROTOCOLS_BY_ID[id].steps;
   if (seated(p) && id !== 'first_steps' && id !== 'morning') {
-    steps = sittingSteps(p, id);
+    steps = sittingSteps(p, id, spots);
   } else if (id === 'at_work' && achilles) {
     steps = ['heel_raise_double', 'heel_raise_hold', 'heel_raise_seated'].map(move => timedStep(move, 45));
   } else if (id.startsWith('pre_')) {

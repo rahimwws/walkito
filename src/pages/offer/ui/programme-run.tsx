@@ -2,7 +2,7 @@ import { useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react'
 
 import { oweCompletion, seen, take, updateDiscount, type SellingStep } from '@/entities/offer';
 import { todayKey } from '@/entities/program';
-import { sessionName, type Programme, type SessionId } from '@/entities/programme';
+import { dailyZones, hasNewPlaces, sessionName, type Programme, type SessionId } from '@/entities/programme';
 import { freeFinishedAt, freeSession, offerSeated, sampleMove, spendSample, startSample } from '@/entities/purchase';
 import { dayOneRun, finishDayOne } from '@/features/first-session';
 import { noteRoutineFinished, programmeSession } from '@/features/next-session';
@@ -23,11 +23,13 @@ export function ProgrammeRun({ programme, paid, next, go, back }: {
   const [run] = useState(() => {
     const { day, date } = dayOneRun();
     const now = Date.now();
-    const following = paid && freeSession() === 'used' ? programmeSession(programme, next, now) : null;
+    const marks = dailyZones(now);
+    const following = paid && freeSession() === 'used' ? programmeSession(programme, next, now, marks) : null;
     const id = following?.pick.kind === 'protocol' ? following.pick.id : following ? 'aching' : programme.free.id;
-    const steps = timedPlaylist(following?.steps ?? freeSteps(programme, seated, now));
+    const steps = timedPlaylist(following?.steps ?? freeSteps(programme, seated, now, marks));
     const minutes = Math.max(1, Math.round(steps.reduce((total, step) => total + step.seconds, 0) / 60));
-    return { date, day: { ...day, minutes }, routineId: seated ? undefined : id, steps, minutes };
+    const softened = hasNewPlaces(programme.person, marks);
+    return { date, day: { ...day, minutes }, routineId: seated ? undefined : id, steps, minutes, softened };
   });
   const started = useRef(false);
   const finished = useRef<boolean | null>(null);

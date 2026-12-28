@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLogsVersion } from '@/entities/program';
 import {
-  programmeCopy, requestDoctorWarning, sessionName, stopHeld, type Programme, type SessionId,
+  programmeCopy, requestDoctorWarning, sessionName, sessionTiles, stopHeld, useDailyZones, type Programme, type SessionId,
 } from '@/entities/programme';
 import { PROTOCOL_ART } from '@/entities/protocols';
 import { useDiscount, valid } from '@/entities/offer';
@@ -51,16 +51,18 @@ function useCards(programme: Programme) {
   const held = stopHeld(programme.person);
   const free = !held && !entitled && available;
   const locked = !held && !entitled;
-  const title = (id: SessionId) => sessionName(programme, id, language);
+  const marks = useDailyZones();
+  const tiles = sessionTiles(programme, marks);
+  const title = (id: SessionId, hero = false) => sessionName(programme, id, language, hero ? [] : marks);
   useLogsVersion();
   useStrengthVersion();
   const open = (id: SessionId, hero = false) => {
     if (held) return requestDoctorWarning();
     if (hero && free) return requestFreeSession();
-    if (locked) return askForPlans('routine', { routine: id, title: title(id) });
-    router.push({ pathname: '/relief/session', params: { how: id } });
+    if (locked) return askForPlans('routine', { routine: id, title: title(id, hero) });
+    router.push({ pathname: '/relief/session', params: { how: id, ...(hero && id === 'aching' && { planned: '1' }) } });
   };
-  return { title, open, free, locked, held };
+  return { title, open, free, locked, held, tiles, marks };
 }
 
 export function ProgrammeHome({ programme }: { programme: Programme }) {
@@ -71,7 +73,7 @@ export function ProgrammeHome({ programme }: { programme: Programme }) {
   const scheme = useColorScheme();
   const { top, bottom } = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
-  const { title, open, free, locked, held } = useCards(programme);
+  const { title, open, free, locked, held, tiles, marks } = useCards(programme);
   const seated = useFreeSession() === 'seated' && locked;
   const discount = useDiscount();
   const clock = useOfferClock(discount.deadline);
@@ -90,12 +92,13 @@ export function ProgrammeHome({ programme }: { programme: Programme }) {
     return () => { clearTimeout(timer); sub.remove(); };
   }, [focused]);
   const now = Date.now();
-  const { person, tiles } = programme;
+  const { person } = programme;
   const { words } = programmeCopy(programme, language, now, free || seated);
   const id = free ? programme.free.id : currentSession(programme, now);
-  const session = programmeSession(programme, id, now);
+  const session = programmeSession(programme, id, now, marks, person.where);
   const hero = !free && session.pick.kind === 'protocol' ? session.pick.id : id;
-  const cover = programmeArt(programme, seated ? 'seated' : free ? programme.free : { id: hero, steps: session.steps }, now);
+  const steps = hero === 'aching' && marks.length ? programmeSession(programme, hero, now, []).steps : session.steps;
+  const cover = programmeArt(programme, seated ? 'seated' : free ? programme.free : { id: hero, steps }, now);
   const first = person.name.trim().split(/\s+/)[0];
   const hour = new Date(now).getHours();
   const greeting = first && !first.includes('@') && first.length <= 24
@@ -117,11 +120,11 @@ export function ProgrammeHome({ programme }: { programme: Programme }) {
           {cover.scene ? <Cover source={art(cover.scene, programme)} /> : <MovementCover id={cover.movement} />}
           {!!person.where.length && <View style={s.chip}>
             <HugeiconsIcon icon={Location01Icon} size={19} color="#171719" />
-            <Text style={s.meta}>{title('aching')}</Text>
+            <Text style={s.meta}>{title('aching', true)}</Text>
           </View>}
           <View style={[s.caption, fontScale > 1.3 && s.large]}>
             <View style={s.copy}>
-              <Text style={s.move}>{seated ? t('sell.seated') : title(hero)}</Text>
+              <Text style={s.move}>{seated ? t('sell.seated') : title(hero, true)}</Text>
               <Text style={s.meta}>{seated && !free ? t('sell.tomorrowSeated')
                 : free ? t('sell.first') : t('quick.minutes', { count: minutes })}</Text>
               {!!person.side && <Text style={s.meta}>{t(`programme.side.${person.side}`)}</Text>}
@@ -173,7 +176,7 @@ export function ProgrammeGrid({ programme }: { programme: Programme }) {
   const t = useT();
   const router = useRouter();
   const { bottom } = useSafeAreaInsets();
-  const { title, open, locked } = useCards(programme);
+  const { title, open, locked, tiles, marks } = useCards(programme);
   const single = useWindowDimensions().fontScale > 1.3;
   const now = Date.now();
   return (
@@ -184,8 +187,8 @@ export function ProgrammeGrid({ programme }: { programme: Programme }) {
         <View style={sheet.spacer} />
       </View>
       <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.content, sheet.grid, { paddingBottom: bottom + 36 }]}>
-        {programme.tiles.map(id => {
-          const session = programmeSession(programme, id, now);
+        {tiles.map(id => {
+          const session = programmeSession(programme, id, now, marks);
           const cover = programmeArt(programme, { id, steps: session.steps }, now);
           return (
             <Pressable key={id} accessibilityRole="button" onPress={() => open(id)}

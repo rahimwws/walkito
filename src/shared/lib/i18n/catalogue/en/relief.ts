@@ -28,6 +28,7 @@ export const RELIEF_EN = {
   'relief.home.browse': 'Browse by area',
   'relief.where.title': 'Where does it hurt right now?',
   'relief.where.subtitle': 'Tap the spots that hurt today.',
+  'relief.where.programme': 'Your program is built around these places. If nothing hurts, clear them.',
   'relief.how.title': 'How does it hurt?',
   'relief.how.subtitle': 'Pick the closest one.',
   'relief.short.first_steps': 'First steps',

@@ -10,6 +10,7 @@ import type { ReliefHow, ReliefPick } from './pick';
 export const ZONE_MOVE_SECONDS = 60;
 
 export type ReliefSession = {
+  readonly softened?: boolean;
   readonly pick: ReliefPick;
   readonly steps: readonly ProtocolStep[];
   readonly seconds: number;
