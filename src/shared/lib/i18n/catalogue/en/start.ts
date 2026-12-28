@@ -209,6 +209,7 @@ export const START_EN = {
   'start.try_felt.worse': 'Worse',
   'start.v_softer.title': 'Then we’ll start even gentler',
   'start.v_softer.text': 'No stretching for the first two days: seated massage, plus rolling if you have a ball or bottle.',
+  'start.v_softer.0.text': 'No stretching for the first two days, just seated massage.',
   'start.v_morning.title': 'Your morning starts in bed',
   'start.v_morning.text':
     'The same holds before your first step. Over 8 weeks they eased morning pain more than a calf stretch.',
