@@ -37,6 +37,7 @@ import { V3_D_IT } from './v3-d';
 import { OFFER3_IT } from './offer3';
 import { FIRST72_IT } from './first72';
 import { FIRST_RUN_IT } from './first-run';
+import { sell } from '../en/sell';
 import { paymentCare } from './paymentCare';
 import { trialRecap } from './trialRecap';
 import { renewalAlert } from './renewalAlert';
@@ -104,6 +105,7 @@ export const it: CatalogueFor<'it'> = {
   ...OFFER3_IT,
   ...FIRST72_IT,
   ...FIRST_RUN_IT,
+  ...sell,
   ...paymentCare,
   ...trialRecap,
   ...renewalAlert,

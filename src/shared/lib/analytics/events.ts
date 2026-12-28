@@ -103,6 +103,14 @@ export type CancelOffer =
   | 'write';
 
 export type AnalyticsEvents = {
+  programme_exit_answered: { answer: 'try' | 'tell' | 'later' };
+  programme_checkout_answered: { answer: 'price' | 'subscription' | 'charge' | 'try' | 'other' | 'dismissed' };
+  programme_discount: { source: 'price' | 'done' | 'card' | 'push'; action: 'shown' | 'declined' | 'purchased' | 'cancelled' | 'trial' };
+  free_session_started: Record<string, never>;
+  free_session_finished: Record<string, never>;
+  free_session_stopped: Record<string, never>;
+  discount_notification_scheduled: Record<string, never>;
+  discount_notification_opened: Record<string, never>;
   // ── Onboarding ───────────────────────────────────────────────────────────
   /** The first screen of the flow appeared. The top of every funnel. `flow`
    * is the arm (`@/shared/lib/onboarding-arm`): the classic flow or v3. Every

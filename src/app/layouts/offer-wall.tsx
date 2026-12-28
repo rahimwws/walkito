@@ -4,11 +4,25 @@ import { Modal, StyleSheet } from 'react-native';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { plansAsked } from '@/entities/purchase';
-import { PaywallWall } from '@/pages/offer';
+import { useProgramme } from '@/entities/programme';
+import { DoctorWarningHost } from '@/features/doctor-warning';
+import { PaywallWall, ProgrammeWall } from '@/pages/offer';
 import { palette } from '@/shared/config';
 import { useColorScheme } from '@/shared/lib/theme';
 
 const IN_MS = 520;
+
+export function ProgrammeOverlay() {
+  const focused = useIsFocused();
+  const programme = useProgramme();
+  if (!focused || !programme) return null;
+  return (
+    <>
+      <DoctorWarningHost />
+      <ProgrammeWall programme={programme} />
+    </>
+  );
+}
 /** Raised by a tap, it waits a beat: whatever the tap was on (a sheet, the
  * plan) may still be going, and one modal presenting while another is still
  * up does not show on iOS. A launch onto it (the development preview) has

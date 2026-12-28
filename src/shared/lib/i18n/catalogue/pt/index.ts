@@ -37,6 +37,7 @@ import { V3_D_PT } from './v3-d';
 import { OFFER3_PT } from './offer3';
 import { FIRST72_PT } from './first72';
 import { FIRST_RUN_PT } from './first-run';
+import { sell } from '../en/sell';
 import { paymentCare } from './paymentCare';
 import { trialRecap } from './trialRecap';
 import { renewalAlert } from './renewalAlert';
@@ -104,6 +105,7 @@ export const pt: CatalogueFor<'pt'> = {
   ...OFFER3_PT,
   ...FIRST72_PT,
   ...FIRST_RUN_PT,
+  ...sell,
   ...paymentCare,
   ...trialRecap,
   ...renewalAlert,

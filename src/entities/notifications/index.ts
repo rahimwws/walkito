@@ -1,5 +1,7 @@
 export {
   Notifications,
+  CHANNEL_ID,
+  ensureNotificationChannel,
   REFERRAL_KIND,
   WINBACK_KIND,
   EXPIRY_KIND,

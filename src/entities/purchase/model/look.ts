@@ -45,6 +45,7 @@ export function useLookingAround(): boolean {
 export type PlansAskedFrom = AnalyticsEvents['locked_plans_opened']['from'];
 type PlansTarget = { title: string } & ({ routine: string } | { exercise: string });
 type PlansRequest = { from: PlansAskedFrom; title?: string };
+let routine: string | undefined;
 
 let asked: PlansRequest | null = null;
 const askedListeners = new Set<() => void>();
@@ -61,12 +62,18 @@ export function askForPlans(from: PlansAskedFrom, target?: PlansTarget): void {
   if (target && 'exercise' in target) track('locked_plans_opened', { from, exercise: target.exercise });
   else if (target && target.routine !== 'aching' && target.routine !== 'flare') track('locked_plans_opened', { from, routine: target.routine });
   else track('locked_plans_opened', { from });
+  routine = target && 'routine' in target ? target.routine : undefined;
   setAsked({ from, title: target?.title });
 }
 
 /** Closed without buying, or bought: back to where they were. */
 export function closePlans(): void {
+  routine = undefined;
   setAsked(null);
+}
+
+export function plansRoutine() {
+  return routine;
 }
 
 export function plansAsked(): boolean {

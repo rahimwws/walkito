@@ -1,3 +1,4 @@
+import { usePerson, stopHeld } from '@/entities/programme';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
@@ -6,7 +7,7 @@ import { gentleDayToday, useLogsVersion, usePlanVersion } from '@/entities/progr
 import { formatProtocolDuration, PROTOCOLS_BY_ID } from '@/entities/protocols';
 import { askForPlans, browsingLapsed, clearBrowsingLapsed, useEntitled, useLookingAround } from '@/entities/purchase';
 import { urgentStop } from '@/entities/relief/safety';
-import { dayOneDone, startFirstSession, type DayOneRun } from '@/features/first-session';
+import { dayOneDone, interceptProgramme, startFirstSession, type DayOneRun } from '@/features/first-session';
 import { RELIEF_HOWS, homeChoice, momentLabel, reliefFor, sessionLocked, sessionOf, useHomeMoment, type ReliefHow } from '@/features/next-session';
 import { sessionLimits } from '@/features/next-session/limits';
 import { HOW_KEY, useZones } from '@/features/next-session/zones';
@@ -49,7 +50,8 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
     key,
     session: sessionOf(reliefFor({ how: key, zones, seatedOnly, gentle, avoidLoad, morningReminder: morningReminder || scheduled === 'first_steps' }), limits),
   }));
-  const firstDone = dayOneDone();
+  const person = usePerson();
+  const firstDone = !!person || dayOneDone();
   const access = { entitled, looking, firstDone };
   const saved = kv.getString(HOW_KEY);
   const preferred = gentle || seatedOnly ? 'flare' : isHow(saved) ? saved : zones.length ? 'aching' : 'first_steps';
@@ -60,7 +62,7 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
     && (requested === 'starter' || (mode === 'home' && !isHow(saved)));
   const session = starter ? sessionOf(selected.pick, { ...limits, starter }) : selected;
   const target = starter ? 'starter' as const : how;
-  const locked = sessionLocked(session, access);
+  const locked = person ? !entitled && !stopHeld(person) : sessionLocked(session, access);
   const first = session.steps[0];
   const initialSide = first.fixedSide ?? (first.switchAtHalf ? sideAt(0, first.seconds).side : null);
   const direction = initialSide ? t(`player.side.${sideRole(first.exerciseId)}.${initialSide}`) : null;
@@ -83,6 +85,7 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
           : t('relief.card.metaAny', { minutes });
 
   const start = () => {
+    if (interceptProgramme('routine', { routine: routineId, title })) return;
     if (urgent || dayOne || routine) return;
     if (locked) {
       if (browsingLapsed()) clearBrowsingLapsed();
@@ -94,7 +97,7 @@ export function useReliefSession(mode: 'home' | 'stack' | 'card', requested?: st
     if (mode === 'card') acknowledgePainRule();
     if (morningReminder && protocol?.id === 'first_steps') track('first_step_session_started', { from: 'notification' });
     const steps = timedPlaylist(session.steps);
-    if (!dayOneDone()) {
+    if (!firstDone) {
       setDayOne({ ...startFirstSession(steps, minutes, looking), routineId });
       track('relief_started', { free_once: true });
       return;

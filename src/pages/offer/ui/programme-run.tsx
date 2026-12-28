@@ -1,0 +1,68 @@
+import { useMemo, useRef, useState } from 'react';
+
+import { oweCompletion, seen, take, updateDiscount, type SellingStep } from '@/entities/offer';
+import { todayKey } from '@/entities/program';
+import type { Programme, SessionId } from '@/entities/programme';
+import { freeFinishedAt, freeSession, offerSeated, sampleMove, startSample } from '@/entities/purchase';
+import { dayOneRun, finishDayOne } from '@/features/first-session';
+import { noteRoutineFinished, programmeSession } from '@/features/next-session';
+import { track } from '@/shared/lib/analytics';
+import { timedPlaylist } from '@/widgets/routine-player';
+import { SessionView } from '@/widgets/session-player';
+
+export function ProgrammeRun({ programme, paid, next, go }: {
+  programme: Programme; paid: boolean; next: SessionId; go: (step: SellingStep | null) => void;
+}) {
+  const [seated] = useState(() => freeSession() === 'seated');
+  const [run] = useState(() => {
+    const base = dayOneRun();
+    const following = paid && freeSession() === 'used';
+    const id = following ? next : programme.free.id;
+    const steps = seated ? base.steps : timedPlaylist(following
+      ? programmeSession(programme, id, Date.now()).steps : programme.free.steps);
+    const minutes = Math.max(1, Math.round(steps.reduce((total, step) => total + step.seconds, 0) / 60));
+    return { ...base, day: { ...base.day, minutes }, routineId: seated ? undefined : id, steps, minutes };
+  });
+  const started = useRef(false);
+  const finished = useRef(false);
+  const sample = useMemo(() => paid ? undefined : {
+    onStart: () => {
+      if (started.current) return;
+      started.current = startSample();
+      if (started.current) track('free_session_started');
+      else go(null);
+    },
+    onMove: (index: number) => sampleMove(index, run.steps.length),
+    onPain: () => {
+      track('free_session_stopped');
+      offerSeated();
+      updateDiscount({ quiet: true });
+      go('softer');
+    },
+  }, [paid, run, go]);
+  const leave = () => {
+    if (paid || !started.current) return go(null);
+    track('free_session_stopped');
+    go(take('early') ? 'early' : null);
+  };
+  return (
+    <SessionView day={run.day} playlist={run.steps} dayOne feedback={false} sample={sample}
+      resumeKey={paid ? undefined : `programme-sample:${seated ? 'seated' : 'first'}`}
+      onBack={leave}
+      onComplete={({ skipped }) => {
+        if (finished.current || (!paid && freeFinishedAt() == null)) return;
+        finished.current = finishDayOne(run, skipped);
+        if (!finished.current) return;
+        noteRoutineFinished(run.routineId, run.date ?? todayKey());
+        if (!paid) {
+          track('free_session_finished');
+          if (!seen('done')) oweCompletion(true);
+        }
+      }}
+      onFinish={() => {
+        if (!finished.current) return leave();
+        go(paid ? null : 'felt');
+      }}
+    />
+  );
+}

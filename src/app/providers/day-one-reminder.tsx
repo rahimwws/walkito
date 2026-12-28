@@ -12,7 +12,7 @@ import {
 } from '@/entities/notifications';
 import { firstName, useProfileName } from '@/entities/profile';
 import { planSettings, sessions } from '@/entities/program';
-import { accessLapsed, purchases } from '@/entities/purchase';
+import { accessLapsed, hasProgramme, purchases } from '@/entities/purchase';
 import { askForDayOne, onboardingDone } from '@/entities/session';
 import { offerFirstSessionAgain } from '@/pages/offer';
 import { track } from '@/shared/lib/analytics';
@@ -28,7 +28,7 @@ const dayOneAhead = () => sessions().length === 0;
 
 /** Who the Day 1 reminder speaks to: past the onboarding, nothing bought (and
  * nothing that ran out), Day 1 not done. Read as it is needed, never cached. */
-const dayOneOwed = () => onboardingDone() && !purchases.entitled() && !accessLapsed() && dayOneAhead();
+const dayOneOwed = () => onboardingDone() && !hasProgramme() && !purchases.entitled() && !accessLapsed() && dayOneAhead();
 
 // For exactly them the plan's own nudges are held: a "session" reminder that
 // opens on a price is what the Day 1 reminder is there instead of, and with
@@ -36,6 +36,7 @@ const dayOneOwed = () => onboardingDone() && !purchases.entitled() && !accessLap
 holdPlanNudgesWhile(dayOneOwed);
 
 function opened(reminder: 1 | 2): void {
+  if (hasProgramme()) return;
   track('day_one_reminder_opened', { reminder });
   if (!dayOneAhead()) return;
   // On the paywall after "Not now" to the first session: the two minutes
@@ -77,7 +78,7 @@ export function useDayOneReminder(onboarded: boolean, entitled: boolean, lapsed:
   }
   useEffect(() => onDayOneTap(opened), []);
 
-  const past = onboarded && !entitled && !lapsed;
+  const past = onboarded && !hasProgramme() && !entitled && !lapsed;
   const wasPast = useRef(false);
   useEffect(() => {
     if (!past) {
