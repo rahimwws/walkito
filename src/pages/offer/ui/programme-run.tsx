@@ -11,6 +11,8 @@ import { useLanguage, useT } from '@/shared/lib/i18n';
 import { timedPlaylist } from '@/widgets/routine-player';
 import { SessionView } from '@/widgets/session-player';
 
+import { freeSteps } from '../model/free-steps';
+
 export function ProgrammeRun({ programme, paid, next, go, back }: {
   programme: Programme; paid: boolean; next: SessionId; go: (step: SellingStep | null) => void;
   back: Ref<() => void>;
@@ -19,13 +21,14 @@ export function ProgrammeRun({ programme, paid, next, go, back }: {
   const language = useLanguage();
   const t = useT();
   const [run] = useState(() => {
-    const base = dayOneRun();
+    const { day, date } = dayOneRun();
+    const now = Date.now();
     const following = paid && freeSession() === 'used';
     const id = following ? next : programme.free.id;
-    const steps = seated ? base.steps : timedPlaylist(following
-      ? programmeSession(programme, id, Date.now()).steps : programme.free.steps);
+    const steps = timedPlaylist(following
+      ? programmeSession(programme, id, now).steps : freeSteps(programme, seated, now));
     const minutes = Math.max(1, Math.round(steps.reduce((total, step) => total + step.seconds, 0) / 60));
-    return { ...base, day: { ...base.day, minutes }, routineId: seated ? undefined : id, steps, minutes };
+    return { date, day: { ...day, minutes }, routineId: seated ? undefined : id, steps, minutes };
   });
   const started = useRef(false);
   const finished = useRef(false);
