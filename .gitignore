@@ -53,3 +53,4 @@ supabase/.temp/
 
 # Local store builds (bun run build:ios / build:android)
 /.builds/
+.shotik-env
