@@ -151,3 +151,44 @@ assert.equal(ids(getProgramme()!, 'strength', atDay(now, 3))[0], 'heel_raise_dou
 record(3);
 assert.equal(trainingStage(sessions(), null), 1);
 assert.equal(ids(getProgramme()!, 'strength', atDay(now, 4))[0], 'heel_raise_plain');
+
+const check = atDay(now, 12);
+record(5);
+record(7);
+for (let i = 0; i < 5; i++) {
+  const completedAt = atDay(check, i - 5);
+  recordSession({
+    routineId: 'strength_start', source: 'library', date: todayKey(completedAt), minutes: 5, completedAt,
+    exercises: [{ id: 'heel_raise_double', status: 'done' }], feedback: 'easy', inSessionPain: null,
+  });
+}
+saveLoad({ id: 'heel_raise_plain', lastReps: 8, reps: 10, pack: 'none' });
+const savedHeel = { ...heel, firstPain: 3 };
+for (const [person, marks, softer] of [
+  [savedHeel, ['heel'], false],
+  [{ ...savedHeel, where: ['achilles'] }, ['achilles'], false],
+  [savedHeel, ['heel', 'calf'], true],
+  [football, ['calf'], true],
+] as const) {
+  savePerson(person);
+  const p = getProgramme()!;
+  const id = p.sessions.find(s => s.role === 'strength')!.id;
+  const history = sessions().filter(s => s.routineId === id);
+  assert.equal(trainingStage(history, null), 1);
+  const normal = programmeSession(p, id, check, []);
+  assert.equal(normal.steps[0].exerciseId, 'heel_raise_plain');
+  assert.equal(normal.steps[0].dose?.reps, 10);
+  saveZones(marks, check);
+  assert.equal(sessionTiles(p, dailyZones(check))[0], 'aching');
+  assert.equal(programmeSession(p, 'aching', check).pick.kind, 'zones');
+  for (const day of [check, atDay(check, 1)]) {
+    const session = programmeSession(p, id, day);
+    assert.equal(!!session.softened, softer);
+    if (softer) assert.deepEqual(ids(p, id, day), ['heel_raise_double', 'short_foot_seated']);
+    else assert.deepEqual(session, normal);
+    assert.equal(freeSteps(p, false, day) === p.free.steps, !softer);
+    const done = { ...history[0], date: todayKey(day), softened: session.softened };
+    assert.equal(trainingStage([...history, done], null), softer ? 1 : 2);
+  }
+  assert.deepEqual(programmeSession(p, id, atDay(check, 2)), normal);
+}
