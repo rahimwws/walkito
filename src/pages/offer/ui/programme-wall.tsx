@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Modal, Platform, StyleSheet } from 'react-native';
+import { AppState, Platform, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { notificationsAllowed, requestNotificationAccess, setOfferPushes, trialReminderAt } from '@/entities/notifications';
@@ -25,6 +25,7 @@ import { ROUTINE_STILLS } from '@/shared/config';
 import { featureFlag, track } from '@/shared/lib/analytics';
 import { logAppsFlyerEvent } from '@/shared/lib/appsflyer';
 import { useLanguage, useT } from '@/shared/lib/i18n';
+import { RootModal } from '@/shared/ui/root-modal';
 
 import { logPlan, logView, periods, useProgrammeStore } from '../model/programme-store';
 import { receiptFor } from '../model/receipt';
@@ -335,9 +336,9 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
         : action(t(store.loading ? 'offer3.state.loading' : 'offer3.state.retry'), () => void store.reload())} />;
   };
   return (
-    <Modal visible animationType="none" statusBarTranslucent onRequestClose={leave}>
+    <RootModal animationType="none" statusBarTranslucent onRequestClose={leave}>
       <GestureHandlerRootView key={step} style={s.full}>{render()}</GestureHandlerRootView>
-    </Modal>
+    </RootModal>
   );
 }
 
