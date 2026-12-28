@@ -37,6 +37,7 @@ export function useRootPresentation(stack: Stack, navigating: boolean, dismiss: 
   if (!shown && (navigating || depth != null)) return null;
   return {
     attempt,
+    shown,
     onShow: () => set(current => current.attempt === attempt ? { attempt, shown: true } : current),
   };
 }

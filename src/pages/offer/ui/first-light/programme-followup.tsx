@@ -1,7 +1,6 @@
 import ArrowLeft01Icon from '@hugeicons/core-free-icons/ArrowLeft01Icon';
 import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
-import { StatusBar } from 'expo-status-bar';
 import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,6 +9,7 @@ import { dim, mint, onMint } from '@/features/onboarding-offer';
 import { exerciseCovers, fonts, ROUTINE_STILLS } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { REPLAY_MASK } from '@/shared/ui/replay-mask';
+import { ModalStatusBar } from '@/shared/ui/root-modal';
 
 import { Primary } from './checkout';
 import type { Action } from './programme-sheet';
@@ -39,7 +39,7 @@ export function ProgrammeFollowup({ title, sub, scene, prompt, exit, back, prima
   return (
     <Animated.View entering={FadeIn.duration(160).reduceMotion(ReduceMotion.System)}
       style={[s.page, { paddingTop: top + 4, paddingLeft: left + side, paddingRight: right + side }]} {...REPLAY_MASK}>
-      <StatusBar style="light" />
+      <ModalStatusBar style="light" />
       <View style={s.frame}>
         <View style={s.header}>
           <Pressable accessibilityRole="button" accessibilityLabel={back ? t('common.back') : exit.label}

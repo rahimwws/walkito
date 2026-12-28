@@ -1,5 +1,6 @@
 import { router, unstable_useIsNavigating as useIsNavigating, useRootNavigationState } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { StatusBar as ExpoStatusBar } from 'expo-status-bar';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { Modal, Platform, StatusBar, type ModalProps } from 'react-native';
 
 import { useRootPresentation } from './presentation';
@@ -9,7 +10,13 @@ function dismiss(count: number) {
   else router.replace('/');
 }
 
-function IOSFullScreenModal(props: ModalProps) {
+const Shown = createContext(true);
+
+export function ModalStatusBar({ style }: { style: 'dark' | 'light' }) {
+  return useContext(Shown) ? <ExpoStatusBar style={style} /> : null;
+}
+
+function IOSFullScreenModal({ shown, ...props }: ModalProps & { shown: boolean }) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const frame = requestAnimationFrame(() => setReady(true));
@@ -17,8 +24,12 @@ function IOSFullScreenModal(props: ModalProps) {
   }, []);
   return (
     <>
-      <StatusBar barStyle="default" />
-      {ready && <Modal {...props} />}
+      {!shown && <StatusBar barStyle="default" />}
+      {ready && (
+        <Shown.Provider value={shown}>
+          <Modal presentationStyle="overFullScreen" {...props} />
+        </Shown.Provider>
+      )}
     </>
   );
 }
@@ -26,6 +37,9 @@ function IOSFullScreenModal(props: ModalProps) {
 export function RootModal(props: Omit<ModalProps, 'visible' | 'onShow'>) {
   const presentation = useRootPresentation(useRootNavigationState(), useIsNavigating(), dismiss);
   if (!presentation) return null;
-  const Host = Platform.OS === 'ios' && props.presentationStyle !== 'pageSheet' ? IOSFullScreenModal : Modal;
-  return <Host {...props} visible key={presentation.attempt} onShow={presentation.onShow} />;
+  const { attempt, shown, onShow } = presentation;
+  if (Platform.OS === 'ios' && props.presentationStyle !== 'pageSheet') {
+    return <IOSFullScreenModal {...props} visible key={attempt} shown={shown} onShow={onShow} />;
+  }
+  return <Modal {...props} visible key={attempt} onShow={onShow} />;
 }

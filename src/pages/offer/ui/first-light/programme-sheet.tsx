@@ -5,7 +5,6 @@ import LockIcon from '@hugeicons/core-free-icons/LockIcon';
 import Notification01Icon from '@hugeicons/core-free-icons/Notification01Icon';
 import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
 import { HugeiconsIcon } from '@hugeicons/react-native';
-import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
@@ -16,6 +15,7 @@ import { dim } from '@/features/onboarding-offer';
 import { fonts, LEGAL, ROUTINE_STILLS } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { REPLAY_MASK } from '@/shared/ui/replay-mask';
+import { ModalStatusBar } from '@/shared/ui/root-modal';
 
 import type { Bill } from '../../model/receipt';
 import { Primary } from './checkout';
@@ -140,7 +140,7 @@ export function ProgrammeSheet({
   return (
     <Animated.View entering={FadeIn.duration(160).reduceMotion(ReduceMotion.System)}
       style={[s.page, { paddingLeft: left, paddingRight: right }]} {...REPLAY_MASK}>
-      <StatusBar style="dark" />
+      <ModalStatusBar style="dark" />
       <View style={s.frame}>
         <ScrollView style={!inline && s.scroll} contentInsetAdjustmentBehavior="never"
           onLayout={event => setArea(event.nativeEvent.layout.height)}>
