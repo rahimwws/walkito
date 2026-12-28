@@ -7,7 +7,8 @@ import { loadInFourWeeks, programmeCopy, programmeFor, protectedFeet, weekdays, 
 import { fonts, v3Palette } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
 import { Action, AnswerRow, Link, aqua, sheet } from '../../v3/ui/question';
-import { footBalance, options, type Step } from '../model/flow';
+import { options, type Step } from '../model/flow';
+import { minuteLabel, nearRace } from '../model/load';
 import { personOf, strengthDays } from '../model/person';
 import { reminderExample } from '../model/reminder';
 import { label } from '../model/words';
@@ -28,6 +29,7 @@ const scenes: Partial<Record<Step, string>> = {
 
 export function Value({ place, frame, copy, go }: Page) {
   const t = useT();
+  const { source } = copy;
   const person = personOf(place);
   const scene = frame.id === 'v_softer' && protectedFeet(person)
     ? 'sole_massage'
@@ -54,7 +56,15 @@ export function Value({ place, frame, copy, go }: Page) {
       leading={<View style={s.leading}>{art}</View>}
       footer={<Action label={copy.button} onPress={() => go('next')} />}
     >
-      {copy.small && <Text style={sheet.hint}>{copy.small}</Text>}
+      {copy.small && source && (
+        <Text
+          accessibilityRole="link"
+          style={[sheet.hint, p.source]}
+          onPress={() => void Linking.openURL(source).catch(() => undefined)}
+        >
+          {copy.small}
+        </Text>
+      )}
     </Screen>
   );
 }
@@ -143,13 +153,13 @@ export function Loader({ a, place, copy, go, frame }: Page) {
     return t('programme.at', { days: weekdays(slot.days, t), time: timeText(slot.minutes) });
   }
   const load = () => {
+    if (a.dose && nearRace(person)) return t(`programme.frequency.${strengthDays[a.dose]}`);
     if (a.dose)
       return t('start.loader.dose', {
         frequency: t(`start.dose.${a.dose}`),
         load: loadInFourWeeks(person, strengthDays[a.dose], language),
       });
-    if (a.minutes === 'm10' && footBalance(a)) return t('start.loader.foot');
-    return a.minutes && label(t, 'minutes', a.minutes, a);
+    return a.minutes && minuteLabel(person, a.minutes, t, true);
   };
   const lines = [
     a.sport ? label(t, 'sport', a.sport) : label(t, 'came', person.came),
@@ -250,6 +260,7 @@ export function Programme({ place, frame, copy, go, busy }: Page) {
 }
 
 const p = StyleSheet.create({
+  source: { textDecorationLine: 'underline' },
   measure: { paddingVertical: 38, paddingHorizontal: 20 },
   ruler: { height: 8, borderRadius: 6, backgroundColor: '#504962', marginVertical: 16 },
   range: { height: 8, width: '10%', left: '70%', backgroundColor: aqua },

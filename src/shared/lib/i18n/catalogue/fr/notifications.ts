@@ -125,12 +125,12 @@ export const NOTIFICATIONS_FR = {
   'notifications.offerWait': 'Avant de partir - {percent} % de réduction la première année',
   'notifications.offerWaitBody': 'L’abonnement annuel t’attend à prix réduit. Touche pour le voir.',
   // The Day 1 reminder, for somebody who left the paywall. See `en`.
-  'notifications.dayOneReady': 'Comment vont vos pieds aujourd’hui ?',
-  'notifications.dayOneReadyNamed': 'Comment vont vos pieds aujourd’hui, {name} ?',
-  'notifications.dayOneReadyBody': 'Choisissez une séance courte.',
-  'notifications.dayOneStill': 'Un moment pour vos pieds ?',
-  'notifications.dayOneStillNamed': '{name}, un moment pour vos pieds ?',
-  'notifications.dayOneStillBody': 'Quelques minutes, quand ça vous arrange.',
+  'notifications.dayOneReady': 'Comment vont tes pieds aujourd’hui ?',
+  'notifications.dayOneReadyNamed': 'Comment vont tes pieds aujourd’hui, {name} ?',
+  'notifications.dayOneReadyBody': 'Choisis une séance courte.',
+  'notifications.dayOneStill': 'Un moment pour tes pieds ?',
+  'notifications.dayOneStillNamed': '{name}, un moment pour tes pieds ?',
+  'notifications.dayOneStillBody': 'Quelques minutes, quand ça t’arrange.',
   // ── Programme expiry ─────────────────────────────────────────────────────
   'notifications.expiryTitle': 'Ton Pass 3 mois se termine dans une semaine',
   'notifications.expiryBody': 'Tes progrès restent, quoi qu’il arrive.',

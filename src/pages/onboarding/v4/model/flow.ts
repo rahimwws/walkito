@@ -27,6 +27,7 @@ export function multiple(id: Step): id is Multi {
 }
 
 const heel = (a: Answers) => a.where?.includes('heel') || a.where?.includes('arch');
+const achilles = (a: Answers) => a.where?.includes('achilles');
 const toes = (a: Answers) => a.where?.includes('ball') || a.where?.includes('toes');
 const athlete = (a: Answers) => a.came === 'run' || a.came === 'play' || a.came === 'gym';
 const match = (s: Answers['sport']) => s === 'football' || s === 'tennis' || s === 'basketball';
@@ -69,12 +70,15 @@ export function toggle(id: Step, current: readonly string[], value: string): rea
 type Route = (a: Answers) => Step | End;
 const pain: Route = (a) => (heel(a) ? 'first_pain' : 'long');
 const afterSafety: Route = (a) => {
-  if (!a.where) return 'try_shoes';
+  if (!a.where) return a.safety?.some((flag) => flag !== 'none') ? 'try_seated' : 'try_shoes';
   if (a.came === 'feet') return 'v_shift_proof';
   if (athlete(a)) return 'v_sore_sport';
-  return heel(a) ? 'v_heel' : 'v_spot';
+  return heel(a) && !achilles(a) ? 'v_heel' : 'v_spot';
 };
-const tryMove: Route = (a) => (heel(a) ? 'try_stretch' : toes(a) ? 'try_toe' : 'try_seated');
+const tryMove: Route = (a) => {
+  if (achilles(a)) return 'try_seated';
+  return heel(a) ? 'try_stretch' : toes(a) ? 'try_toe' : 'try_seated';
+};
 const time: Route = (a) => {
   if (a.came === 'run' || a.sport === 'run') return 't_run';
   if (match(a.sport)) return 't_play';
@@ -153,7 +157,7 @@ const routes: Record<Step, Step | End | Route> = {
   v_shift_proof: tryMove,
   try_stretch: (a) => (a.try_stretch === 'done' ? 'try_felt' : 'name'),
   try_seated: (a) => (a.try_seated === 'done' ? 'try_felt' : 'name'),
-  try_felt: (a) => (a.try_felt === 'worse' ? 'v_softer' : heel(a) && !athlete(a) ? 'v_morning' : 'name'),
+  try_felt: (a) => (a.try_felt === 'worse' ? 'v_softer' : a.try_stretch === 'done' && !athlete(a) ? 'v_morning' : 'name'),
   v_softer: 'name',
   v_morning: 'name',
   try_raises: (a) => (a.try_raises === 'skip' ? 'name' : 'v_start'),
@@ -251,7 +255,8 @@ const branching = new Set<Step>([
 const lengths = new Map<string, number>();
 
 export function remaining(id: Step, a: Answers): number {
-  const key = [id, a.came, a.sport, a.job, a.run_goal, !!a.where, !!heel(a), !!toes(a), !!band(a)].join(':');
+  const key = [id, a.came, a.sport, a.job, a.run_goal, !!a.where, !!heel(a), !!achilles(a), !!toes(a), !!band(a),
+    a.try_stretch === 'done', !!a.safety?.some((flag) => flag !== 'none')].join(':');
   const known = lengths.get(key);
   if (known != null) return known;
   const values = branching.has(id) ? options(id, a).filter((x) => x !== 'other_reason') : [choices[id][0]];

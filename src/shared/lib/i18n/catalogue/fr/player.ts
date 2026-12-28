@@ -3,7 +3,7 @@
 export const PLAYER_FR = {
   // ── The count-in ──────────────────────────────────────────────────────────
   'player.countIn.getReady': 'Prépare-toi',
-  'player.coach.roll': 'Faites rouler la balle lentement vers le talon, puis vers les orteils.',
+  'player.coach.roll': 'Fais rouler la balle lentement vers le talon, puis vers les orteils.',
   'player.coach.replay': 'Revoir le mouvement',
   'player.side.foot.left': 'Pied gauche',
   'player.side.foot.right': 'Pied droit',
@@ -96,10 +96,10 @@ export const PLAYER_FR = {
   'player.detail.seconds': { one: '{count} s', other: '{count} s' },
   'player.detail.rowHint': 'Montre comment faire',
   'player.sheet.stepsTitle': 'Comment faire',
-  'player.sheet.cantDoTitle': 'Qu’est-ce qui vous en empêche ?',
-  'player.sheet.saved': 'Compris. Votre plan laissera ce mouvement de côté.',
+  'player.sheet.cantDoTitle': 'Qu’est-ce qui t’en empêche ?',
+  'player.sheet.saved': 'Compris. Ton plan laissera ce mouvement de côté.',
   'player.close.title': 'Pause ou fin ?',
-  'player.close.body': 'La pause garde votre place pour la prochaine fois.',
+  'player.close.body': 'La pause garde ta place pour la prochaine fois.',
   'player.close.keepGoing': 'Continuer',
   'player.close.pause': 'Mettre en pause et quitter',
   'player.close.end': 'Terminer la séance',

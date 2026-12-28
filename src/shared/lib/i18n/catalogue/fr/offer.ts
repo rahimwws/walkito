@@ -192,7 +192,7 @@ export const OFFER_FR = {
   'widgets.sessionLockedBody':
     'Tout ce que tu as noté est toujours là, à consulter. Pour refaire des séances, reprends là où tu en étais.',
   'widgets.sessionLockedCta': 'Voir tes options',
-  'widgets.sessionLookingTitle': 'Une partie de votre programme personnalisé',
+  'widgets.sessionLookingTitle': 'Une partie de ton programme personnalisé',
   'widgets.sessionLookingBody': 'La première séance et les deux routines du matin restent gratuites. Le programme inclut les séances guidées quotidiennes et les bilans.',
   'widgets.sessionLookingCta': 'Voir les formules',
 
@@ -229,7 +229,7 @@ export const OFFER_FR = {
   'widgets.sessionDoneSpoken': 'Terminé',
 
   // ── Session player: the card and the transport ───────────────────────────
-  'widgets.clipFailed': 'Suivez les étapes ci-dessous.',
+  'widgets.clipFailed': 'Suis les étapes ci-dessous.',
   'widgets.lockScreenHint': 'Verrouille ton téléphone - le minuteur continue',
   'widgets.expandDemo': 'Agrandir la démonstration',
   'widgets.collapseDemo': 'Réduire la démonstration',
@@ -251,7 +251,7 @@ export const OFFER_FR = {
   'widgets.painCarryOn': 'Continue doucement. Arrête si ça augmente.',
   'widgets.painPick': 'Touche un chiffre pour voir la suite.',
   'widgets.painLowHint': 'Une légère gêne est normale dans ce travail. La séance reprend là où tu l’as mise en pause - vas-y doucement, et touche à nouveau le pansement si ça augmente.',
-  'widgets.painHighHint': 'Arrêtez-vous ici. Seuls les exercices terminés comptent. La prochaine séance sera plus légère.',
+  'widgets.painHighHint': 'Arrête-toi ici. Seuls les exercices terminés comptent. La prochaine séance sera plus légère.',
   'widgets.painResume': 'Continuer doucement',
   'widgets.painEnd': 'Terminer la séance',
   'widgets.painCancel': 'Annuler',

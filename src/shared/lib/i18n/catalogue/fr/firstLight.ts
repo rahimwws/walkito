@@ -1,10 +1,10 @@
 export const firstLight = {
-  'firstLight.title': 'Commençons par vos pieds',
-  'firstLight.welcome': 'Indiquez où vous avez mal. Essayez un étirement de 40 secondes en position assise.',
+  'firstLight.title': 'Commençons par tes pieds',
+  'firstLight.welcome': 'Indique où tu as mal. Essaie un étirement de 40 secondes en position assise.',
   'firstLight.noPain': 'Pas mal en ce moment',
   'firstLight.worst': 'Douleur maximale',
   'firstLight.website': 'Voir l’étude',
-  'firstLight.noExercise': 'Nous garderons la carte de vos pieds et passerons les exercices.',
+  'firstLight.noExercise': 'Nous garderons la carte de tes pieds et passerons les exercices.',
   'firstLight.session': '{area} · {minutes} min',
   'firstLight.morningValue': '{area} · premiers pas : {score}/10',
   'firstLight.leftHeel': 'Talon gauche',

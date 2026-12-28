@@ -3,7 +3,7 @@
 export const PROFILE_FR = {
   // ── The person ───────────────────────────────────────────────────────────
   'profile.you': 'Toi',
-  'profile.namePrompt': 'Comment vous appeler ?',
+  'profile.namePrompt': 'Comment t’appeler ?',
   'profile.nameSave': 'Enregistrer le nom',
   'profile.dayStreak': { one: '{count} jour d’affilée', other: '{count} jours d’affilée' },
   'profile.sessionsDone': { one: '{count} séance terminée', other: '{count} séances terminées' },
