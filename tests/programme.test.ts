@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import {
-  appointments, atDay, nextOf, programmeCopy, programmeFor, programmeSteps, sessionName, sessionReminder, stopHeld,
+  appointments, atDay, loadInFourWeeks, nextOf, programmeCopy, programmeFor, programmeSteps, sessionName, sessionReminder, stopHeld,
   type Person, type Weekday,
 } from '@/entities/programme';
 import { PROGRAMME_SETS, PROTOCOLS_BY_ID } from '@/entities/protocols/routines';
@@ -8,6 +8,8 @@ import { hasPhotos } from '@/shared/config/photos';
 import { IMPACT_MOVES } from '@/shared/lib/exercise-dose';
 import { trainingStage } from '@/shared/lib/strength';
 import { programmeReminders, trialSession } from '@/features/next-session/model/programme-reminders';
+import { recovery } from '@/features/next-session/model/programme-recovery';
+import { exerciseById } from '@/entities/program';
 import { basePerson, profiles } from './programme-people';
 
 const start = new Date(2026, 11, 28, 5).getTime();
@@ -68,7 +70,7 @@ test('500 generated profiles: real moves, equipment, pain limits, free duration 
         if (!p.kit?.includes('ball')) expect(id).not.toBe('foot_roll');
         if (p.where.includes('achilles')) expect(id).not.toMatch(/calf_stretch|heel_raise_step/);
         if (p.where.length || p.safety.includes('numb')) expect(IMPACT_MOVES.has(id)).toBe(false);
-        if ((p.firstPain ?? 0) >= 6 || p.safety.includes('numb')) expect(id).toMatch(/seated|massage|foot_roll/);
+        if ((p.firstPain ?? 0) >= 6 || p.safety.includes('numb')) expect(exerciseById(id).position).toBe('seated');
       }
     }
   }
@@ -122,7 +124,7 @@ test('strength starts on specific non-adjacent days, without a second alternatin
   const work = programmeFor(profiles[7].person);
   const run = programmeFor({ ...profiles[1].person, sportAt: { days: [2, 3, 4, 6, 0], minutes: 540 } });
   expect(run.sessions.find(s => s.id === 'strength_start')?.days).toEqual([1, 5]);
-  expect(programmeCopy(run, 'ru', start).sessions.at(-1)?.moment).toBe('Пн, Пт · Со второй недели');
+  expect(programmeCopy(run, 'ru', start).sessions.at(-1)?.moment).toBe('Пн, Пт · со второй недели');
   for (const p of [care, work]) {
     expect(p.sessions.find(s => s.id === 'strength_start')?.days).toEqual([1, 3, 5]);
     expect(JSON.stringify(programmeCopy(p, 'ru', start))).not.toMatch(/через день/i);
@@ -136,6 +138,67 @@ test('strength starts on specific non-adjacent days, without a second alternatin
   expect(programmeCopy(work, 'en', start).lines[0]).toContain('Mon–Fri at 13:00');
   expect(programmeCopy(care, 'ru', start).why).toContain('Растяжку уже пробовали: сила на неделю раньше');
   expect(programmeCopy(programmeFor(runner), 'ru', start).why).toContain('14 подъёмов: на одной ноге, 3×8');
+});
+
+test('seated starts keep the movements specific to the session', () => {
+  const p = { ...profiles[6].person, firstPain: 8 };
+  expect(session(p, 'first_steps')).toEqual(['fascia_stretch']);
+  expect(programmeFor(p).free.steps.map(step => step.exerciseId)).toEqual(['fascia_stretch']);
+  expect(session(p, 'strength_start')).toEqual(['heel_raise_seated', 'short_foot_seated']);
+  expect(session(p, 'pre_run_calm')).toEqual(['heel_raise_seated', 'fascia_stretch']);
+  expect(session(p, 'at_work')).toEqual(['heel_raise_seated']);
+  expect(session({ ...p, toe: 'yes' }, 'foot_balance', 2)).toEqual(['big_toe_lift', 'short_foot_seated']);
+  for (const id of ['flare', 'after_shift', 'post_run'] as const) {
+    expect(session(p, id)).toEqual(['sole_massage', 'fascia_stretch']);
+    expect(session({ ...p, where: ['achilles'] }, id)).toEqual(['sole_massage', 'heel_raise_seated']);
+  }
+  expect(programmeSteps({ ...p, minutes: 2, side: 'both' }, 'first_steps', start)[0].seconds).toBe(140);
+  expect(programmeFor({ ...profiles[2].person, safety: ['numb'] }).tiles).not.toContain('balance');
+  const worse = programmeFor({ ...p, felt: 'worse' });
+  expect(programmeCopy(worse, 'ru', start).lines).toEqual(programmeCopy(programmeFor(p), 'ru', start).lines);
+  expect(programmeCopy(worse, 'ru', start).why[0]).toContain('Первые два дня без растяжки');
+});
+
+test('two consecutive comfortable sessions after the latest score lift the seated start', () => {
+  const p = { ...profiles[6].person, firstPain: 8 };
+  const low = [{ at: start, score: 4 }];
+  const results = [1, 2].map(n => ({ completedAt: atDay(start, n), inSessionPain: null, feedback: 'ok' }));
+  expect(recovery(p, low, results.slice(0, 1))).toEqual({ seated: true, latest: 4 });
+  expect(recovery(p, low, results)).toEqual({ seated: false, latest: 4 });
+  expect(recovery(p, [], results).seated).toBe(true);
+  expect(recovery(p, low, [...results, { ...results[1], inSessionPain: 7 }]).seated).toBe(true);
+  expect(recovery(p, low, [results[0], { ...results[1], feedback: 'hard' }]).seated).toBe(true);
+});
+
+test('home jobs, long days, minutes and gym goals change the actual plan', () => {
+  const home = programmeFor({ ...basePerson, came: 'feet', job: 'home', minutes: 5, anyAt: { days: [1, 3, 5], minutes: 1200 } });
+  expect(home.sessions.map(s => s.id)).toEqual(['after_shift', 'foot_balance']);
+  expect(programmeReminders(home, schedule).map(s => s.at)).toEqual([1200, 1200, 1200]);
+  expect(sessionName(home, 'after_shift', 'ru')).toBe('В конце дня');
+  expect(programmeCopy(home, 'ru', start).goal).toBe('ваши дни на ногах');
+  const job = programmeFor({ ...profiles[7].person, came: 'pain', hurtsWhen: 'long_day' });
+  expect(programmeCopy(job, 'ru', start).words).toContain('Перерыв');
+  for (const i of [1, 6, 7]) {
+    for (const minutes of [5, 10] as const) {
+      expect(programmeFor({ ...profiles[i].person, minutes }).sessions.find(s => s.id === 'strength_start')?.days)
+        .toHaveLength(minutes === 5 ? 2 : 3);
+    }
+  }
+  expect(session({ ...profiles[5].person, gymGoal: 'steady' }, 'strength'))
+    .toEqual(['heel_raise_step', 'big_toe_press', 'single_leg_hold', 'star_reach']);
+});
+
+test('week four is the last completed raise dose after comfortable sessions', () => {
+  for (const [raises, predictions] of [
+    [8, ['3×8 на одной ноге', '3×12 на одной ноге', '3×11 с рюкзаком']],
+    [14, ['3×11', '3×10 с рюкзаком', '3×9, рюкзак тяжелее']],
+    [21, ['3×11 с рюкзаком', '3×10, рюкзак тяжелее', '3×9, рюкзак тяжелее']],
+  ] as const) {
+    expect([1, 2, 3].map(n => loadInFourWeeks({ ...runner, raises }, n, 'ru'))).toEqual([...predictions]);
+  }
+  expect(loadInFourWeeks(profiles[5].person, 3, 'ru')).toBe('3×9, гантель тяжелее');
+  const soon = programmeFor({ ...runner, raceDate: '2027-01-10' });
+  expect(programmeCopy(soon, 'ru', start).sessions[1].week4).toBeNull();
 });
 
 test('flat and other: five minutes gives only foot balance, ten adds strength twice', () => {
