@@ -2,12 +2,12 @@ import * as Haptics from 'expo-haptics';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, Keyboard, Linking } from 'react-native';
+import { BackHandler, Keyboard, Linking, View } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Animated from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { requestNotificationAccess } from '@/entities/notifications';
+import { acknowledgeDoctorCheck } from '@/entities/profile';
 import {
   OFFERINGS,
   collectAdIdentifiers,
@@ -15,23 +15,20 @@ import {
   purchases,
   recordAcquisitionSource,
 } from '@/entities/purchase';
-import { DoctorWarning } from '@/features/doctor-warning';
-import { v3Palette } from '@/shared/config';
 import { register, setPerson, setPersonOnce, track } from '@/shared/lib/analytics';
 import { useT } from '@/shared/lib/i18n';
 import { kv } from '@/shared/lib/storage';
 import { useHoldDark } from '@/shared/lib/theme';
 import { requestTracking, trackingStatus } from '@/shared/lib/tracking';
-import { ReplayMask } from '@/shared/ui/replay-mask';
 import { V3StepTransition, useV3StepMotion } from '@/shared/ui/v3/step-transition';
-import { ProgressHeader, sheet } from '../../v3/ui/question';
+import { Action, Link, ProgressHeader, sheet } from '../../v3/ui/question';
 import { finish } from '../model/finish';
 import { answers, back, edit, forward, remaining, start, type Input, type Place, type Step } from '../model/flow';
 import { personOf, slots } from '../model/person';
 import { progressKey, resume } from '../model/progress';
 import { words } from '../model/words';
 import { Exercise, moves } from './exercise';
-import { Entry, type Page } from './frame';
+import { Entry, Screen, type Page } from './frame';
 import { Calendar, Pain, Schedule } from './inputs';
 import { Loader, Permission, Programme, Value } from './programme';
 import { Question } from './question';
@@ -76,25 +73,39 @@ function viewFor(id: Step) {
 function Body(props: Omit<Page, 'a' | 'frame' | 'copy'>) {
   const { place, go } = props;
   const t = useT();
-  const { top, bottom } = useSafeAreaInsets();
   const motion = useV3StepMotion();
   const frame = place.trail[place.index];
   const id = frame.id;
   if (id === 'doctor')
     return (
-      <ReplayMask
-        style={[sheet.fill, { paddingTop: top + 56, paddingBottom: bottom, backgroundColor: v3Palette.page }]}
-      >
-        <DoctorWarning onDismiss={() => go('ok')} onCleared={() => go('cleared')} />
-      </ReplayMask>
+      <Animated.View style={[sheet.fill, motion]}>
+        <Screen
+          large
+          title={t('programme.doctor.title')}
+          text={t('programme.doctor.text')}
+          footer={
+            <View style={sheet.fill}>
+              <Action primary label={t('programme.doctor.ok')} disabled={props.busy} onPress={() => go('ok')} />
+              <Link
+                label={t('programme.doctor.cleared')}
+                disabled={props.busy}
+                onPress={() => {
+                  acknowledgeDoctorCheck();
+                  go('cleared');
+                }}
+              />
+            </View>
+          }
+        />
+      </Animated.View>
     );
   if (id === 'entry') return null;
   const a = answers(place);
   const name = place.trail.find((f) => f.id === 'name')?.who?.trim() ?? '';
-  const View = viewFor(id);
+  const StepView = viewFor(id);
   return (
     <Animated.View style={[sheet.fill, motion]}>
-      <View {...props} a={a} frame={frame} copy={words(id, a, t, name)} />
+      <StepView {...props} a={a} frame={frame} copy={words(id, a, t, name)} />
     </Animated.View>
   );
 }
@@ -225,13 +236,12 @@ export function OnboardingPage() {
   if (intro) return <Entry onPress={() => setIntro(false)} />;
   return (
     <KeyboardAvoidingView behavior="padding" style={sheet.screen}>
-      <Stack.Screen options={{ statusBarStyle: shown === 'doctor' ? 'dark' : 'light' }} />
-      <StatusBar style={shown === 'doctor' ? 'dark' : 'light'} />
+      <Stack.Screen options={{ statusBarStyle: 'light' }} />
+      <StatusBar style="light" />
       <V3StepTransition stepKey={id} direction={direction} onShown={setShown}>
         <Body key={id} place={place} busy={busy} change={change} go={go} />
       </V3StepTransition>
       <ProgressHeader
-        light={shown === 'doctor'}
         at={at}
         of={of}
         back={previous}
