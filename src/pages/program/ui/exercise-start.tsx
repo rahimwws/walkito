@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { getIntake, useIntake } from '@/entities/profile';
 import { playlistOf, useLogsVersion, usePlanVersion, type Exercise, type PlanDose } from '@/entities/program';
+import { stopHeld, usePerson } from '@/entities/programme';
 import { formatProtocolDuration, routineLocked } from '@/entities/protocols';
 import { askForPlans, browsingLapsed, clearBrowsingLapsed, useEntitled, useLookingAround } from '@/entities/purchase';
 import { dayOneDone, interceptProgramme, startFirstSession, type DayOneRun } from '@/features/first-session';

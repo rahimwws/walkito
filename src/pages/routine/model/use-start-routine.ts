@@ -1,5 +1,3 @@
-import { usePerson, stopHeld } from '@/entities/programme';
-import { interceptProgramme } from '@/features/first-session';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -8,7 +6,9 @@ import { askForPlans, browsingLapsed, clearBrowsingLapsed, useEntitled, useLooki
 import { routineLocked, type Protocol } from '@/entities/protocols';
 import { getIntake } from '@/entities/profile';
 import { gentleDayToday, useLogsVersion, usePlanVersion } from '@/entities/program';
+import { stopHeld, usePerson } from '@/entities/programme';
 import { urgentStop } from '@/entities/relief/safety';
+import { interceptProgramme } from '@/features/first-session';
 import { sessionLimits } from '@/features/next-session/limits';
 import { useT } from '@/shared/lib/i18n';
 
@@ -50,7 +50,7 @@ export function useStartRoutine(protocol: Protocol | null, startImmediately = fa
   // Day 1 and the first-steps routine are open before a purchase.
   const person = usePerson();
   const locked = person ? !entitled && !stopHeld(person) : protocol != null && routineLocked(protocol, { entitled, looking });
-  const [running, setRunning] = useState(() => !gentle && startImmediately && protocol?.everyone === true && !locked);
+  const [running, setRunning] = useState(() => !stopHeld(person) && !gentle && startImmediately && protocol?.everyone === true && !locked);
 
   useEffect(() => {
     if (gentle) setRunning(false);

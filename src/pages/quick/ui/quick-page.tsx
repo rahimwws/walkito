@@ -19,6 +19,7 @@ import {
 } from '@/entities/program';
 import { askForPlans, browsingLapsed, clearBrowsingLapsed, useEntitled, useLookingAround } from '@/entities/purchase';
 import { clearProtocolRequest, protocolById, routineLocked, useProtocolRequest, type Protocol } from '@/entities/protocols';
+import { interceptProgramme } from '@/features/first-session';
 import { COVER_PAPER, exerciseCovers, fonts, hasPhotos } from '@/shared/config';
 import { useT, type Translate } from '@/shared/lib/i18n';
 import { useStrengthVersion } from '@/shared/lib/strength';

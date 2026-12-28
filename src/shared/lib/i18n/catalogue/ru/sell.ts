@@ -63,7 +63,5 @@ export const sell = {
   'sell.named': "{name}, первый год за {price}",
   'sell.requested': "Вы просили сообщить о скидке. До {deadline}, потом {price} в год.",
   'sell.opted': "До {deadline}, потом {price} в год. Вы включили сообщения о скидках.",
-  'sell.tryWeek': "Или начать бесплатную неделю",
-  'sell.yearAfter': "Потом {price} в год, пока не отмените.",
-  'sell.also': "Или {option}.",
+  'sell.choice': "{price} сегодня, потом {full} в год. Или {period}, потом {renewal} в год. Пока не отмените.",
 } as const;

@@ -4,12 +4,12 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { notificationsAllowed, requestNotificationAccess, setOfferPushes, trialReminderAt } from '@/entities/notifications';
 import {
-  afterFeedback, afterSheet, closesAt, completionOwed, discount, openDiscount, oweCompletion, seen, take, updateDiscount,
+  afterFeedback, afterSheet, closesAt, completionOwed, discount, openDiscount, oweCompletion, permissionResult, seen, take, updateDiscount,
   useDiscount, valid, type Reason, type SellingStep,
 } from '@/entities/offer';
 import { exerciseById } from '@/entities/program';
 import {
-  getPerson, nextOf, programmeCopy, programmeStart, requestDoctorWarning, sessionName,
+  getPerson, nextOf, programmeCopy, programmeStart, requestDoctorWarning, savePerson, sessionName,
   stopHeld, type Programme, type SessionId,
 } from '@/entities/programme';
 import { PROTOCOLS_BY_ID } from '@/entities/protocols/routines';
@@ -17,7 +17,7 @@ import {
   OFFERINGS, closePlans, freeAvailable, freeSession, offerSeated, plansRequest, plansRoutine, purchases, requestProgrammeScreen,
   spendSample, useEntitled, usePlansAsked, useProgrammeRequest, type PaywallPeriod, type Plan,
 } from '@/entities/purchase';
-import { deadlineText, useOfferClock } from '@/features/first-session';
+import { deadlineText, setCheckingOut, useOfferClock } from '@/features/first-session';
 import { freeTrialOf, remindBeforeTrialEnds, renewalOf } from '@/features/home-offer';
 import { programmeSession } from '@/features/next-session';
 import { useRenewalAlert } from '@/features/renewal-alert';
@@ -32,6 +32,14 @@ import { ProgrammeRun } from './programme-run';
 
 const action = (label: string, run: () => void): Action => ({ label, run });
 
+function endPermission(granted: boolean) {
+  const person = getPerson();
+  if (!person || stopHeld(person)) return;
+  updateDiscount(permissionResult(discount(), granted, Date.now()));
+  setOfferPushes(granted);
+  if (person.offers !== granted) savePerson({ ...person, offers: granted });
+}
+
 export function ProgrammeWall({ programme }: { programme: Programme }) {
   const held = stopHeld(programme.person);
   const entitled = useEntitled();
@@ -43,6 +51,7 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
   const [notice, setNotice] = useState<string | null>(null);
   const submitting = useRef(false);
   const logged = useRef(false);
+  const playerBack = useRef<(() => void) | null>(null);
   const reminder = useRenewalAlert();
   const store = useProgrammeStore(!held && !entitled);
   const state = useDiscount();
@@ -73,14 +82,16 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
         go(null);
         return;
       }
+      if (!step && discount().permissionAt != null) endPermission(false);
+      if (!entitled && !submitting.current && request === 'push' && step !== 'free' && step !== 'push' && valid(discount(), Date.now())) {
+        go('push');
+        return;
+      }
       if (step) {
         if (entitled && !submitting.current && step !== 'paid' && step !== 'play') go(null);
         return;
       }
-      if (entitled) {
-        if (request === 'paid') go('paid');
-        return;
-      }
+      if (entitled) return;
       if (request === 'push' || request === 'card') {
         go(valid(discount(), Date.now()) ? request : null);
       } else if (request === 'free' && freeAvailable()) {
@@ -103,10 +114,11 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
   }, [held, asked, request, entitled, step, go]);
 
   const { stock, kind } = store;
-  const plan = stock?.plans[kind];
+  const focusedPlan = (step === 'done' || step === 'next') && stock?.plans.annual ? 'annual' : kind;
+  const plan = stock?.plans[focusedPlan];
   const gift = stock?.gift;
   const source = step === 'price' || step === 'done' || step === 'card' || step === 'push' ? step : null;
-  const canOffer = !!gift && !state.quiet && (state.deadline == null || valid(state, now));
+  const canOffer = !!gift && !state.bought && !state.quiet && (state.deadline == null || valid(state, now));
   const discounted = !!source && canOffer;
   const loggedSource = useRef<string | null>(null);
   useEffect(() => {
@@ -114,7 +126,6 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
       logged.current = true;
       logPlan(plan, kind, step === 'again');
     }
-    if (step === 'permission' && gift && !state.deadline) openDiscount();
     if (!source) loggedSource.current = null;
     if (!source || !discounted || loggedSource.current === source) return;
     loggedSource.current = source;
@@ -128,7 +139,7 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
   const next = nextOf(programme, now, programmeStart(), freeSession() === 'used' ? [programme.free.id] : []);
   const id = next?.session.id ?? programme.free.id;
   const session = sessionName(programme, id, language);
-  const following = next?.start ? t('sell.following', { session, when: deadlineText(next.start, now, language) })
+  const following = next?.start && next.start >= now ? t('sell.following', { session, when: deadlineText(next.start, now, language) })
     : t('sell.followingAny', { session });
   const close = () => go(null);
   const exit = action(t('sell.notNow'), close);
@@ -136,6 +147,7 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
   const submit = async (work: () => Promise<void>) => {
     if (submitting.current || stopHeld(getPerson())) return;
     submitting.current = true;
+    setCheckingOut(true);
     setBusy(true);
     setNotice(null);
     try {
@@ -144,6 +156,7 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
       setNotice(t('offer.storeUnreachable'));
     } finally {
       submitting.current = false;
+      setCheckingOut(false);
       setBusy(false);
     }
   };
@@ -177,7 +190,7 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
     }
   });
   const bill = (period: PaywallPeriod, product: Plan) => receiptFor(period, product, now, language, t,
-    Platform.OS === 'android', reminder.enabled && reminder.allowed ? trialReminderAt : null);
+    Platform.OS === 'android', programme.person.reminders && reminder.enabled && reminder.allowed ? trialReminderAt : null);
   const common = { exit, busy, notice };
   const payment = { ...common, restore };
   const cancel = (answer: Reason | 'dismissed') => {
@@ -202,6 +215,8 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
   };
   const leave = () => {
     if (busy) return;
+    if (playerBack.current) return playerBack.current();
+    if (step === 'permission') endPermission(false);
     if (step === 'sheet') return cancel('dismissed');
     if (step === 'plans') return go(origin ? 'again' : 'pay');
     if (step === 'pay' || step === 'again') {
@@ -220,7 +235,7 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
     switch (step) {
       case 'free':
       case 'play':
-        return <ProgrammeRun programme={programme} paid={step === 'play'} next={id} go={go} />;
+        return <ProgrammeRun programme={programme} paid={step === 'play'} next={id} go={go} back={playerBack} />;
       case 'paid': {
         const done = freeSession() === 'used';
         return <ProgrammeSheet scene={scene} title={t(done ? 'sell.opened' : 'sell.paid')}
@@ -237,19 +252,17 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
           busy={busy} exit={action(home.label, leave)} primary={action(t('sell.keep.try'), () => {
             track('programme_exit_answered', { answer: 'try' });
             go('free');
-          })} secondary={(!stock || gift) && !state.deadline ? action(t('sell.keep.tell'), () => void submit(async () => {
+          })} secondary={canOffer && !state.deadline ? action(t('sell.keep.tell'), () => void submit(async () => {
             track('programme_exit_answered', { answer: 'tell' });
-            updateDiscount({ asked: true });
+            updateDiscount({ asked: true, permissionAt: Date.now() });
             if (!(await notificationsAllowed())) return go('permission');
-            setOfferPushes(true);
+            endPermission(true);
             close();
           })) : undefined} />;
       case 'permission':
         return <ProgrammeSheet title={t('sell.permission')} sub={t('sell.permission.body')} busy={busy}
-          exit={action(t('sell.permission.no'), close)} primary={action(t('sell.permission.yes'), () => void submit(async () => {
-            const granted = await requestNotificationAccess();
-            setOfferPushes(granted);
-            if (granted) updateDiscount({ deadline: undefined });
+          exit={action(t('sell.permission.no'), leave)} primary={action(t('sell.permission.yes'), () => void submit(async () => {
+            endPermission(await requestNotificationAccess());
             close();
           }))} />;
       case 'felt':
@@ -288,12 +301,13 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
       const full = gift.price;
       const done = step === 'done';
       const trial = done && annual?.intro?.kind === 'free-trial' ? bill('annual', annual) : null;
-      const terms = t('sell.deal', { price, full });
+      const terms = trial ? t('sell.choice', { price, full, period: trial.detail, renewal: trial.price })
+        : t('sell.deal', { price, full });
       return <ProgrammeSheet {...payment} title={done ? t('sell.done') : t('sell.discount', { price })}
         sub={done ? following : t('sell.until', { deadline })} scene={scene}
         lines={done ? [t('sell.untilDone', { deadline })] : copy.lines}
         exit={action(step === 'price' ? t('paymentCare.noThanks') : exit.label, leave)}
-        terms={trial ? `${terms} ${t('sell.also', { option: trial.option })}` : terms}
+        terms={terms}
         primary={action(done ? t('sell.cut', { price, full }) : t('sell.buyYear', { price }), () => buy(gift.plan, true))}
         secondary={trial && annual ? action(trial.action, () => buy(annual)) : undefined} />;
     }
@@ -305,7 +319,7 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
     const sub = step === 'done' ? following : step === 'next' ? t('sell.next.body', { main: session })
       : step === 'dates' ? undefined : again && origin?.title ? t('sell.again.body') : copy.sub;
     const lines = again && routine ? programmeSession(programme, routine, now).steps.map(move => exerciseById(move.exerciseId).title) : copy.lines;
-    const receipt = plan && bill(kind, plan);
+    const receipt = plan && bill(focusedPlan, plan);
     const checkout = step === 'pay' || again;
     return <ProgrammeSheet {...payment} exit={action(exit.label, leave)} title={title} sub={sub} scene={step === 'dates' ? undefined : scene}
       lines={checkout ? lines : undefined} terms={receipt?.terms} receipt={receipt ?? undefined} details={step === 'dates'}

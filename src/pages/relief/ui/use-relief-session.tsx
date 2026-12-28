@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useIntake } from '@/entities/profile';
 import { gentleDayToday, useLogsVersion, usePlanVersion } from '@/entities/program';
 import { formatProtocolDuration, PROTOCOLS_BY_ID } from '@/entities/protocols';
+import { stopHeld, usePerson } from '@/entities/programme';
 import { askForPlans, browsingLapsed, clearBrowsingLapsed, useEntitled, useLookingAround } from '@/entities/purchase';
 import { urgentStop } from '@/entities/relief/safety';
 import { dayOneDone, interceptProgramme, startFirstSession, type DayOneRun } from '@/features/first-session';
