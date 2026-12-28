@@ -68,7 +68,7 @@ export const CORE_ES = {
   'settings.sound.title': 'Sonidos de la sesión',
   'settings.sound.tempo': 'Sonido en la sesión',
   'settings.sound.voice': 'Cuenta en voz alta',
-  'settings.health.ios': 'Apple Health',
+  'settings.health.ios': 'Apple Salud',
   'settings.health.android': 'Health Connect',
   'settings.health.stepsAndStand': 'Walkito lee tus pasos y horas de pie y guarda las sesiones que terminas.',
   'settings.health.steps': 'Walkito lee tus pasos y guarda las sesiones que terminas.',
