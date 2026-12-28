@@ -43,7 +43,7 @@ function lockedOrigin(programme: Programme) {
   const routine = target && 'routine' in target ? target.routine : undefined;
   const now = Date.now();
   const included = target && programme.sessions.some(({ id }) => id === routine ||
-    ('exercise' in target && programmeSession(programme, id, now).steps.some(step => step.exerciseId === target.exercise)));
+    ('exercise' in target && programmeSession(programme, id, now, []).steps.some(step => step.exerciseId === target.exercise)));
   return { title: target?.title, routine, included };
 }
 
@@ -347,7 +347,7 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
       : again && origin?.title ? t(origin.included ? 'sell.again' : 'sell.extra', { session: origin.title }) : copy.title;
     const sub = step === 'done' ? undefined : step === 'next' ? t('sell.next.body', { main: session })
       : step === 'dates' ? undefined : again && origin?.title ? t(origin.included ? 'sell.again.body' : 'sell.extra.body') : copy.sub;
-    const lines = again && routine ? programmeSession(programme, routine, now).steps.map(move => exerciseById(move.exerciseId).title) : copy.lines;
+    const lines = again && routine ? programmeSession(programme, routine, now, []).steps.map(move => exerciseById(move.exerciseId).title) : copy.lines;
     const receipt = plan && bill(focusedPlan, plan);
     const checkout = step === 'pay' || again;
     const picture = again && routine && ROUTINE_STILLS[routine] ? routine : step === 'done' ? nextScene : scene;

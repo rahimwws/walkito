@@ -26,6 +26,7 @@ export const RELIEF_DE = {
   'relief.home.browse': 'Nach Bereich',
   'relief.where.title': 'Wo tut es gerade weh?',
   'relief.where.subtitle': 'Tippe, wo es heute wehtut.',
+  'relief.where.programme': 'Dein Programm ist auf diese Stellen abgestimmt. Wenn nichts wehtut, entferne die Markierungen.',
   'relief.how.title': 'Wie tut es weh?',
   'relief.how.subtitle': 'Wähle das Passendste.',
   'relief.short.first_steps': 'Erste Schritte',

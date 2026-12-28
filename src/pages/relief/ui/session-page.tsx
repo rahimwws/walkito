@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ZONE_LABEL_KEYS } from '@/entities/leg-zone';
 import { exerciseById, logPain, settleOffset, todayDayNumber, useLogsVersion } from '@/entities/program';
 import {
-  doctorCleared, sessionName, stopHeld, type Programme, type SessionId,
+  doctorCleared, sessionName, sessionTiles, stopHeld, useDailyZones, type Programme, type SessionId,
 } from '@/entities/programme';
 import { askForPlans, useEntitled } from '@/entities/purchase';
 import { PICKED_SETS } from '@/entities/protocols/routines';
@@ -44,7 +44,8 @@ export function ReliefSessionPage() {
 function ProgrammeCard({ programme }: { programme: Programme }) {
   const t = useT();
   const language = useLanguage();
-  const { how } = useLocalSearchParams<{ how?: string }>();
+  const { how, planned, reminder } = useLocalSearchParams<{ how?: string; planned?: string; reminder?: string }>();
+  const marks = useDailyZones();
   const router = useRouter();
   const entitled = useEntitled();
   const [playing, setPlaying] = useState(false);
@@ -53,10 +54,12 @@ function ProgrammeCard({ programme }: { programme: Programme }) {
   useStrengthVersion();
   const now = Date.now();
   const requested = how === 'first_steps_reminder' ? 'first_steps' : how;
-  const selected = programme.tiles.find(id => id === requested) ?? currentSession(programme, now);
-  const session = programmeSession(programme, selected, now);
+  const selected = sessionTiles(programme, marks).find(id => id === requested) ?? currentSession(programme, now);
+  const scheduled = selected === 'aching' && (planned === '1' || reminder === '1');
+  const spots = scheduled || !marks.length ? programme.person.where : marks;
+  const session = programmeSession(programme, selected, now, marks, spots);
   const id: SessionId = session.pick.kind === 'protocol' ? session.pick.id : 'aching';
-  const title = sessionName(programme, id, language);
+  const title = sessionName(programme, id, language, scheduled ? [] : marks);
   const minutes = Math.max(1, Math.round(session.seconds / 60));
   if (stopHeld(programme.person)) return <DoctorWarning onDismiss={() => router.back()} onCleared={doctorCleared} />;
   if (checking) return <MorningCheck programme={programme} onDone={() => router.dismissTo('/')} />;
@@ -66,13 +69,13 @@ function ProgrammeCard({ programme }: { programme: Programme }) {
     setPlaying(true);
   };
   const player = playing && <RoutinePlayer
-    routine={{ routineId: id, title, minutes, feedback: true, free: false, steps: timedPlaylist(session.steps) }}
+    routine={{ routineId: id, title, minutes, feedback: true, free: false, steps: timedPlaylist(session.steps), softened: session.softened }}
     onClose={() => setPlaying(false)} onFinished={() => {
       setPlaying(false);
       if (id === 'first_steps' && askMorningAgain(Date.now())) setChecking(true);
       else router.dismissTo('/');
     }} />;
-  return <SessionContent session={session} zones={[...programme.person.where]} how={id} title={title} start={start}
+  return <SessionContent session={session} zones={[...spots]} how={id} title={title} start={start}
     locked={!entitled} meta={t('quick.minutes', { count: minutes })} player={player}
     direction={id !== selected ? t('quick.paused') : null} urgent={false} />;
 }

@@ -9,10 +9,13 @@ function minutes(p: Person, id: SessionId, now: number) {
   return Math.max(1, Math.round(programmeSteps(ongoing, id, now).reduce((sum, step) => sum + step.seconds, 0) / 60));
 }
 
-export function sessionName({ person: p }: Programme, id: SessionId, language: Language) {
+export const startsInBed = (p: Person) => heelPain(p) && !p.where.includes('achilles');
+
+export function sessionName({ person: p }: Programme, id: SessionId, language: Language, marks: Person['where'] = []) {
   const t = translatorFor(language);
   const sport = sportOf(p);
   if (id === 'after_shift' && p.job === 'home') return t('programme.end');
+  if (id === 'aching' && marks.length) return marks.map(zone => t(`programme.where.${zone}`)).join(t('home.zoneJoin'));
   if (id === 'aching' && p.where.length) return t(`programme.where.${p.where[0]}`);
   if (id === 'post_run') return t(`programme.after.${sport ?? 'care'}`);
   if (id === 'pre_run_calm' && sport && sport !== 'run') return t('programme.quiet', { name: t(`programme.name.pre_${sport}`) });
@@ -175,7 +178,7 @@ export function programmeCopy(programme: Programme, language: Language, now = Da
   const why: string[] = [];
   const key = sport === 'run' && sore(p) ? 'soreRun' : sport ?? (job ? 'shift' : sore(p) ? 'care' : 'feet');
   let title = t(`programme.title.${key}`);
-  const inBed = heelPain(p) && !p.where.includes('achilles');
+  const inBed = startsInBed(p);
   let sub = key === 'care' ? inBed && typeof p.wakeAt === 'number' ? t('programme.sub.care', { time: clock(p.wakeAt), minutes: duration('first_steps'), frequency }) : moment(sessions[0])
     : key === 'run' ? t('programme.sub.run', { frequency }) : t(`programme.sub.${key}`);
   if (key === 'run' && p.runGoal && p.runGoal !== '10k') {

@@ -64,7 +64,7 @@ export function SettingsPage() {
         if (tab === 'help') router.navigate({ pathname: '/profile', params: { tab } });
       }} />
       <View style={styles.body}>
-        <Setting icon={Location01Icon} label={t('home.whereItHurts')} onPress={() => router.push({ pathname: '/relief/where', params: { edit: '1' } })} />
+        <Setting icon={Location01Icon} label={t('home.whereItHurts')} onPress={() => router.push({ pathname: '/relief/where', params: { edit: 'programme' } })} />
         <Setting icon={GlobalIcon} label={t('language.title')}><LanguageOptions /></Setting>
         <Setting icon={PaintBoardIcon} label={t('settings.appearance.title')}><AppearanceSettings /></Setting>
         <Setting icon={Notification01Icon} label={t('settings.notifications.title')}><NotificationSettings /></Setting>

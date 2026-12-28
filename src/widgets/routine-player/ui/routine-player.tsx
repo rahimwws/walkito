@@ -12,6 +12,7 @@ import { SessionView, type PlaylistStep, type SessionOutcome } from '@/widgets/s
 
 /** What the player runs: a Library routine, or the relief flow's list by spot. */
 export type PlayableRoutine = {
+  readonly softened?: boolean;
   /** The protocol id, recorded with the session; none for a list by spot. */
   readonly routineId?: string;
   readonly title: string;
@@ -31,7 +32,7 @@ export function timedPlaylist(steps: readonly ProtocolStep[]) {
 }
 
 export function finishRoutine(
-  routine: Pick<PlayableRoutine, 'routineId' | 'steps' | 'minutes'>,
+  routine: Pick<PlayableRoutine, 'routineId' | 'steps' | 'minutes' | 'softened'>,
   date: string,
   { skipped, early }: SessionOutcome,
 ) {
@@ -41,6 +42,7 @@ export function finishRoutine(
   recordSession({
     date,
     source: 'library',
+    ...(routine.softened && { softened: true }),
     ...(routine.routineId != null ? { routineId: routine.routineId } : {}),
     minutes: skipped.length === 0 ? routine.minutes : Math.max(1, Math.round(completed.reduce((sum, step) => sum + step.seconds, 0) / 60)),
     exercises: routine.steps.map((step, i) =>
