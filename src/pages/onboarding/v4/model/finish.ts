@@ -32,7 +32,7 @@ export function finish(person: Person) {
       if (seated && !planSettings().seatedStart) seedPlanSettings({ seatedStart: true });
     });
   setBilateral(out.bilateral);
-  if (out.morning) logPain(todayDayNumber(), out.morning.score, out.morning.zones, Date.now(), 'firstSteps');
+  if (out.morning) logPain(todayDayNumber(), out.morning.score, out.morning.zones, Date.now(), 'firstSteps', 'onboarding');
   setFootCheckMeasured(0);
   if (p.name) setProfileName(p.name);
   saveStory(out.story);

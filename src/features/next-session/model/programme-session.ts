@@ -10,16 +10,17 @@ import { PROTOCOLS_BY_ID } from '@/entities/protocols/routines';
 import { doseSeconds, IMPACT_MOVES } from '@/shared/lib/exercise-dose';
 import { strengthDose, trainingStage } from '@/shared/lib/strength';
 
-import { sessionLimits } from '../limits';
+import { programmeHistoryStart, sessionLimits } from '../limits';
 import { currentProgramme, forMovement, recoveryNow } from './programme-recovery';
 import type { ReliefSession } from './session';
 import { finished } from './timetable';
 
 export function completedRoutines(records = sessions()): RoutineDone {
+  const started = programmeHistoryStart();
   const completed = new Set<string>();
   for (const record of records) {
     const id = record.routineId;
-    if (!id || !finished(record)) continue;
+    if (!id || record.completedAt < started || !finished(record)) continue;
     const date = id === 'strength' || id === 'strength_start' ? todayKey(record.completedAt) : record.date;
     completed.add(`${date}:${id}`);
   }

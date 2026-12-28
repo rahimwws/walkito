@@ -4,7 +4,7 @@ import { usageDays } from '@/shared/lib/usage';
 import { kv } from '@/shared/lib/storage';
 
 import { importRetestResults, retestResults, type RetestResult } from '../program';
-import { allLogs, dateKeyForDay, fromDateKey, programState, setProgramState, writeLog, type DayLog } from '../state';
+import { allLogs, dateKeyForDay, fromDateKey, logFor, programState, restoreProgramStart, writeLog, type DayLog } from '../state';
 import type { Goal } from './goals';
 import type { Outcome } from './outcome';
 import {
@@ -470,6 +470,14 @@ async function readAll(db: NonNullable<typeof supabase>, uid: string, table: str
   }
 }
 
+function hasLocalHistory(): boolean {
+  if (sessions().length || kv.contains('programme/daily-zones')) return true;
+  return Object.values(allLogs()).some(log =>
+    log.sessionCompleted || log.libraryDone || log.morningStretchDone || log.exercisesDone?.length ||
+    (log.painMorning != null && !log.onboardingMorning) || log.painEntries?.some(entry => entry.kind === 'flare')
+  );
+}
+
 /**
  * A new install getting its plan back.
  *
@@ -484,8 +492,7 @@ async function readAll(db: NonNullable<typeof supabase>, uid: string, table: str
  * first day and somebody weeks in was asked for a new baseline.
  */
 export async function restorePlan(): Promise<boolean> {
-  const active = Object.values(allLogs()).some((log) => log.painMorning != null || log.sessionCompleted);
-  if (active || sessions().length > 0) return false;
+  if (hasLocalHistory()) return false;
   attempt = { trigger: 'restore', hasSession: true };
   const c = await client();
   if (c == null) return false;
@@ -495,6 +502,7 @@ export async function restorePlan(): Promise<boolean> {
     track('plan_sync_failed', { table: 'profiles', code: profile.error.code ?? 'unknown', message: describe(profile.error.message), has_session: attempt.hasSession, trigger: 'restore' });
     return false;
   }
+  kv.remove(FAILED_AT_KEY);
   if (profile.data == null) return false;
   const [goalData, weekData, sessionData, exerciseData, prefData, checkinData, testData] = await Promise.all([
     readAll(db, uid, 'goals'),
@@ -514,13 +522,16 @@ export async function restorePlan(): Promise<boolean> {
     exerciseData == null ||
     prefData == null ||
     checkinData == null ||
-    testData == null
+    testData == null ||
+    hasLocalHistory()
   ) {
     return false;
   }
   const p = profile.data as Record<string, unknown>;
 
-  if (typeof p.weeks_started_on === 'string') setProgramState({ startDate: p.weeks_started_on });
+  const start = typeof p.weeks_started_on === 'string' ? p.weeks_started_on : programState().startDate;
+  const dated = [...sessionData, ...checkinData, ...Object.values(allLogs())];
+  restoreProgramStart(dated.reduce((first, row) => typeof row.date === 'string' && row.date < first ? row.date : first, start));
 
   const settings: PlanSettings = {
     daysPerWeek: (p.days_per_week as PlanSettings['daysPerWeek']) ?? 5,
@@ -536,7 +547,7 @@ export async function restorePlan(): Promise<boolean> {
     byId.set(row.session_id, list);
   }
   importPlan({
-    settings,
+    settings: kv.contains('programme/person') ? undefined : settings,
     outcome: (p.outcome as Outcome | null) ?? null,
     goals: (goalData as Record<string, unknown>[]).map((row) => ({
       type: row.type as Goal['type'],
@@ -586,10 +597,14 @@ export async function restorePlan(): Promise<boolean> {
   for (const row of checkinData as Record<string, unknown>[]) {
     const day = dayFromDate(startDate, row.date as string);
     if (day < 1) continue;
+    const local = logFor(day);
+    const entries = (row.entries as DayLog['painEntries']) ?? [];
+    const morning = local?.onboardingMorning ? local : null;
+    const flares = entries.filter(entry => entry.kind === 'flare');
     writeLog(day, {
-      painMorning: row.pain_morning == null ? null : Number(row.pain_morning),
-      painEntries: (row.entries as DayLog['painEntries']) ?? [],
-      painZones: (row.zones as string[]) ?? [],
+      painMorning: morning?.painMorning ?? (row.pain_morning == null ? null : Number(row.pain_morning)),
+      painEntries: morning ? [...(morning.painEntries ?? []), ...flares].sort((a, b) => a.at - b.at) : entries,
+      painZones: morning?.painZones ?? (row.zones as string[]) ?? [],
       morningStretchDone: row.morning_stretch === true,
     }, fromDateKey(row.date as string).getTime());
   }

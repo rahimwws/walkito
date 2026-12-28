@@ -1283,7 +1283,7 @@ export function OnboardingPage() {
       });
     setBilateral(intake.side === "both");
     if (!painless && intake.morningPain != null)
-      logPain(todayDayNumber(), intake.morningPain, painZones, Date.now(), 'firstSteps');
+      logPain(todayDayNumber(), intake.morningPain, painZones, Date.now(), 'firstSteps', 'onboarding');
     // The Foot Check: the heel answer on file for Progress, and how much of
     // the five the paywall's first screen can say is done.
     if (heel != null) saveSelfCheck(heel);
