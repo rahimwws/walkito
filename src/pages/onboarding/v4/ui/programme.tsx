@@ -15,7 +15,7 @@ import { timeText } from './inputs';
 const scenes: Partial<Record<Step, string>> = {
   v_heel: 'fascia_stretch',
   v_spot: 'heel_raise_seated',
-  v_softer: 'foot_roll',
+  v_softer: 'first_steps',
   v_morning: 'morning',
   v_toe: 'big_toe_lift',
   v_gym_calves: 'heel_raise_step',
@@ -60,6 +60,7 @@ export function Permission({ place, frame, copy, change, go, busy }: Page) {
   const language = useLanguage();
   const programme = programmeFor(personOf(place));
   const next = nextOf(programme, Date.now());
+  const scheduled = programme.sessions.some((session) => session.at != null && session.days?.length);
   const choice = frame.value ?? 'reminders';
   const reminders = choice === 'both' || choice === 'reminders';
   const offers = choice === 'both' || choice === 'offers';
@@ -67,7 +68,7 @@ export function Permission({ place, frame, copy, change, go, busy }: Page) {
   return (
     <Screen
       title={copy.title}
-      text={copy.text}
+      text={scheduled ? copy.text : t('start.push.varies')}
       leading={
         <View style={[s.well, s.leading]}>
           <View style={[s.row, { flexWrap: 'wrap', justifyContent: 'space-between' }]}>

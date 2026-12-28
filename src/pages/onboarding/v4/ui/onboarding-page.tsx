@@ -31,7 +31,7 @@ import { personOf, slots } from '../model/person';
 import { progressKey, resume } from '../model/progress';
 import { words } from '../model/words';
 import { Exercise, moves } from './exercise';
-import type { Page } from './frame';
+import { Entry, type Page } from './frame';
 import { Calendar, Pain, Schedule } from './inputs';
 import { Loader, Permission, Programme, Value } from './programme';
 import { Question } from './question';
@@ -102,6 +102,7 @@ function Body(props: Omit<Page, 'a' | 'frame' | 'copy'>) {
 export function OnboardingPage() {
   useHoldDark();
   const [saved] = useState(resume);
+  const [intro, setIntro] = useState(!saved);
   const [place, setPlace] = useState(saved ?? start);
   const current = useRef(place);
   const [direction, setDirection] = useState<1 | -1>(1);
@@ -167,23 +168,28 @@ export function OnboardingPage() {
   useEffect(() => {
     register({ onboarding_flow: 'v4' });
     setPerson({ onboarding_flow: 'v4' });
-    if (saved)
-      track('onboarding_resumed', { step: saved.trail[saved.index].id, index: saved.index - 1, flow: 'v4' });
+    if (saved) track('onboarding_resumed', { step: saved.trail[saved.index].id, index: saved.index, flow: 'v4' });
     else track('onboarding_started', { flow: 'v4' });
     if (purchases.configured) void fetchShelf(OFFERINGS.trial).catch(() => undefined);
   }, [saved]);
   const last = useRef<string | null>(null);
   useEffect(() => {
-    if (id !== shown || last.current === id) return;
+    if (!intro) return;
+    track('onboarding_step_viewed', { flow: 'v4', step: 'entry', index: 0, act: 0, of: of + 1 });
+    const timer = setTimeout(() => setIntro(false), 950);
+    return () => clearTimeout(timer);
+  }, [intro, of]);
+  useEffect(() => {
+    if (intro || id !== shown || last.current === id) return;
     last.current = id;
     track('onboarding_step_viewed', {
       flow: 'v4',
       step: id,
-      index: at - 1,
-      of,
+      index: at,
+      of: of + 1,
       act: id.startsWith('try_') ? 2 : id.startsWith('t_') ? 3 : 1,
     });
-  }, [shown, id, at, of]);
+  }, [intro, shown, id, at, of]);
   useEffect(() => {
     const handler = BackHandler.addEventListener('hardwareBackPress', () => {
       if (current.current.index === 1) return false;
@@ -196,8 +202,19 @@ export function OnboardingPage() {
     if (!__DEV__) return;
     const { preview } = require('../model/dev') as typeof import('../model/dev');
     const open = (url: string | null | undefined) => {
-      const p = url && preview(url);
-      if (p && !pending.current) commit(p);
+      if (pending.current || !url) return;
+      if (new URLSearchParams(url.split('?')[1] ?? '').get('onboardingStep') === 'entry') {
+        setIntro(true);
+        setShown('came');
+        commit(start());
+        return;
+      }
+      const p = preview(url);
+      if (p) {
+        setIntro(false);
+        setShown(p.trail[p.index].id);
+        commit(p);
+      }
     };
     void Linking.getInitialURL()
       .then(open)
@@ -205,6 +222,7 @@ export function OnboardingPage() {
     const sub = Linking.addEventListener('url', ({ url }) => open(url));
     return () => sub.remove();
   }, [commit]);
+  if (intro) return <Entry onPress={() => setIntro(false)} />;
   return (
     <KeyboardAvoidingView behavior="padding" style={sheet.screen}>
       <Stack.Screen options={{ statusBarStyle: shown === 'doctor' ? 'dark' : 'light' }} />

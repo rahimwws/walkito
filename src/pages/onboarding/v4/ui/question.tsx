@@ -3,6 +3,7 @@ import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { setProfileEmail } from '@/entities/profile';
 import { SignInSheet } from '@/features/sign-in';
@@ -16,7 +17,7 @@ import { Screen, s, type Page } from './frame';
 
 const scenes: Record<string, string> = {
   pain: 'morning',
-  flat: 'foot_roll',
+  flat: 'first_steps',
   feet: 'at_work_standing',
   run: 'pre_run',
   play: 'pre_football',
@@ -56,6 +57,8 @@ function SignIn({ title }: { title: string }) {
 export function Question({ frame, a, copy, go, change }: Page) {
   const { id, value } = frame;
   const { height } = useWindowDimensions();
+  const { top, bottom } = useSafeAreaInsets();
+  const tileHeight = Math.max(94, Math.min(154, (height - top - bottom - (height < 720 ? 282 : 297)) / 4));
   const t = useT();
   const multi = multiple(id);
   const marked = Array.isArray(value) ? value : [];
@@ -134,7 +137,7 @@ export function Question({ frame, a, copy, go, change }: Page) {
               onPress={() => pick(x)}
               style={({ pressed }) => [
                 q.tile,
-                gallery ? { minHeight: Math.max(100, Math.min(154, (height - 295) / 4)) } : q.zone,
+                gallery ? { minHeight: tileHeight } : q.zone,
                 list.length % 2 === 1 && i === list.length - 1 && q.wide,
                 selected && q.selected,
                 (off || pressed) && s.dim,
@@ -201,7 +204,7 @@ const q = StyleSheet.create({
     experimental_backgroundImage: 'linear-gradient(180deg, transparent 15%, #15121D77 50%, #100E19F5 100%)',
   },
   zone: { minHeight: 56, justifyContent: 'center', paddingRight: 16 },
-  caption: { ...fonts.medium(17, -0.3), color: '#F5F5F7', paddingHorizontal: 9, paddingVertical: 9 },
+  caption: { ...fonts.semibold(17, -0.3), color: '#F5F5F7', paddingHorizontal: 9, paddingVertical: 9 },
   selected: { borderColor: aqua },
   mark: { position: 'absolute', top: 6, right: 5, backgroundColor: aqua, borderRadius: 12, padding: 2 },
   side: { flexDirection: 'row', marginTop: 20, backgroundColor: '#302B40', padding: 4, borderRadius: 16 },

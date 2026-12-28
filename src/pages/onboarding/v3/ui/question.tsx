@@ -192,7 +192,7 @@ const s = StyleSheet.create({
     borderRadius: 12,
   },
   long: { minHeight: 63 },
-  compact: { minHeight: 60 },
+  compact: { minHeight: 52, paddingVertical: 6 },
   picked: { backgroundColor: '#302B40', borderRadius: 12 },
   label: { ...fonts.regular(18, -0.38), lineHeight: 24, color: '#F5F5F7' },
   caption: { ...fonts.regular(17, -0.32), color: '#C9C6D2', lineHeight: 23 },

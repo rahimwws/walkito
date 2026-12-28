@@ -34,10 +34,10 @@ function variant(id: Step, a: Answers) {
     case 'v_toe':
       return a.try_toe === 'yes' ? 0 : -1;
     case 'push':
-      if (a.t_run) return 0;
-      if (a.t_play) return 1;
-      if (a.t_gym) return 2;
-      if (a.t_shift) return 3;
+      if (a.t_run === 'set') return 0;
+      if (a.t_play === 'set') return 1;
+      if (a.t_gym === 'set') return 2;
+      if (a.t_shift === 'set') return 3;
       return a.where?.includes('heel') || a.where?.includes('arch') ? 4 : -1;
     case 'plan':
       return a.name === 'skip' ? 0 : -1;
