@@ -13,13 +13,22 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ZONE_LABEL_KEYS } from '@/entities/leg-zone';
-import { exerciseById } from '@/entities/program';
+import { exerciseById, useLogsVersion } from '@/entities/program';
+import {
+  doctorCleared, sessionName, stopHeld, useProgramme, type Programme, type SessionId,
+} from '@/entities/programme';
+import { askForPlans, useEntitled } from '@/entities/purchase';
 import { PICKED_SETS } from '@/entities/protocols/routines';
+import { DoctorWarning } from '@/features/doctor-warning';
+import { currentSession, programmeSession } from '@/features/next-session';
 import { DoctorCheckButton } from '@/features/safety-check';
 import { isPilot } from '@/features/technique';
 import { WorkoutOverview } from '@/features/workout-overview';
 import { fonts } from '@/shared/config';
-import { useT } from '@/shared/lib/i18n';
+import { useLanguage, useT } from '@/shared/lib/i18n';
+import { useStrengthVersion } from '@/shared/lib/strength';
+import { RoutinePlayer, timedPlaylist } from '@/widgets/routine-player';
+import { acknowledgePainRule } from '@/widgets/session-player';
 import { ReplayMask } from '@/shared/ui/replay-mask';
 import { CircleButton, MovementCover, sheet } from '@/shared/ui/workout';
 
@@ -27,17 +36,61 @@ import { HelpsRow } from './helps-row';
 import { useReliefSession } from './use-relief-session';
 
 export function ReliefSessionPage() {
+  const programme = useProgramme();
+  return programme ? <ProgrammeCard programme={programme} /> : <LegacyCard />;
+}
+
+function ProgrammeCard({ programme }: { programme: Programme }) {
+  const t = useT();
+  const language = useLanguage();
+  const { how } = useLocalSearchParams<{ how?: string }>();
+  const router = useRouter();
+  const entitled = useEntitled();
+  const [playing, setPlaying] = useState(false);
+  useLogsVersion();
+  useStrengthVersion();
+  const now = Date.now();
+  const requested = how === 'first_steps_reminder' ? 'first_steps' : how;
+  const selected = programme.tiles.find(id => id === requested) ?? currentSession(programme, now);
+  const session = programmeSession(programme, selected, now);
+  const id: SessionId = session.pick.kind === 'protocol' ? session.pick.id : 'aching';
+  const title = sessionName(programme, id, language);
+  const minutes = Math.max(1, Math.round(session.seconds / 60));
+  if (stopHeld(programme.person)) return <DoctorWarning onDismiss={() => router.back()} onCleared={doctorCleared} />;
+  const start = () => {
+    if (!entitled) return askForPlans('routine', { routine: id, title });
+    acknowledgePainRule();
+    setPlaying(true);
+  };
+  const player = playing && <RoutinePlayer
+    routine={{ routineId: id, title, minutes, feedback: true, free: false, steps: timedPlaylist(session.steps) }}
+    onClose={() => setPlaying(false)} onFinished={() => { setPlaying(false); router.dismissTo('/'); }} />;
+  return <SessionContent session={session} zones={[...programme.person.where]} how={id} title={title} start={start}
+    locked={!entitled} meta={t('quick.minutes', { count: minutes })} player={player} direction={null} urgent={false} />;
+}
+
+function LegacyCard() {
+  const t = useT();
+  const params = useLocalSearchParams<{ how?: string; reminder?: string }>();
+  const card = useReliefSession('card', params.how, params.reminder === '1');
+  const { session, how } = card;
+  const paused = session.pick.kind === 'protocol' && session.pick.id === 'flare' && how !== 'flare';
+  const title = paused ? t('quick.flare.title')
+    : PICKED_SETS.some(id => id === how) ? t(`relief.how.${how}`) : t(exerciseById(session.steps[0].exerciseId).titleKey);
+  return <SessionContent {...card} title={title} />;
+}
+
+type ContentProps = Pick<ReturnType<typeof useReliefSession>, 'session' | 'zones' | 'direction' | 'start' | 'locked' | 'urgent' | 'meta'>
+  & { how: SessionId; title: string; player: React.ReactNode };
+
+function SessionContent({ session, zones, how, direction, start, locked, urgent, meta, player, title }: ContentProps) {
   const t = useT();
   const router = useRouter();
   const { top, bottom } = useSafeAreaInsets();
-  const params = useLocalSearchParams<{ how?: string; reminder?: string }>();
-  const { session, zones, how, direction, start, locked, urgent, meta, player } = useReliefSession('card', params.how, params.reminder === '1');
   const [overview, setOverview] = useState(false);
   const spot = zones.map((zone) => t(ZONE_LABEL_KEYS[zone])).join(', ') || t('relief.home.pick');
   const firstId = session.steps[0].exerciseId;
   const paused = session.pick.kind === 'protocol' && session.pick.id === 'flare' && how !== 'flare';
-  const title = paused ? t('quick.flare.title')
-    : PICKED_SETS.some(id => id === how) ? t(`relief.how.${how}`) : t(exerciseById(firstId).titleKey);
   return (
     <ReplayMask style={s.full}>
       <StatusBar style="light" />

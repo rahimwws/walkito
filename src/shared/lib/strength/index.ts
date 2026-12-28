@@ -18,6 +18,24 @@ type Pack = 'none' | 'wear' | 'more';
 export type Work = { id: Id; reps: number; pack: Pack };
 export type NextLoad = Work & { lastReps: number };
 
+export function trainingStage(records: readonly {
+  feedback: 'easy' | 'ok' | 'hard' | null;
+  inSessionPain: number | null;
+  date: string;
+}[], pain: number | null) {
+  let wins = 0;
+  let last = '';
+  for (const record of records) {
+    if (record.feedback === 'hard' || (record.inSessionPain ?? 0) > 4) {
+      wins = Math.max(0, wins - 1);
+    } else if (record.feedback && last !== record.date) {
+      wins++;
+    }
+    last = record.date;
+  }
+  return (pain ?? 0) > 4 ? 0 : Math.min(2, Math.floor(wins / 3));
+}
+
 function isStrength(id: string): id is Id {
   return Object.hasOwn(limits, id);
 }

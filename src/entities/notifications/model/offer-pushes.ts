@@ -66,6 +66,12 @@ export async function cancelComebackPushes(): Promise<void> {
 export type RenewalPeriod = 'week' | 'month' | 'year';
 export type { TrialReminder };
 
+let trialContext: (at: number, language: Language) => { enabled: boolean; session: string | null } | null = () => null;
+
+export function setTrialContext(context: typeof trialContext) {
+  trialContext = context;
+}
+
 export function trialEndingMessage(expiresAt: number, language: Language = getLanguage()): Message {
   const t = translatorFor(language);
   const date = new Intl.DateTimeFormat(language, { month: 'short', day: 'numeric' }).format(new Date(expiresAt));
@@ -115,12 +121,15 @@ async function clearTrial(): Promise<false> {
 }
 
 async function reconcileTrial(now: number): Promise<boolean> {
+  if (trialContext(now, getLanguage())?.enabled === false) return clearTrial();
   const plan = renewalPlan(confirmedTrial, reminderEnabled('renewal'), scheduledTrial(), now);
   if (plan === 'hold') return false;
   if (plan === 'cancel' || !(await notificationsAllowed())) return clearTrial();
 
   const { trial, at } = plan;
   const message = trialEndingMessage(trial.expiresAt);
+  const session = trialContext(at, getLanguage())?.session;
+  if (session) message.body = translatorFor(getLanguage())('programme.push.trial.default.text', { session });
   const requests = await Notifications.getAllScheduledNotificationsAsync();
   const pending = requests.find(({ identifier }) => identifier === TRIAL_ENDING_ID);
   if (trial !== confirmedTrial || !reminderEnabled('renewal')) return false;

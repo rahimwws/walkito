@@ -125,7 +125,7 @@ const march = timedStep('march_heel_raise', 40);
 const splitFive = counted('split_squat', { sets: 1, reps: 5 });
 const sideHops = counted('side_hop_hold', { sets: 1 });
 
-const WRITTEN: readonly Omit<Protocol, 'minutes'>[] = [
+const PERSONAL: readonly Omit<Protocol, 'minutes'>[] = [
   {
     id: 'pre_run_calm', position: 'standing', accent: 'teal', free: false,
     titleKey: 'programme.name.pre_run_calm', cueKey: 'programme.calm',
@@ -156,6 +156,9 @@ const WRITTEN: readonly Omit<Protocol, 'minutes'>[] = [
     titleKey: 'programme.name.foot_balance', cueKey: 'programme.foot',
     steps: [counted('big_toe_lift'), counted('short_foot_seated')],
   },
+];
+
+const WRITTEN: readonly Omit<Protocol, 'minutes'>[] = [
   {
     id: 'flare',
     position: 'seated',
@@ -286,7 +289,7 @@ function withPhotos(protocol: Omit<Protocol, 'minutes'>): Protocol {
 /** The moves a routine is written with and cannot show, for the test that
  * holds the written routines to the photographed set. Empty when nothing is
  * being dropped. */
-export const ROUTINE_STEPS_WITHOUT_PHOTOS: readonly string[] = [...WRITTEN, STARTER_WRITTEN].flatMap((protocol) =>
+export const ROUTINE_STEPS_WITHOUT_PHOTOS: readonly string[] = [...WRITTEN, ...PERSONAL, STARTER_WRITTEN].flatMap((protocol) =>
   protocol.steps.filter((step) => !hasPhotos(step.exerciseId)).map((step) => `${protocol.id}:${step.exerciseId}`),
 );
 
@@ -300,7 +303,7 @@ export const FIRST_STEPS: Protocol = {
 };
 
 export const PROTOCOLS_BY_ID: Readonly<Record<ProtocolId, Protocol>> = Object.fromEntries(
-  [...PROTOCOLS, FIRST_STEPS].map((protocol) => [protocol.id, protocol]),
+  [...PROTOCOLS, ...PERSONAL.map(withPhotos), FIRST_STEPS].map((protocol) => [protocol.id, protocol]),
 ) as Record<ProtocolId, Protocol>;
 
 export function protocolById(id: ProtocolId): Protocol {

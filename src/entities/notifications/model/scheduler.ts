@@ -168,6 +168,7 @@ function scheduledIds(): string[] {
 }
 
 export type PlannedItem = {
+  morning?: boolean;
   moment?: string;
   kind: NotificationKind;
   dateKey: string;
@@ -195,7 +196,7 @@ export type PlanOptions = {
 };
 
 let trialWeekOn: () => boolean = () => false;
-type SessionWindow = { items: PlannedItem[]; quietToday: boolean };
+type SessionWindow = { items: PlannedItem[]; quietToday: boolean; programme?: boolean };
 let sessionWindow: (now: number, days: number) => SessionWindow = () => ({ items: [], quietToday: false });
 
 export function setSessionWindow(build: typeof sessionWindow) {
@@ -320,7 +321,7 @@ export function planWindow(now: number = Date.now(), options: PlanOptions = {}):
 }
 
 function identifierFor(item: PlannedItem): string {
-  return `plan-${item.dateKey}`;
+  return `plan-${item.dateKey}${item.morning ? '-followup' : ''}`;
 }
 
 /** `YYYY-MM-DD` plus minutes past midnight, as a local `Date`. */
@@ -388,7 +389,8 @@ let refreshQueue: Promise<unknown> = Promise.resolve();
 const REPORTABLE: ReadonlySet<NotificationKind> = new Set(['trial', 'session', 'retest', 'winback', 'checkin', 'streak', 'block']);
 
 async function refreshNow(now: number): Promise<PlannedItem[]> {
-  if (!reminderEnabled('morning')) await cancelFirstStep();
+  const personalProgramme = kv.contains('programme/person');
+  if (personalProgramme || !reminderEnabled('morning')) await cancelFirstStep();
   if (!(await notificationsAllowed())) {
     await clearAll();
     return [];
@@ -396,7 +398,7 @@ async function refreshNow(now: number): Promise<PlannedItem[]> {
 
   // Owed to somebody who said yes after the onboarding: the first-step morning
   // and the trial's reminder, which the purchase no longer asks permission for.
-  await layFirstStepIfOwed(now);
+  if (!personalProgramme) await layFirstStepIfOwed(now);
   await layTrialReminder(now);
 
   await clearAll();
@@ -408,14 +410,14 @@ async function refreshNow(now: number): Promise<PlannedItem[]> {
     (day): day is string => day != null,
   );
   const reserved = busyDays.filter(day => day === renewal || (firstStepAt != null && firstStepAt <= now));
-  const { items, quietToday } = sessionWindow(now, WINDOW_DAYS);
+  const { items, quietToday, programme } = sessionWindow(now, WINDOW_DAYS);
   const today = toDateKey(new Date(now));
-  const personal = personalWindow(items, readDelivery(), reserved);
+  const personal = programme ? items.filter(item => item.morning || item.dateKey !== renewal) : personalWindow(items, readDelivery(), reserved);
   if (firstStepAt != null && firstStepAt > now &&
       ((quietToday && firstDate === today) || personal.some(item => item.dateKey === firstDate))) {
     await replaceFirstStep();
   }
-  const general = nudgesHeld() || !reminderEnabled('plan') ? [] : planWindow(now, { trialWeek: trialWeekOn(), busyDays });
+  const general = personalProgramme || nudgesHeld() || !reminderEnabled('plan') ? [] : planWindow(now, { trialWeek: trialWeekOn(), busyDays });
   const planned = preferPersonal(personal, general).filter(item => !quietToday || item.dateKey !== today);
   const laid: string[] = [];
   await ensureNotificationChannel();
@@ -581,6 +583,7 @@ async function standDownToday(now: number): Promise<void> {
 export async function maybeSendStepCheck(
   now: number = Date.now(),
 ): Promise<StepCheckBlocked | 'sent' | 'not-allowed' | 'failed'> {
+  if (kv.contains('programme/person')) return 'not-allowed';
   const date = new Date(now);
   const dateKey = toDateKey(date);
   const signals = healthSignals();
@@ -643,6 +646,7 @@ export async function maybeSendOnFeetCheck(
   now: number = Date.now(),
   appActive = false,
 ): Promise<OnFeetCheckBlocked | 'sent' | 'not-allowed' | 'failed' | 'in-app'> {
+  if (kv.contains('programme/person')) return 'not-allowed';
   if (appActive) return 'in-app';
   const date = new Date(now);
   const dateKey = toDateKey(date);

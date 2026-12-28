@@ -1,5 +1,6 @@
 import { refresh, type PlannedItem } from '@/entities/notifications';
 import { gentleDayToday, sessions, todayKey } from '@/entities/program';
+import { getPerson, stopHeld } from '@/entities/programme';
 import { formatProtocolDuration, PROTOCOLS_BY_ID } from '@/entities/protocols/routines';
 import { urgentStop } from '@/entities/relief/safety';
 import { getLanguage, translatorFor } from '@/shared/lib/i18n';
@@ -11,7 +12,8 @@ import { prepareNextAsk, timetable } from './store';
 import { completedOn, isMoment, occurrences, type Moment } from './timetable';
 
 export function stopped() {
-  return urgentStop(reminderAccess().intake);
+  const person = getPerson();
+  return person ? stopHeld(person) : urgentStop(reminderAccess().intake);
 }
 
 export function scheduledSession(moment: Moment, at: number, { intake, zones, entitled, looking } = reminderAccess()) {
@@ -26,7 +28,10 @@ let justFinished: { date: string; id: string } | null = null;
 
 export function noteRoutineFinished(id: string | undefined, date: string) {
   justFinished = id ? { date, id } : null;
-  if (!timetable()) prepareNextAsk();
+  if (getPerson()) {
+    prepareNextAsk();
+    void refresh();
+  } else if (!timetable()) prepareNextAsk();
   else if (id) void refresh();
 }
 
