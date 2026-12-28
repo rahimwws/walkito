@@ -63,7 +63,5 @@ export const sell = {
   'sell.named': "{name}, your first year for {price}",
   'sell.requested': "You asked us to tell you about discounts. Until {deadline}, then {price} a year.",
   'sell.opted': "Until {deadline}, then {price} a year. You turned on discount messages.",
-  'sell.tryWeek': "Or start my free week",
-  'sell.yearAfter': "Then {price} a year until you cancel.",
-  'sell.also': "Or {option}.",
+  'sell.choice': "{price} today, then {full} a year. Or {period}, then {renewal} a year. Both renew until you cancel.",
 } as const;

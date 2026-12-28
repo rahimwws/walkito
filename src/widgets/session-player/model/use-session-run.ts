@@ -1289,6 +1289,11 @@ export function useSessionRun({
     saveResume();
   }, [step, playing, saveResume]);
   useEffect(() => {
+    if (!sample || !running) return;
+    const timer = setInterval(saveResume, 5000);
+    return () => clearInterval(timer);
+  }, [sample, running, saveResume]);
+  useEffect(() => {
     const subscription = AppState.addEventListener('change', (next) => {
       if (next !== 'active') saveResume();
     });
