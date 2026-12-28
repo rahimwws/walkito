@@ -8,7 +8,7 @@ import type { Weekday } from '@/entities/programme';
 import { useLanguage, useT } from '@/shared/lib/i18n';
 import { TimePicker } from '@/shared/ui/time-picker';
 import { Action, Link, aqua, paper, sheet } from '../../v3/ui/question';
-import { dayKey, raceGroup, slots, type TimeStep } from '../model/person';
+import { dayKey, raceGroup, startingSlot, type TimeStep } from '../model/person';
 import { Screen, s, type Page } from './frame';
 
 const week: Weekday[] = [1, 2, 3, 4, 5, 6, 0];
@@ -19,16 +19,22 @@ export function timeText(minutes: number) {
   return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
 }
 
-export function Schedule({ copy, frame, change, go }: Page) {
+export function Schedule({ copy, frame, place, change, go }: Page) {
   const t = useT();
   const language = useLanguage();
-  const slot = frame.slot ?? slots[frame.id as TimeStep];
+  const slot = frame.slot ?? startingSlot(place, frame.id as TimeStep);
   const wake = frame.id === 't_wake';
   return (
     <Screen
       title={copy.title}
       text={copy.text}
-      footer={<Action label={copy.button} disabled={!slot.days.length} onPress={() => go('set', { slot })} />}
+      footer={
+        <Action
+          label={copy.button}
+          disabled={!slot.days.length}
+          onPress={() => go('set', wake ? undefined : { slot })}
+        />
+      }
     >
       {!wake && (
         <View style={p.days}>
