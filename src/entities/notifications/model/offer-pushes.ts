@@ -16,7 +16,7 @@ import {
   type DayOneState,
 } from './day-one';
 import { firstStepPendingAt } from './first-step-push';
-import { CHANNEL_ID, ensureNotificationChannel, notificationsAllowed, scheduleNotification } from './notifications';
+import { CHANNEL_ID, canSchedule, ensureNotificationChannel, notificationsAllowed, scheduleNotification } from './notifications';
 import { offerPushesAllowed } from './offer-prefs';
 import { reminderEnabled } from './reminder-prefs';
 import { renewalPlan, type ScheduledTrial, type TrialReminder } from './renewal-alert';
@@ -121,6 +121,7 @@ async function clearTrial(): Promise<false> {
 }
 
 async function reconcileTrial(now: number): Promise<boolean> {
+  if (!canSchedule()) return false;
   if (trialContext(now, getLanguage())?.enabled === false) return clearTrial();
   const plan = renewalPlan(confirmedTrial, reminderEnabled('renewal'), scheduledTrial(), now);
   if (plan === 'hold') return false;
