@@ -39,6 +39,7 @@ import { FIRST_RUN_FR } from './first-run';
 import { paymentCare } from './paymentCare';
 import { trialRecap } from './trialRecap';
 import { renewalAlert } from './renewalAlert';
+import { programme } from '../en/programme';
 import { personalOffer } from './personalOffer';
 import { freeStart } from './freeStart';
 import { trialPath } from './trialPath';
@@ -104,6 +105,7 @@ export const fr: CatalogueFor<'fr'> = {
   ...paymentCare,
   ...trialRecap,
   ...renewalAlert,
+  ...programme,
   ...personalOffer,
   ...freeStart,
   ...trialPath,

@@ -213,6 +213,8 @@ export function stepsFor(exerciseId: string): readonly ExerciseStep[] | null {
 }
 
 export const ROUTINE_STILLS: Readonly<Record<string, ImageSourcePropType>> = {
+  basketball: require('@assets/quick/basketball.webp'),
+  at_work_standing: require('@assets/quick/at_work_standing.webp'),
   pre_gym: require('@assets/quick/pre_gym.webp'),
   pre_football: require('@assets/quick/pre_football.webp'),
   pre_tennis: require('@assets/quick/pre_tennis.webp'),

@@ -1,0 +1,159 @@
+import { translatorFor, type Language, type Translate } from '@/shared/lib/i18n';
+import { atDay, raceDays, week } from './calendar';
+import { allSport, fresh, heelPain, seated, sore, sportOf } from './programme';
+import type { Person, Programme, ProgrammeCopy, ProgrammeSession, SessionId, Weekday } from './types';
+
+const minutes = {
+  first_steps: 2, morning: 5, flare: 3, aching: 3, at_work: 2, after_shift: 4, foot_balance: 4,
+  pre_run: 2, pre_run_calm: 2, pre_football: 3, pre_tennis: 3, pre_basketball: 3, pre_gym: 3,
+  post_run: 3, strength: 15, strength_start: 6, balance: 5,
+};
+
+export function sessionName({ person: p }: Programme, id: SessionId, language: Language) {
+  const t = translatorFor(language);
+  const sport = sportOf(p);
+  if (id === 'aching' && p.where.length) return t(`programme.where.${p.where[0]}`);
+  if (id === 'post_run') return t(`programme.after.${sport ?? 'care'}`);
+  if (id === 'pre_run_calm' && sport && sport !== 'run') return t('programme.quiet', { name: t(`programme.name.pre_${sport}`) });
+  return t(`programme.name.${id}`);
+}
+
+function evidence(p: Person, t: Translate) {
+  const sport = sportOf(p);
+  const studies = {
+    run: [p.runGoal === 'back' ? '38724071' : '33156692', '28886865'],
+    football: ['40843917', '16476915'], basketball: ['34972488', '16476915'],
+    tennis: ['27071014', '28886865'], gym: ['37015016', '28834797'],
+    care: ['12851352', '25145882'], work: ['24172656', '12851352'], foot: ['PMC10784881', 'flat-feet'],
+  } as const;
+  const key = p.came === 'feet' ? 'work' : heelPain(p) ? 'care' : sport ?? 'foot';
+  return studies[key].map(id => ({
+    text: t(`programme.study.${id}`),
+    url: id === 'flat-feet' ? 'https://www.nhs.uk/conditions/flat-feet/' : id === 'PMC10784881'
+      ? 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10784881/' : `https://pubmed.ncbi.nlm.nih.gov/${id}/`,
+  }));
+}
+
+function clock(value: number) {
+  return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, '0')}`;
+}
+
+function progress(p: Person, id: SessionId, t: Translate, days: number | null, frequency: number) {
+  if (seated(p) || p.felt === 'worse') return null;
+  if (id === 'strength_start') return {
+    week1: t(fresh(p) ? 'programme.week1.strength_start.soreRun' : 'programme.week1.strength_start.care'),
+    week4: p.where.includes('achilles') ? t('programme.why.single', { sets: 2 }) : t('programme.week4.strength_start.care'),
+  };
+  if (id === 'balance') return { week1: t('programme.week1.balance.default'), week4: t('programme.week4.balance.default') };
+  if (id === 'foot_balance') return {
+    week1: t(p.toe === 'yes' ? 'programme.standing' : 'programme.week1.foot_balance.default'),
+    week4: t('programme.week4.foot_balance.default'),
+  };
+  if (id !== 'strength' || p.gymGoal === 'steady') return null;
+  const gym = sportOf(p) === 'gym';
+  const light = p.raises != null && p.raises < 10;
+  const start = light ? t('programme.why.legs', { sets: 3 }) : t((p.raises ?? 0) >= 21
+    ? 'programme.week1.strength.tennis' : gym ? 'programme.week1.strength.gym' : 'programme.week1.strength.run');
+  const week1 = (days ?? Infinity) < 28 ? start.replaceAll('3×', '2×') : start;
+  const week4 = gym ? t('programme.week4.strength.gym') : t(frequency === 1 ? 'programme.week4.strength.tennis'
+    : frequency === 3 ? 'programme.week4.strength.basketball' : 'programme.week4.strength.run');
+  return { week1, week4: (days ?? Infinity) < 28 ? week1 : week4 };
+}
+
+export function programmeCopy(programme: Programme, language: Language, now = Date.now()): ProgrammeCopy {
+  const { person: p, sessions } = programme;
+  const t = translatorFor(language);
+  const sport = sportOf(p);
+  const job = p.came === 'feet';
+  const race = raceDays(p, now);
+  const strength = sessions.find(s => s.role === 'strength');
+  const n = Math.min(3, strength?.days?.length || p.strengthDays || 2) as 1 | 2 | 3;
+  const frequency = t(`programme.frequency.${n}`);
+  const lead = sessions.find(s => s.role === 'before' || s.role === 'break' || s.role === 'foot') ?? sessions[0];
+  const name = (id: SessionId) => sessionName(programme, id, language);
+  const stamp = (s: ProgrammeSession) => {
+    if (!s.days?.length) return '';
+    if (s.role === 'morning' && s.at != null && s.days.length === 7) return t('programme.everyMorning', { time: clock(s.at) });
+    const days = week.filter(d => s.days?.includes(d)).map(day => t(`programme.day.${day}`)).join(', ');
+    if (s.at == null || s.role === 'strength' || s.role === 'balance') return days;
+    return t('programme.at', { days, time: clock(s.at) });
+  };
+  const moment = ({ id }: ProgrammeSession) => {
+    switch (id) {
+      case 'pre_run_calm': return t(`programme.moment.pre_${sport ?? 'run'}`);
+      case 'strength': return allSport(p) ? t('programme.afterTraining') : !sport ? frequency :
+        t(sport === 'gym' ? 'programme.gymStrength' : sport === 'run' ? 'programme.notRun' : 'programme.notPlay', { frequency });
+      case 'strength_start': return t(fresh(p) ? 'programme.fromTwo' : 'programme.everyOther');
+      case 'foot_balance': return t('programme.frequency.3');
+      case 'aching': case 'morning': return t('programme.moment.flare');
+      case 'post_run': return t(sport === 'run' ? 'programme.afterRun' : sport === 'gym' ? 'programme.afterGym' : 'programme.afterGame');
+      default: return t(`programme.moment.${id}`);
+    }
+  };
+  const rows = sessions.map(s => {
+    const when = stamp(s);
+    const title = t('programme.minutes', { name: name(s.id), minutes: seated(p) || p.felt === 'worse' ? 2 : minutes[s.id] });
+    const stamped = when && !['after', 'evening'].includes(s.role);
+    const text = !stamped ? moment(s) : s.role === 'morning' || s.role === 'foot' ? when
+      : t('programme.stamp', { name: when, when: moment(s) });
+    return { id: s.id, title, moment: text, ...progress(p, s.id, t, race, n) ?? { week1: null, week4: null },
+      line: stamped ? t('programme.stamp', { name: title, when }) : title };
+  });
+  const lines = rows.map(row => row.line);
+  const why: string[] = [];
+  const key = sport === 'run' && sore(p) ? 'soreRun' : sport ?? (job ? 'shift' : sore(p) ? 'care' : 'feet');
+  let title = t(`programme.title.${key}`);
+  let sub = key === 'care' ? typeof p.wakeAt === 'number' ? t('programme.sub.care', { time: clock(p.wakeAt) }) : moment(sessions[0])
+    : key === 'run' ? t('programme.sub.run', { frequency }) : t(`programme.sub.${key}`);
+  if (key === 'run' && p.runGoal && p.runGoal !== '10k') {
+    title = p.runGoal === '5k' ? title.replace('10', '5') : t(`programme.run_goal.${p.runGoal}`);
+  }
+  if (sport === 'gym' && p.gymGoal && p.gymGoal !== 'calves') title = t(`programme.gym_goal.${p.gymGoal}`);
+  if (key === 'care' && !heelPain(p)) title = name('aching');
+  if (allSport(p)) sub = t('programme.sub.after');
+  else if (sore(p) && sport) sub = t('programme.sub.soreRun');
+  else if (sport && sport !== 'run' && (sport === 'gym' ? n !== 3 || p.gymGoal !== 'calves' : !sessions.some(s => s.id === 'balance') && sport !== 'tennis')) {
+    sub = t('programme.sub.sport', { frequency });
+  }
+  if (sessions.length === 1 || job && (!heelPain(p) || p.job === 'home') || key === 'care' && !heelPain(p)) sub = rows[0].moment;
+  if (p.felt === 'worse' || seated(p)) why.push(sub = t(p.felt === 'worse' ? 'programme.why.worse' : 'programme.why.seated'));
+  if (race && p.runGoal) why.push(t('programme.weeks', { goal: t(`programme.run_goal.${p.runGoal}`), count: Math.ceil(race / 7) }));
+  if (p.firstPain != null) why.push(t('programme.why.pain', { pain: p.firstPain }));
+  if (p.sprain === 'once' || p.sprain === 'often') why.push(t(p.sprain === 'once' ? 'programme.why.sprain' : 'programme.why.often'));
+  if (!sore(p) && (sport === 'tennis' || sport === 'basketball' || sport === 'gym' && p.gymGoal === 'calves')) why.push(t(`programme.why.${sport}`));
+  if (job && p.job !== 'home' && p.shiftHours === 'h8') why.push(t('programme.why.work'));
+  if (job && p.where.includes('heel') && p.evening === 'foot') why.push(t('programme.why.shift'));
+  if (p.long === 'year' && heelPain(p)) why.push(t('programme.why.care'));
+  if (strength && fresh(p)) why.push(t('programme.why.fresh'));
+  if (key === 'feet') {
+    why.push(t(p.toe === 'yes' ? 'programme.standing' : p.toe === 'little' ? 'programme.toe' : 'programme.sitting'));
+    if (strength) why.push(t('programme.flat'));
+  }
+  if (p.raises != null && strength && p.gymGoal !== 'steady') {
+    const load = t(p.raises < 10 ? 'programme.why.legs' : p.raises > 20 ? 'programme.why.pack' : 'programme.why.single',
+      { sets: (race ?? Infinity) < 28 ? 2 : 3 });
+    why.push(t('programme.raises', { count: p.raises, load }));
+    lines.push(t('programme.recount', { count: p.raises }));
+  }
+  if (stamp(lead)) {
+    if (sore(p) && sport) why.push(t('programme.why.calm', { stamp: stamp(lead) }));
+    else if (sport && sport !== 'gym' && !allSport(p)) why.push(t(sport === 'run' ? 'programme.why.run' : 'programme.why.sport', { stamp: stamp(lead) }));
+    else why.push(t('programme.stamp', { name: name(lead.id), when: stamp(lead) }));
+  }
+  const goal = t(`programme.goal.${sport === 'run' ? p.runGoal !== '10k' ? 'run' : sore(p) ? 'soreRun' : '10k' : key}`);
+  let words = title;
+  if (sport === 'run' && race && race > 0) words = t('programme.countdown', { count: race });
+  else if (key === 'feet') words = t(p.toe === 'yes' ? 'programme.standing' : 'programme.sitting');
+  else if (key === 'care' && heelPain(p)) words = t('programme.morning');
+  else if (sport !== 'run' && lead.days && lead.at != null && ['break', 'before'].includes(lead.role)) {
+    for (let i = 0; i <= 7; i++) {
+      const at = atDay(now, i, lead.at);
+      const day = new Date(at).getDay() as Weekday;
+      if (!lead.days.includes(day) || at < now) continue;
+      const when = t('programme.at', { days: i ? t(`programme.when.${day}`) : t('programme.today'), time: clock(lead.at) });
+      words = t(job ? 'programme.break' : sport === 'gym' ? 'programme.gym' : sport === 'tennis' ? 'programme.court' : 'programme.game', { when });
+      break;
+    }
+  }
+  return { title, sub, lines, goal, why, words, sessions: rows, proof: evidence(p, t) };
+}

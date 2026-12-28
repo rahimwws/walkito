@@ -1,0 +1,154 @@
+import { reliefIdsFor } from '@/entities/leg-zone/relief';
+import { counted, PROTOCOLS_BY_ID, timedStep, type ProtocolStep } from '@/entities/protocols/routines';
+import { IMPACT_MOVES } from '@/shared/lib/exercise-dose';
+
+import { raceDays, slotOf, spread, week } from './calendar';
+import type { Person, Programme, ProgrammeSession, SessionId, Weekday } from './types';
+
+export const heelPain = (p: Person) => p.where.includes('heel') || p.where.includes('arch');
+export const seated = (p: Person) => p.safety.includes('numb') || (p.firstPain ?? 0) >= 6;
+export const sore = (p: Person) => p.where.length > 0;
+export const fresh = (p: Person) => p.long === 'weeks' || p.long === 'months';
+export const sportOf = (p: Person) => p.sport ?? (p.came === 'run' || p.came === 'gym' ? p.came : null);
+export const allSport = (p: Person) => sportOf(p) !== 'gym' && slotOf(p.sportAt)?.days.length === 7;
+const warm = { run: 'pre_run', football: 'pre_football', basketball: 'pre_basketball', tennis: 'pre_tennis', gym: 'pre_gym' } as const;
+
+function gentle(p: Person) {
+  const first = p.felt === 'worse' && p.kit?.includes('ball') ? 'foot_roll' : 'heel_raise_seated';
+  return p.felt === 'worse' && first !== 'foot_roll' ? [timedStep('sole_massage', 120)]
+    : [timedStep(first, 60), timedStep('sole_massage', 60)];
+}
+
+export function programmeSteps(p: Person, id: SessionId, now: number, level = 0): readonly ProtocolStep[] {
+  if (seated(p) || p.felt === 'worse') return gentle(p);
+  const achilles = p.where.includes('achilles');
+  const gym = sportOf(p) === 'gym';
+  const band = p.kit?.includes('band') && (p.flatNow === 'roll' || p.where.includes('inner_ankle'));
+  let steps = id === 'aching' ? reliefIdsFor(p.where).map(key => timedStep(key, 60)) : PROTOCOLS_BY_ID[id].steps;
+  if (id.startsWith('pre_')) {
+    if (sore(p)) steps = PROTOCOLS_BY_ID.pre_run_calm.steps.slice(0, heelPain(p) ? 3 : 2);
+    else if (p.runGoal === 'back' && id === 'pre_run') steps = [timedStep('march_heel_raise', 60), counted('ankle_rocks', { sets: 1 })];
+  }
+  if (id === 'post_run' && achilles) steps = reliefIdsFor(['achilles']).map(key => timedStep(key, 60));
+  if (id === 'strength') {
+    const raise = p.raises != null && p.raises < 10 ? 'heel_raise_double'
+      : achilles || (!gym && !p.kit?.includes('step')) ? 'heel_raise_plain' : 'heel_raise_step';
+    const sets = (raceDays(p, now) ?? Infinity) < 28 ? 2 : 3;
+    steps = [counted(raise, { sets, reps: 8, addWeight: (p.raises ?? 0) >= 21 }), ...steps.slice(1).map(step =>
+      sets === 2 && step.exerciseId === 'tibialis_raise' ? counted('tibialis_raise', { sets }) : step)];
+    if (gym && p.gymGoal === 'squat') steps = [counted('ankle_rocks'), ...steps];
+    if (gym && p.gymGoal === 'steady') steps = [counted('big_toe_press'), counted('single_leg_hold'), counted('star_reach')];
+    steps = steps.map((step, i) => i === steps.length - 1 ? step : { ...step, restAfter: 20, seconds: step.seconds - (step.restAfter ?? 0) + 20 });
+  }
+  if (id === 'strength_start') {
+    const raise = level >= 2 && !achilles ? counted('heel_raise_towel') : level >= 1
+      ? counted('heel_raise_plain', { sets: 2 }) : counted('heel_raise_double', { sets: 2 });
+    steps = [raise, counted('short_foot_seated')];
+  }
+  if (id === 'foot_balance') {
+    const stage = Math.max(level, p.toe === 'yes' ? 1 : 0);
+    steps = [counted('big_toe_lift'), counted(stage >= 2 ? 'short_foot_single' : stage === 1 ? 'short_foot_double' : 'short_foot_seated')];
+    if (stage >= 2) steps = [...steps, counted('single_leg_hold')];
+  }
+  if (id === 'balance' && level >= 1) steps = [counted('balance_pillow'), ...steps.slice(1)];
+  if (band && (id === 'foot_balance' || id === 'strength_start')) steps = [...steps, counted('band_inversion')];
+  const seen = new Set<string>();
+  return steps.flatMap(step => {
+    if (step.exerciseId === 'foot_roll' && !p.kit?.includes('ball')) step = timedStep('sole_massage', step.seconds);
+    if (step.exerciseId === 'band_inversion' && !band) return [];
+    if (sore(p) && IMPACT_MOVES.has(step.exerciseId)) return [];
+    if (seen.has(step.exerciseId)) return [];
+    seen.add(step.exerciseId);
+    if ((id === 'first_steps' || id === 'flare' || id === 'aching') && step.switchAtHalf && p.side && p.side !== 'both') {
+      return { ...step, fixedSide: p.side, switchAtHalf: false, seconds: id === 'first_steps' ? step.seconds / 2 : step.seconds };
+    }
+    return step;
+  });
+}
+
+function freeFor(p: Person, first: SessionId): Programme['free'] {
+  const sport = sportOf(p);
+  const free = (steps: readonly ProtocolStep[], id = first) => ({ id, steps });
+  if (seated(p) || p.felt === 'worse') return free(gentle(p));
+  if (sport && sore(p) && p.minutes !== 2) {
+    const calm = programmeSteps(p, 'pre_run_calm', 0);
+    return free(heelPain(p) ? calm : [calm[0], timedStep('heel_raise_double', 60)], 'pre_run_calm');
+  }
+  const steps = programmeSteps(p, first, 0);
+  if (first === 'pre_gym' && p.gymGoal === 'calves' && (p.raises ?? 10) >= 10) {
+    return free([timedStep('heel_raise_step', 128)], 'strength');
+  }
+  if (first === 'pre_gym') return free([...steps.slice(0, 2), steps[3]]);
+  if (first === 'at_work') return free([steps[0], timedStep('big_toe_press', 40), timedStep('ankle_rocks', 40)]);
+  if (first === 'pre_run') return free(steps.slice(0, 3));
+  if (first === 'pre_football' || first === 'pre_basketball' || first === 'pre_tennis') {
+    return free([steps[0], first === 'pre_tennis' ? steps[2] : steps[1], steps.find(s => s.exerciseId === 'star_reach')!]);
+  }
+  if (first === 'foot_balance') return free([timedStep('big_toe_lift', 40), timedStep(steps[1].exerciseId, 80)]);
+  if (first === 'first_steps') return free([timedStep('fascia_stretch', 60), timedStep('sole_massage', 60)]);
+  return free(steps.slice(0, 2).map(s => timedStep(s.exerciseId, steps.length === 1 ? 120 : 60)));
+}
+
+export function programmeFor(person: Person): Programme {
+  const p = person;
+  const sport = sportOf(p);
+  const job = p.came === 'feet' || p.job != null;
+  const flat = p.came === 'flat' || p.came === 'other';
+  const pain = sore(p);
+  const morning = heelPain(p) ? 'first_steps' : 'aching';
+  const sessions: ProgrammeSession[] = [];
+  const add = (id: SessionId, role: ProgrammeSession['role'], days: readonly Weekday[] | null = null,
+    at: number | null = null, lead = 0, fromWeek: 1 | 2 = 1) => {
+    if (p.minutes === 2 && sessions.length || sessions.some(s => s.id === id)) return;
+    sessions.push({ id, role, days, at, lead, fromWeek });
+  };
+  const wake = typeof p.wakeAt === 'number' ? p.wakeAt : null;
+  const any = slotOf(p.anyAt);
+  const shift = slotOf(p.shiftAt);
+  const game = slotOf(p.sportAt);
+  const care = () => add(morning, 'morning', wake != null ? week : any?.days, wake ?? any?.minutes);
+  let tiles: SessionId[];
+  let scene: string;
+  if (sport) {
+    const gym = sport === 'gym';
+    const before = pain ? 'pre_run_calm' : warm[sport];
+    if (pain) care();
+    add(before, 'before', game?.days, game?.minutes, gym ? 20 : sport === 'run' ? 15 : 30);
+    const free = week.filter(d => !game?.days.includes(d));
+    const pool = gym || !free.length ? game?.days ?? [] : free;
+    const strength = game ? spread(pool, allSport(p) ? 2 : p.strengthDays ?? 2, sport === 'run') : null;
+    const balance = p.sprain === 'once' || p.sprain === 'often';
+    if (pain && !balance) add('post_run', 'after', game?.days);
+    add(pain ? 'strength_start' : 'strength', 'strength', strength, game?.minutes == null ? null :
+      allSport(p) ? Math.min(1439, game.minutes + 90) : game.minutes, 0, pain && fresh(p) ? 2 : 1);
+    if (balance) {
+      const left = free.filter(day => !strength?.includes(day));
+      add('balance', 'balance', game && left.length ? spread(left, 2) : null, left.length ? game?.minutes : null);
+    } else if (!gym) add('post_run', 'after', game?.days);
+    tiles = pain ? [morning, before, 'flare', balance ? 'balance' : 'post_run', 'aching', 'strength_start', 'at_work']
+      : gym ? ['strength', before, 'post_run', 'flare', 'at_work', 'first_steps']
+      : sport === 'run' ? [before, 'strength', 'post_run', 'flare', 'first_steps', 'at_work', 'pre_gym']
+      : balance ? [before, ...(sport === 'basketball' ? ['balance', 'strength'] as const : ['strength', 'balance'] as const), 'flare', 'post_run', 'first_steps']
+      : [before, 'strength', 'post_run', 'flare', 'first_steps', 'at_work'];
+    scene = sport === 'basketball' ? 'basketball' : warm[sport];
+  } else {
+    if (job) {
+      if (p.job !== 'home') add('at_work', 'break', shift?.days, shift?.minutes);
+      add('after_shift', 'evening', shift?.days);
+    }
+    if (pain) care();
+    if (flat || (!pain && !job)) add('foot_balance', 'foot', any ? spread(any.days, 3) : null, any?.minutes);
+    if (pain && !job && !flat) add('flare', 'relief');
+    if (pain) add('strength_start', 'strength', any?.days ?? (wake == null ? null : week), any?.minutes ?? wake, 0, fresh(p) ? 2 : 1);
+    else if (!job || p.minutes === 10) {
+      const free = week.filter(day => !sessions[0].days?.includes(day));
+      add('strength', 'strength', any ? spread(free, 2) : null, any?.minutes);
+    }
+    tiles = job ? ['at_work', 'after_shift', 'flare', morning, 'strength_start', 'aching']
+      : pain ? [morning, 'flare', 'aching', 'strength_start', 'at_work', 'post_run']
+      : ['foot_balance', 'strength', 'at_work', 'first_steps', 'flare', 'pre_run'];
+    scene = job ? 'at_work_standing' : pain ? 'morning' : 'first_steps';
+  }
+  tiles = [...new Set([...tiles, ...sessions.map(s => s.id)])].filter(id => id !== 'at_work' || p.job !== 'home');
+  return { person, sessions, tiles, scene, free: freeFor(p, sessions[0].id) };
+}
