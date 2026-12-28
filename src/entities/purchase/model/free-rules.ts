@@ -38,11 +38,7 @@ export function gentler(record: FreeRecord, now: number): FreeRecord {
 }
 
 export function playerAllowed(input: {
-  held: boolean; programme: boolean; entitled: boolean; sample: boolean;
-  looking: boolean; lapsed: boolean; dayOne?: boolean; everyone?: boolean; free?: boolean;
+  held: boolean; entitled: boolean; sample: boolean;
 }) {
-  if (input.held) return false;
-  if (input.programme) return input.entitled || input.sample;
-  if (input.looking) return !!(input.dayOne || input.everyone);
-  return !input.lapsed || !!(input.free || input.everyone);
+  return !input.held && (input.entitled || input.sample);
 }

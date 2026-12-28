@@ -37,11 +37,11 @@ export function SessionView(props: SessionViewProps) {
   const lapsedLock = useSessionsLocked();
   const looking = useLookingAround();
   const person = usePerson();
-  const open = playerAllowed({
-    held: stopHeld(person), programme: !!person, entitled: useEntitled(), sample: !!props.sample, looking,
-    lapsed: lapsedLock, dayOne: props.dayOne, everyone: props.everyone, free: props.free,
-  });
-  if (open) return <SessionRun {...props} />;
+  const open = looking ? props.dayOne === true || props.everyone === true : !lapsedLock || props.free === true || props.everyone === true;
+  const entitled = useEntitled();
+  if (person) {
+    if (playerAllowed({ held: stopHeld(person), entitled, sample: !!props.sample })) return <SessionRun {...props} />;
+  } else if (open) return <SessionRun {...props} />;
   return <SessionLocked onBack={props.onBack} looking={looking} />;
 }
 
