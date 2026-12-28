@@ -1,7 +1,7 @@
 import { translatorFor, type Language, type Translate } from '@/shared/lib/i18n';
 import { nextLoad, trainingStage, type Work } from '@/shared/lib/strength';
 import { atDay, raceDays, week } from './calendar';
-import { allSport, canRoll, fresh, heelPain, hurtCounting, programmeSteps, protectedFeet, seated, sore, sportOf, startsOnTwo, towelAllowed } from './programme';
+import { allSport, canRoll, fresh, heelPain, hurtCounting, otherWarmups, programmeSteps, protectedFeet, seated, sore, sportOf, startsOnTwo, towelAllowed } from './programme';
 import type { Person, Programme, ProgrammeCopy, ProgrammeSession, SessionId, Weekday } from './types';
 
 function minutes(p: Person, id: SessionId, now: number) {
@@ -11,7 +11,8 @@ function minutes(p: Person, id: SessionId, now: number) {
 
 export const startsInBed = (p: Person) => heelPain(p) && !p.where.includes('achilles');
 
-export function sessionName({ person: p }: Programme, id: SessionId, language: Language, marks: Person['where'] = []) {
+export function sessionName(programme: Programme, id: SessionId, language: Language, marks: Person['where'] = []) {
+  const p = programme.person;
   const t = translatorFor(language);
   const sport = sportOf(p);
   if (id === 'after_shift' && p.job === 'home') return t('programme.end');
@@ -19,6 +20,9 @@ export function sessionName({ person: p }: Programme, id: SessionId, language: L
   if (id === 'aching' && p.where.length) return t(`programme.where.${p.where[0]}`);
   if (id === 'post_run') return t(`programme.after.${sport ?? 'care'}`);
   if (id === 'pre_run_calm' && sport && sport !== 'run') return t('programme.quiet', { name: t(`programme.name.pre_${sport}`) });
+  if ((sore(p) || marks.length) && id.startsWith('pre_') && otherWarmups(programme).some(extra => extra === id)) {
+    return id === 'pre_run' ? t('programme.name.pre_run_calm') : t('programme.quiet', { name: t(`programme.name.${id}`) });
+  }
   return t(`programme.name.${id}`);
 }
 
