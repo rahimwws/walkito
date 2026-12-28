@@ -27,7 +27,7 @@ function waitingForRecovery(person: Person, now: number, data: Recounts) {
 export function recountStatus(person: Person, entitled: boolean, now: number, data = recounts()) {
   const last = data.counts.at(-1) ?? { at: programmeStart(), value: person.raises };
   if (last.value == null) return null;
-  const previous = data.counts.length ? data.counts.at(-2)?.value ?? person.raises : null;
+  const previous = data.counts.at(-2)?.value ?? null;
   const due = atDay(last.at, 28);
   const count = { previous, value: last.value, due };
   if (now < due) return { ...count, action: 'wait' as const, prompt: false };

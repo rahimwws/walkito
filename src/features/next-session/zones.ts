@@ -29,10 +29,13 @@ function lastZones(raw: string | undefined): LegZone[] | null {
   }
 }
 
-export function saveProgrammeZones(zones: readonly LegZone[]) {
+export function saveProgrammeZones(zones: readonly LegZone[], returnCount?: number) {
   const person = getPerson();
   if (!person) return;
-  savePerson({ ...person, where: zones, side: zones.length ? person.side : null });
+  savePerson({
+    ...person, where: zones, side: zones.length ? person.side : null,
+    ...(returnCount != null && { raises: returnCount, felt: person.felt === 'worse' ? null : person.felt }),
+  });
 }
 
 export function saveZones(zones: readonly LegZone[], at = Date.now()): void {

@@ -14,15 +14,18 @@ const {
   resetProgramState, startProgram, logPain, recordSession, todayDayNumber, todayKey, writeLog,
 } = await import('@/entities/program');
 const {
-  atDay, getPerson, getProgramme, markedDays, programmeFor, programmeStart, recounts, recordRecount, saveDailyZones, savePerson,
+  atDay, getPerson, getProgramme, markedDays, programmeCopy, programmeFor, programmeStart, recounts, recordRecount, saveDailyZones, savePerson,
 } = await import('@/entities/programme');
 const { rateRelief } = await import('@/entities/relief');
 const { homePrompt, answerPrompt, notePromptShown } = await import('@/features/next-session/model/home-prompt');
 const { recountStatus } = await import('@/features/next-session/model/recount');
+const { programmeSession } = await import('@/features/next-session/model/programme-session');
+const { saveLoad } = await import('@/shared/lib/strength');
 const runner: Person = { ...profiles[1].person, raceDate: null };
 const day = (offset: number) => atDay(start, offset, 12 * 60);
 const prompt = (offset: number, access = true) => homePrompt(getPerson()!, access, day(offset));
 function reset(person = runner) {
+  setSystemTime(start);
   kv.clearAll();
   resetProgramState();
   startProgram({ planLength: 84, progressionOffset: 0, focus: 'foot' }, start);
@@ -49,17 +52,25 @@ for (const i of [0, 2, 5]) {
     assert.equal(prompt(due, false), null);
     assert.equal(prompt(due), 'restore');
     notePromptShown('restore', day(due));
+    const calm = (offset: number) => programmeSession(getProgramme()!, 'strength_start', day(offset));
+    const before = calm(due);
     assert.equal(answerPrompt('restore', 18, false, day(due)), null);
     assert.equal(answerPrompt('restore', 'hurt', true, day(due)), true);
     assert.deepEqual(getProgramme(), programmeFor(person));
-    assert.deepEqual(recounts(), { counts: [] });
+    assert.deepEqual(recounts(), { counts: [], hurtAt: day(due) });
+    for (const n of [due, due + 1]) {
+      assert.equal(calm(n).position, 'seated');
+      assert.deepEqual(calm(n).pick, { kind: 'protocol', id: 'flare' });
+    }
+    assert.deepEqual(calm(due + 2), before);
     four(due + 14);
     for (let n = due; n < due + 14; n++) assert.equal(prompt(n), null);
     assert.equal(prompt(due + 14), 'restore');
     assert.equal(answerPrompt('restore', 18, true, day(due + 14)), true);
-    assert.deepEqual(getProgramme(), programmeFor({ ...person, where: [], side: null }));
+    assert.deepEqual(getProgramme(), programmeFor({ ...person, where: [], side: null, raises: 18 }));
     assert.equal(programmeStart(), start);
-    assert.deepEqual(recounts().counts, [{ value: 18, at: day(due + 14) }]);
+    assert.deepEqual(recounts().counts, [{ value: person.raises, at: start }, { value: 18, at: day(due + 14) }]);
+    assert.equal(recountStatus(getPerson()!, true, day(due + 14))?.previous, person.raises);
     assert.equal(prompt(due + 14), null);
     assert.equal(prompt(due + 41), null);
     assert.equal(prompt(due + 42), 'recount');
@@ -67,6 +78,53 @@ for (const i of [0, 2, 5]) {
     assert.equal(recountStatus(getPerson()!, true, day(due + 42))?.previous, 18);
   }
 }
+
+for (const i of [0, 2, 5]) {
+  for (const count of [5, 14, 25]) {
+    const person: Person = {
+      ...profiles[i].person, raceDate: null, side: 'right', where: ['heel'], felt: 'worse', raises: null, kit: [],
+    };
+    reset(person);
+    for (const n of [1, 2, 3]) session(n, { routineId: 'strength' });
+    four(14);
+    const single = i === 5 ? 'heel_raise_step' : 'heel_raise_plain';
+    saveLoad({ id: single, reps: 10, lastReps: 9, pack: count > 20 ? 'none' : 'wear' });
+    assert.equal(answerPrompt('restore', count, true, day(14)), true);
+    const plan = getProgramme()!;
+    assert.deepEqual(plan, programmeFor({ ...person, raises: count, where: [], side: null, felt: null }));
+    const work = () => programmeSession(plan, 'strength', day(15)).steps[0];
+    assert.equal(work().exerciseId, count < 10 ? 'heel_raise_double' : single);
+    assert.equal(work().dose?.sets, 3);
+    assert.equal(work().dose?.reps, 8);
+    assert.equal(!!work().dose?.addWeight, count > 20);
+    const copy = programmeCopy(plan, 'en', day(14));
+    const row = copy.sessions.find(s => s.id === 'strength')!;
+    assert.ok(copy.lines.includes(row.line));
+    assert.ok(copy.lines.includes(`${count} raises today, recount in a month`));
+    const weight = i === 5 ? 'dumbbell' : 'backpack';
+    const load = count < 10 ? 'on two legs' : count <= 20 ? 'on one leg' : `with a ${weight}`;
+    assert.ok(copy.why.includes(`${count} raises: ${load}, 3×8`));
+    assert.match(row.week1!, count < 10 ? /two legs/ : count <= 20 ? /Raises .*3×8/ : new RegExp(weight));
+    assert.match(row.week4!, /^Heel raises 3×\d+/);
+    if (count > 20) assert.match(row.week4!, new RegExp(`heavier ${weight}`));
+    assert.deepEqual(recountStatus(plan.person, true, day(14)), {
+      value: count, previous: null, due: atDay(start, 42), action: 'wait', prompt: false,
+    });
+    if (count < 10) continue;
+    setSystemTime(day(15));
+    saveLoad({ id: single, reps: 6, lastReps: 8, pack: count > 20 ? 'wear' : 'none' });
+    assert.equal(work().dose?.reps, 6);
+    session(15, { routineId: 'strength', exercises: [{ id: single, status: 'done' }] });
+    saveLoad({ id: single, reps: 9, lastReps: 8, pack: count > 20 ? 'wear' : 'none' });
+    assert.equal(work().dose?.reps, 9);
+  }
+}
+reset({ ...runner, raises: 14 });
+four(14);
+assert.equal(answerPrompt('restore', 19, true, day(14)), true);
+assert.equal(getPerson()!.raises, 19);
+assert.deepEqual(recounts().counts, [{ at: start, value: 14 }, { at: day(14), value: 19 }]);
+assert.equal(recountStatus(getPerson()!, true, day(14))?.previous, 14);
 
 reset();
 for (let i = 0; i < 4; i++) session(11);
@@ -142,6 +200,10 @@ assert.equal(answerPrompt('calf', 'add', false, day(15)), null);
 savePerson({ ...runner, safety: ['fall'] });
 assert.equal(prompt(15), null);
 assert.equal(answerPrompt('calf', 'add', true, day(15)), null);
+savePerson({ ...runner, where: ['heel', 'arch', 'achilles'] });
+assert.equal(prompt(15), null);
+assert.equal(answerPrompt('calf', 'add', true, day(15)), null);
+assert.deepEqual(getPerson()!.where, ['heel', 'arch', 'achilles']);
 savePerson(runner);
 assert.equal(answerPrompt('calf', 'add', true, day(15)), true);
 assert.deepEqual(getProgramme(), programmeFor({ ...runner, where: ['heel', 'calf'] }));

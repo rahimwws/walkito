@@ -1,4 +1,4 @@
-import type { LegZone } from '@/entities/leg-zone/relief';
+import { MAX_ZONES, type LegZone } from '@/entities/leg-zone/relief';
 import { firstStepOn, logFor, sessions, todayDayNumber } from '@/entities/program';
 import {
   atDay, dayNumber, getPerson, markedDays, programmeStart, recounts, recordRecount, sportOf, stopHeld,
@@ -68,7 +68,7 @@ export function homePrompt(person: Person, entitled: boolean, now: number, data 
   if (sameDay && current.answered) return null;
   const history = markedDays(now);
   const counts = new Map<LegZone, number>();
-  for (const { zones } of history) {
+  for (const { zones } of person.where.length < MAX_ZONES ? history : []) {
     for (const zone of zones) {
       if (!person.where.includes(zone) && today >= (current.placeAfter?.[zone] ?? 0)) {
         counts.set(zone, (counts.get(zone) ?? 0) + 1);
@@ -98,10 +98,10 @@ export function answerPrompt(prompt: HomePrompt, answer: number | 'hurt' | 'late
   } else {
     if (prompt !== 'restore' && prompt !== 'recount') return null;
     if (typeof answer === 'number' && (!Number.isInteger(answer) || answer < 0 || answer > 999)) return null;
-    if (prompt === 'restore' && answer === 'hurt') next.restoreAfter = day + 14;
-    else {
-      recordRecount(answer, now);
-      if (prompt === 'restore') saveProgrammeZones([]);
+    recordRecount(answer, now, prompt === 'restore');
+    if (prompt === 'restore') {
+      if (answer === 'hurt') next.restoreAfter = day + 14;
+      else saveProgrammeZones([], answer);
     }
   }
   kv.set(key, JSON.stringify(next));

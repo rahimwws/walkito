@@ -3,6 +3,7 @@
 export const PROGRESS_ES = {
   'progress.restore.ask': 'Dos semanas casi sin dolor. ¿Retomamos la carga?',
   'progress.restore.hint': 'Si no te duele, volverás a tu programa completo.',
+  'progress.restore.soreLeg': 'Haz las elevaciones con la pierna que te dolía. Si no te duele, volverás a tu programa completo.',
   'progress.restore.done': 'Vuelves a tener tu programa completo',
   'progress.restore.calm': 'Seguiremos con el programa suave. Te lo preguntaremos de nuevo en dos semanas.',
   'progress.place.ask': '{place}: es la tercera vez en dos semanas. ¿Adaptamos tu programa a esta zona?',

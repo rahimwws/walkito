@@ -175,7 +175,9 @@ function Counter({ person, restore, save, later }: {
         </View>
         <Text maxFontSizeMultiplier={v3MaxScale.title} accessibilityRole="header" style={s.title}>{t('start.try_raises.title')}</Text>
         <Text maxFontSizeMultiplier={v3MaxScale.body} style={s.hint}>{t('start.try_raises.text')}</Text>
-        {restore && <Text maxFontSizeMultiplier={v3MaxScale.body} style={s.promise}>{t('progress.restore.hint')}</Text>}
+        {restore && <Text maxFontSizeMultiplier={v3MaxScale.body} style={s.promise}>
+          {t(person.side === 'left' || person.side === 'right' ? 'progress.restore.soreLeg' : 'progress.restore.hint')}
+        </Text>}
         <View style={s.counter}>
           <CircleButton icon={MinusSignIcon} label={t('start.less')} onPress={() => adjust(-1)} />
           <TextInput maxFontSizeMultiplier={v3MaxScale.display} accessibilityLabel={t('start.count')} value={digits} placeholder={String(0)} placeholderTextColor={tones.muted}
