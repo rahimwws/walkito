@@ -10,6 +10,7 @@ export type Recounts = {
   laterAt?: number;
   hurtAt?: number;
   strengthHurtAt?: number;
+  sampleHurtAt?: number;
 };
 
 const key = 'programme/recounts';
@@ -41,7 +42,7 @@ export function recounts() {
   return read(snapshot());
 }
 
-export function recordRecount(answer: number | 'later' | 'hurt' | 'strengthHurt', at = Date.now()) {
+export function recordRecount(answer: number | 'later' | 'hurt' | 'strengthHurt' | 'sampleHurt', at = Date.now()) {
   const data = recounts();
   if (typeof answer === 'number') {
     if (!Number.isInteger(answer) || answer < 0 || answer > 999) return;
@@ -49,6 +50,7 @@ export function recordRecount(answer: number | 'later' | 'hurt' | 'strengthHurt'
     delete data.laterAt;
   } else if (answer === 'later') data.laterAt = at;
   else if (answer === 'hurt') data.hurtAt = at;
+  else if (answer === 'sampleHurt') data.sampleHurtAt = at;
   else data.strengthHurtAt = at;
   kv.set(key, JSON.stringify(data));
   for (const listener of listeners) listener();

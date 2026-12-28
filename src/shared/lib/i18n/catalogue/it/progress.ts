@@ -1,6 +1,13 @@
 /** progress strings, Italian. Filled per domain; see `../en/core.ts` for the rules. */
 
 export const PROGRESS_IT = {
+  'progress.restore.ask': 'Due settimane quasi senza dolore. Riprendiamo il carico abituale?',
+  'progress.restore.hint': 'Se non senti dolore, torni al programma completo.',
+  'progress.restore.done': 'Il tuo programma completo è tornato',
+  'progress.restore.calm': 'Manteniamo il programma leggero. Te lo richiederemo tra due settimane.',
+  'progress.place.ask': '{place}: è la terza volta in due settimane. Adattiamo il programma a questa zona?',
+  'progress.place.done': 'Il tuo programma è adattato a questa zona',
+  'progress.place.edit': 'Puoi modificarlo in Impostazioni, alla voce «Dove fa male».',
   'progress.recount.title': 'Sollevamenti su una gamba',
   'progress.recount.date': 'Nuovo conteggio: {date}',
   'progress.recount.wait': 'Conteremo di nuovo più avanti',

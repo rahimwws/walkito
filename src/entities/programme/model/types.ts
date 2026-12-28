@@ -102,7 +102,7 @@ export type ProgrammeCopy = {
   /** Goes into «Мы собрали её под {goal}». */
   goal: string;
   /** Programme screen. week1 and week4 are null for sessions that do not grow. */
-  sessions: readonly { id: SessionId; title: string; moment: string; week1: string | null; week4: string | null }[];
+  sessions: readonly { id: SessionId; title: string; line: string; moment: string; week1: string | null; week4: string | null }[];
   why: readonly string[];
   proof: readonly { text: string; url: string }[];
   /** The line under the greeting on Home. */

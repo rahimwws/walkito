@@ -56,7 +56,7 @@ mock.module('expo-notifications', () => ({
 mock.module('@/shared/lib/analytics', () => ({ track() {}, setPerson() {} }));
 mock.module('@/entities/profile', () => ({ getIntake: () => null, resetProfile() {}, resetIntake() {}, clearStory() {} }));
 const program = await import('@/entities/program');
-const { savePerson, programmeFor, getProgramme, recordRecount, recounts } = await import('@/entities/programme');
+const { savePerson, programmeFor, getProgramme, recordRecount, recounts, saveDailyZones, markedDays, atDay } = await import('@/entities/programme');
 const { programmeSession } = await import('@/features/next-session/model/programme-session');
 const { pushPlan } = await import('@/entities/program/sync');
 const { scheduleNotification, clearAccountNotifications } = await import('@/entities/notifications/model/notifications');
@@ -66,6 +66,9 @@ const now = Date.now();
 const runner = { ...profiles[1].person, firstPain: 8 };
 const footballer = profiles[2].person;
 savePerson(runner);
+saveDailyZones(['heel'], atDay(now, -11));
+saveDailyZones(['calf'], now);
+assert.equal(markedDays(now).length, 2);
 recordRecount(19, now);
 recordRecount('later', now);
 assert.equal(recounts().counts[0].value, 19);
@@ -116,6 +119,7 @@ assert.deepEqual(events, ['delete_account', 'sign out', 'scheduled', 'cancel', '
 assert.equal(spare, null);
 assert.deepEqual(kv.getAllKeys(), []);
 assert.deepEqual(recounts(), { counts: [] });
+assert.deepEqual(markedDays(now), []);
 lookup.resolve();
 assert.deepEqual(await Promise.all([running, queued]), ['skipped', 'skipped']);
 assert.equal(await pushPlan(facts, { urgent: true }), 'skipped');
