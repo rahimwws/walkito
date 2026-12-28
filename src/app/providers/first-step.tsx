@@ -11,10 +11,10 @@ import {
   reminderTarget,
 } from '@/entities/notifications';
 import { playableMove, sessions, todayKey } from '@/entities/program';
-import { getProgramme, requestDoctorWarning, sessionName, stopHeld } from '@/entities/programme';
+import { requestDoctorWarning, sessionName, stopHeld } from '@/entities/programme';
 import { accessLapsed, askForPlans, closePlans, freeAvailable, openFreeMorning, purchases, requestFreeSession, startBrowsingLapsed } from '@/entities/purchase';
 import { playerOpen } from '@/entities/session';
-import { currentSession, isMoment, sessionTarget } from '@/features/next-session';
+import { currentProgramme, currentSession, isMoment, sessionTarget } from '@/features/next-session';
 import { getLanguage } from '@/shared/lib/i18n';
 import { kv } from '@/shared/lib/storage';
 import { useSplashRevealed } from '@/shared/ui/splash';
@@ -35,7 +35,7 @@ export function useReminderTaps(onboarded: boolean, tabsReachable: boolean): voi
       const now = Date.now();
       const active = AppState.currentState === 'active';
       const running = playerOpen();
-      const programme = getProgramme();
+      const programme = currentProgramme();
       if (!programme && !running && active && onboarded && revealed && (route.wantsMorning() || route.wantsSession()) && !purchases.entitled()) {
         closePlans();
         if (!tabsReachable) {
@@ -84,7 +84,7 @@ export function useReminderTaps(onboarded: boolean, tabsReachable: boolean): voi
     });
     const receive = (response: Notifications.NotificationResponse) => {
       const { request, date } = response.notification;
-      const programme = getProgramme();
+      const programme = currentProgramme();
       const target = reminderTarget(request.content.data, playableMove, value => programme
         ? value === 'p_free' || value === 'p_tip' || programme.sessions.some(s => s.id === value)
         : isMoment(value));

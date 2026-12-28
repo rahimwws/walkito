@@ -3,14 +3,15 @@ import type { Person, Programme, ProgrammeSession, Slot, Weekday, When } from '.
 export const week: readonly Weekday[] = [1, 2, 3, 4, 5, 6, 0];
 export const slotOf = (when: When): Slot | null => when === 'varies' ? null : when;
 
-export function spread(pool: readonly Weekday[], count: number, later = false): Weekday[] {
+export function spread(pool: readonly Weekday[], count: number, later = false, avoid: readonly Weekday[] = []): Weekday[] {
   const indices = week.map((day, i) => pool.includes(day) ? i : -1).filter(i => i >= 0);
   if (indices.length <= count) return indices.map(i => week[i]);
   const choices: number[][] = [[]];
   for (const i of indices) choices.push(...choices.filter(days => days.length < count).map(days => [...days, i]));
   const uneven = (days: number[]) => days.reduce((sum, d, i) => sum + ((days[i + 1] ?? days[0] + 7) - d) ** 2, 0);
+  const overlap = (days: number[]) => days.filter(i => avoid.includes(week[i])).length;
   return choices.filter(days => days.length === count).sort((a, b) =>
-    uneven(a) - uneven(b) || a[0] - b[0] || (later ? -1 : 1) * (a[count - 1] - b[count - 1]),
+    overlap(a) - overlap(b) || uneven(a) - uneven(b) || a[0] - b[0] || (later ? -1 : 1) * (a[count - 1] - b[count - 1]),
   )[0].map(i => week[i]);
 }
 
