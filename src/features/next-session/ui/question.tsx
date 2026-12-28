@@ -14,9 +14,10 @@ import {
 import { formatProtocolDuration } from '@/entities/protocols/routines';
 import { getPerson, savePerson, usePerson, type Person, type Weekday } from '@/entities/programme';
 import { askForPlans, browsingLapsed, clearBrowsingLapsed, lookingAround } from '@/entities/purchase';
-import { colors, fonts, target } from '@/shared/config';
+import { colors, fonts, target, v3MaxScale } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useLanguage, useT } from '@/shared/lib/i18n';
+import { useSingleColumn } from '@/shared/lib/single-column';
 import { Action } from '@/shared/ui/dawn';
 import { BackSquare, Heading, SIDE } from '@/shared/ui/ref-kit';
 import { ReplayMask } from '@/shared/ui/replay-mask';
@@ -87,7 +88,7 @@ export function ProgrammeQuestion({ person, field, after, onDone }: Props & { pe
   const content = (
     <View style={[s.content, settings && s.compactContent]}>
       <Pressable accessibilityRole="button" onPress={close} style={s.link}>
-        <Text style={s.linkText}>{t('onboarding.notify.notNow')}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.linkText}>{t('onboarding.notify.notNow')}</Text>
       </Pressable>
       <Heading title={t(settings ? fieldLabel[target] : 'nextSession.question')} />
       {!wake && <View style={s.days}>
@@ -104,15 +105,15 @@ export function ProgrammeQuestion({ person, field, after, onDone }: Props & { pe
               <View style={[s.circle, checked && s.on]}>
                 {checked && <HugeiconsIcon icon={Tick02Icon} size={21} color={colors.onAccent} />}
               </View>
-              <Text style={s.label}>{weekday(day, language, 'narrow')}</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={v3MaxScale.chrome} style={s.label}>{weekday(day, language, 'narrow')}</Text>
             </Pressable>
           );
         })}
       </View>}
       <View style={s.picker}><TimePicker variant="wheel" minutes={minutes} onChange={setMinutes} /></View>
-      <Action onPress={() => save(false)} disabled={!wake && !days.length} label={t('nextSession.save')} />
+      <Action maxFontSizeMultiplier={v3MaxScale.button} onPress={() => save(false)} disabled={!wake && !days.length} label={t('nextSession.save')} />
       <Pressable accessibilityRole="button" onPress={() => save(true)} style={s.link}>
-        <Text style={s.linkText}>{t('programme.settings.varies')}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.linkText}>{t('programme.settings.varies')}</Text>
       </Pressable>
     </View>
   );
@@ -128,7 +129,7 @@ function LegacyQuestion({ after, onDone }: Props) {
   const router = useRouter();
   const access = useReminderAccess();
   const { top, bottom } = useSafeAreaInsets();
-  const { fontScale, height, width } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
   const [moment, choose] = useState<Moment | null>(null);
   const [busy, setBusy] = useState(false);
   const [saved] = useState(timetable);
@@ -136,7 +137,7 @@ function LegacyQuestion({ after, onDone }: Props) {
   const shown = useRef(false);
   const settings = after === 'settings';
   const compact = height < 720 || settings;
-  const singleColumn = fontScale > (width < 360 || settings ? 1.1 : 1.3);
+  const singleColumn = useSingleColumn(settings);
   const now = Date.now();
   const selectedSession = moment && scheduledSession(moment, now, access);
   const tiles = moment ? [] : momentTiles(completed ?? saved?.moment ?? null, access.zones.length > 0,
@@ -185,7 +186,7 @@ function LegacyQuestion({ after, onDone }: Props) {
               }}
               style={({ pressed }) => [s.tile, compact && s.compactTile, singleColumn && s.wide, row && s.row, selected && s.chosen, pressed && s.pressed]}>
               <View><HugeiconsIcon icon={situationIcon[key]} size={compact ? 24 : 30} color={colors.text} /></View>
-              <Text style={[s.label, row && s.rowLabel]}>{momentLabel(t, key, access.zones, completed === key)}</Text>
+              <Text maxFontSizeMultiplier={v3MaxScale.button} style={[s.label, row && s.rowLabel]}>{momentLabel(t, key, access.zones, completed === key)}</Text>
               {locked && <View style={!row && s.lock}><HugeiconsIcon icon={LockKeyIcon} size={19} color={colors.text2} /></View>}
             </Pressable>
           );
@@ -198,7 +199,7 @@ function LegacyQuestion({ after, onDone }: Props) {
           void refresh();
           onDone();
         }}>
-          <Text style={s.linkText}>{t('nextSession.remove')}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.linkText}>{t('nextSession.remove')}</Text>
         </Pressable>
       )}
     </>
@@ -208,7 +209,7 @@ function LegacyQuestion({ after, onDone }: Props) {
       <View style={s.nav}>
         {moment && <BackSquare onPress={() => { if (!busy) choose(null); }} />}
         <Pressable accessibilityRole="button" disabled={busy} onPress={decline} style={({ pressed }) => [s.link, pressed && s.pressed]}>
-          <Text style={s.linkText}>{t('onboarding.notify.notNow')}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.linkText}>{t('onboarding.notify.notNow')}</Text>
         </Pressable>
       </View>
       {settings ? <View style={content}>{body}</View> : (
@@ -310,7 +311,7 @@ function Schedule({ moment, title, seconds, after, onDone, plans, busy, setBusy 
         </View>
       </View>
       <View style={s.field}>
-        <Text style={s.fieldName}>{t('nextSession.days')}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.title} style={s.fieldName}>{t('nextSession.days')}</Text>
         <View style={s.days}>
           {DAYS.map(day => {
             const selected = days.includes(day);
@@ -326,30 +327,30 @@ function Schedule({ moment, title, seconds, after, onDone, plans, busy, setBusy 
                 <View style={[s.circle, selected && s.on]}>
                   {selected && <HugeiconsIcon icon={Tick02Icon} size={21} color={colors.onAccent} strokeWidth={2.5} />}
                 </View>
-                <Text style={s.label} maxFontSizeMultiplier={language === 'ru' ? 1.2 : 1.4}>{weekday(day, language, 'narrow')}</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={v3MaxScale.chrome} style={s.label}>{weekday(day, language, 'narrow')}</Text>
               </Pressable>
             );
           })}
         </View>
       </View>
       <View style={s.field} pointerEvents={busy ? 'none' : 'auto'}>
-        <Text style={s.fieldName}>{t('nextSession.start')}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.title} style={s.fieldName}>{t('nextSession.start')}</Text>
         {minutes == null ? (
           <Pressable accessibilityRole="button" style={s.clock} onPress={() => {
             edited.current = true;
             setMinutes(initialMinutes(moment, new Date()));
           }}>
-            <Text style={s.linkText}>{t('tomorrowCare.choose')}</Text>
+            <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.linkText}>{t('tomorrowCare.choose')}</Text>
           </Pressable>
         ) : (
           <View style={s.picker}>
             <TimePicker variant="wheel" minutes={minutes} onChange={value => { edited.current = true; setMinutes(value); }} />
           </View>
         )}
-        {quiet && <Text style={s.note}>{t('nextSession.quiet', { time: wakeLabel(QUIET_FROM_MINUTES, language) })}</Text>}
+        {quiet && <Text maxFontSizeMultiplier={v3MaxScale.body} style={s.note}>{t('nextSession.quiet', { time: wakeLabel(QUIET_FROM_MINUTES, language) })}</Text>}
       </View>
-      {failed && <Text style={s.note} accessibilityLiveRegion="polite">{t(blocked ? 'tomorrowCare.settingsFailed' : 'tomorrowCare.failed')}</Text>}
-      <Action style={s.save} onPress={() => void save()} disabled={busy || !days.length || minutes == null || quiet}
+      {failed && <Text maxFontSizeMultiplier={v3MaxScale.body} style={s.note} accessibilityLiveRegion="polite">{t(blocked ? 'tomorrowCare.settingsFailed' : 'tomorrowCare.failed')}</Text>}
+      <Action maxFontSizeMultiplier={v3MaxScale.button} style={s.save} onPress={() => void save()} disabled={busy || !days.length || minutes == null || quiet}
         label={blocked ? t('tomorrowCare.settings') : lead ? t('nextSession.before', { minutes: lead }) : t('nextSession.save')} />
     </>
   );

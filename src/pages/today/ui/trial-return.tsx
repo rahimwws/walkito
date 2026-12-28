@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useIntake } from '@/entities/profile';
 import { checkInOn, exerciseById, morningHistory, planReasonLine } from '@/entities/program';
 import { isWeekTrial, trialDay, useTrialWindow } from '@/entities/purchase';
-import { colors, fonts } from '@/shared/config';
+import { colors, fonts, v3MaxScale } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
 import { dayLabel } from '@/shared/lib/plan-checks';
 import { FluentIcon } from '@/shared/ui/fluent-icon';
@@ -38,12 +38,12 @@ export function TrialReturn({ work }: { work: TodayWork }) {
       <View style={styles.copy} {...REPLAY_MASK}>
         <View style={styles.header}>
           <FluentIcon name="calendar" size={24} />
-          <Text accessibilityRole="header" style={styles.title}>{t('trialPath.day', { day })}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.title} accessibilityRole="header" style={styles.title}>{t('trialPath.day', { day })}</Text>
         </View>
         {last != null && history.today == null && (
-          <Text style={styles.text}>{t('trialPath.last', { date: dayLabel(last.at, language), score: last.score })}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.body} style={styles.text}>{t('trialPath.last', { date: dayLabel(last.at, language), score: last.score })}</Text>
         )}
-        <Text style={styles.text}>{body()}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.body} style={styles.text}>{body()}</Text>
       </View>
     </TodayCard>
   );

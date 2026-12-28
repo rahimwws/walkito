@@ -4,6 +4,7 @@ import { HugeiconsIcon } from '@hugeicons/react-native';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { v3MaxScale } from '@/shared/config';
 import type { LegZone } from '@/entities/leg-zone';
 import { useIntake } from '@/entities/profile';
 import { planSettings } from '@/entities/program';
@@ -23,18 +24,18 @@ export function HelpsRow({ zones }: { zones: readonly LegZone[] }) {
   return (
     <>
       <Pressable accessibilityRole="button" onPress={() => setOpen(true)} style={({ pressed }) => [s.row, pressed && sheet.press]}>
-        <Text style={s.label}>{title}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.label}>{title}</Text>
         <HugeiconsIcon icon={ArrowRight01Icon} size={18} color="#FFF" />
       </Pressable>
       <Modal visible={open} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
         <ReplayMask style={s.screen}>
           <View style={sheet.nav}>
             <CircleButton icon={Cancel01Icon} label={t('common.close')} onPress={close} />
-            <Text style={sheet.title} accessibilityRole="header">{title}</Text>
+            <Text maxFontSizeMultiplier={v3MaxScale.title} style={sheet.title} accessibilityRole="header">{title}</Text>
             <View style={sheet.spacer} />
           </View>
           <ScrollView contentContainerStyle={s.tips}>
-            {tips.map((key) => <Text key={key} style={sheet.body}>{t(key)}</Text>)}
+            {tips.map((key) => <Text maxFontSizeMultiplier={v3MaxScale.body} key={key} style={sheet.body}>{t(key)}</Text>)}
           </ScrollView>
         </ReplayMask>
       </Modal>

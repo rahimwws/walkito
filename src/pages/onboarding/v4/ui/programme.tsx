@@ -4,8 +4,9 @@ import { HugeiconsIcon } from '@hugeicons/react-native';
 import { Image, Linking, Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import { loadInFourWeeks, programmeCopy, programmeFor, protectedFeet, weekdays, type When } from '@/entities/programme';
-import { fonts, v3Palette } from '@/shared/config';
+import { fonts, v3Palette, v3MaxScale } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
+import { useSingleColumn } from '@/shared/lib/single-column';
 import { Action, AnswerRow, Link, aqua, sheet } from '../../v3/ui/question';
 import { options, type Step } from '../model/flow';
 import { minuteLabel, nearRace } from '../model/load';
@@ -38,12 +39,12 @@ export function Value({ place, frame, copy, go }: Page) {
   const art =
     frame.id === 'v_start' ? (
       <View style={p.measure}>
-        <Text style={s.big}>{number}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.display} style={s.big}>{number}</Text>
         <View style={p.ruler}>
           <View style={p.range} />
           <View style={[p.pointer, { left: `${Math.min(99, (number / 30) * 100)}%` }]} />
         </View>
-        <Text style={[s.note, { alignSelf: 'flex-end' }]}>{t('start.range')}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={[s.note, { alignSelf: 'flex-end' }]}>{t('start.range')}</Text>
       </View>
     ) : (
       <Art scene={scene} />
@@ -57,7 +58,7 @@ export function Value({ place, frame, copy, go }: Page) {
       footer={<Action label={copy.button} onPress={() => go('next')} />}
     >
       {copy.small && source && (
-        <Text
+        <Text maxFontSizeMultiplier={v3MaxScale.button}
           accessibilityRole="link"
           style={[sheet.hint, p.source]}
           onPress={() => void Linking.openURL(source).catch(() => undefined)}
@@ -87,15 +88,15 @@ export function Permission({ place, frame, copy, change, go, busy }: Page) {
             <Image source={require('@assets/icon-small.webp')} accessible={false} style={p.icon} />
             <View style={sheet.fill}>
               <View style={p.notificationTop}>
-                <Text style={p.notificationTitle}>{t('splash.wordmark')}</Text>
-                <Text style={p.time}>
+                <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={p.notificationTitle}>{t('splash.wordmark')}</Text>
+                <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={p.time}>
                   {new Intl.DateTimeFormat(language, { weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(
                     reminder.start,
                   )}
                 </Text>
               </View>
-              <Text style={p.notificationTitle}>{reminder.title}</Text>
-              <Text style={p.notificationBody}>{reminder.text}</Text>
+              <Text maxFontSizeMultiplier={v3MaxScale.title} style={p.notificationTitle}>{reminder.title}</Text>
+              <Text maxFontSizeMultiplier={v3MaxScale.body} style={p.notificationBody}>{reminder.text}</Text>
             </View>
           </View>
         )
@@ -122,7 +123,7 @@ export function Permission({ place, frame, copy, change, go, busy }: Page) {
                 disabled={busy}
                 onPress={() => update(!checked)}
               />
-              <Text aria-hidden pointerEvents="none" style={[sheet.copy, sheet.fill]}>{title}</Text>
+              <Text maxFontSizeMultiplier={v3MaxScale.button} aria-hidden pointerEvents="none" style={[sheet.copy, sheet.fill]}>{title}</Text>
               <View aria-hidden>
                 <Switch
                   style={{ alignSelf: 'center' }}
@@ -136,12 +137,13 @@ export function Permission({ place, frame, copy, change, go, busy }: Page) {
           );
         })}
       </View>
-      <Text style={sheet.hint}>{copy.small}</Text>
+      <Text maxFontSizeMultiplier={v3MaxScale.body} style={sheet.hint}>{copy.small}</Text>
     </Screen>
   );
 }
 
 export function Loader({ a, place, copy, go, frame }: Page) {
+  const singleColumn = useSingleColumn();
   const t = useT();
   const language = useLanguage();
   const reduce = useReducedMotion();
@@ -178,20 +180,20 @@ export function Loader({ a, place, copy, go, frame }: Page) {
             <Animated.View
               key={i}
               entering={reduce ? undefined : FadeIn.delay(i * 280).duration(200)}
-              style={[s.row, p.line, p.summaryLine]}
+              style={[s.row, p.line, p.summaryLine, singleColumn && p.wrap]}
             >
               <HugeiconsIcon icon={Tick02Icon} color={aqua} size={20} />
-              <Text style={s.note}>{t(`start.loader.line${i as 0 | 1 | 2 | 3}`)}</Text>
-              <Text style={[s.note, sheet.fill, p.answer]}>{text}</Text>
+              <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={s.note}>{t(`start.loader.line${i as 0 | 1 | 2 | 3}`)}</Text>
+              <Text maxFontSizeMultiplier={v3MaxScale.body} style={[s.note, singleColumn ? p.fullAnswer : [sheet.fill, p.answer]]}>{text}</Text>
             </Animated.View>
           ),
         )}
       </View>
-      <Text style={[s.bold, { marginTop: 14 }]}>{copy.text}</Text>
-      <View style={p.sources}>
+      <Text maxFontSizeMultiplier={v3MaxScale.title} style={[s.bold, { marginTop: 14 }]}>{copy.text}</Text>
+      <View style={[p.sources, singleColumn && p.stack]}>
         {sources.map((x) => (
           <AnswerRow
-            column
+            column={!singleColumn}
             key={x}
             selected={frame.value === x}
             label={label(t, 'loader', x)}
@@ -219,40 +221,40 @@ export function Programme({ place, frame, copy, go, busy }: Page) {
               onPress={() => void Linking.openURL(url).catch(() => undefined)}
               style={({ pressed }) => [s.row, p.line, pressed && s.dim]}
             >
-              <Text style={[sheet.copy, sheet.fill]}>{text}</Text>
+              <Text maxFontSizeMultiplier={v3MaxScale.body} style={[sheet.copy, sheet.fill]}>{text}</Text>
               <HugeiconsIcon icon={ArrowRight01Icon} size={22} color={aqua} />
             </Pressable>
           ))}
         </View>
-        <Text style={sheet.hint}>{copy.small}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.body} style={sheet.hint}>{copy.small}</Text>
       </Screen>
     );
   return (
     <Screen footer={footer} fadeFooter>
       <Art scene={programme.scene} wide />
-      <Text accessibilityRole="header" style={p.planTitle}>{copy.title}</Text>
-      <Text style={p.goal}>{content.title}</Text>
+      <Text maxFontSizeMultiplier={v3MaxScale.display} accessibilityRole="header" style={p.planTitle}>{copy.title}</Text>
+      <Text maxFontSizeMultiplier={v3MaxScale.title} style={p.goal}>{content.title}</Text>
       <View style={p.sessions}>
         {content.sessions.map(({ title, moment, week1, week4, id }) => (
           <View key={id} style={[s.well, p.session]}>
-            <Text style={p.sessionTitle}>{title}</Text>
-            <Text style={s.note}>{moment}</Text>
+            <Text maxFontSizeMultiplier={v3MaxScale.title} style={p.sessionTitle}>{title}</Text>
+            <Text maxFontSizeMultiplier={v3MaxScale.body} style={s.note}>{moment}</Text>
             {week1 && week4 && week1 !== week4 ? (
               <>
-                <Text style={s.note}>{t('start.week', { week: 1, load: week1 })}</Text>
-                <Text style={s.note}>{t('start.week', { week: 4, load: week4 })}</Text>
+                <Text maxFontSizeMultiplier={v3MaxScale.body} style={s.note}>{t('start.week', { week: 1, load: week1 })}</Text>
+                <Text maxFontSizeMultiplier={v3MaxScale.body} style={s.note}>{t('start.week', { week: 4, load: week4 })}</Text>
               </>
             ) : (
-              (week1 || week4) && <Text style={s.note}>{week1 || week4}</Text>
+              (week1 || week4) && <Text maxFontSizeMultiplier={v3MaxScale.body} style={s.note}>{week1 || week4}</Text>
             )}
           </View>
         ))}
       </View>
-      {!!content.why.length && <Text style={[sheet.title, { marginTop: 24 }]}>{t('start.plan.why')}</Text>}
+      {!!content.why.length && <Text maxFontSizeMultiplier={v3MaxScale.title} style={[sheet.title, { marginTop: 24 }]}>{t('start.plan.why')}</Text>}
       {content.why.map((text) => (
         <View key={text} style={[s.row, p.line]}>
           <HugeiconsIcon icon={Tick02Icon} size={21} color={aqua} />
-          <Text style={[sheet.copy, sheet.fill]}>{text}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.body} style={[sheet.copy, sheet.fill]}>{text}</Text>
         </View>
       ))}
     </Screen>
@@ -280,6 +282,9 @@ const p = StyleSheet.create({
   summary: { marginTop: 8 },
   summaryLine: { minHeight: 36, paddingVertical: 5, gap: 7 },
   answer: { textAlign: 'right', color: '#F5F5F7' },
+  wrap: { flexWrap: 'wrap' },
+  fullAnswer: { width: '100%', color: '#F5F5F7' },
+  stack: { flexDirection: 'column' },
   sources: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 2, marginTop: 8 },
   line: {
     minHeight: 50,

@@ -4,6 +4,7 @@ import { HugeiconsIcon } from '@hugeicons/react-native';
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
+import { v3MaxScale } from '@/shared/config';
 import type { Weekday } from '@/entities/programme';
 import { useLanguage, useT } from '@/shared/lib/i18n';
 import { TimePicker } from '@/shared/ui/time-picker';
@@ -54,7 +55,7 @@ export function Schedule({ copy, frame, place, change, go }: Page) {
                   });
                 }}
               >
-                <Text maxFontSizeMultiplier={1.22} style={[s.note, on && p.dark]}>
+                <Text maxFontSizeMultiplier={v3MaxScale.chrome} numberOfLines={1} adjustsFontSizeToFit style={[s.note, on && p.dark]}>
                   {weekday(language, day)}
                 </Text>
               </Pressable>
@@ -110,7 +111,7 @@ export function Calendar({ copy, frame, change, go }: Page) {
         >
           <HugeiconsIcon icon={ArrowLeft01Icon} color={aqua} size={24} />
         </Pressable>
-        <Text style={[s.bold, { flexShrink: 1 }]}>
+        <Text maxFontSizeMultiplier={v3MaxScale.title} numberOfLines={1} adjustsFontSizeToFit style={[s.bold, { flexShrink: 1 }]}>
           {new Intl.DateTimeFormat(language, { month: 'long', year: 'numeric' }).format(month)}
         </Text>
         <Pressable
@@ -124,7 +125,7 @@ export function Calendar({ copy, frame, change, go }: Page) {
       </View>
       <View style={p.grid}>
         {week.map((d) => (
-          <Text key={d} style={[s.note, p.cell]}>
+          <Text key={d} maxFontSizeMultiplier={v3MaxScale.chrome} numberOfLines={1} adjustsFontSizeToFit style={[s.note, p.cell]}>
             {weekday(language, d)}
           </Text>
         ))}
@@ -143,12 +144,12 @@ export function Calendar({ copy, frame, change, go }: Page) {
               style={[p.cell, p.day, on && p.active, key < min && s.dim]}
               onPress={() => change({ race: key })}
             >
-              <Text style={[sheet.copy, on && p.dark]}>{date.getDate()}</Text>
+              <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={[sheet.copy, on && p.dark]}>{date.getDate()}</Text>
             </Pressable>
           );
         })}
       </View>
-      {selected && <Text style={[s.bold, p.center]}>{full.format(new Date(selected + 'T12:00:00'))}</Text>}
+      {selected && <Text maxFontSizeMultiplier={v3MaxScale.title} style={[s.bold, p.center]}>{full.format(new Date(selected + 'T12:00:00'))}</Text>}
       <Link label={t('start.run_date.none')} onPress={() => go('none', { race: undefined })} />
     </Screen>
   );
@@ -178,7 +179,7 @@ export function Pain({ copy, frame, go, change }: Page) {
       }
     >
       <View style={p.scale}>
-        <Text style={s.big}>{score}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.display} style={s.big}>{score}</Text>
         <View
           accessible
           accessibilityRole="adjustable"
@@ -199,8 +200,8 @@ export function Pain({ copy, frame, go, change }: Page) {
           <View pointerEvents="none" style={[p.thumb, { left: (Math.max(0, width - 32) * score) / 10 }]} />
         </View>
         <View style={p.ends}>
-          <Text style={sheet.copy}>{0}</Text>
-          <Text style={sheet.copy}>{10}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={sheet.copy}>{0}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={sheet.copy}>{10}</Text>
         </View>
       </View>
     </Screen>

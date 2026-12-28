@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { doctorCleared, stopHeld, subscribeDoctorWarning, usePerson } from '@/entities/programme';
 import { acknowledgeDoctorCheck } from '@/entities/profile';
-import { v3Palette, v3Type } from '@/shared/config';
+import { v3Palette, v3Type, v3MaxScale } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 import { RootModal } from '@/shared/ui/root-modal';
 import { V3Button } from '@/shared/ui/v3/button';
@@ -16,8 +16,8 @@ export function DoctorWarning({ onDismiss, onCleared }: Props) {
   return (
     <ScrollView contentContainerStyle={s.content} contentInsetAdjustmentBehavior="never">
       <View style={s.message}>
-        <Text accessibilityRole="header" style={s.title}>{t('programme.doctor.title')}</Text>
-        <Text style={s.body}>{t('programme.doctor.text')}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.title} accessibilityRole="header" style={s.title}>{t('programme.doctor.title')}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.body} style={s.body}>{t('programme.doctor.text')}</Text>
       </View>
       <V3Button label={t('programme.doctor.ok')} onPress={onDismiss} />
       <V3Button variant="ghost" label={t('programme.doctor.cleared')} onPress={() => {

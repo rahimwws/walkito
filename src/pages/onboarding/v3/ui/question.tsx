@@ -15,7 +15,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { mint, onMint } from '@/features/onboarding-offer';
-import { fonts } from '@/shared/config';
+import { fonts, v3MaxScale } from '@/shared/config';
 import { useT } from '@/shared/lib/i18n';
 
 export const paper = '#211D30';
@@ -88,7 +88,7 @@ export function Action({ label, onPress, disabled, primary }: ActionProps & { pr
         }}
         style={[s.action, primary && s.primary, disabled && s.dim]}
       >
-        <Text maxFontSizeMultiplier={1.4} style={s.next}>
+        <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.next}>
           {label}
         </Text>
         {!primary && <HugeiconsIcon icon={ArrowRight01Icon} size={19} color={onMint} />}
@@ -105,7 +105,7 @@ export function Link({ label, onPress, disabled }: ActionProps) {
       disabled={disabled}
       style={({ pressed }) => [s.link, (disabled || pressed) && s.dim]}
     >
-      <Text style={s.linkLabel}>{label}</Text>
+      <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.linkLabel}>{label}</Text>
     </Pressable>
   );
 }
@@ -137,8 +137,8 @@ export function AnswerRow({ label, caption, trailing, onPress, multi, selected, 
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, s.picked, highlight]} />
       {!trailing && (
         <View style={sheet.fill}>
-          <Text style={column ? s.columnLabel : s.label}>{label}</Text>
-          {caption && <Text style={s.caption}>{caption}</Text>}
+          <Text maxFontSizeMultiplier={v3MaxScale.button} style={column ? s.columnLabel : s.label}>{label}</Text>
+          {caption && <Text maxFontSizeMultiplier={v3MaxScale.body} style={s.caption}>{caption}</Text>}
         </View>
       )}
       <View style={[s.mark, multi && s.box, selected && s.chosen]}>
@@ -150,8 +150,8 @@ export function AnswerRow({ label, caption, trailing, onPress, multi, selected, 
       </View>
       {trailing && (
         <>
-          <Text style={s.label}>{label}</Text>
-          <Text style={[s.label, sheet.fill, { textAlign: 'right' }]}>{trailing}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.button} style={s.label}>{label}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.button} style={[s.label, sheet.fill, { textAlign: 'right' }]}>{trailing}</Text>
         </>
       )}
     </Pressable>

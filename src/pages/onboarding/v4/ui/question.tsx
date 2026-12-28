@@ -8,9 +8,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { setProfileEmail } from '@/entities/profile';
 import { loadInFourWeeks } from '@/entities/programme';
 import { SignInSheet } from '@/features/sign-in';
-import { exerciseCovers, fonts, ROUTINE_STILLS } from '@/shared/config';
+import { exerciseCovers, fonts, ROUTINE_STILLS, v3MaxScale } from '@/shared/config';
 import { track } from '@/shared/lib/analytics';
 import { useLanguage, useT } from '@/shared/lib/i18n';
+import { useSingleColumn } from '@/shared/lib/single-column';
 import { Action, AnswerRow, Link, aqua, paper, sheet } from '../../v3/ui/question';
 import { multiple, options, toggle } from '../model/flow';
 import { doseOptions, minuteLabel, minuteOptions, nearRace } from '../model/load';
@@ -60,6 +61,7 @@ function SignIn({ title }: { title: string }) {
 export function Question({ place, frame, a, copy, go, change }: Page) {
   const { id, value } = frame;
   const { height } = useWindowDimensions();
+  const singleColumn = useSingleColumn();
   const { top, bottom } = useSafeAreaInsets();
   const tileHeight = Math.max(94, Math.min(154, (height - top - bottom - (height < 720 ? 282 : 297)) / 4));
   const t = useT();
@@ -90,7 +92,8 @@ export function Question({ place, frame, a, copy, go, change }: Page) {
             <AnswerRow
               key={row.value}
               label={row.label}
-              trailing={row.trailing}
+              trailing={singleColumn ? undefined : row.trailing}
+              caption={singleColumn ? row.trailing : undefined}
               selected={value === row.value}
               onPress={() => pick(row.value)}
             />
@@ -113,7 +116,7 @@ export function Question({ place, frame, a, copy, go, change }: Page) {
           </>
         }
       >
-        <TextInput
+        <TextInput maxFontSizeMultiplier={v3MaxScale.title}
           style={q.input}
           accessibilityLabel={copy.title}
           onSubmitEditing={save}
@@ -167,7 +170,7 @@ export function Question({ place, frame, a, copy, go, change }: Page) {
               style={({ pressed }) => [
                 q.tile,
                 gallery ? { minHeight: tileHeight } : q.zone,
-                list.length % 2 === 1 && i === list.length - 1 && q.wide,
+                (singleColumn || (list.length % 2 === 1 && i === list.length - 1)) && q.wide,
                 selected && q.selected,
                 (off || pressed) && s.dim,
               ]}
@@ -182,7 +185,7 @@ export function Question({ place, frame, a, copy, go, change }: Page) {
                   <View pointerEvents="none" style={q.shade} />
                 </>
               )}
-              <Text style={q.caption}>{title}</Text>
+              <Text maxFontSizeMultiplier={v3MaxScale.button} style={q.caption}>{title}</Text>
               {selected && (
                 <View style={q.mark}>
                   <HugeiconsIcon icon={Tick02Icon} color={paper} size={16} strokeWidth={2.5} />
@@ -193,7 +196,7 @@ export function Question({ place, frame, a, copy, go, change }: Page) {
         })}
       </View>
       {id === 'where' && (
-        <View style={q.side}>
+        <View style={[q.side, singleColumn && q.stack]}>
           {(['left', 'right', 'both'] as const).map((side) => {
             const on = (frame.side ?? 'both') === side;
             return (
@@ -202,9 +205,9 @@ export function Question({ place, frame, a, copy, go, change }: Page) {
                 accessibilityState={{ checked: on }}
                 key={side}
                 onPress={() => change({ side })}
-                style={[q.segment, on && q.active]}
+                style={[q.segment, singleColumn && q.full, on && q.active]}
               >
-                <Text style={[sheet.copy, on && { color: paper }]}>{t(`start.${side}`)}</Text>
+                <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={[sheet.copy, on && { color: paper }]}>{t(`start.${side}`)}</Text>
               </Pressable>
             );
           })}
@@ -227,6 +230,8 @@ const q = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   wide: { width: '100%' },
+  stack: { flexDirection: 'column' },
+  full: { flex: 0 },
   image: { position: 'absolute', width: '100%', height: '100%' },
   shade: {
     ...StyleSheet.absoluteFill,

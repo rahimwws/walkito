@@ -18,8 +18,9 @@ import {
   useLogsVersion,
 } from '@/entities/program';
 import { SafetySheet } from '@/features/safety-check';
-import { colors, fonts, target } from '@/shared/config';
+import { colors, fonts, target, v3MaxScale } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
+import { useSingleColumn } from '@/shared/lib/single-column';
 import { Feeling } from '@/shared/ui/dawn';
 import { REPLAY_MASK } from '@/shared/ui/replay-mask';
 import { useSplashRevealed } from '@/shared/ui/splash';
@@ -39,6 +40,7 @@ export function CheckIn({ gentle, requested, onRated }: { gentle: boolean; reque
   const answer = checkInOn(day);
   const [editing, setEditing] = useState(false);
   const { fontScale } = useWindowDimensions();
+  const stacked = useSingleColumn();
   const { checkin } = useLocalSearchParams<{ checkin?: string }>();
   const revealed = useSplashRevealed();
   const numeric = today != null || (answer == null && (requested || new Date().getHours() < SCORE_UNTIL_HOUR));
@@ -74,7 +76,7 @@ export function CheckIn({ gentle, requested, onRated }: { gentle: boolean; reque
       {!editing && answered ? (
         <>
           <View style={styles.row}>
-            <Text style={styles.result}>
+            <Text maxFontSizeMultiplier={v3MaxScale.title} style={styles.result}>
               {result ?? (answer != null && t('home.today.check.answered', { answer: t(answerLabel(answerFor(answer.score), false)) }))}
             </Text>
             <Pressable
@@ -87,24 +89,24 @@ export function CheckIn({ gentle, requested, onRated }: { gentle: boolean; reque
           </View>
           {today != null && (
             <>
-              {start != null && <Text style={styles.detail}>{start}</Text>}
+              {start != null && <Text maxFontSizeMultiplier={v3MaxScale.body} style={styles.detail}>{start}</Text>}
               {history.total > 0 && <MorningWeek history={history} />}
-              <Text style={styles.detail}>
+              <Text maxFontSizeMultiplier={v3MaxScale.body} style={styles.detail}>
                 {comparison ?? (history.total === 0 ? t('morningCare.baseline') : t('morningCare.untilThree', { done: history.total }))}
               </Text>
-              {highlight != null && <Text style={styles.highlight}>{highlight}</Text>}
-              {!gentle && firstWeekStepDown(day, today) && <Text style={styles.detail}>{t('home.today.score.lighter')}</Text>}
+              {highlight != null && <Text maxFontSizeMultiplier={v3MaxScale.body} style={styles.highlight}>{highlight}</Text>}
+              {!gentle && firstWeekStepDown(day, today) && <Text maxFontSizeMultiplier={v3MaxScale.body} style={styles.detail}>{t('home.today.score.lighter')}</Text>}
             </>
           )}
         </>
       ) : (
         <>
-          <Text style={styles.question} accessibilityRole="header">
+          <Text maxFontSizeMultiplier={v3MaxScale.title} style={styles.question} accessibilityRole="header">
             {t(numeric ? 'home.today.check.morning' : 'home.today.check.day')}
           </Text>
           {numeric ? (
             <>
-              <Text style={styles.detail}>{t('morningCare.prompt')}</Text>
+              <Text maxFontSizeMultiplier={v3MaxScale.body} style={styles.detail}>{t('morningCare.prompt')}</Text>
               <ScrollView
                 horizontal
                 contentContainerStyle={styles.scale}
@@ -123,18 +125,18 @@ export function CheckIn({ gentle, requested, onRated }: { gentle: boolean; reque
                       onPress={() => score(n)}
                       style={({ pressed }) => [
                         styles.chip,
-                        { minWidth: fontScale > 1.2 ? Math.max(target.min, Math.ceil(24 * fontScale)) : 26 },
+                        { minWidth: fontScale > 1.2 ? target.min : 26 },
                         picked && styles.picked,
                         pressed && styles.pressed,
                       ]}>
-                      <Text numberOfLines={1} style={[styles.number, picked && styles.selectedText]}>{n}</Text>
+                      <Text maxFontSizeMultiplier={v3MaxScale.chrome} numberOfLines={1} style={[styles.number, picked && styles.selectedText]}>{n}</Text>
                     </Pressable>
                   );
                 })}
               </ScrollView>
               <View style={styles.ends}>
-                <Text style={styles.detail}>{t('dawnProgress.axis.none')}</Text>
-                <Text style={styles.detail}>{t('dawnProgress.axis.worst')}</Text>
+                <Text maxFontSizeMultiplier={v3MaxScale.body} style={styles.detail}>{t('dawnProgress.axis.none')}</Text>
+                <Text maxFontSizeMultiplier={v3MaxScale.body} style={styles.detail}>{t('dawnProgress.axis.worst')}</Text>
               </View>
             </>
           ) : (
@@ -147,9 +149,9 @@ export function CheckIn({ gentle, requested, onRated }: { gentle: boolean; reque
                     accessibilityRole="button"
                     accessibilityState={{ selected: picked }}
                     onPress={() => record(choice)}
-                    style={({ pressed }) => [styles.word, fontScale >= 1.35 && styles.stacked, picked && styles.picked, pressed && styles.pressed]}>
+                    style={({ pressed }) => [styles.word, stacked && styles.stacked, picked && styles.picked, pressed && styles.pressed]}>
                     <Feeling index={index} />
-                    <Text style={[styles.wordText, picked && styles.selectedText]}>{t(answerLabel(choice, false))}</Text>
+                    <Text maxFontSizeMultiplier={v3MaxScale.button} style={[styles.wordText, picked && styles.selectedText]}>{t(answerLabel(choice, false))}</Text>
                   </Pressable>
                 );
               })}
@@ -157,7 +159,7 @@ export function CheckIn({ gentle, requested, onRated }: { gentle: boolean; reque
           )}
           {editing && (
             <Pressable accessibilityRole="button" onPress={() => setEditing(false)} style={styles.cancel}>
-              <Text style={styles.linkText}>{t('common.cancel')}</Text>
+              <Text maxFontSizeMultiplier={v3MaxScale.button} style={styles.linkText}>{t('common.cancel')}</Text>
             </Pressable>
           )}
         </>
@@ -179,8 +181,8 @@ function SafetyLink() {
         style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
         <HugeiconsIcon icon={Alert02Icon} color={colors.accent} size={22} strokeWidth={1.8} />
         <View style={styles.linkCopy}>
-          <Text style={styles.linkText}>{t('home.somethingNewTitle')}</Text>
-          <Text style={styles.detail}>{t('home.somethingNewSub')}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.button} style={styles.linkText}>{t('home.somethingNewTitle')}</Text>
+          <Text maxFontSizeMultiplier={v3MaxScale.body} style={styles.detail}>{t('home.somethingNewSub')}</Text>
         </View>
       </Pressable>
       <SafetySheet visible={open} onClose={() => setOpen(false)} />
@@ -204,7 +206,7 @@ const styles = StyleSheet.create({
   ends: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', columnGap: 12, rowGap: 4 },
   words: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   word: { minHeight: target.primary, flexGrow: 1, flexBasis: '22%', borderRadius: 18, gap: 6, alignItems: 'center', paddingHorizontal: 2, paddingVertical: 8 },
-  stacked: { flexBasis: '45%' },
+  stacked: { flexBasis: '100%' },
   wordText: { ...fonts.medium(17), color: colors.text, textAlign: 'center' },
   picked: { backgroundColor: colors.accent },
   selectedText: { color: colors.onAccent },
