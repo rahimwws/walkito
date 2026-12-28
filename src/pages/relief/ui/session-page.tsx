@@ -15,12 +15,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ZONE_LABEL_KEYS } from '@/entities/leg-zone';
 import { exerciseById, logPain, settleOffset, todayDayNumber, useLogsVersion } from '@/entities/program';
 import {
-  doctorCleared, sessionName, sessionTiles, stopHeld, useDailyZones, type Programme, type SessionId,
+  doctorCleared, sessionName, stopHeld, useDailyZones, type Programme, type SessionId,
 } from '@/entities/programme';
-import { askForPlans, useEntitled } from '@/entities/purchase';
+import { askForPlans, useEntitled, useFreeSession } from '@/entities/purchase';
 import { PICKED_SETS } from '@/entities/protocols/routines';
 import { DoctorWarning } from '@/features/doctor-warning';
-import { askMorningAgain, currentSession, programmeSession, useCurrentProgramme } from '@/features/next-session';
+import { askMorningAgain, programmeSession, sessionFromGrid, useCurrentProgramme } from '@/features/next-session';
 import { DoctorCheckButton } from '@/features/safety-check';
 import { isPilot } from '@/features/technique';
 import { WorkoutOverview } from '@/features/workout-overview';
@@ -54,7 +54,8 @@ function ProgrammeCard({ programme }: { programme: Programme }) {
   useStrengthVersion();
   const now = Date.now();
   const requested = how === 'first_steps_reminder' ? 'first_steps' : how;
-  const selected = sessionTiles(programme, marks).find(id => id === requested) ?? currentSession(programme, now);
+  const seatedSample = useFreeSession() === 'seated' && !entitled;
+  const selected = sessionFromGrid(programme, requested, marks, now, seatedSample);
   const scheduled = selected === 'aching' && (planned === '1' || reminder === '1');
   const spots = scheduled || !marks.length ? programme.person.where : marks;
   const session = programmeSession(programme, selected, now, marks, spots);

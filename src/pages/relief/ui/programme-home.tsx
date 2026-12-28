@@ -20,7 +20,7 @@ import { PROTOCOL_ART } from '@/entities/protocols';
 import { useDiscount, valid } from '@/entities/offer';
 import { askForPlans, requestFreeSession, requestProgrammeScreen, useEntitled, useFreeAvailable, useFreeSession } from '@/entities/purchase';
 import { deadlineText, useOfferClock } from '@/features/first-session';
-import { currentSession, programmeSession, RaiseRecount, situationIcon } from '@/features/next-session';
+import { currentSession, extraWarmups, programmeSession, RaiseRecount, situationIcon } from '@/features/next-session';
 import { COVER_PAPER, exerciseCovers, fonts, ROUTINE_STILLS, v3MaxScale } from '@/shared/config';
 import { useLanguage, useT } from '@/shared/lib/i18n';
 import { useSingleColumn } from '@/shared/lib/single-column';
@@ -183,6 +183,22 @@ export function ProgrammeGrid({ programme }: { programme: Programme }) {
   const { title, open, locked, tiles, marks } = useCards(programme);
   const single = useSingleColumn();
   const now = Date.now();
+  const seatedSample = useFreeSession() === 'seated' && locked;
+  const extras = extraWarmups(programme, now, seatedSample);
+  const tile = (id: SessionId) => {
+    const session = programmeSession(programme, id, now, marks);
+    const cover = programmeArt(programme, { id, steps: session.steps }, now);
+    return (
+      <Pressable key={id} accessibilityRole="button" onPress={() => open(id)}
+        style={({ pressed }) => [sheet.item, single && s.single, pressed && sheet.press]}>
+        {cover.scene ? <Image style={sheet.photo} source={art(cover.scene, programme)} />
+          : <Image style={[sheet.photo, s.movement]} source={exerciseCovers[cover.movement]} resizeMode="contain" />}
+        {locked && <View style={s.lock}><HugeiconsIcon icon={LockKeyIcon} size={20} color="#171719" accessibilityLabel={t('quick.locked')} /></View>}
+        <Text maxFontSizeMultiplier={v3MaxScale.title} style={sheet.body}>{title(id)}</Text>
+        <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={sheet.muted}>{t('quick.minutes', { count: Math.max(1, Math.round(session.seconds / 60)) })}</Text>
+      </Pressable>
+    );
+  };
   return (
     <ReplayMask style={s.screen}>
       <View style={sheet.nav}>
@@ -191,20 +207,11 @@ export function ProgrammeGrid({ programme }: { programme: Programme }) {
         <View style={sheet.spacer} />
       </View>
       <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.content, sheet.grid, { paddingBottom: bottom + 36 }]}>
-        {tiles.map(id => {
-          const session = programmeSession(programme, id, now, marks);
-          const cover = programmeArt(programme, { id, steps: session.steps }, now);
-          return (
-            <Pressable key={id} accessibilityRole="button" onPress={() => open(id)}
-              style={({ pressed }) => [sheet.item, single && s.single, pressed && sheet.press]}>
-              {cover.scene ? <Image style={sheet.photo} source={art(cover.scene, programme)} />
-                : <Image style={[sheet.photo, s.movement]} source={exerciseCovers[cover.movement]} resizeMode="contain" />}
-              {locked && <View style={s.lock}><HugeiconsIcon icon={LockKeyIcon} size={20} color="#171719" accessibilityLabel={t('quick.locked')} /></View>}
-              <Text maxFontSizeMultiplier={v3MaxScale.title} style={sheet.body}>{title(id)}</Text>
-              <Text maxFontSizeMultiplier={v3MaxScale.chrome} style={sheet.muted}>{t('quick.minutes', { count: Math.max(1, Math.round(session.seconds / 60)) })}</Text>
-            </Pressable>
-          );
-        })}
+        {tiles.map(tile)}
+        {extras.length > 0 && <>
+          <Text accessibilityRole="header" maxFontSizeMultiplier={v3MaxScale.title} style={[sheet.section, s.single]}>{t('relief.group.before')}</Text>
+          {extras.map(tile)}
+        </>}
       </ScrollView>
     </ReplayMask>
   );

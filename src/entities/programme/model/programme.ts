@@ -17,7 +17,13 @@ export const startsOnTwo = (p: Person) => hurtCounting(p) || p.raises != null &&
 export const fresh = (p: Person) => p.long === 'weeks' || p.long === 'months';
 export const sportOf = (p: Person) => p.sport ?? (p.came === 'run' || p.came === 'gym' ? p.came : null);
 export const allSport = (p: Person) => sportOf(p) !== 'gym' && slotOf(p.sportAt)?.days.length === 7;
-const warm = { run: 'pre_run', football: 'pre_football', basketball: 'pre_basketball', tennis: 'pre_tennis', gym: 'pre_gym' } as const;
+const warm = { gym: 'pre_gym', run: 'pre_run', football: 'pre_football', tennis: 'pre_tennis', basketball: 'pre_basketball' } as const;
+
+export function otherWarmups({ person, tiles }: Programme) {
+  const sport = sportOf(person);
+  const calm = sport && tiles.includes('pre_run_calm') ? warm[sport] : null;
+  return Object.values(warm).filter(id => id !== calm && !tiles.includes(id));
+}
 
 function gentle(p: Person, id: SessionId) {
   if (id === 'at_work') return [timedStep('heel_raise_seated', 120)];

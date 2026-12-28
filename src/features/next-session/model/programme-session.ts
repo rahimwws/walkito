@@ -2,7 +2,8 @@ import type { LegZone } from '@/entities/leg-zone/relief';
 import { getIntake } from '@/entities/profile';
 import { sessions, todayKey } from '@/entities/program';
 import {
-  dailyZones, dayNumber, hasNewPlaces, nextOf, programmeStart, programmeSteps, raceDays, recounts, soreAfterRecount,
+  dailyZones, dayNumber, hasNewPlaces, nextOf, otherWarmups, programmeStart, programmeSteps, raceDays, recounts,
+  sessionTiles, soreAfterRecount, stopHeld,
   type Programme, type RoutineDone, type SessionId,
 } from '@/entities/programme';
 import { PROTOCOLS_BY_ID } from '@/entities/protocols/routines';
@@ -51,16 +52,32 @@ export function programmeOutlook() {
   };
 }
 
-export function programmeSession(programme: Programme, requested: SessionId, now: number,
-  marks: readonly LegZone[] = dailyZones(now), target = marks.length ? marks : programme.person.where): ReliefSession {
-  const { person } = programme;
-  const intake = getIntake();
-  const limits = sessionLimits(intake, now);
+function movementNow({ person }: Programme, now: number) {
   const { latest, records, seated } = recoveryNow(person, now);
   const age = dayNumber(now) - dayNumber(programmeStart());
   const adapted = forMovement(person, { latest, seated }, age);
   const data = recounts();
   if (soreAfterRecount(now, data)) adapted.felt = 'worse';
+  return { latest, records, seated, age, adapted, data };
+}
+
+export function extraWarmups(programme: Programme, now: number, seatedSample: boolean) {
+  if (seatedSample || stopHeld(programme.person)) return [];
+  const { seated, adapted } = movementNow(programme, now);
+  return seated || adapted.felt === 'worse' ? [] : otherWarmups(programme);
+}
+
+export function sessionFromGrid(programme: Programme, requested: string | undefined, marks: readonly LegZone[], now: number, seatedSample: boolean) {
+  return sessionTiles(programme, marks).find(id => id === requested)
+    ?? extraWarmups(programme, now, seatedSample).find(id => id === requested)
+    ?? currentSession(programme, now);
+}
+
+export function programmeSession(programme: Programme, requested: SessionId, now: number,
+  marks: readonly LegZone[] = dailyZones(now), target = marks.length ? marks : programme.person.where): ReliefSession {
+  const { person } = programme;
+  const limits = sessionLimits(getIntake(), now);
+  const { latest, records, seated, age, adapted, data } = movementNow(programme, now);
   const strength = requested === 'strength' || requested === 'strength_start';
   const delayed = strength && (adapted.felt === 'worse'
     || age < 7 && programme.sessions.some(s => s.role === 'strength' && s.fromWeek === 2)
