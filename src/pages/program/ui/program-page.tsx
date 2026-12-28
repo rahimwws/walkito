@@ -1,4 +1,3 @@
-import { getPerson, usePerson } from '@/entities/programme';
 import Calendar03Icon from '@hugeicons/core-free-icons/Calendar03Icon';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';

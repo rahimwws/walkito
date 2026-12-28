@@ -1,4 +1,3 @@
-import { usePerson, stopHeld } from '@/entities/programme';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 

@@ -1,4 +1,3 @@
-import { interceptProgramme } from '@/features/first-session';
 import ArrowLeft01Icon from '@hugeicons/core-free-icons/ArrowLeft01Icon';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';

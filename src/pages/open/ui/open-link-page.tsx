@@ -1,4 +1,3 @@
-import { interceptProgramme } from '@/features/first-session';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { Linking } from 'react-native';

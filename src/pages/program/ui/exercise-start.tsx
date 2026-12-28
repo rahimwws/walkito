@@ -1,4 +1,3 @@
-import { usePerson, stopHeld } from '@/entities/programme';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
