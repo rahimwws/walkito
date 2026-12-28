@@ -94,6 +94,7 @@ mock.module('@/shared/ui/sheet', () => ({ SheetScreen: 'section' }));
 mock.module('@/entities/purchase', () => ({ useSubscription: () => null, usePassWindow: () => ({}) }));
 mock.module('@/entities/session', () => ({ ...deletion, ...onboarding }));
 mock.module('@/entities/notifications', () => ({ clearAccountNotifications }));
+mock.module('@/features/home-widget', () => ({ async resetWidget() { events.push('widget'); } }));
 mock.module('@/widgets/session-player', () => ({ clearVoice() { events.push('voice'); } }));
 const { DeleteAccountSheetScreen } = await import('@/pages/profile/ui/delete-account-sheet');
 const sheet = DeleteAccountSheetScreen();
@@ -121,7 +122,7 @@ kv.set('usage/late', true);
 events.push('gone');
 unmount();
 await Bun.sleep(0);
-assert.deepEqual(events.slice(-3), ['gone', 'clear', 'reload']);
+assert.deepEqual(events.slice(-4), ['gone', 'widget', 'clear', 'reload']);
 assert.equal(kv.contains('usage/late'), false);
 if (refused) {
   assert.equal(onboarding.onboardingDone(), false);

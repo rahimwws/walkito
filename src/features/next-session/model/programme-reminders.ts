@@ -67,12 +67,17 @@ export function programmeReminders(programme: Programme, options: Options): Plan
   } else if (free === 'used' && finishedAt != null && dayNumber(now) <= dayNumber(finishedAt) + 7) {
     if (primary.at == null || !primary.days?.length) return [];
     const calm = seated(person) || person.felt === 'worse' || person.where.includes('achilles');
-    for (const [i, day] of [1, 3, 7].entries()) {
+    const weekday = new Date(finishedAt).getDay();
+    const first = calm || key === 'default' || key === 'morning' ? 1
+      : Math.min(...primary.days.map(day => (day - weekday + 7) % 7 || 7));
+    const massage = first === 3 ? 4 : 3;
+    for (let day = 1; day <= 7; day++) {
+      if (day !== first && day !== massage && day !== 7) continue;
       const at = atDay(finishedAt, day, primary.at - primary.lead);
-      const specific = !calm && i === 0 && key !== 'default';
+      const specific = !calm && day === first && key !== 'default';
       const title = specific ? t(`programme.push.tip.${key}.title`) : t('programme.push.tip.default.title');
       const body = specific ? t(`programme.push.tip.${key}.text`) :
-        t(i === 0 ? 'programme.push.tip.seated' : i === 1 ? 'programme.push.tip.massage' : 'programme.push.tip.toe');
+        t(day === first ? 'programme.push.tip.seated' : day === massage ? 'programme.push.tip.massage' : 'programme.push.tip.toe');
       push(at, 'p_tip', title, body);
     }
   }

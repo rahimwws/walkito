@@ -120,7 +120,7 @@ function progress(p: Person, id: SessionId, t: Translate, days: number | null, f
   return { week1, week4: t('programme.week4.raises', { load: loadInFourWeeks(p, frequency, language) }) };
 }
 
-export function programmeCopy(programme: Programme, language: Language, now = Date.now()): ProgrammeCopy {
+export function programmeCopy(programme: Programme, language: Language, now = Date.now(), free = false): ProgrammeCopy {
   const { person: p, sessions } = programme;
   const t = translatorFor(language);
   const sport = sportOf(p);
@@ -260,7 +260,9 @@ export function programmeCopy(programme: Programme, language: Language, now = Da
   let words = title;
   if (sport === 'run' && race && race > 0) words = t('programme.countdown', { count: race });
   else if (key === 'feet') words = t(!seated(p) && p.toe === 'yes' ? 'programme.standing' : 'programme.sitting');
-  else if (key === 'care' && heelPain(p)) words = t('programme.morning', { minutes: duration('first_steps') });
+  else if (key === 'care' && heelPain(p)) words = t('programme.morning', {
+    minutes: free ? t('programme.duration', { count: 2 }) : duration('first_steps'),
+  });
   else if (sport !== 'run' && lead.days && lead.at != null && ['break', 'before'].includes(lead.role)) {
     for (let i = 0; i <= 7; i++) {
       const at = atDay(now, i, lead.at);

@@ -1,6 +1,7 @@
-import { FlexWidget, TextWidget } from 'react-native-android-widget';
+import { FlexWidget, SvgWidget, TextWidget } from 'react-native-android-widget';
 
-import type { DailyWidgetProps } from '../ui/daily-widget';
+import { getLanguage, translatorFor } from '@/shared/lib/i18n';
+import type { WidgetProps } from '../ui/daily-widget';
 
 /**
  * The Android home-screen widget: the same question and the same two cards as
@@ -51,7 +52,31 @@ function Card({ label, uri, chosen }: { label: string; uri: string; chosen: bool
   );
 }
 
-export function DailyAndroidWidget(props: DailyWidgetProps) {
+export function DailyAndroidWidget(props: WidgetProps) {
+  if ('session' in props) {
+    return (
+      <FlexWidget clickAction="OPEN_URI" clickActionData={{ uri: props.url }}
+        style={{ height: 'match_parent', width: 'match_parent', backgroundColor: BG, borderRadius: 24, padding: 10, justifyContent: 'space-between' }}>
+        <TextWidget text={props.session.name} style={{ color: INK, fontSize: 17, fontFamily: FONT }} maxLines={2} />
+        <TextWidget text={props.session.when} style={{ color: CAPTION, fontSize: 14, fontFamily: FONT }} maxLines={1} />
+        <FlexWidget style={{ width: 'match_parent', flexDirection: 'row', justifyContent: 'space-between' }}>
+          {props.week.map(({ label, state }) => (
+            <FlexWidget key={label} style={{ alignItems: 'center' }}>
+              <SvgWidget style={{ width: 18, height: 18 }} svg={`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">${
+                state === 'done' ? '<circle cx="10" cy="10" r="10" fill="#1F7A3D"/><path d="M5 10l3 3 7-7" fill="none" stroke="white" stroke-width="2"/>'
+                  : `<circle cx="10" cy="10" r="8" fill="none" stroke="${state === 'today' ? ACCENT : state === 'off' ? CARD : CAPTION}" stroke-width="2"/>`
+              }</svg>`} />
+              <TextWidget text={label} style={{ color: CAPTION, fontSize: 13, fontFamily: FONT }} />
+            </FlexWidget>
+          ))}
+        </FlexWidget>
+      </FlexWidget>
+    );
+  }
+  if (!('text' in props) || !props.text) {
+    const t = translatorFor(getLanguage());
+    return <EmptyAndroidWidget label={t('onboarding.watchSync.open', { app: t('onboarding.notify.bannerApp') })} />;
+  }
   const answered = props.answerScore;
   return (
     <FlexWidget

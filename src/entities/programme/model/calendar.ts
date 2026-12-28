@@ -39,6 +39,10 @@ export function atDay(now: number, offset: number, minutes = 0) {
 
 export type Appointment = { session: ProgrammeSession; start: number };
 
+export function appointmentEnd({ start, session }: Appointment) {
+  return start + (session.role === 'before' ? session.lead : 60) * 60000;
+}
+
 export function appointments({ person, sessions }: Programme, day: number, started = day): Appointment[] {
   const weekday = new Date(day).getDay() as Weekday;
   const elapsed = dayNumber(day) - dayNumber(started);
@@ -52,7 +56,7 @@ export function appointments({ person, sessions }: Programme, day: number, start
 
 export function nextOf(programme: Programme, now: number, started = now, done: readonly string[] = []) {
   const today = appointments(programme, now, started).filter(a => !done.includes(a.session.id));
-  const due = today.find(a => a.start + (a.session.role === 'before' ? a.session.lead : 60) * 60000 >= now);
+  const due = today.find(a => appointmentEnd(a) >= now);
   if (due) return due;
   const last = today.at(-1);
   if (last?.session.role === 'before' || last?.session.role === 'break') {
