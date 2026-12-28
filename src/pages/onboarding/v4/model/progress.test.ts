@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
+import { urgentStop } from '@/entities/relief/safety';
 import { kv } from '@/shared/lib/storage';
 import { example, preview } from './dev';
 import { back, edit, forward, start, type Place } from './flow';
@@ -43,6 +44,17 @@ test('the legacy intake and first check-in preserve a real zero, side, zones and
   expect(out.settings).toMatchObject({ seatedStart: true, protectFeet: true });
   expect(out.wake).toBe(420);
   expect(legacyOutcome(personOf(example('runner'))).morning).toBeNull();
+});
+
+test('legacy safety gates keep the v4 stop until explicit doctor clearance', () => {
+  const safety = preview('x?person=woman40&onboardingStep=safety')!;
+  for (const flag of ['calf', 'pop', 'diabetes', 'fall']) {
+    const doctor = forward(edit(safety, { value: [flag] })) as Place;
+    const held = legacyOutcome(personOf(edit(doctor, { value: 'ok' })));
+    const cleared = legacyOutcome(personOf(edit(doctor, { value: 'cleared' })));
+    expect(urgentStop(held.intake)).toBeTrue();
+    expect(urgentStop(cleared.intake)).toBeFalse();
+  }
 });
 
 test('a modified timetable preserves Sunday and midnight, or varies without an invented time', () => {

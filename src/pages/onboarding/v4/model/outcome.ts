@@ -27,5 +27,5 @@ export function legacyOutcome(p: Person) {
   });
   if (p.felt === 'worse' || (p.firstPain ?? 0) >= 6 || p.safety.includes('numb')) out.settings.seatedStart = true;
   if (p.sport && !runner) out.intake.sport = p.sport;
-  return out;
+  return { ...out, intake: { ...out.intake, v: p.v, doctorChecked: p.doctorChecked } };
 }
