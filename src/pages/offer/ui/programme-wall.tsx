@@ -4,7 +4,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { notificationsAllowed, requestNotificationAccess, setOfferPushes, trialReminderAt } from '@/entities/notifications';
 import {
-  afterFeedback, afterSheet, closesAt, completionOwed, discount, openDiscount, oweCompletion, permissionResult, seen, take, updateDiscount,
+  afterFeedback, afterSheet, closesAt, discount, openDiscount, oweCompletion, permissionResult, seen, take, updateDiscount,
   useDiscount, valid, type Reason, type SellingStep,
 } from '@/entities/offer';
 import { exerciseById } from '@/entities/program';
@@ -27,6 +27,7 @@ import { useLanguage, useT } from '@/shared/lib/i18n';
 
 import { logPlan, logView, periods, useProgrammeStore } from '../model/programme-store';
 import { receiptFor } from '../model/receipt';
+import { pendingPrice, useWallStep } from '../model/wall-step';
 import { ProgrammeSheet, type Action } from './first-light/programme-sheet';
 import { ProgrammeRun } from './programme-run';
 
@@ -45,7 +46,7 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
   const entitled = useEntitled();
   const request = useProgrammeRequest();
   const asked = usePlansAsked();
-  const [step, setStep] = useState<SellingStep | null>(null);
+  const { step, move } = useWallStep();
   const [origin, setOrigin] = useState<ReturnType<typeof plansRequest>>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -61,22 +62,18 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
   const go = useCallback((target: SellingStep | null) => {
     setNotice(null);
     if (target === 'keep') take('keep');
-    if (target === 'done') {
-      oweCompletion(false);
-      if (!take('done')) target = null;
-    }
+    if (target === 'done' && seen('done')) target = null;
     if (target === 'free' && !freeAvailable()) target = null;
     if (!target) {
       closePlans();
       requestProgrammeScreen(null);
     }
-    setStep(target);
-  }, []);
+    move(target);
+  }, [move]);
 
   useEffect(() => {
     const show = () => {
       if (AppState.currentState === 'background') return;
-      const first = take('intro');
       if (held) {
         if (asked || request) requestDoctorWarning();
         go(null);
@@ -92,17 +89,17 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
         return;
       }
       if (entitled) return;
+      const pending = pendingPrice();
       if (request === 'push' || request === 'card') {
         go(valid(discount(), Date.now()) ? request : null);
       } else if (request === 'free' && freeAvailable()) {
         go('free');
-      } else if (completionOwed()) {
-        go('done');
-      } else if (asked || request === 'free' || first) {
-        const again = !first;
+      } else if (pending && pending !== 'pay') {
+        go(pending);
+      } else if (asked || request === 'free' || pending === 'pay') {
+        const again = pending !== 'pay';
         setOrigin(plansRequest());
         store.select('annual');
-        take('pay');
         logged.current = false;
         logView(again, freeSession() === 'used');
         go(again ? 'again' : 'pay');
@@ -124,6 +121,7 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
   useEffect(() => {
     if ((step === 'pay' || step === 'again') && plan && !logged.current) {
       logged.current = true;
+      take('pay');
       logPlan(plan, kind, step === 'again');
     }
     if (!source) loggedSource.current = null;
