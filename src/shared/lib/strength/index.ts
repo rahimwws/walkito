@@ -75,6 +75,7 @@ export function useStrengthVersion() {
 
 export function saveLoad(load: NextLoad) {
   kv.set(`strength/${load.id}`, JSON.stringify(load));
+  if (load.id.startsWith('heel_raise_')) kv.set(`strength/savedAt/${load.id}`, Date.now());
   version++;
   for (const listener of listeners) listener();
 }
@@ -83,8 +84,9 @@ export function isCurrentLoad(load: NextLoad) {
   return isStrength(load.id) && kv.getString(`strength/${load.id}`) === JSON.stringify(load);
 }
 
-export function strengthDose(id: string, dose: PlanDose): PlanDose {
+export function strengthDose(id: string, dose: PlanDose, since?: number): PlanDose {
   if (!isStrength(id) || dose.sets < 2) return dose;
+  if (since != null && id.startsWith('heel_raise_') && (kv.getNumber(`strength/savedAt/${id}`) ?? 0) <= since) return dose;
   const raw = kv.getString(`strength/${id}`);
   if (!raw) return dose;
   try {

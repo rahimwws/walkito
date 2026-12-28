@@ -8,7 +8,7 @@ import {
   useDiscount, valid, type Reason, type SellingStep,
 } from '@/entities/offer';
 import {
-  getPerson, nextOf, programmeCopy, programmeStart, requestDoctorWarning, savePerson, sessionName,
+  getPerson, nextOf, programmeCopy, programmeStart, recordRecount, requestDoctorWarning, savePerson, sessionName,
   stopHeld, type Programme, type SessionId,
 } from '@/entities/programme';
 import { PROTOCOLS_BY_ID } from '@/entities/protocols/routines';
@@ -229,6 +229,7 @@ export function ProgrammeWall({ programme }: { programme: Programme }) {
   };
   const feedback = (answer: Parameters<typeof afterFeedback>[0]) => {
     if (answer === 'hurt') {
+      recordRecount('sampleHurt');
       offerSeated();
       oweCompletion(false);
       updateDiscount({ quiet: true });

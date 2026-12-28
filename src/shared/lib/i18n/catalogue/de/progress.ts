@@ -1,6 +1,14 @@
 /** progress strings, German. Filled per domain; see `../en/core.ts` for the rules. */
 
 export const PROGRESS_DE = {
+  'progress.restore.ask': 'Zwei Wochen fast ohne Schmerzen. Zurück zur vollen Belastung?',
+  'progress.restore.hint': 'Wenn nichts wehtut, bekommst du dein volles Programm zurück.',
+  'progress.restore.soreLeg': 'Stell dich auf das Bein, das dir wehgetan hat. Wenn nichts wehtut, bekommst du dein volles Programm zurück.',
+  'progress.restore.done': 'Dein volles Programm ist wieder da',
+  'progress.restore.calm': 'Wir bleiben beim sanften Programm und fragen dich in zwei Wochen noch einmal.',
+  'progress.place.ask': '{place}: zum dritten Mal in zwei Wochen. Sollen wir dein Programm darauf abstimmen?',
+  'progress.place.done': 'Dein Programm ist auf diese Stelle abgestimmt',
+  'progress.place.edit': 'Du kannst das in den Einstellungen unter „Wo es wehtut“ ändern.',
   'progress.recount.title': 'Einbeiniges Fersenheben',
   'progress.recount.date': 'Erneut zählen am {date}',
   'progress.recount.wait': 'Wir zählen später noch einmal',

@@ -3,6 +3,14 @@
 import type { SourceEntry } from '../entry';
 
 export const PROGRESS_EN = {
+  'progress.restore.ask': 'Two weeks almost pain-free. Bring the load back?',
+  'progress.restore.hint': 'If it doesn\'t hurt, you get your full program back.',
+  'progress.restore.soreLeg': 'Use the leg that was sore. If it doesn\'t hurt, you get your full program back.',
+  'progress.restore.done': 'Your full program is back',
+  'progress.restore.calm': 'We\'ll keep the calm program and ask again in two weeks.',
+  'progress.place.ask': '{place}: third time in two weeks. Build your program around it?',
+  'progress.place.done': 'Your program is built around it',
+  'progress.place.edit': 'Change it in Settings, Where it hurts.',
   'progress.recount.title': 'Single-leg heel raises',
   'progress.recount.date': 'Recount on {date}',
   'progress.recount.wait': 'We’ll count again later',

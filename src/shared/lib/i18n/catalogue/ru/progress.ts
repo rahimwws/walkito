@@ -1,6 +1,14 @@
 /** progress strings. Filled per domain; see `../en/core.ts` for the rules. */
 
 export const PROGRESS_RU = {
+  'progress.restore.ask': 'Две недели почти без боли. Вернём нагрузку?',
+  'progress.restore.hint': 'Если не заболит, вернём полную программу.',
+  'progress.restore.soreLeg': 'Поднимайтесь на ноге, которая болела. Если не заболит, вернём полную программу.',
+  'progress.restore.done': 'Полная программа вернулась',
+  'progress.restore.calm': 'Оставим спокойную программу. Спросим через две недели.',
+  'progress.place.ask': '{place}: третий раз за две недели. Собрать программу под это место?',
+  'progress.place.done': 'Программа собрана под это место',
+  'progress.place.edit': 'Изменить можно в настройках, «Где болит».',
   'progress.recount.title': 'Подъёмы на одной ноге',
   'progress.recount.date': 'Пересчёт {date}',
   'progress.recount.wait': 'Пересчитаем позже',

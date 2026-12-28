@@ -619,7 +619,7 @@ export function useSessionRun({
   const answer = (feel: Feel) => {
     if (!question) return;
     strength.answer(question, feel);
-    if (feel === 'hurt' && getPerson()?.raises != null) recordRecount('strengthHurt');
+    if (feel === 'hurt' && getPerson()) recordRecount('strengthHurt');
     if (celebrating) setQuestion(null);
   };
   /** The celebration has been closed, and the host told. See its `onClose`. */

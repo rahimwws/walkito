@@ -2,7 +2,7 @@ import type { LegZone } from '@/entities/leg-zone/relief';
 import { getIntake } from '@/entities/profile';
 import { sessions, todayKey } from '@/entities/program';
 import {
-  dailyZones, dayNumber, hasNewPlaces, nextOf, programmeStart, programmeSteps, raceDays, soreAfterRecount,
+  dailyZones, dayNumber, hasNewPlaces, nextOf, programmeStart, programmeSteps, raceDays, recounts, soreAfterRecount,
   type Programme, type RoutineDone, type SessionId,
 } from '@/entities/programme';
 import { PROTOCOLS_BY_ID } from '@/entities/protocols/routines';
@@ -59,13 +59,15 @@ export function programmeSession(programme: Programme, requested: SessionId, now
   const { latest, records, seated } = recoveryNow(person, now);
   const age = dayNumber(now) - dayNumber(programmeStart());
   const adapted = forMovement(person, { latest, seated }, age);
-  if (soreAfterRecount(now)) adapted.felt = 'worse';
+  const data = recounts();
+  if (soreAfterRecount(now, data)) adapted.felt = 'worse';
   const strength = requested === 'strength' || requested === 'strength_start';
   const delayed = strength && (adapted.felt === 'worse'
     || age < 7 && programme.sessions.some(s => s.role === 'strength' && s.fromWeek === 2)
     || (raceDays(person, now) ?? Infinity) <= 7);
   const id = delayed || requested === 'balance' && seated ? 'flare' : requested;
-  const history = records.filter(s => s.routineId === id);
+  const returned = id === 'strength' ? data.restoredAt : undefined;
+  const history = records.filter(s => s.routineId === id && (returned == null || s.completedAt > returned));
   const softened = hasNewPlaces(person, marks);
   const level = limits.protectedFeet || softened ? 0 : trainingStage(history, latest);
   if (softened) adapted.where = [...new Set([...person.where, ...marks])];
@@ -74,7 +76,7 @@ export function programmeSession(programme: Programme, requested: SessionId, now
     if ((limits.avoidImpact || limits.protectedFeet) && IMPACT_MOVES.has(step.exerciseId)) return [];
     if (limits.protectedFeet && ['star_reach', 'balance_pillow'].includes(step.exerciseId)) return [];
     if (!softened && step.dose && (id === 'strength' || id === 'strength_start')) {
-      const dose = strengthDose(step.exerciseId, step.dose);
+      const dose = strengthDose(step.exerciseId, step.dose, returned);
       return { ...step, dose, seconds: doseSeconds(dose) + (step.restAfter ?? 0) };
     }
     return step;

@@ -54,7 +54,7 @@ assert.equal(active(runner, 56)?.prompt, true);
 recordRecount(4, day(56));
 assert.equal(active(runner, 56)?.previous, 19);
 assert.equal(active(runner, 56)?.due, day(84));
-assert.deepEqual(recounts().counts, [{ at: day(28), value: 19 }, { at: day(56), value: 4 }]);
+assert.deepEqual(recounts().counts, [{ at: start, value: 14 }, { at: day(28), value: 19 }, { at: day(56), value: 4 }]);
 assert.deepEqual(strength(56), before);
 assert.equal(getPerson()!.raises, 14);
 assert.equal(sessions().length, 0);
